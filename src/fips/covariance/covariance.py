@@ -306,7 +306,7 @@ class Covariance(Operator):
     @classmethod
     def diagonal(
         cls,
-        values: "float | npt.ArrayLike | Vector",
+        values: "float | npt.ArrayLike | pd.Series | Vector",
         space: Space | None = None,
         name: str | None = None,
     ) -> Self:
@@ -318,13 +318,17 @@ class Covariance(Operator):
 
         Parameters
         ----------
-        values : float, 1D array-like or Vector
+        values : float, 1D array-like, pd.Series or Vector
             The variances (an array is copied). A scalar is the same for every
-            label; a :class:`~fips.Vector` brings its own space.
+            label; an array is read in the order of `space`. A Series is read
+            by label, in any order: its index must hold exactly the labels of
+            `space` (with a ``block`` level, those of its blocks; without one,
+            `space` must have one block). A :class:`~fips.Vector` brings its
+            own space.
         space : Space, optional
-            The labels. Required for a scalar or an array; for a Vector it
-            must be left out, or have exactly the vector's labels (the
-            variances are put in its order).
+            The labels. Required for a scalar, an array or a Series; for a
+            Vector it must be left out, or have exactly the vector's labels
+            (the variances are put in its order).
         name : str, optional
             The covariance's name.
 
@@ -336,9 +340,12 @@ class Covariance(Operator):
         Raises
         ------
         ValueError
-            If a scalar or an array comes without a space, or `values` is not
-            a scalar or 1D, or has a length other than the space's, or a
-            variance is below zero by more than roundoff.
+            If a scalar, an array or a Series comes without a space, or
+            `values` is not a scalar or 1D, or has a length other than the
+            space's, or a variance is below zero by more than roundoff; if
+            the labels of a Series or a Vector are not exactly those of
+            `space` (the message names those missing from either side), or a
+            Series on a space of several blocks has no ``block`` level.
 
         Examples
         --------
@@ -352,14 +359,36 @@ class Covariance(Operator):
                [0.  , 0.  , 0.25]])
         >>> Covariance.diagonal(S.variances).variances.values
         array([0.25, 0.25, 0.25])
+
+        A Series is read by label, whatever its order:
+
+        >>> variances = pd.Series(
+        ...     [9.0, 4.0, 1.0], index=pd.Index(["c", "b", "a"], name="site")
+        ... )
+        >>> Covariance.diagonal(variances, space).variances.values
+        array([1., 4., 9.])
         """
         if isinstance(values, Vector):
             vector = values if space is None else values.align(space)
             return cls(DiagonalOperator._adopt(vector.values), vector.space, name=name)
         if space is None:
             raise ValueError(
-                "A diagonal from a scalar or an array needs `space`, its labels."
+                "A diagonal from a scalar, an array or a Series needs `space`, "
+                "its labels."
             )
+        if isinstance(values, pd.Series):
+            if "block" in values.index.names:
+                series = Vector.from_series(values)
+            elif len(space.names) == 1:
+                series = Vector.from_series(values, block=space.names[0])
+            else:
+                raise ValueError(
+                    "A Series without a 'block' level is on one block's labels, "
+                    f"and the space has the blocks {_listed(space.names)}: "
+                    "give the Series a 'block' level, or pass a Vector."
+                )
+            order = space._align(series.space, "the Series", "The space and the Series")
+            return cls(DiagonalOperator(series.values[order]), space, name=name)
         diagonal = np.asarray(values, dtype=float)
         if diagonal.ndim == 0:
             diagonal = np.full(len(space), float(diagonal))

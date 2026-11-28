@@ -363,6 +363,84 @@ class TestDiagonal:
             S.variances.values, _values_on(values, CELLS, other)
         )
 
+    def test_series_is_read_by_label(self):
+        """A Series in another order than the space puts each variance on its own label."""
+        variances = pd.Series(
+            [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], index=CELLS.select("flux"), name="v"
+        )
+        shuffled = variances.sample(frac=1, random_state=3)
+        assert not shuffled.index.equals(variances.index)
+        S = Covariance.diagonal(shuffled, CELLS)
+        assert isinstance(S.data, DiagonalOperator)
+        assert S.space is CELLS
+        assert S.variances.to_series("flux").to_dict() == variances.to_dict()
+        np.testing.assert_array_equal(S.variances.values, variances.to_numpy())
+
+    def test_series_on_a_space_in_another_order(self):
+        """A Series and a space both shuffled: the variances follow the space."""
+        values = np.arange(1.0, 7.0)
+        series = pd.Series(values, index=CELLS.select("flux")).iloc[[2, 0, 5, 1, 4, 3]]
+        other = _shuffled(CELLS)
+        S = Covariance.diagonal(series, other)
+        np.testing.assert_array_equal(
+            S.variances.values, _values_on(values, CELLS, other)
+        )
+
+    def test_series_with_a_block_level(self):
+        """A Series with a ``block`` level on a space of several blocks, in any order."""
+        space = Space({"flux": CELLS.select("flux"), "bias": SITES.select("bias")})
+        flux = pd.Series(np.arange(1.0, 7.0), index=CELLS.select("flux"))
+        bias = pd.Series([10.0, 20.0], index=SITES.select("bias"))
+        series = Vector.from_blocks({"flux": flux, "bias": bias}).to_series()
+        S = Covariance.diagonal(series.iloc[::-1], space)
+        np.testing.assert_array_equal(
+            S.variances.values, [*np.arange(1.0, 7.0), 10.0, 20.0]
+        )
+
+    @pytest.mark.parametrize(
+        "series, match",
+        [
+            (
+                pd.Series([1.0, 2.0, 3.0, 4.0, 5.0], index=list("abcde")),
+                "missing from the Series: 'f'",
+            ),
+            (
+                pd.Series([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0], index=list("abcdefg")),
+                "only in the Series: 'g'",
+            ),
+            (
+                pd.Series([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], index=list("abcdez")),
+                "(?s)missing from the Series: 'f'.*only in the Series: 'z'",
+            ),
+        ],
+        ids=["missing", "extra", "both"],
+    )
+    def test_series_on_other_labels_raises(self, series, match):
+        """A Series whose labels are not the space's, whatever its length, names the difference."""
+        series.index.name = "cell"
+        with pytest.raises(ValueError, match=match):
+            Covariance.diagonal(series, CELLS)
+
+    def test_series_of_the_right_length_on_other_labels_raises(self):
+        """The right number of variances on other labels raises, not read by position."""
+        series = pd.Series(
+            np.arange(6.0), index=pd.Index(list("uvwxyz"), name="cell"), name="v"
+        )
+        with pytest.raises(ValueError, match="do not have the same labels"):
+            Covariance.diagonal(series, CELLS)
+
+    def test_series_without_a_block_level_on_several_blocks_raises(self):
+        """Nothing says which block a Series' labels belong to when the space has two."""
+        space = Space({"flux": CELLS.select("flux"), "bias": SITES.select("bias")})
+        series = pd.Series(np.ones(6), index=CELLS.select("flux"))
+        with pytest.raises(ValueError, match="'block' level"):
+            Covariance.diagonal(series, space)
+
+    def test_series_needs_a_space(self):
+        """A Series with no space raises, as an array does."""
+        with pytest.raises(ValueError, match="needs `space`"):
+            Covariance.diagonal(pd.Series(np.ones(6), index=CELLS.select("flux")))
+
     @pytest.mark.parametrize(
         "values, space, match",
         [
