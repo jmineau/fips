@@ -69,7 +69,7 @@ The bounded method's solution (``fips.methods.bounded.Bounded``) holds the
 analytic one and the mode, and answers the variances from its draws (of its
 truncated posterior, or rectified) and the gain from the Gaussian at the mode; it has no
 ``estimate_is_mean`` and no ``estimate_is_linear`` (the mode is not linear in
-the data), and its ``kept`` draws give the posterior's mean and intervals, ``evidence_is_laplace`` only with no finite bound, and its ``with_gamma`` and ``with_data`` find the mode again on the
+the data), and its ``kept`` draws give the posterior's mean and intervals, and its ``with_gamma`` and ``with_data`` find the mode again on the
 analytic factors. The Gauss-Newton method's solution
 (``fips.methods.gauss_newton.GaussNewton``) keeps its mode and the analytic
 solution of the problem linearized at its last iterate (a lognormal transform
