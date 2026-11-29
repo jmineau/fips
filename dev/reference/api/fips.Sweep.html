@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=23ea7f3c"></script>
+    <script src="../../_static/documentation_options.js?v=13d7ed88"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -395,7 +395,6 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.Space.index.html">fips.Space.index</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Space.levels.html">fips.Space.levels</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Space.names.html">fips.Space.names</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fips.Space.offsets.html">fips.Space.offsets</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Space.align.html">fips.Space.align</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Space.from_index.html">fips.Space.from_index</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Space.round_labels.html">fips.Space.round_labels</a></li>
@@ -407,7 +406,6 @@
 <li class="toctree-l2"><a class="reference internal" href="fips.Space.names.html">fips.Space.names</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fips.Space.levels.html">fips.Space.levels</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fips.Space.index.html">fips.Space.index</a></li>
-<li class="toctree-l2"><a class="reference internal" href="fips.Space.offsets.html">fips.Space.offsets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fips.Space.select.html">fips.Space.select</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fips.Space.slice.html">fips.Space.slice</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fips.Space.align.html">fips.Space.align</a></li>
@@ -641,7 +639,6 @@
 <li class="toctree-l2"><a class="reference internal" href="fips.covariance.CovarianceModel.__add__.html">fips.covariance.CovarianceModel.__add__</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fips.covariance.distances.haversine_matrix.html">fips.covariance.distances.haversine_matrix</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fips.covariance.distances.chordal_matrix.html">fips.covariance.distances.chordal_matrix</a></li>
-<li class="toctree-l2"><a class="reference internal" href="fips.covariance.distances.time_diff_matrix.html">fips.covariance.distances.time_diff_matrix</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../problem.html">Problem</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1080,7 +1077,7 @@
 <h1>fips.Sweep<a class="headerlink" href="#fips-sweep" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="fips.Sweep">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fips.</span></span><span class="sig-name descname"><span class="pre">Sweep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">build</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variances</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fips/hyperparameters.html#Sweep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.Sweep" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fips.</span></span><span class="sig-name descname"><span class="pre">Sweep</span></span><a class="reference internal" href="../../_modules/fips/hyperparameters.html#Sweep"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.Sweep" title="Link to this definition">#</a></dt>
 <dd><p>The posteriors of a grid of hyperparameters: each member’s diagnostics, estimate and variances.</p>
 <p><a class="reference internal" href="fips.sweep.html#fips.sweep" title="fips.sweep"><code class="xref py py-func docutils literal notranslate"><span class="pre">sweep()</span></code></a> builds it. A member is one combination of the
 hyperparameters’ values, labeled by them (a tuple, or the value itself for

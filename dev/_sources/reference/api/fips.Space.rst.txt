@@ -20,7 +20,6 @@
    ~Space.index
    ~Space.levels
    ~Space.names
-   ~Space.offsets
 
 
 

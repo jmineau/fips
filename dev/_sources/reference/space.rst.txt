@@ -48,7 +48,6 @@ Attributes
    Space.names
    Space.levels
    Space.index
-   Space.offsets
 
 Selection
 ~~~~~~~~~
