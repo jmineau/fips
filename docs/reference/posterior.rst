@@ -232,6 +232,10 @@ raise.
      - yes
      - the kept draws' mean
      - yes (linear problem); raises (forward model)
+   * - ``mean`` column of ``uncertainty``
+     - none: ``estimate`` is the mean
+     - beside ``estimate``: the kept draws' mean
+     - none: ``estimate`` is the mean (linear problem) or the mode, with no draws (forward model)
    * - ``lower``, ``upper`` (``uncertainty``, ``trials``)
      - the estimate plus or minus ``z`` standard deviations
      - the kept draws' quantiles

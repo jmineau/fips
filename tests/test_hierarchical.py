@@ -433,7 +433,18 @@ def test_the_results_labels_and_aggregates(result):
     assert result.cov(total).dense()[0, 0] == pytest.approx(totals.values.var(ddof=1))
     np.testing.assert_allclose(result.cov().dense(), np.cov(every_draw(result).values))
     table = result.uncertainty(total, level=0.9)
-    assert list(table.columns) == ["estimate", "posterior_std", "lower", "upper"]
+    assert list(table.columns) == [
+        "estimate",
+        "mean",
+        "posterior_std",
+        "lower",
+        "upper",
+    ]
+    pd.testing.assert_series_equal(table["mean"], table["estimate"], check_names=False)
+    np.testing.assert_allclose(table["mean"], totals.values.mean(axis=1), rtol=1e-12)
+    np.testing.assert_array_equal(result.mean.values, result.estimate.values)
+    assert result.mean.space == result.estimate.space
+    assert list(result.uncertainty().columns)[:2] == ["estimate", "mean"]
     assert table["lower"].iloc[0] == pytest.approx(np.quantile(totals.values, 0.05))
     assert result.estimate.space == PRIOR.space
     assert "Hierarchical(hyperparameters=['std']" in repr(result)

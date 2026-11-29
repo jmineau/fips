@@ -171,7 +171,10 @@ A bounded posterior is a *sampled* one: the
   of them, made from ``seed`` the first time one is needed, so a solve is
   reproducible. The interval is the draws' quantiles, not the mode plus or
   minus a multiple of the standard deviation. An element on its bound still
-  has spread, on one side of the bound.
+  has spread, on one side of the bound. ``uncertainty`` also has a ``mean``
+  column beside ``estimate`` (the draws' mean, aggregated through ``W``),
+  which a Gaussian posterior's table does not: there ``estimate`` is the
+  mean.
 - **The prior side of** :meth:`~fips.Posterior.uncertainty` (``prior_std``
   and ``reduction``) **and** :attr:`~fips.Posterior.uncertainty_reduction`
   **is the prior with the bounds**: the spread of draws of the bounded

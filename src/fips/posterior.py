@@ -613,6 +613,10 @@ class Posterior:
          - yes
          - the kept draws' mean
          - yes (linear problem); raises (forward model)
+       * - ``mean`` column of ``uncertainty``
+         - none: ``estimate`` is the mean
+         - beside ``estimate``: the kept draws' mean
+         - none: ``estimate`` is the mean (linear problem) or the mode, with no draws (forward model)
        * - ``lower``, ``upper`` (``uncertainty``, ``trials``)
          - the estimate plus or minus ``z`` standard deviations
          - the kept draws' quantiles
@@ -1330,7 +1334,11 @@ class Posterior:
         -------
         pandas.DataFrame
             One row per aggregate, on the aggregation's rows (or the state's
-            labels): ``estimate`` (:attr:`estimate`, or ``W`` times it),
+            labels): ``estimate`` (:attr:`estimate`, or ``W`` times it), then,
+            for a sampled posterior only, ``mean`` (:attr:`mean`, or ``W``
+            times it: the mean of the kept draws, which differs from the
+            estimate, the mode; for any other posterior the estimate is the
+            mean and there is no ``mean`` column),
             ``prior_std`` (of the prior the method used, as above),
             ``posterior_std`` and ``reduction``,
             :math:`1 - \sigma_{posterior} / \sigma_{prior}` (a fraction; NaN
@@ -1420,7 +1428,7 @@ class Posterior:
         estimate = self.estimate.values
         if W_form is not None:
             estimate = np.asarray(W_form @ estimate, dtype=float)
-        return pd.DataFrame(
+        table = pd.DataFrame(
             {
                 "estimate": estimate,
                 "prior_std": prior_std,
@@ -1431,6 +1439,13 @@ class Posterior:
             },
             index=index,
         )
+        if getattr(self._solution, "kept", None) is not None:
+            # W is linear: W times the mean of the draws is the mean of W times the draws.
+            mean = self.mean.values
+            if W_form is not None:
+                mean = np.asarray(W_form @ mean, dtype=float)
+            table.insert(1, "mean", mean)
+        return table
 
     def _lengths(self, draws: np.ndarray) -> tuple[int, ...]:
         """Return the number of each chain's draws among a sampled posterior's kept `draws` (its solution's ``lengths``; without it, one chain of them all)."""

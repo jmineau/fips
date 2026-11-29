@@ -987,6 +987,11 @@ class Hierarchical:
         return Vector(self._states.mean(axis=1), self._space, name="estimate")
 
     @property
+    def mean(self) -> Vector:
+        r"""The posterior mean of the state, the mean of its draws: :attr:`estimate` itself, as for a Gaussian :class:`~fips.Posterior`."""
+        return self.estimate
+
+    @property
     def variances(self) -> Vector:
         r"""
         The posterior variances of the state, those of its draws (about their mean).
@@ -1058,8 +1063,11 @@ class Hierarchical:
         -------
         pandas.DataFrame
             One row per element or aggregate: ``estimate`` (the mean of the
-            draws), ``posterior_std``, ``lower`` and ``upper``. There is no
-            prior column: the prior of the state depends on the hyperparameters.
+            draws), ``mean`` (the same numbers: the column a sampled
+            :meth:`Posterior.uncertainty <fips.Posterior.uncertainty>` has
+            beside its mode), ``posterior_std``, ``lower`` and ``upper``.
+            There is no prior column: the prior of the state depends on the
+            hyperparameters.
 
         Raises
         ------
@@ -1078,9 +1086,11 @@ class Hierarchical:
         lower, upper = np.quantile(
             values, [(1.0 - level) / 2.0, (1.0 + level) / 2.0], axis=1
         )
+        mean = values.mean(axis=1)
         return pd.DataFrame(
             {
-                "estimate": values.mean(axis=1),
+                "estimate": mean,
+                "mean": mean,
                 "posterior_std": values.std(axis=1, ddof=1),
                 "lower": lower,
                 "upper": upper,
