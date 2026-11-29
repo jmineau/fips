@@ -1,17 +1,15 @@
 """
-Distances between points: on the Earth, and in time.
+Distances between points on the Earth.
 
 The functions give the haversine (great-circle) distance and the chordal
 distance through the Earth between points given by latitude and longitude in
-degrees, in kilometers on a sphere of radius 6371 km, and the time difference
-between datetimes, as matrices for your own use. The covariance kernels
-measure the same distances; the chordal one goes with the Gaussian and
-Matérn kernels.
+degrees, in kilometers on a sphere of radius 6371 km, as matrices for your own
+use. The covariance kernels measure the same distances; the chordal one goes
+with the Gaussian and Matérn kernels.
 """
 
 import numpy as np
 import numpy.typing as npt
-import pandas as pd
 
 _EARTH_RADIUS = 6371.0
 """The Earth's radius, in km."""
@@ -150,27 +148,3 @@ def chordal_matrix(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
            [9010.,    0.]])
     """
     return _chord(_half_angle_term(lats, lons))
-
-
-def time_diff_matrix(times: npt.ArrayLike) -> np.ndarray:
-    """
-    Calculate the absolute time difference between each pair of times.
-
-    Parameters
-    ----------
-    times : array-like
-        The datetimes to calculate the differences between (a list, array,
-        Series or DatetimeIndex). Time-zone-aware times are compared in UTC.
-
-    Returns
-    -------
-    np.ndarray
-        The matrix of time differences, as ``timedelta64``.
-    """
-    # Normalize inputs (Series, DataFrame, ndarray) to a flat 1D sequence of datetimes.
-    times = np.asarray(times).reshape(-1)
-    # wrap in pandas DatetimeIndex as np.subtract.outer doesn't like pd.Series
-    times = pd.DatetimeIndex(times)
-    if times.tz:  # an aware subtraction gives an object array; UTC makes it timedelta64
-        times = times.tz_convert(None)
-    return np.abs(np.subtract.outer(times, times))

@@ -1,10 +1,9 @@
 """Tests for fips.covariance.distances: the distances between coordinates."""
 
 import numpy as np
-import pandas as pd
 import pytest
 
-from fips.covariance.distances import chordal_matrix, haversine_matrix, time_diff_matrix
+from fips.covariance.distances import chordal_matrix, haversine_matrix
 
 
 def test_haversine_matrix_shape():
@@ -46,33 +45,6 @@ def test_haversine_input_validation():
     # The code checks dim=1
     with pytest.raises(ValueError):
         haversine_matrix(np.array([[1, 2]]), np.array([3, 4]))
-
-
-def test_time_diff_matrix():
-    """Test time_diff_matrix gives the absolute differences."""
-    times = pd.to_datetime(["2023-01-01 10:00", "2023-01-01 12:00"])
-
-    diffs = time_diff_matrix(times)
-
-    # Expected: 2 hours in nanoseconds
-    # (2 * 3600 * 1e9)
-    expected_ns = pd.Timedelta("2h")
-
-    assert diffs.shape == (2, 2)
-    assert diffs[0, 0] == pd.Timedelta(0)
-    assert diffs[1, 1] == pd.Timedelta(0)
-    assert diffs[0, 1] == expected_ns
-    assert diffs[1, 0] == expected_ns
-
-
-def test_time_diff_matrix_of_aware_times_is_timedelta64():
-    """Aware times give the same timedelta64 matrix as the same instants in UTC."""
-    times = pd.date_range("2024-01-01", periods=3, freq="h", tz="America/Denver")
-
-    diffs = time_diff_matrix(times)
-
-    assert diffs.dtype.kind == "m"
-    np.testing.assert_array_equal(diffs, time_diff_matrix(times.tz_convert(None)))
 
 
 def test_chordal_matrix():

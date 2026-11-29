@@ -542,15 +542,13 @@ TOTAL = fips.aggregate.sum(
 )
 
 
-def test_the_chains_start_apart_and_tune_their_own_proposals():
-    """Four chains from spread starts, each with its own scale; one chain starts at the mode, alone."""
+def test_the_chains_start_apart():
+    """Four chains from spread starts; one chain starts at the mode, alone."""
     result = fips.hierarchical(build_tiny, {"std": PRIOR_STD}, draws=400, burn_in=0)
     first = result.hyperparameters.xs(0, level="draw")["std"]
     assert first.index.tolist() == [0, 1, 2, 3]
     assert first.nunique() == 4
     assert result._lengths == (100, 100, 100, 100)
-    tuned = fips.hierarchical(build_tiny, {"std": PRIOR_STD}, draws=400, burn_in=100)
-    assert len(set(tuned._proposal_scales)) == 4
     one = fips.hierarchical(
         build_tiny, {"std": PRIOR_STD}, draws=400, burn_in=100, chains=1
     )

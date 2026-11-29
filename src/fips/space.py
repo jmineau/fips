@@ -296,11 +296,11 @@ class Space:
         return self._levels
 
     @cached_property
-    def offsets(self) -> np.ndarray:
+    def _offsets(self) -> np.ndarray:
         """
         Where each block starts in :attr:`index`, and the total length last.
 
-        Block ``k`` is ``offsets[k]:offsets[k + 1]``.
+        Block ``k`` is ``_offsets[k]:_offsets[k + 1]``.
         """
         sizes = [len(index) for index in self._blocks.values()]
         return np.concatenate([[0], np.cumsum(sizes)]).astype(np.intp)
@@ -321,7 +321,7 @@ class Space:
             ``index[space.slice(block)]`` are the block's labels.
         """
         k = self._position(block)
-        return slice(int(self.offsets[k]), int(self.offsets[k + 1]))
+        return slice(int(self._offsets[k]), int(self._offsets[k + 1]))
 
     def select(self, block: str) -> pd.Index:
         """
@@ -376,7 +376,7 @@ class Space:
             level_codes = np.full(len(self), -1, dtype=np.intp)
             for k, block_labels in enumerate(labels):
                 if block_labels is not None:
-                    start, stop = self.offsets[k], self.offsets[k + 1]
+                    start, stop = self._offsets[k], self._offsets[k + 1]
                     level_codes[start:stop] = values.get_indexer(block_labels)
             level_values.append(values)
             codes.append(level_codes)
@@ -394,7 +394,7 @@ class Space:
 
     def __len__(self) -> int:
         """Return the number of labels, over every block."""
-        return int(self.offsets[-1])
+        return int(self._offsets[-1])
 
     def __iter__(self) -> Iterator[str]:
         """Iterate over the block names."""
