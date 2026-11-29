@@ -90,8 +90,9 @@ def test_naive_and_aware_labels_never_match():
 
 
 def test_kernel_reads_geographic_levels_by_name_not_position():
+    """Levels named lat and lon are read by name, whichever comes first."""
     idx = pd.MultiIndex.from_product(
-        [[40.0, 40.5], [-112.0, -111.5]], names=["lon", "lat"]
+        [[-112.0, -111.5], [40.0, 40.5]], names=["lon", "lat"]
     )
     coords = pd.DataFrame(index=idx).reset_index()
     d = haversine_matrix(coords["lat"], coords["lon"])
@@ -100,19 +101,20 @@ def test_kernel_reads_geographic_levels_by_name_not_position():
         Exponential(["lat", "lon"], 20.0, metric="haversine").correlation(coords),
         expected,
     )
+    np.testing.assert_allclose(
+        Exponential(["lon", "lat"], 20.0, metric="haversine").correlation(coords),
+        expected,
+    )
 
 
 def test_latitude_precedes_longitude_in_a_geographic_kernel():
-    """The first name is the latitude, whatever the index calls its levels."""
-    idx = pd.MultiIndex.from_product(
-        [[40.0, 40.5], [-112.0, -111.5]], names=["lon", "lat"]
-    )
+    """With levels not named lat and lon, the first name is the latitude."""
+    idx = pd.MultiIndex.from_product([[-112.0, -111.5], [40.0, 40.5]], names=["x", "y"])
     coords = pd.DataFrame(index=idx).reset_index()
-    # With ["lon", "lat"] the values of `lon` are read as latitudes.
-    d_swapped = haversine_matrix(coords["lon"], coords["lat"])
+    d = haversine_matrix(coords["y"], coords["x"])
     np.testing.assert_allclose(
-        Exponential(["lon", "lat"], 20.0, metric="haversine").correlation(coords),
-        np.exp(-d_swapped / 20.0),
+        Exponential(["y", "x"], 20.0, metric="haversine").correlation(coords),
+        np.exp(-d / 20.0),
     )
 
 
