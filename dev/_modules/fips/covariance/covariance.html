@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=67917608"></script>
+    <script src="../../../_static/documentation_options.js?v=792dcfe0"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -739,7 +739,7 @@
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">diagonal</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
-        <span class="n">values</span><span class="p">:</span> <span class="s2">"float | npt.ArrayLike | Vector"</span><span class="p">,</span>
+        <span class="n">values</span><span class="p">:</span> <span class="s2">"float | npt.ArrayLike | pd.Series | Vector"</span><span class="p">,</span>
         <span class="n">space</span><span class="p">:</span> <span class="n">Space</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
@@ -751,13 +751,17 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        values : float, 1D array-like or Vector</span>
+<span class="sd">        values : float, 1D array-like, pd.Series or Vector</span>
 <span class="sd">            The variances (an array is copied). A scalar is the same for every</span>
-<span class="sd">            label; a :class:`~fips.Vector` brings its own space.</span>
+<span class="sd">            label; an array is read in the order of `space`. A Series is read</span>
+<span class="sd">            by label, in any order: its index must hold exactly the labels of</span>
+<span class="sd">            `space` (with a ``block`` level, those of its blocks; without one,</span>
+<span class="sd">            `space` must have one block). A :class:`~fips.Vector` brings its</span>
+<span class="sd">            own space.</span>
 <span class="sd">        space : Space, optional</span>
-<span class="sd">            The labels. Required for a scalar or an array; for a Vector it</span>
-<span class="sd">            must be left out, or have exactly the vector's labels (the</span>
-<span class="sd">            variances are put in its order).</span>
+<span class="sd">            The labels. Required for a scalar, an array or a Series; for a</span>
+<span class="sd">            Vector it must be left out, or have exactly the vector's labels</span>
+<span class="sd">            (the variances are put in its order).</span>
 <span class="sd">        name : str, optional</span>
 <span class="sd">            The covariance's name.</span>
 
@@ -769,9 +773,12 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If a scalar or an array comes without a space, or `values` is not</span>
-<span class="sd">            a scalar or 1D, or has a length other than the space's, or a</span>
-<span class="sd">            variance is below zero by more than roundoff.</span>
+<span class="sd">            If a scalar, an array or a Series comes without a space, or</span>
+<span class="sd">            `values` is not a scalar or 1D, or has a length other than the</span>
+<span class="sd">            space's, or a variance is below zero by more than roundoff; if</span>
+<span class="sd">            the labels of a Series or a Vector are not exactly those of</span>
+<span class="sd">            `space` (the message names those missing from either side), or a</span>
+<span class="sd">            Series on a space of several blocks has no ``block`` level.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -785,14 +792,36 @@
 <span class="sd">               [0.  , 0.  , 0.25]])</span>
 <span class="sd">        &gt;&gt;&gt; Covariance.diagonal(S.variances).variances.values</span>
 <span class="sd">        array([0.25, 0.25, 0.25])</span>
+
+<span class="sd">        A Series is read by label, whatever its order:</span>
+
+<span class="sd">        &gt;&gt;&gt; variances = pd.Series(</span>
+<span class="sd">        ...     [9.0, 4.0, 1.0], index=pd.Index(["c", "b", "a"], name="site")</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; Covariance.diagonal(variances, space).variances.values</span>
+<span class="sd">        array([1., 4., 9.])</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">Vector</span><span class="p">):</span>
             <span class="n">vector</span> <span class="o">=</span> <span class="n">values</span> <span class="k">if</span> <span class="n">space</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">values</span><span class="o">.</span><span class="n">align</span><span class="p">(</span><span class="n">space</span><span class="p">)</span>
             <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">DiagonalOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">vector</span><span class="o">.</span><span class="n">values</span><span class="p">),</span> <span class="n">vector</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">space</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"A diagonal from a scalar or an array needs `space`, its labels."</span>
+                <span class="s2">"A diagonal from a scalar, an array or a Series needs `space`, "</span>
+                <span class="s2">"its labels."</span>
             <span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">):</span>
+            <span class="k">if</span> <span class="s2">"block"</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>
+                <span class="n">series</span> <span class="o">=</span> <span class="n">Vector</span><span class="o">.</span><span class="n">from_series</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">space</span><span class="o">.</span><span class="n">names</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">series</span> <span class="o">=</span> <span class="n">Vector</span><span class="o">.</span><span class="n">from_series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="n">space</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s2">"A Series without a 'block' level is on one block's labels, "</span>
+                    <span class="sa">f</span><span class="s2">"and the space has the blocks </span><span class="si">{</span><span class="n">_listed</span><span class="p">(</span><span class="n">space</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">: "</span>
+                    <span class="s2">"give the Series a 'block' level, or pass a Vector."</span>
+                <span class="p">)</span>
+            <span class="n">order</span> <span class="o">=</span> <span class="n">space</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="s2">"the Series"</span><span class="p">,</span> <span class="s2">"The space and the Series"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">DiagonalOperator</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">order</span><span class="p">]),</span> <span class="n">space</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
         <span class="n">diagonal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">diagonal</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">diagonal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">space</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">diagonal</span><span class="p">))</span>

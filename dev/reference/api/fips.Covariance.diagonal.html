@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=67917608"></script>
+    <script src="../../_static/documentation_options.js?v=792dcfe0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1088,11 +1088,15 @@ label whatever the size.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>values</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a> | <a class="reference internal" href="fips.Vector.html#fips.Vector" title="fips.vector.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a></span>) – The variances (an array is copied). A scalar is the same for every
-label; a <a class="reference internal" href="fips.Vector.html#fips.Vector" title="fips.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a> brings its own space.</p></li>
-<li><p><strong>space</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="fips.Space.html#fips.Space" title="fips.space.Space"><code class="xref py py-class docutils literal notranslate"><span class="pre">Space</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The labels. Required for a scalar or an array; for a Vector it
-must be left out, or have exactly the vector’s labels (the
-variances are put in its order).</p></li>
+<li><p><strong>values</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a> | <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Series</span></code></a> | <a class="reference internal" href="fips.Vector.html#fips.Vector" title="fips.vector.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a></span>) – The variances (an array is copied). A scalar is the same for every
+label; an array is read in the order of <cite>space</cite>. A Series is read
+by label, in any order: its index must hold exactly the labels of
+<cite>space</cite> (with a <code class="docutils literal notranslate"><span class="pre">block</span></code> level, those of its blocks; without one,
+<cite>space</cite> must have one block). A <a class="reference internal" href="fips.Vector.html#fips.Vector" title="fips.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a> brings its
+own space.</p></li>
+<li><p><strong>space</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="fips.Space.html#fips.Space" title="fips.space.Space"><code class="xref py py-class docutils literal notranslate"><span class="pre">Space</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The labels. Required for a scalar, an array or a Series; for a
+Vector it must be left out, or have exactly the vector’s labels
+(the variances are put in its order).</p></li>
 <li><p><strong>name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The covariance’s name.</p></li>
 </ul>
 </dd>
@@ -1103,9 +1107,12 @@ variances are put in its order).</p></li>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Self" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Self</span></code></a></span></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a scalar or an array comes without a space, or <cite>values</cite> is not
-    a scalar or 1D, or has a length other than the space’s, or a
-    variance is below zero by more than roundoff.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a scalar, an array or a Series comes without a space, or
+    <cite>values</cite> is not a scalar or 1D, or has a length other than the
+    space’s, or a variance is below zero by more than roundoff; if
+    the labels of a Series or a Vector are not exactly those of
+    <cite>space</cite> (the message names those missing from either side), or a
+    Series on a space of several blocks has no <code class="docutils literal notranslate"><span class="pre">block</span></code> level.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -1119,6 +1126,14 @@ variances are put in its order).</p></li>
 <span class="go">       [0.  , 0.  , 0.25]])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Covariance</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="n">S</span><span class="o">.</span><span class="n">variances</span><span class="p">)</span><span class="o">.</span><span class="n">variances</span><span class="o">.</span><span class="n">values</span>
 <span class="go">array([0.25, 0.25, 0.25])</span>
+</pre></div>
+</div>
+<p>A Series is read by label, whatever its order:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">variances</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="mf">9.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"c"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"site"</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Covariance</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="n">variances</span><span class="p">,</span> <span class="n">space</span><span class="p">)</span><span class="o">.</span><span class="n">variances</span><span class="o">.</span><span class="n">values</span>
+<span class="go">array([1., 4., 9.])</span>
 </pre></div>
 </div>
 </dd></dl>
