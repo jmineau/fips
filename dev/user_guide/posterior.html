@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=c5cb3264"></script>
+    <script src="../_static/documentation_options.js?v=7fda56ce"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -938,7 +938,7 @@ until you configure logging.</strong> Several methods warn about things that cha
 how far the answer can be trusted (a covariance close to singular, a prior
 wide against its bounds, draws that mix slowly, iterations that converge
 slowly). Each is a <a class="reference internal" href="../reference/api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a>, which Python prints once for
-each line of your code that leads to it, so you see it without hyperparameter
+each line of your code that leads to it, so you see it without setting
 anything up. <a class="reference external" href="https://docs.python.org/3/library/warnings.html#warnings.filterwarnings" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">warnings.filterwarnings()</span></code></a> chooses what happens to them;
 in a loop of inversions, for example, make them errors so that no answer
 that drew one goes into the table unnoticed:</p>
