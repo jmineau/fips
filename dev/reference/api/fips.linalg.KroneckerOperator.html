@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=89d43c10"></script>
+    <script src="../../_static/documentation_options.js?v=c5cb3264"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1112,11 +1112,15 @@ factor varying slowest, as <code class="docutils literal notranslate"><span clas
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If there is no factor, a factor is not square, not finite or not
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If a factor or <cite>std</cite> is a pandas object (its labels would be ignored:
+    use <code class="xref py py-meth docutils literal notranslate"><span class="pre">fips.CorrelationModel.with_std()</span></code>) or complex.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If there is no factor, a factor is not square, not finite or not
     symmetric (to 1e-10 of its largest entry), the positions do not match
     the factors (one array per factor, all the same length, each within
     its factor), two rows have the same positions, or a standard deviation
-    is negative or not finite.</p>
+    is negative or not finite.</p></li>
+</ul>
 </dd>
 </dl>
 <div class="admonition seealso">

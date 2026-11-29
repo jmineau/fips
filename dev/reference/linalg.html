@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=89d43c10"></script>
+    <script src="../_static/documentation_options.js?v=c5cb3264"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1115,7 +1115,10 @@ afterwards leaves the form as it was, and writing into the form’s own array
 raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a>. The forms fips builds from one another (a product,
 a transpose, a selection) hold the arrays they computed or the read-only ones
 of their parents, never a second copy.</p>
-<p>The forms are real (float64) and pickle with the standard protocol.</p>
+<p>The forms are real (float64) and pickle with the standard protocol. They
+refuse complex data, which would lose its imaginary part, and a pandas object,
+which they would read by position: a DataFrame becomes a labeled operator
+through <a class="reference internal" href="api/fips.Operator.from_frame.html#fips.Operator.from_frame" title="fips.Operator.from_frame"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fips.Operator.from_frame()</span></code></a>.</p>
 <section id="forms">
 <h2>Forms<a class="headerlink" href="#forms" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
