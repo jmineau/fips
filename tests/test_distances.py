@@ -65,6 +65,16 @@ def test_time_diff_matrix():
     assert diffs[1, 0] == expected_ns
 
 
+def test_time_diff_matrix_of_aware_times_is_timedelta64():
+    """Aware times give the same timedelta64 matrix as the same instants in UTC."""
+    times = pd.date_range("2024-01-01", periods=3, freq="h", tz="America/Denver")
+
+    diffs = time_diff_matrix(times)
+
+    assert diffs.dtype.kind == "m"
+    np.testing.assert_array_equal(diffs, time_diff_matrix(times.tz_convert(None)))
+
+
 def test_chordal_matrix():
     """The chord through the Earth: shorter than the great circle, equal near zero."""
     lats, lons = [0.0, 0.0, 40.0, 40.001], [0.0, 90.0, -112.0, -112.0]

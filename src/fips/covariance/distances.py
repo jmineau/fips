@@ -145,7 +145,7 @@ def time_diff_matrix(times: npt.ArrayLike) -> np.ndarray:
     ----------
     times : array-like
         The datetimes to calculate the differences between (a list, array,
-        Series or DatetimeIndex).
+        Series or DatetimeIndex). Time-zone-aware times are compared in UTC.
 
     Returns
     -------
@@ -156,4 +156,6 @@ def time_diff_matrix(times: npt.ArrayLike) -> np.ndarray:
     times = np.asarray(times).reshape(-1)
     # wrap in pandas DatetimeIndex as np.subtract.outer doesn't like pd.Series
     times = pd.DatetimeIndex(times)
+    if times.tz:  # an aware subtraction gives an object array; UTC makes it timedelta64
+        times = times.tz_convert(None)
     return np.abs(np.subtract.outer(times, times))
