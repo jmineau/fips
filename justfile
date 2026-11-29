@@ -36,7 +36,7 @@ docstr:
 test *args:
     uv run pytest -n auto --maxprocesses=8 -m "not network and not slow and not reference" "$@"
 
-# Run only the slow tests: the long statistical checks (the weekly Slow tests workflow runs this)
+# Run only the slow tests: the long statistical checks (the Slow tests workflow runs this)
 test-slow *args:
     uv run pytest -n auto --maxprocesses=8 -m "slow and not reference" "$@"
 
