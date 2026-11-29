@@ -42,7 +42,10 @@ raises :class:`ValueError`. The forms fips builds from one another (a product,
 a transpose, a selection) hold the arrays they computed or the read-only ones
 of their parents, never a second copy.
 
-The forms are real (float64) and pickle with the standard protocol.
+The forms are real (float64) and pickle with the standard protocol. They
+refuse complex data, which would lose its imaginary part, and a pandas object,
+which they would read by position: a DataFrame becomes a labeled operator
+through :meth:`fips.Operator.from_frame`.
 """
 
 from fips.linalg.block import BlockDiagonalOperator

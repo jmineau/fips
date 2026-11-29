@@ -325,7 +325,8 @@ dependency needs a reason, proposed first.
 - **A constructor refuses a labeled object.** `Operator(op, rows, cols)`,
   `Covariance(cov, space)` and `Vector(v, space)` refuse a pandas object, an
   `Operator` or a `Vector`, whose labels they would ignore: use `from_frame`,
-  `align`, or `.data` / `.values`.
+  `align`, or `.data` / `.values`. The `fips.linalg` forms refuse a pandas
+  object and complex data (`forms._refuse_labeled_or_complex`).
 - Check an optional pandas index with `is None`: its truth value raises.
 - **The bounded method needs `S_hat` only at some columns** (`_Columns`, from
   `analytic._cov_times`, kept; one cache for every `with_data`): the active set's
