@@ -76,3 +76,10 @@ def test_chordal_matrix():
     assert (chord <= arc + 1e-9).all()
     with pytest.raises(ValueError, match="1D"):
         chordal_matrix([[0.0]], [[0.0]])
+
+
+@pytest.mark.parametrize("matrix", [haversine_matrix, chordal_matrix])
+def test_latitude_outside_90_raises(matrix):
+    """Longitudes given as latitudes are an error, not a different distance."""
+    with pytest.raises(ValueError, match=r"lats must hold latitudes in \[-90, 90\]"):
+        matrix([500.0, 40.7], [0.0, 0.0])

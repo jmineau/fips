@@ -30,7 +30,19 @@ def _hav(lat, lon, other_lat, other_lon):
     )
 
 
-def _half_angle_term(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
+def _check_latitudes(lats: np.ndarray, name: str) -> None:
+    """Raise a ValueError naming `name` if a latitude (in degrees) is outside [-90, 90]."""
+    bad = lats[np.abs(lats) > 90]
+    if bad.size:
+        raise ValueError(
+            f"{name} must hold latitudes in [-90, 90] degrees, but has "
+            f"{bad[0]:g}. Are latitude and longitude swapped?"
+        )
+
+
+def _half_angle_term(
+    lats: npt.ArrayLike, lons: npt.ArrayLike, name: str = "lats"
+) -> np.ndarray:
     """
     Return ``sin(c / 2) ** 2`` for the great-circle angle ``c`` between every two points.
 
@@ -38,10 +50,12 @@ def _half_angle_term(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
     of. The coordinates are in degrees; the diagonal is exactly zero, and
     the term is clipped to [0, 1] against roundoff.
     """
-    lats = np.radians(np.asarray(lats))
-    lons = np.radians(np.asarray(lons))
+    lats = np.asarray(lats, dtype=float)
+    lons = np.asarray(lons, dtype=float)
     if not (lats.ndim == 1 and lons.ndim == 1):
         raise ValueError("lats and lons must be 1D sequences")
+    _check_latitudes(lats, name)
+    lats, lons = np.radians(lats), np.radians(lons)
     # (n, 1) against (1, n) makes an (n, n) matrix
     lats, lons = lats[:, np.newaxis], lons[:, np.newaxis]
     a = _hav(lats, lons, lats.T, lons.T)
@@ -50,8 +64,9 @@ def _half_angle_term(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
     return np.clip(a, 0.0, 1.0)
 
 
-def _half_angle_pairs(lats, lons, rows, cols) -> np.ndarray:
+def _half_angle_pairs(lats, lons, rows, cols, name: str = "lats") -> np.ndarray:
     """Return the term of :func:`_half_angle_term` for the pairs of point ``rows[p]`` and point ``cols[p]``, in degrees."""
+    _check_latitudes(lats, name)
     lats, lons = np.radians(lats), np.radians(lons)
     a = _hav(lats[rows], lons[rows], lats[cols], lons[cols])
     a[rows == cols] = 0.0
@@ -89,7 +104,7 @@ def haversine_matrix(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
     Raises
     ------
     ValueError
-        If `lats` or `lons` is not 1D.
+        If `lats` or `lons` is not 1D, or a latitude is outside [-90, 90].
     """
     return _great_circle(_half_angle_term(lats, lons))
 
@@ -119,7 +134,7 @@ def chordal_matrix(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
     Raises
     ------
     ValueError
-        If `lats` or `lons` is not 1D.
+        If `lats` or `lons` is not 1D, or a latitude is outside [-90, 90].
 
     Examples
     --------
