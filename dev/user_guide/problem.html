@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=c19320e2"></script>
+    <script src="../_static/documentation_options.js?v=5af08c1d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -495,7 +495,8 @@ page builds each piece, then the <a class="reference internal" href="../referenc
 <li><p><a class="reference internal" href="#operators" id="id3">Operators</a></p></li>
 <li><p><a class="reference internal" href="#covariances-and-covariance-models" id="id4">Covariances and covariance models</a></p></li>
 <li><p><a class="reference internal" href="#the-problem" id="id5">The problem</a></p></li>
-<li><p><a class="reference internal" href="#example-a-flux-inversion" id="id6">Example: a flux inversion</a></p></li>
+<li><p><a class="reference internal" href="#time-labels" id="id6">Time labels</a></p></li>
+<li><p><a class="reference internal" href="#example-a-flux-inversion" id="id7">Example: a flux inversion</a></p></li>
 </ul>
 </nav>
 <section id="spaces-and-vectors">
@@ -969,8 +970,23 @@ covariances.</p>
 takes a <a class="reference internal" href="../reference/api/fips.ForwardModel.html#fips.ForwardModel" title="fips.ForwardModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ForwardModel</span></code></a> as well as an operator
 (<a class="reference internal" href="nonlinear.html"><span class="doc">A nonlinear forward model</span></a>).</p>
 </section>
+<section id="time-labels">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Time labels</a><a class="headerlink" href="#time-labels" title="Link to this heading">#</a></h2>
+<p>Time bins use the clock of the labels, not a separate calendar. UTC-labeled
+observations are cut at 00:00 UTC, which is the middle of the afternoon in the
+Americas: one local afternoon becomes two daily means, and a correlation
+<code class="docutils literal notranslate"><span class="pre">within=&quot;obs_time.date&quot;</span></code> is cut in the middle of it. Localize the labels to
+the clock you mean before building the problem if you want local days.</p>
+<p>A pandas Grouper takes its bins and their labels from pandas. A daily grouper
+labels a bin by its start, while <code class="docutils literal notranslate"><span class="pre">freq=&quot;ME&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">freq=&quot;W&quot;</span></code> label by the
+end (<code class="docutils literal notranslate"><span class="pre">2024-01-31</span></code>, <code class="docutils literal notranslate"><span class="pre">2024-02-04</span></code>); check the labels a frequency produces
+before relying on them in a <code class="docutils literal notranslate"><span class="pre">within=</span></code> model.</p>
+<p>Labels must also agree on time zone to match: a time-zone-aware label never
+equals a naive one when a covariance space is matched to a state. Use one
+convention for all the blocks of a problem.</p>
+</section>
 <section id="example-a-flux-inversion">
-<span id="flux-inversion"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Example: a flux inversion</a><a class="headerlink" href="#example-a-flux-inversion" title="Link to this heading">#</a></h2>
+<span id="flux-inversion"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Example: a flux inversion</a><a class="headerlink" href="#example-a-flux-inversion" title="Link to this heading">#</a></h2>
 <p>fips knows no science domain. An atmospheric flux inversion is a
 <a class="reference internal" href="../reference/api/fips.Problem.html#fips.Problem" title="fips.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a> whose state has a <code class="docutils literal notranslate"><span class="pre">flux</span></code> block and whose observations
 have a <code class="docutils literal notranslate"><span class="pre">concentration</span></code> block (any names will do), solved like any other:</p>
@@ -1066,6 +1082,7 @@ ids) and columns (<code class="docutils literal notranslate"><span class="pre">(
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operators">Operators</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#covariances-and-covariance-models">Covariances and covariance models</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-problem">The problem</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-labels">Time labels</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-a-flux-inversion">Example: a flux inversion</a></li>
 </ul>
   </nav></div>

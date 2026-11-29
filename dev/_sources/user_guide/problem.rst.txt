@@ -401,6 +401,24 @@ takes a :class:`~fips.ForwardModel` as well as an operator
 (:doc:`nonlinear`).
 
 
+Time labels
+-----------
+
+Time bins use the clock of the labels, not a separate calendar. UTC-labeled
+observations are cut at 00:00 UTC, which is the middle of the afternoon in the
+Americas: one local afternoon becomes two daily means, and a correlation
+``within="obs_time.date"`` is cut in the middle of it. Localize the labels to
+the clock you mean before building the problem if you want local days.
+
+A pandas Grouper takes its bins and their labels from pandas. A daily grouper
+labels a bin by its start, while ``freq="ME"`` and ``freq="W"`` label by the
+end (``2024-01-31``, ``2024-02-04``); check the labels a frequency produces
+before relying on them in a ``within=`` model.
+
+Labels must also agree on time zone to match: a time-zone-aware label never
+equals a naive one when a covariance space is matched to a state. Use one
+convention for all the blocks of a problem.
+
 .. _flux-inversion:
 
 Example: a flux inversion
