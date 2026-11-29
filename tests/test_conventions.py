@@ -1,4 +1,5 @@
-"""Conventions that hold today but no test would catch if they stopped.
+"""
+Conventions that hold today but no test would catch if they stopped.
 
 Each test uses the input from issue #313 that would expose the bug: a clock
 change, a local-midnight cut, a padded time level, naive against aware labels,
@@ -15,7 +16,8 @@ from fips.covariance.distances import haversine_matrix
 
 
 def _dst_hours():
-    """Eight hourly instants across the spring-forward change in Denver.
+    """
+    Eight hourly instants across the spring-forward change in Denver.
 
     Built in UTC and converted, so the instants are unambiguous: the local
     clock jumps from 01:59 to 03:00 while the elapsed time stays one hour.
@@ -115,9 +117,7 @@ def test_latitude_precedes_longitude_in_a_geographic_kernel():
 
 
 def test_a_missing_time_is_a_missing_label():
-    t = pd.DatetimeIndex(
-        [pd.Timestamp("2024-01-01", tz="UTC"), pd.NaT], name="t"
-    )
+    t = pd.DatetimeIndex([pd.Timestamp("2024-01-01", tz="UTC"), pd.NaT], name="t")
     C = Exponential("t", "1h").correlation(pd.DataFrame({"t": t}))
     assert np.isnan(C[0, 1]) and np.isnan(C[1, 0]) and np.isnan(C[1, 1])
     assert C[0, 0] == 1.0
