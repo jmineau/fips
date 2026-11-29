@@ -2345,9 +2345,11 @@ class Posterior:
         by : str, list or pandas.Grouper, optional
             The levels of the observations' labels to group by, as
             :meth:`pandas.DataFrame.groupby` takes them: ``"site"``,
-            ``["site", "block"]``, or ``pd.Grouper(level="obs_time",
-            freq="MS")``. Observations whose block lacks a level are left out
-            of a grouping by it. By default, one row per observation.
+            ``["site", "month"]``, or ``pd.Grouper(level="obs_time",
+            freq="MS")``. A group never spans two blocks, whose variances may
+            be in different units, so the result is indexed by ``block`` and
+            then by these. Observations whose block lacks a level are left
+            out of a grouping by it. By default, one row per observation.
 
         Returns
         -------
@@ -2356,7 +2358,7 @@ class Posterior:
             ``specified`` (the diagonal of :math:`S_z / \gamma`, the
             variances the solve used, or their mean), and ``ratio``
             (diagnosed over specified; near 1 when they agree). Indexed by
-            the observations' labels, or by the groups.
+            the observations' labels, or by ``block`` and the groups.
 
         References
         ----------
@@ -2385,9 +2387,9 @@ class Posterior:
         ...     forward=fips.Operator(np.ones((6, 1)), obs.space, prior.space),
         ... )
         >>> fips.solve(problem).desroziers(by="site").round(3).reset_index()
-          site  diagnosed  specified  ratio
-        0    A      0.083        1.0  0.083
-        1    B      2.321        1.0  2.321
+          block site  diagnosed  specified  ratio
+        0   co2    A      0.083        1.0  0.083
+        1   co2    B      2.321        1.0  2.321
         """
         problem = self._problem
         before = problem.obs.values - problem.predict(problem.prior).values
@@ -2400,7 +2402,8 @@ class Posterior:
             index=problem.obs.index,
         )
         if by is not None:
-            frame = frame.groupby(by).mean()
+            keys = [by] if isinstance(by, (str, pd.Grouper)) else list(by)
+            frame = frame.groupby(["block", *(k for k in keys if k != "block")]).mean()
         frame["ratio"] = frame["diagnosed"] / frame["specified"]
         return frame
 

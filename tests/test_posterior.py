@@ -416,16 +416,51 @@ class TestDesroziers:
     def test_by_a_level(self, post):
         per_obs = post.desroziers()
         by_site = post.desroziers(by="site")
-        assert by_site.index.tolist() == ["S1", "S2"]
-        means = per_obs.groupby("site")[["diagnosed", "specified"]].mean()
+        assert by_site.index.tolist() == [
+            ("concentration", "S1"),
+            ("concentration", "S2"),
+        ]
+        means = per_obs.groupby(["block", "site"])[["diagnosed", "specified"]].mean()
         np.testing.assert_allclose(by_site["diagnosed"], means["diagnosed"])
         np.testing.assert_allclose(
             by_site["ratio"], means["diagnosed"] / means["specified"]
         )
 
+    def test_a_group_never_spans_two_blocks(self):
+        """Blocks in different units (ppm and ppb) are not pooled by a site."""
+        rng = np.random.default_rng(0)
+        labels = pd.MultiIndex.from_product([["A"], range(50)], names=["site", "hour"])
+        state = Space({"flux": pd.RangeIndex(5, name="cell")})
+        obs = Vector.from_blocks(
+            {
+                "co2": pd.Series(rng.normal(0, 1.0, 50), index=labels),
+                "ch4": pd.Series(rng.normal(0, 45.0, 50), index=labels),
+            }
+        )
+        problem = Problem(
+            prior=Vector(np.zeros(5), state),
+            prior_cov=fips.Independent().with_std(1.0),
+            obs=obs,
+            obs_cov=Covariance.block_diag(
+                co2=fips.Independent().with_std(1.0),
+                ch4=fips.Independent().with_std(30.0),
+            ),
+            forward=Operator(rng.uniform(0, 0.1, (100, 5)), obs.space, state),
+        )
+        post = fips.solve(problem)
+        by_site = post.desroziers(by="site")
+        assert by_site.index.names == ["block", "site"]
+        assert by_site.index.tolist() == [("ch4", "A"), ("co2", "A")]
+        pd.testing.assert_frame_equal(by_site, post.desroziers(by=["block", "site"]))
+        pd.testing.assert_frame_equal(
+            by_site.droplevel("site"), post.desroziers(by="block")
+        )
+        assert by_site.loc["ch4", "specified"].iloc[0] == 900.0
+        assert by_site.loc["co2", "specified"].iloc[0] == 1.0
+
     def test_by_a_grouper(self, post):
         monthly = post.desroziers(by=pd.Grouper(level="time", freq="MS"))
-        assert len(monthly) == 3
+        assert monthly.index.names == ["block", "time"] and len(monthly) == 3
         assert monthly["diagnosed"].notna().all()
 
 
