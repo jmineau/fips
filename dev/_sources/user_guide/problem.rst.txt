@@ -177,8 +177,9 @@ on some levels:
   straight line. Latitude and longitude are measured on the Earth:
   ``metric="haversine"`` is the great-circle distance in km, and
   ``metric="chordal"`` the distance through the Earth, which a Gaussian or a
-  Matérn needs to stay positive definite. The two levels are read by position,
-  not by name, so give latitude first:
+  Matérn needs to stay positive definite. Levels named ``lat`` and ``lon`` (or
+  ``latitude`` and ``longitude``) are read by name, in either order; with other
+  names the first is latitude, and a value outside -90 to 90 there is an error:
   ``Exponential(["lat", "lon"], 10.0, metric="haversine")``.
 - :class:`~fips.Constant` is 1 everywhere; :class:`~fips.Independent` is the
   identity (1 for a label with itself, 0 otherwise).
