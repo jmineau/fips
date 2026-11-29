@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=5af08c1d"></script>
+    <script src="../../_static/documentation_options.js?v=23ea7f3c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -677,7 +677,7 @@
     <span class="p">)</span>
     <span class="n">unknown</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">chosen</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">space</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"No block named </span><span class="si">{</span><span class="n">_listed</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">; the blocks are </span><span class="si">{</span><span class="n">_listed</span><span class="p">(</span><span class="n">space</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">chosen</span><span class="p">:</span>
@@ -697,6 +697,8 @@
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
+<span class="sd">    KeyError</span>
+<span class="sd">        If `blocks` names a block `space` does not have.</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If `dropna` leaves out every label.</span>
 <span class="sd">    """</span>
@@ -783,12 +785,13 @@
 <span class="sd">    ------</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If `space` is not a Space, or a key is of another kind.</span>
+<span class="sd">    KeyError</span>
+<span class="sd">        If `blocks` names a block `space` does not have.</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If `by` is empty, a block summed lacks a level a key reads, a key</span>
 <span class="sd">        cannot place a label (outside every interval, missing from a</span>
 <span class="sd">        mapping or mapped to NaN) without `dropna`, `dropna` leaves out</span>
-<span class="sd">        every label, two keys label one level, or `blocks` names no block</span>
-<span class="sd">        of `space`.</span>
+<span class="sd">        every label, two keys label one level, or `blocks` names no block.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -869,7 +872,7 @@
 <span class="sd">    ------</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If `space` is not a Space, or a key is of another kind.</span>
-<span class="sd">    ValueError</span>
+<span class="sd">    KeyError, ValueError</span>
 <span class="sd">        As :func:`sum`.</span>
 
 <span class="sd">    See Also</span>
@@ -957,7 +960,7 @@
 <span class="sd">    ------</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If `obs_space` is not a Space, or a key is of another kind.</span>
-<span class="sd">    ValueError</span>
+<span class="sd">    KeyError, ValueError</span>
 <span class="sd">        As :func:`sum`.</span>
 
 <span class="sd">    See Also</span>

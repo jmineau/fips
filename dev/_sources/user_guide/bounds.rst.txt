@@ -325,11 +325,11 @@ It raises:
 
 - :class:`TypeError` if the problem's forward is a model, or a bound is not a
   number, a Vector, a dict or ``None``;
+- :class:`KeyError` if a dict names a block the state does not have;
 - :class:`ValueError` if ``lower`` is not below ``upper`` at some element
   (an element held at one value is known, not bounded), a bound is NaN or
-  one no value can satisfy (a ``lower`` of ``inf``), a Vector's labels are
-  not the state's (or its block's), or a dict names a block the state does
-  not have;
+  one no value can satisfy (a ``lower`` of ``inf``), or a Vector's labels are
+  not the state's (or its block's);
 - :class:`numpy.linalg.LinAlgError` if elements on a bound cannot be held
   there: an element whose posterior variance is zero, or elements whose
   posterior errors are tied together. Check the bounds of the elements the

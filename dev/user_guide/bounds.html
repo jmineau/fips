@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=5af08c1d"></script>
+    <script src="../_static/documentation_options.js?v=23ea7f3c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -854,11 +854,11 @@ draws are too few at an element on its bound in nearly every draw.</p></li>
 <ul class="simple">
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypeError</span></code></a> if the problem’s forward is a model, or a bound is not a
 number, a Vector, a dict or <code class="docutils literal notranslate"><span class="pre">None</span></code>;</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">KeyError</span></code></a> if a dict names a block the state does not have;</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a> if <code class="docutils literal notranslate"><span class="pre">lower</span></code> is not below <code class="docutils literal notranslate"><span class="pre">upper</span></code> at some element
 (an element held at one value is known, not bounded), a bound is NaN or
-one no value can satisfy (a <code class="docutils literal notranslate"><span class="pre">lower</span></code> of <code class="docutils literal notranslate"><span class="pre">inf</span></code>), a Vector’s labels are
-not the state’s (or its block’s), or a dict names a block the state does
-not have;</p></li>
+one no value can satisfy (a <code class="docutils literal notranslate"><span class="pre">lower</span></code> of <code class="docutils literal notranslate"><span class="pre">inf</span></code>), or a Vector’s labels are
+not the state’s (or its block’s);</p></li>
 <li><p><a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.LinAlgError.html#scipy.linalg.LinAlgError" title="(in SciPy v1.18.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.linalg.LinAlgError</span></code></a> if elements on a bound cannot be held
 there: an element whose posterior variance is zero, or elements whose
 posterior errors are tied together. Check the bounds of the elements the
