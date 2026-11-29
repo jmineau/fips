@@ -216,6 +216,11 @@ on the observation standard deviation, pass the problem built at factors of
 One eigendecomposition then gives the evidence at every step without a
 solve, and the state's draws at every kept step in one product, whatever the
 size of the problem.
+:meth:`result.at(hyperparameters) <fips.Hierarchical.at>` then returns the
+problem solved at those scales with ``"gamma"`` as its own, as
+:meth:`fips.Sweep.at` does: ``options.gamma`` reads it, and ``data_misfit`` and
+:meth:`~fips.Posterior.with_gamma` are those of :func:`fips.solve` at that
+gamma.
 
 Fast or not, **the hyperparameters' uncertainty matters most when few observations
 decide them.** Fifteen observations, all in the left two thirds of the line,
