@@ -3527,8 +3527,7 @@ class Posterior:
                 "not set estimate_is_linear), so its error has no closed form: "
                 "measure it by sampling, with Posterior.trials."
             )
-        if not 0.0 < level < 1.0:
-            raise ValueError(f"level must be between 0 and 1, got {level}.")
+        level = _checked_level(level)
         problem = self._problem
         if W_world is not None and W is None:
             raise ValueError(
