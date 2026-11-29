@@ -157,7 +157,7 @@ def test_a_grid_over_gamma_solves_once(n, m, monkeypatch):
 def test_the_uncertainty_of_the_kept_members(result):
     kept = result.table.index[result.table.index.get_level_values("std") >= 1.0]
     assert 1 < len(kept) < len(result.table)
-    table = result.uncertainty(kept)
+    table = result.uncertainty(members=kept)
     estimates = np.column_stack([result.member_estimates[k] for k in kept])
     variances = np.column_stack([result.member_variances[k] for k in kept])
     assert table.columns.tolist() == ["estimate", "posterior_std", "spread"]
@@ -175,9 +175,34 @@ def test_the_uncertainty_of_the_kept_members(result):
     )
 
 
+def test_a_filter_of_the_table_keeps_its_members(result):
+    mask = result.table["reduced_chi2"] < result.table["reduced_chi2"].median()
+    assert 0 < mask.sum() < len(mask)
+    by_mask = result.uncertainty(members=mask)
+    pd.testing.assert_frame_equal(
+        by_mask, result.uncertainty(members=result.table.index[mask])
+    )
+    pd.testing.assert_frame_equal(by_mask, result.uncertainty(members=mask.to_numpy()))
+
+
+def test_a_mask_of_the_wrong_index_or_length_is_refused(result):
+    mask = result.table["reduced_chi2"] < 1e9
+    with pytest.raises(ValueError, match="index of the sweep's table"):
+        result.uncertainty(members=mask.reset_index(drop=True))
+    with pytest.raises(ValueError, match="one value for each"):
+        result.uncertainty(members=mask.to_numpy()[:-1])
+    with pytest.raises(ValueError, match="labels of the sweep's table"):
+        result.uncertainty(members=mask & False)
+
+
+def test_the_members_are_given_by_keyword(result):
+    with pytest.raises(TypeError):
+        result.uncertainty(result.table.index[:2])
+
+
 def test_one_member_has_no_spread(result):
     best = result.table["log_evidence"].idxmax()
-    table = result.uncertainty([best])
+    table = result.uncertainty(members=[best])
     np.testing.assert_array_equal(table["spread"], 0.0)
     np.testing.assert_allclose(table["estimate"], result.member_estimates[best], rtol=0)
 
@@ -198,7 +223,7 @@ def test_at_solves_one_member_again(result):
 @pytest.mark.parametrize("members", [[(9.0, 1.0)], [(0.5, 1.0), (0.5, 7.0)], []])
 def test_unknown_members_are_refused(result, members):
     with pytest.raises(ValueError, match="labels of the sweep's table"):
-        result.uncertainty(members)
+        result.uncertainty(members=members)
 
 
 def test_at_refuses_an_unknown_member(result):

@@ -1430,7 +1430,9 @@ def sweep(
     that choice:
 
     >>> kept = result.table.index[abs(result.table["reduced_chi2"] - 1.0) < 0.3]
-    >>> result.uncertainty(kept).head(3).round(3)  # doctest: +NORMALIZE_WHITESPACE
+    >>> result.uncertainty(members=kept).head(3).round(
+    ...     3
+    ... )  # doctest: +NORMALIZE_WHITESPACE
                 estimate  posterior_std  spread
     block cell
     flux  0        0.562          0.333   0.282
@@ -1495,7 +1497,7 @@ class Sweep:
     hyperparameters' values, labeled by them (a tuple, or the value itself for
     one hyperparameter) in :attr:`table`'s index and in the columns of
     :attr:`member_estimates` and :attr:`member_variances`. Choose members by filtering
-    :attr:`table`, then pass their labels to :meth:`uncertainty`, or one
+    :attr:`table`, then pass the filter or their labels to :meth:`uncertainty`, or one
     label to :meth:`at` for that member's whole :class:`~fips.Posterior`.
 
     Pickles with :mod:`pickle` when the function that builds the problem does
@@ -1557,6 +1559,18 @@ class Sweep:
         index = self._table.index
         if members is None:
             return np.arange(len(index))
+        if isinstance(members, (pd.Series, np.ndarray)) and members.dtype == bool:
+            if isinstance(members, pd.Series) and not members.index.equals(index):
+                raise ValueError(
+                    "a boolean mask of members has the index of the sweep's table "
+                    "(a filter of `table`)."
+                )
+            if len(members) != len(index):
+                raise ValueError(
+                    f"a boolean mask of members has one value for each of the "
+                    f"{len(index)} members, got {len(members)}."
+                )
+            members = index[np.asarray(members)]
         if isinstance(index, pd.MultiIndex) and isinstance(members, tuple):
             members = [members]
         labels = (
@@ -1575,15 +1589,18 @@ class Sweep:
             )
         return positions
 
-    def uncertainty(self, members: Any = None) -> pd.DataFrame:
+    def uncertainty(self, *, members: Any = None) -> pd.DataFrame:
         r"""
         Return the mean of the members' estimates, their posterior standard deviation, and the spread of their estimates.
 
         Parameters
         ----------
-        members : list or pandas.Index, optional
-            The labels of the members to keep, from :attr:`table`'s index
-            (``result.table.index[mask]``). By default, every member.
+        members : list, pandas.Index or boolean pandas.Series, optional
+            The members to keep: their labels, from :attr:`table`'s index, or
+            a boolean filter of the table (``result.table["reduced_chi2"] < 10``).
+            By default, every member. Unlike :meth:`Posterior.uncertainty
+            <fips.Posterior.uncertainty>`, it takes no aggregation `W`: the
+            sweep keeps each member's variances, not its covariance.
 
         Returns
         -------
@@ -1598,7 +1615,8 @@ class Sweep:
         Raises
         ------
         ValueError
-            If a label is not a member's, or none is given.
+            If a label is not a member's, a mask does not have the table's
+            index, or no member is kept.
         """
         at = self._positions(members)
         estimates = self._estimates.to_numpy()[:, at]

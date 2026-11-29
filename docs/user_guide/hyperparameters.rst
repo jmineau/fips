@@ -266,8 +266,8 @@ the rule could not tell apart. Averaged over the line:
 .. ipython:: python
 
    pd.DataFrame({
-       "by evidence": result.uncertainty(by_evidence).mean(),
-       "by chi2": result.uncertainty(by_chi2).mean(),
+       "by evidence": result.uncertainty(members=by_evidence).mean(),
+       "by chi2": result.uncertainty(members=by_chi2).mean(),
    }).loc[["posterior_std", "spread"]].round(3)
 
 A spread small next to the posterior standard deviation says the choice
