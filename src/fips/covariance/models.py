@@ -359,18 +359,16 @@ def _coords(space: Space, levels: Iterable[str]) -> pd.DataFrame:
 
     Raises
     ------
-    KeyError
-        If the space has no such level.
     ValueError
-        If a block of the space does not have a level: the model would read
-        a missing label there.
+        If the space has no such level, or a block of it does not have a
+        level: the model would read a missing label there.
     """
     needed = list(dict.fromkeys(levels))
     for level in needed:
         if level == "block":
             continue
         if level not in space.levels:
-            raise KeyError(
+            raise ValueError(
                 f"The model reads level {level!r}, which the space does not "
                 f"have; its levels are {_listed(space.levels)}."
             )
@@ -458,10 +456,10 @@ class CovarianceModel(ABC):
         Raises
         ------
         KeyError
-            If a model reads a level the space does not have, or a block
-            the model names is not in the space.
+            If a block the model names is not in the space.
         ValueError
-            If a block lacks a level a model reads, the labels of a Series
+            If a model reads a level the space does not have, or a block
+            lacks a level a model reads, the labels of a Series
             of standard deviations are not the space's (or the space has
             more than one block), or the labels of a covariance given as a
             part do not match the space's.

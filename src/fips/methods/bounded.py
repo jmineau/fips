@@ -343,9 +343,11 @@ def _resolve(
 
     Raises
     ------
+    KeyError
+        If a dict names a block the state does not have.
     ValueError
         If a Vector does not have exactly the labels it bounds (the state's,
-        or its block's), or a dict names a block the state does not have.
+        or its block's).
     """
     none = -math.inf if side == "lower" else math.inf
     values = np.full(len(space), none)
@@ -361,7 +363,7 @@ def _resolve(
         return bound.values[positions].copy()
     for block, value in bound.items():
         if block not in space:
-            raise ValueError(
+            raise KeyError(
                 f"{side} names a block the state does not have, {block!r}; the "
                 f"state's blocks are {_listed(space.names)}."
             )

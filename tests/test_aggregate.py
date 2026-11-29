@@ -432,7 +432,7 @@ class TestOperators:
     def test_unknown_blocks_raise(self, obs):
         """A block that is not in the space is named, with the blocks there are."""
         with pytest.raises(
-            ValueError, match="No block named 'co2'; the blocks are 'obs'"
+            KeyError, match="No block named 'co2'; the blocks are 'obs'"
         ):
             fips.aggregate.sum(obs.space, by=DAILY, blocks="co2")
         with pytest.raises(ValueError, match="names no block"):

@@ -248,7 +248,7 @@ def _chosen(space: Space, blocks: "str | Sequence[str] | None") -> list[str]:
     )
     unknown = [name for name in chosen if name not in space]
     if unknown:
-        raise ValueError(
+        raise KeyError(
             f"No block named {_listed(unknown)}; the blocks are {_listed(space.names)}."
         )
     if not chosen:
@@ -268,6 +268,8 @@ def _aggregation(
 
     Raises
     ------
+    KeyError
+        If `blocks` names a block `space` does not have.
     ValueError
         If `dropna` leaves out every label.
     """
@@ -352,12 +354,13 @@ def sum(
     ------
     TypeError
         If `space` is not a Space, or a key is of another kind.
+    KeyError
+        If `blocks` names a block `space` does not have.
     ValueError
         If `by` is empty, a block summed lacks a level a key reads, a key
         cannot place a label (outside every interval, missing from a
         mapping or mapped to NaN) without `dropna`, `dropna` leaves out
-        every label, two keys label one level, or `blocks` names no block
-        of `space`.
+        every label, two keys label one level, or `blocks` names no block.
 
     See Also
     --------
@@ -435,7 +438,7 @@ def mean(
     ------
     TypeError
         If `space` is not a Space, or a key is of another kind.
-    ValueError
+    KeyError, ValueError
         As :func:`sum`.
 
     See Also
@@ -520,7 +523,7 @@ def offset_block(
     ------
     TypeError
         If `obs_space` is not a Space, or a key is of another kind.
-    ValueError
+    KeyError, ValueError
         As :func:`sum`.
 
     See Also
