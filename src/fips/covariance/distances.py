@@ -1,17 +1,15 @@
 """
-Distances between points: on the Earth, and in time.
+Distances between points on the Earth.
 
 The functions give the haversine (great-circle) distance and the chordal
 distance through the Earth between points given by latitude and longitude in
-degrees, in kilometers on a sphere of radius 6371 km, and the time difference
-between datetimes, as matrices for your own use. The covariance kernels
-measure the same distances; the chordal one goes with the Gaussian and
-Matérn kernels.
+degrees, in kilometers on a sphere of radius 6371 km, as matrices for your own
+use. The covariance kernels measure the same distances; the chordal one goes
+with the Gaussian and Matérn kernels.
 """
 
 import numpy as np
 import numpy.typing as npt
-import pandas as pd
 
 _EARTH_RADIUS = 6371.0
 """The Earth's radius, in km."""
@@ -30,7 +28,19 @@ def _hav(lat, lon, other_lat, other_lon):
     )
 
 
-def _half_angle_term(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
+def _check_latitudes(lats: np.ndarray, name: str) -> None:
+    """Raise a ValueError naming `name` if a latitude (in degrees) is outside [-90, 90]."""
+    bad = lats[np.abs(lats) > 90]
+    if bad.size:
+        raise ValueError(
+            f"{name} must hold latitudes in [-90, 90] degrees, but has "
+            f"{bad[0]:g}. Are latitude and longitude swapped?"
+        )
+
+
+def _half_angle_term(
+    lats: npt.ArrayLike, lons: npt.ArrayLike, name: str = "lats"
+) -> np.ndarray:
     """
     Return ``sin(c / 2) ** 2`` for the great-circle angle ``c`` between every two points.
 
@@ -38,10 +48,12 @@ def _half_angle_term(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
     of. The coordinates are in degrees; the diagonal is exactly zero, and
     the term is clipped to [0, 1] against roundoff.
     """
-    lats = np.radians(np.asarray(lats))
-    lons = np.radians(np.asarray(lons))
+    lats = np.asarray(lats, dtype=float)
+    lons = np.asarray(lons, dtype=float)
     if not (lats.ndim == 1 and lons.ndim == 1):
         raise ValueError("lats and lons must be 1D sequences")
+    _check_latitudes(lats, name)
+    lats, lons = np.radians(lats), np.radians(lons)
     # (n, 1) against (1, n) makes an (n, n) matrix
     lats, lons = lats[:, np.newaxis], lons[:, np.newaxis]
     a = _hav(lats, lons, lats.T, lons.T)
@@ -50,8 +62,9 @@ def _half_angle_term(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
     return np.clip(a, 0.0, 1.0)
 
 
-def _half_angle_pairs(lats, lons, rows, cols) -> np.ndarray:
+def _half_angle_pairs(lats, lons, rows, cols, name: str = "lats") -> np.ndarray:
     """Return the term of :func:`_half_angle_term` for the pairs of point ``rows[p]`` and point ``cols[p]``, in degrees."""
+    _check_latitudes(lats, name)
     lats, lons = np.radians(lats), np.radians(lons)
     a = _hav(lats[rows], lons[rows], lats[cols], lons[cols])
     a[rows == cols] = 0.0
@@ -89,7 +102,7 @@ def haversine_matrix(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
     Raises
     ------
     ValueError
-        If `lats` or `lons` is not 1D.
+        If `lats` or `lons` is not 1D, or a latitude is outside [-90, 90].
     """
     return _great_circle(_half_angle_term(lats, lons))
 
@@ -119,7 +132,7 @@ def chordal_matrix(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
     Raises
     ------
     ValueError
-        If `lats` or `lons` is not 1D.
+        If `lats` or `lons` is not 1D, or a latitude is outside [-90, 90].
 
     Examples
     --------
@@ -135,25 +148,3 @@ def chordal_matrix(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
            [9010.,    0.]])
     """
     return _chord(_half_angle_term(lats, lons))
-
-
-def time_diff_matrix(times: npt.ArrayLike) -> np.ndarray:
-    """
-    Calculate the absolute time difference between each pair of times.
-
-    Parameters
-    ----------
-    times : array-like
-        The datetimes to calculate the differences between (a list, array,
-        Series or DatetimeIndex).
-
-    Returns
-    -------
-    np.ndarray
-        The matrix of time differences, as ``timedelta64``.
-    """
-    # Normalize inputs (Series, DataFrame, ndarray) to a flat 1D sequence of datetimes.
-    times = np.asarray(times).reshape(-1)
-    # wrap in pandas DatetimeIndex as np.subtract.outer doesn't like pd.Series
-    times = pd.DatetimeIndex(times)
-    return np.abs(np.subtract.outer(times, times))

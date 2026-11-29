@@ -400,7 +400,7 @@ class TestModels:
 
     def test_a_model_reading_a_level_the_space_lacks_raises(self):
         state, obs = self._grid()
-        with pytest.raises(KeyError, match="'obs_time'"):
+        with pytest.raises(ValueError, match="'obs_time'"):
             Problem(
                 prior=Vector(np.zeros(6), state),
                 prior_cov=Independent().with_std(1.0),

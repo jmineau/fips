@@ -64,24 +64,36 @@ the orientation file it should read.
    To test with every dependency at the minimum `pyproject.toml` declares (CI does
    this in its "minimum dependencies" job), run `just sync-floors`, then `just test`.
 
-5. Run pre-commit checks:
+5. Build the docs when you change them or a public docstring:
+   ```bash
+   just build-docs
+   ```
+   Every example runs at build time, so a failing example fails the build;
+   notebooks under `docs/user_guide/examples/` are committed without outputs;
+   and warnings are errors.
+
+   `tests/test_pkg.py` pins the public signatures. When you change one on
+   purpose, run `FIPS_WRITE_SIGNATURES=1 pytest tests/test_pkg.py` and commit
+   `tests/data/public_signatures.txt`.
+
+6. Run pre-commit checks:
    ```bash
    just pre-commit
    # Or directly: uv run pre-commit run --all-files
    ```
 
-6. Commit your changes:
+7. Commit your changes:
    ```bash
    git add .
    git commit -m "fix(matrix): keep labels when slicing"  # Conventional Commits
    ```
 
-7. Push to your fork:
+8. Push to your fork:
    ```bash
    git push origin feature/your-feature-name
    ```
 
-8. Open a Pull Request on GitHub
+9. Open a Pull Request on GitHub
 
 ## Pull Request Guidelines
 

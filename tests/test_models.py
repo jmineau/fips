@@ -224,7 +224,7 @@ class TestBuild:
         model = Exponential("x", 1.0).with_std(1.0)
         with pytest.raises(TypeError, match="Space"):
             model.build(X)  # pyrefly: ignore[bad-argument-type]
-        with pytest.raises(KeyError, match="'y'"):
+        with pytest.raises(ValueError, match="'y'"):
             Exponential("y", 1.0).with_std(1.0).build(SPACE)
         two = Space({"flux": X, "bias": pd.Index(["A"], name="site")})
         with pytest.raises(ValueError, match="'bias'"):

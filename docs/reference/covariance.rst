@@ -184,4 +184,3 @@ radius 6371 km.
 
    haversine_matrix
    chordal_matrix
-   time_diff_matrix

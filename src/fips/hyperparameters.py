@@ -249,9 +249,8 @@ class _Scales:
         return log_evidence, (gamma, s)
 
     def posterior(self, values: dict[str, float]) -> Posterior:
-        """Return the posterior of the problem with its covariances scaled, solved."""
-        s, c = self.scales(values)
-        return solve(_scaled(self.problem, s * s, c))
+        """Return the posterior of the problem at `values`, solved as a sweep's member is: its scales applied, and gamma its own."""
+        return _member_posterior(self.problem, values)
 
     def keep(self, payload: Any, rng: np.random.Generator) -> Any:
         r"""Return what a kept step's draw needs, :math:`(\gamma', s)`: the draws are made together, in :meth:`stack`."""
@@ -370,9 +369,9 @@ def _chain(
     draws: int,
     rng: np.random.Generator,
     keep: Callable[[Any], Any],
-) -> tuple[np.ndarray, list[Any], int, float]:
+) -> tuple[np.ndarray, list[Any], int]:
     """
-    Return one chain's kept steps in unbounded coordinates (``draws x p``), what each kept step's draw of the state needs (`keep` of it), how many of the kept steps accepted, and the proposal's tuned scale.
+    Return one chain's kept steps in unbounded coordinates (``draws x p``), what each kept step's draw of the state needs (`keep` of it), and how many of the kept steps accepted.
 
     A random-walk Metropolis from `start`, its proposal `root` times normals
     times a scale that the `burn_in` steers towards an acceptance of
@@ -399,7 +398,7 @@ def _chain(
             chain[step - burn_in] = u
             kept.append(keep(payload))
             accepted += accept
-    return chain, kept, accepted, math.exp(log_scale)
+    return chain, kept, accepted
 
 
 def _warn_if_unmixed(u: np.ndarray, lengths: tuple[int, ...], names: list[str]) -> None:
@@ -700,10 +699,10 @@ def hierarchical(
     mode, laplace = _laplace(log_density, start, names)
     root = np.linalg.cholesky(laplace)
     lengths = _split(draws, chains)
-    steps, kept, accepted, scales = [], [], 0, []
+    steps, kept, accepted = [], [], 0
     for rng, length in zip(rngs, lengths, strict=True):
         begin = mode if chains == 1 else _start(log_density, mode, root, rng)
-        chain, chain_kept, chain_accepted, scale = _chain(
+        chain, chain_kept, chain_accepted = _chain(
             evaluate,
             begin,
             root,
@@ -715,7 +714,6 @@ def hierarchical(
         steps.append(chain)
         kept.extend(chain_kept)
         accepted += chain_accepted
-        scales.append(scale)
     u = np.concatenate(steps)
     values = np.array(
         [
@@ -727,9 +725,8 @@ def hierarchical(
         ]
     )
     space, states = target.stack(kept, state_rng)
-    result = Hierarchical(
+    result = Hierarchical._create(
         target=target,
-        names=names,
         hyperparameters=pd.DataFrame(
             values,
             index=_chain_draw_index(lengths),
@@ -746,7 +743,6 @@ def hierarchical(
             name="mode",
         ),
         acceptance=accepted / draws,
-        proposal_scales=tuple(scales),
     )
     logger.info(
         "hierarchical: %d draws in %d chains, each after %d burn-in steps; "
@@ -783,37 +779,45 @@ class Hierarchical:
     (a function defined at the top level of a module).
     """
 
-    def __init__(
-        self,
+    _target: "_Built | _Scales"
+    _hyperparameters: pd.DataFrame
+    _space: Space
+    _states: np.ndarray
+    _mode: pd.Series
+    _acceptance: float
+    _lengths: tuple[int, ...]
+
+    @classmethod
+    def _create(
+        cls,
         *,
         target: "_Built | _Scales",
-        names: list[str],
         hyperparameters: pd.DataFrame,
         space: Space,
         states: np.ndarray,
         mode: pd.Series,
         acceptance: float,
-        proposal_scales: tuple[float, ...],
-    ):
+    ) -> "Hierarchical":
+        """Return the result of :func:`hierarchical`; the one place it is built, so its parts are no public signature."""
+        self = cls.__new__(cls)
         self._target = target
-        self._names = names
         self._hyperparameters = hyperparameters
         self._space = space
         self._states = states
         self._states.flags.writeable = False
         self._mode = mode
         self._acceptance = acceptance
-        self._proposal_scales = proposal_scales
         index = hyperparameters.index
         assert isinstance(index, pd.MultiIndex)  # (chain, draw)
         self._lengths = tuple(
             int(count) for count in np.bincount(index.get_level_values("chain"))
         )
+        return self
 
     def __repr__(self) -> str:
         """Return the hyperparameters, the number of draws and chains, and the acceptance."""
         return (
-            f"Hierarchical(hyperparameters={self._names}, draws={len(self._hyperparameters)}, "
+            f"Hierarchical(hyperparameters={list(self._hyperparameters.columns)}, draws={len(self._hyperparameters)}, "
             f"chains={len(self._lengths)}, acceptance={self._acceptance:.2f})"
         )
 
@@ -868,6 +872,12 @@ class Hierarchical:
 
         For what the mixture does not define: the gain, DOFS, the chi-squared
         tests, the evidence. ``result.at(result.hyperparameters.median())``.
+        Given a problem, the returned posterior is :func:`fips.solve` of the
+        problem with its prior and observation standard deviations multiplied
+        by ``"prior_scale"`` and ``"obs_scale"`` (1 if not named), at
+        ``"gamma"`` (1 if not named): its ``options.gamma`` is that gamma, and
+        :meth:`~fips.Posterior.with_gamma` and ``data_misfit`` read as they do
+        for :func:`fips.solve` and :meth:`fips.Sweep.at`.
 
         Parameters
         ----------
@@ -880,14 +890,15 @@ class Hierarchical:
             If a hyperparameter is missing or unknown.
         """
         values = {str(k): float(v) for k, v in dict(hyperparameters).items()}
-        missing = [name for name in self._names if name not in values]
-        unknown = [name for name in values if name not in self._names]
+        names = list(self._hyperparameters.columns)
+        missing = [name for name in names if name not in values]
+        unknown = [name for name in values if name not in names]
         if missing or unknown:
             raise ValueError(
-                f"at takes a value for each of the hyperparameters {self._names}; "
+                f"at takes a value for each of the hyperparameters {names}; "
                 f"missing {missing}, unknown {unknown}."
             )
-        return self._target.posterior({name: values[name] for name in self._names})
+        return self._target.posterior({name: values[name] for name in names})
 
     # -- the state -------------------------------------------------------------
 
@@ -982,6 +993,11 @@ class Hierarchical:
         return Vector(self._states.mean(axis=1), self._space, name="estimate")
 
     @property
+    def mean(self) -> Vector:
+        r"""The posterior mean of the state, the mean of its draws: :attr:`estimate` itself, as for a Gaussian :class:`~fips.Posterior`."""
+        return self.estimate
+
+    @property
     def variances(self) -> Vector:
         r"""
         The posterior variances of the state, those of its draws (about their mean).
@@ -1053,8 +1069,11 @@ class Hierarchical:
         -------
         pandas.DataFrame
             One row per element or aggregate: ``estimate`` (the mean of the
-            draws), ``posterior_std``, ``lower`` and ``upper``. There is no
-            prior column: the prior of the state depends on the hyperparameters.
+            draws), ``mean`` (the same numbers: the column a sampled
+            :meth:`Posterior.uncertainty <fips.Posterior.uncertainty>` has
+            beside its mode), ``posterior_std``, ``lower`` and ``upper``.
+            There is no prior column: the prior of the state depends on the
+            hyperparameters.
 
         Raises
         ------
@@ -1073,9 +1092,11 @@ class Hierarchical:
         lower, upper = np.quantile(
             values, [(1.0 - level) / 2.0, (1.0 + level) / 2.0], axis=1
         )
+        mean = values.mean(axis=1)
         return pd.DataFrame(
             {
-                "estimate": values.mean(axis=1),
+                "estimate": mean,
+                "mean": mean,
                 "posterior_std": values.std(axis=1, ddof=1),
                 "lower": lower,
                 "upper": upper,
@@ -1446,7 +1467,7 @@ def sweep(
         variances[label] = post.variances.values[order]
     assert space is not None  # a grid has a member
     labels = list(members)
-    result = Sweep(
+    result = Sweep._create(
         build=build,
         table=pd.DataFrame(
             [rows[label] for label in labels], index=members, columns=list(_COLUMNS)
@@ -1481,18 +1502,27 @@ class Sweep:
     (a function defined at the top level of a module).
     """
 
-    def __init__(
-        self,
+    _build: Any
+    _table: pd.DataFrame
+    _estimates: pd.DataFrame
+    _variances: pd.DataFrame
+
+    @classmethod
+    def _create(
+        cls,
         *,
         build: Any,
         table: pd.DataFrame,
         estimates: pd.DataFrame,
         variances: pd.DataFrame,
-    ):
+    ) -> "Sweep":
+        """Return the result of :func:`sweep`; the one place it is built, so its parts are no public signature."""
+        self = cls.__new__(cls)
         self._build = build
         self._table = table
         self._estimates = estimates
         self._variances = variances
+        return self
 
     def __repr__(self) -> str:
         """Return the hyperparameters and the number of members."""

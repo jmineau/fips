@@ -806,6 +806,83 @@ class TestAsLinearOperator:
         with pytest.raises(ValueError, match="DiagonalOperator"):
             as_linear_operator(np.ones(3))
 
+    _FRAME = pd.DataFrame(
+        [[1.0, 0.0], [0.0, 2.0]], index=["y", "x"], columns=["x", "y"]
+    )
+    _SERIES = pd.Series([1.0, 2.0], index=["y", "x"])
+    _COMPLEX = np.array([[1.0 + 2.0j, 0.0], [0.0, 1.0]])
+
+    @pytest.mark.parametrize(
+        "build",
+        [
+            lambda: DenseOperator(TestAsLinearOperator._FRAME),
+            lambda: DiagonalOperator(TestAsLinearOperator._SERIES),
+            lambda: as_linear_operator(TestAsLinearOperator._FRAME),
+            lambda: BlockDiagonalOperator([TestAsLinearOperator._FRAME]),
+            lambda: DenseOperator(np.eye(2)) + TestAsLinearOperator._FRAME,
+            lambda: KroneckerOperator([TestAsLinearOperator._FRAME]),
+            lambda: KroneckerOperator([np.eye(2)], std=TestAsLinearOperator._SERIES),
+        ],
+        ids=[
+            "dense",
+            "diagonal",
+            "as_linear_operator",
+            "block",
+            "sum",
+            "kronecker",
+            "std",
+        ],
+    )
+    def test_pandas_refused(self, build):
+        """A form has no labels, so a DataFrame or Series is refused, not read by position (#297)."""
+        with pytest.raises(TypeError, match="from_frame"):
+            build()
+
+    @pytest.mark.parametrize(
+        "build",
+        [
+            lambda: DenseOperator(TestAsLinearOperator._COMPLEX),
+            lambda: DiagonalOperator(np.array([1.0 + 2.0j, 1.0])),
+            lambda: SparseOperator(sp.csr_array(TestAsLinearOperator._COMPLEX)),
+            lambda: as_linear_operator(TestAsLinearOperator._COMPLEX),
+            lambda: as_linear_operator(sp.eye(2, dtype=complex)),
+            lambda: BlockDiagonalOperator([TestAsLinearOperator._COMPLEX]),
+            lambda: KroneckerOperator([TestAsLinearOperator._COMPLEX]),
+            lambda: MatrixFreeOperator(aslinearoperator(TestAsLinearOperator._COMPLEX)),
+        ],
+        ids=[
+            "dense",
+            "diagonal",
+            "sparse",
+            "as_linear_operator",
+            "sparse_diagonal",
+            "block",
+            "kronecker",
+            "matrix_free",
+        ],
+    )
+    def test_complex_refused(self, build):
+        """The forms are real: complex data raise rather than lose the imaginary part (#297)."""
+        with pytest.raises(TypeError, match="real"):
+            build()
+
+    def test_a_frame_is_read_by_label(self):
+        """The labeled way in: a frame in another order is the same operator; wrong labels raise."""
+        space = Space({"s": pd.Index(["x", "y"], name="k")})
+        frame = self._FRAME.rename_axis(index="k", columns="k")
+        op = Operator.from_frame(frame, row_block="s", col_block="s").align(
+            space, space
+        )
+        np.testing.assert_array_equal(op.dense(), [[0.0, 2.0], [1.0, 0.0]])
+        ordered = frame.loc[["x", "y"], ["x", "y"]]
+        same = Operator.from_frame(ordered, row_block="s", col_block="s").align(
+            space, space
+        )
+        np.testing.assert_array_equal(op.dense(), same.dense())
+        wrong = Space({"s": pd.Index(["x", "z"], name="k")})
+        with pytest.raises(ValueError, match="z"):
+            Operator.from_frame(frame, row_block="s", col_block="s").align(wrong, wrong)
+
     def test_operator_copies_a_float_array(self):
         """A labeled Operator holds its own copy of a float64 array."""
         space = Space({"s": pd.Index([f"c{k}" for k in range(4)], name="cell")})

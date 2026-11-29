@@ -141,6 +141,49 @@ class TestFormulas:
             np.exp(-(d / 20.0)),
         )
 
+    @pytest.mark.parametrize("metric", ["haversine", "chordal"])
+    @pytest.mark.parametrize("levels", [["lon", "lat"], ["Longitude", "LATITUDE"]])
+    def test_latitude_and_longitude_are_read_by_name(self, metric, levels):
+        """Levels named for latitude and longitude give the same covariance in either order."""
+        lat, lon = [40.0, 40.5, 41.0], [-112.0, -111.5, -112.0]
+        c = _coords(**dict(zip(levels, [lon, lat], strict=True)))
+        want = Exponential(["lat", "lon"], 20.0, metric=metric).correlation(
+            _coords(lat=lat, lon=lon)
+        )
+        np.testing.assert_array_equal(
+            Exponential(levels, 20.0, metric=metric).correlation(c), want
+        )
+        paired = Exponential(levels, 20.0, metric=metric)._paired(
+            c, np.array([0, 1]), np.array([2, 2])
+        )
+        np.testing.assert_array_equal(paired, want[[0, 1], [2, 2]])
+
+    def test_one_named_level_names_the_other(self):
+        """``lon`` first with an unrelated second name: the second is latitude."""
+        c = _coords(lon=[-112.0, -111.5], y=[40.0, 40.5])
+        want = Exponential(["lat", "lon"], 20.0, metric="chordal").correlation(
+            _coords(lat=[40.0, 40.5], lon=[-112.0, -111.5])
+        )
+        np.testing.assert_array_equal(
+            Exponential(["lon", "y"], 20.0, metric="chordal").correlation(c), want
+        )
+
+    @pytest.mark.parametrize("levels", [["lat", "latitude"], ["LON", "longitude"]])
+    def test_two_names_for_one_role_are_refused(self, levels):
+        """Which is which cannot be told, so building the model fails."""
+        with pytest.raises(ValueError, match="name one 'lat' and the other 'lon'"):
+            Exponential(levels, 20.0, metric="haversine")
+
+    @pytest.mark.parametrize("metric", ["haversine", "chordal"])
+    def test_swapped_unnamed_levels_are_an_error(self, metric):
+        """With other names, the first is latitude: a longitude there raises, naming the level."""
+        c = _coords(a=[-112.0, -111.8], b=[40.5, 40.7])
+        model = Exponential(["a", "b"], 20.0, metric=metric)
+        with pytest.raises(ValueError, match="Level 'a' must hold latitudes"):
+            model.correlation(c)
+        with pytest.raises(ValueError, match="Level 'a' must hold latitudes"):
+            model._paired(c, np.array([0]), np.array([1]))
+
     def test_chordal_is_the_chord_of_the_great_circle(self):
         """``2 R sin(d / 2R)`` for a great-circle distance ``d``."""
         lats, lons = [0.0, 10.0, -45.0, 80.0], [0.0, 100.0, -170.0, 30.0]

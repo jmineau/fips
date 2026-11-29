@@ -177,8 +177,9 @@ on some levels:
   straight line. Latitude and longitude are measured on the Earth:
   ``metric="haversine"`` is the great-circle distance in km, and
   ``metric="chordal"`` the distance through the Earth, which a Gaussian or a
-  Matérn needs to stay positive definite. The two levels are read by position,
-  not by name, so give latitude first:
+  Matérn needs to stay positive definite. Levels named ``lat`` and ``lon`` (or
+  ``latitude`` and ``longitude``) are read by name, in either order; with other
+  names the first is latitude, and a value outside -90 to 90 there is an error:
   ``Exponential(["lat", "lon"], 10.0, metric="haversine")``.
 - :class:`~fips.Constant` is 1 everywhere; :class:`~fips.Independent` is the
   identity (1 for a label with itself, 0 otherwise).
@@ -400,6 +401,24 @@ takes a :class:`~fips.ForwardModel` as well as an operator
 (:doc:`nonlinear`).
 
 
+Time labels
+-----------
+
+Time bins use the clock of the labels, not a separate calendar. UTC-labeled
+observations are cut at 00:00 UTC, which is the middle of the afternoon in the
+Americas: one local afternoon becomes two daily means, and a correlation
+``within="obs_time.date"`` is cut in the middle of it. Localize the labels to
+the clock you mean before building the problem if you want local days.
+
+A pandas Grouper takes its bins and their labels from pandas. A daily grouper
+labels a bin by its start, while ``freq="ME"`` and ``freq="W"`` label by the
+end (``2024-01-31``, ``2024-02-04``); check the labels a frequency produces
+before relying on them in a ``within=`` model.
+
+Labels must also agree on time zone to match: a time-zone-aware label never
+equals a naive one when a covariance space is matched to a state. Use one
+convention for all the blocks of a problem.
+
 .. _flux-inversion:
 
 Example: a flux inversion
@@ -443,7 +462,7 @@ whole state by its labels, and keeps it sparse:
    project = stilt.Project("my_project")
    J = project.jacobian(project.simulations, grid, time_bins)
    jacobian = fips.Operator.from_blocks(
-       {("concentration", "flux"): (J.data, J.receptors.rename("receptor"), J.columns)},
+       {("concentration", "flux"): (J.data, J.releases.rename("receptor"), J.columns)},
        rows=obs.space,
        cols=prior.space,
    )

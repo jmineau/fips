@@ -229,12 +229,53 @@ def test_the_fast_evidence_is_the_scaled_problems(n, m, values):
     scaled = target.posterior(values)
     assert log_evidence == pytest.approx(scaled.log_evidence, rel=1e-10)
     s = values.get("prior_scale", 1.0)
-    c = values.get("obs_scale", 1.0) ** 2 / values.get("gamma", 1.0)
+    o = values.get("obs_scale", 1.0)
     np.testing.assert_allclose(
         scaled.problem.prior_cov.dense(), s * s * problem.prior_cov.dense(), rtol=1e-14
     )
     np.testing.assert_allclose(
-        scaled.problem.obs_cov.dense(), c * problem.obs_cov.dense(), rtol=1e-14
+        scaled.problem.obs_cov.dense(), o * o * problem.obs_cov.dense(), rtol=1e-14
+    )
+    assert scaled.options.gamma == values.get("gamma", 1.0)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [{"gamma": 4.0}, {"prior_scale": 0.7, "gamma": 3.0}, {"obs_scale": 2.0}],
+)
+def test_at_gives_the_posterior_a_sweep_gives(values):
+    """`Hierarchical.at` keeps gamma as gamma: its options, misfits and `with_gamma` are `Sweep.at`'s."""
+    problem = _problem(6, 9)
+    run = fips.hierarchical(
+        problem,
+        {name: LogNormal(0.0, 1.0) for name in values},
+        draws=300,
+        burn_in=100,
+        seed=4,
+    )
+    grid = fips.sweep(problem, {name: [value] for name, value in values.items()})
+    label = tuple(values.values()) if len(values) > 1 else next(iter(values.values()))
+    at, member = run.at(values), grid.at(label)
+    assert at.options.gamma == member.options.gamma
+    assert at.summary()["gamma"].tolist() == member.summary()["gamma"].tolist()
+    for name in ["data_misfit", "state_misfit", "chi2", "log_evidence"]:
+        assert getattr(at, name) == pytest.approx(getattr(member, name), rel=1e-10)
+    np.testing.assert_allclose(at.estimate.values, member.estimate.values, rtol=1e-10)
+    assert at.with_gamma(2.0).data_misfit == pytest.approx(
+        member.with_gamma(2.0).data_misfit, rel=1e-10
+    )
+
+
+def test_at_gamma_is_solves_gamma():
+    problem = _problem(6, 9)
+    run = fips.hierarchical(
+        problem, {"gamma": LogNormal(0.0, 1.0)}, draws=300, burn_in=100, seed=4
+    )
+    at, solved = run.at({"gamma": 4.0}), fips.solve(problem, gamma=4.0)
+    assert at.options.gamma == solved.options.gamma == 4.0
+    assert at.data_misfit == pytest.approx(solved.data_misfit, rel=1e-10)
+    assert at.with_gamma(2.0).data_misfit == pytest.approx(
+        solved.with_gamma(2.0).data_misfit, rel=1e-10
     )
 
 
@@ -392,7 +433,18 @@ def test_the_results_labels_and_aggregates(result):
     assert result.cov(total).dense()[0, 0] == pytest.approx(totals.values.var(ddof=1))
     np.testing.assert_allclose(result.cov().dense(), np.cov(every_draw(result).values))
     table = result.uncertainty(total, level=0.9)
-    assert list(table.columns) == ["estimate", "posterior_std", "lower", "upper"]
+    assert list(table.columns) == [
+        "estimate",
+        "mean",
+        "posterior_std",
+        "lower",
+        "upper",
+    ]
+    pd.testing.assert_series_equal(table["mean"], table["estimate"], check_names=False)
+    np.testing.assert_allclose(table["mean"], totals.values.mean(axis=1), rtol=1e-12)
+    np.testing.assert_array_equal(result.mean.values, result.estimate.values)
+    assert result.mean.space == result.estimate.space
+    assert list(result.uncertainty().columns)[:2] == ["estimate", "mean"]
     assert table["lower"].iloc[0] == pytest.approx(np.quantile(totals.values, 0.05))
     assert result.estimate.space == PRIOR.space
     assert "Hierarchical(hyperparameters=['std']" in repr(result)
@@ -490,15 +542,13 @@ TOTAL = fips.aggregate.sum(
 )
 
 
-def test_the_chains_start_apart_and_tune_their_own_proposals():
-    """Four chains from spread starts, each with its own scale; one chain starts at the mode, alone."""
+def test_the_chains_start_apart():
+    """Four chains from spread starts; one chain starts at the mode, alone."""
     result = fips.hierarchical(build_tiny, {"std": PRIOR_STD}, draws=400, burn_in=0)
     first = result.hyperparameters.xs(0, level="draw")["std"]
     assert first.index.tolist() == [0, 1, 2, 3]
     assert first.nunique() == 4
     assert result._lengths == (100, 100, 100, 100)
-    tuned = fips.hierarchical(build_tiny, {"std": PRIOR_STD}, draws=400, burn_in=100)
-    assert len(set(tuned._proposal_scales)) == 4
     one = fips.hierarchical(
         build_tiny, {"std": PRIOR_STD}, draws=400, burn_in=100, chains=1
     )

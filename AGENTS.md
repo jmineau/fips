@@ -68,7 +68,7 @@ src/fips/
     models.py       CorrelationModel, Independent, Kronecker, CovarianceModel
                     (`with_std` takes a number, a Vector or a Series, never an array)
     kernels.py      Exponential, Gaussian, Matern, Constant; within= groups
-    distances.py    haversine_matrix, chordal_matrix, time_diff_matrix
+    distances.py    haversine_matrix, chordal_matrix
   methods/          solve, the method table (_METHODS), one module per method
     analytic.py     AnalyticOptions; its two Solutions, Whitened (m x m) and
                     Information (n x n); `_choose` picks the form by size
@@ -325,7 +325,8 @@ dependency needs a reason, proposed first.
 - **A constructor refuses a labeled object.** `Operator(op, rows, cols)`,
   `Covariance(cov, space)` and `Vector(v, space)` refuse a pandas object, an
   `Operator` or a `Vector`, whose labels they would ignore: use `from_frame`,
-  `align`, or `.data` / `.values`.
+  `align`, or `.data` / `.values`. The `fips.linalg` forms refuse a pandas
+  object and complex data (`forms._refuse_labeled_or_complex`).
 - Check an optional pandas index with `is None`: its truth value raises.
 - **The bounded method needs `S_hat` only at some columns** (`_Columns`, from
   `analytic._cov_times`, kept; one cache for every `with_data`): the active set's

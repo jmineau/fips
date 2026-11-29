@@ -840,7 +840,8 @@ class Problem:
         says that the observation, the prior and the two covariances
         disagree, not which of them is wrong; a prior covariance that is too
         small gives large values everywhere. An observation with no expected
-        spread (zero in both covariances' diagonals) gives NaN or infinity.
+        spread (zero in both covariances' diagonals) gives infinity, or 0 when its
+        departure is zero too.
 
         Returns
         -------
@@ -897,7 +898,7 @@ class Problem:
             variance[rows] += (Ht * SHt).sum(axis=0)
         departure = self._obs.values - self.predict(self._prior).values
         with np.errstate(divide="ignore", invalid="ignore"):
-            values = departure / np.sqrt(variance)
+            values = np.where(departure == 0, 0.0, departure / np.sqrt(variance))
         return Vector(values, self._obs.space, name="normalized innovation")
 
     def keep_obs(self, keep: Space) -> "Problem":

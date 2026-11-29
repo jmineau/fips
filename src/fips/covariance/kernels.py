@@ -37,6 +37,32 @@ from fips.linalg.forms import _DENSE_FILL, _adopt
 logger = logging.getLogger(__name__)
 
 _METRICS = ("euclidean", "haversine", "chordal")
+
+_LATITUDE, _LONGITUDE = {"lat", "latitude"}, {"lon", "longitude"}
+
+
+def _lat_lon_levels(names: Sequence[str]) -> tuple[str, str]:
+    """
+    Return the (latitude, longitude) level of the two `names`.
+
+    A level named ``lat``/``latitude`` or ``lon``/``longitude`` (any case) is
+    read by name, in either order, and names the other one if only one is
+    named; otherwise the first is latitude. Two names for the same role
+    cannot be told apart and raise a ValueError.
+    """
+    first, second = (
+        "lat" if n.lower() in _LATITUDE else "lon" if n.lower() in _LONGITUDE else ""
+        for n in names
+    )
+    if first and first == second:
+        raise ValueError(
+            f"Levels {list(names)} are both named for a {first}itude; name one "
+            "'lat' and the other 'lon'."
+        )
+    swapped = first == "lon" or second == "lat"
+    return (names[1], names[0]) if swapped else (names[0], names[1])
+
+
 """The distances a kernel can measure: a straight line, and two on the Earth (km)."""
 
 _LARGE_SHRINK = 0.01
@@ -347,9 +373,11 @@ class _Decay(_Kernel):
             raise ValueError(f"metric must be one of {_METRICS}, got {metric!r}.")
         if metric != "euclidean" and len(names) != 2:
             raise ValueError(
-                f"metric={metric!r} reads two levels, latitude then longitude; "
+                f"metric={metric!r} reads two levels, latitude and longitude; "
                 f"got {list(names)}."
             )
+        if metric != "euclidean":
+            _lat_lon_levels(names)
         if metric == "haversine" and not self._valid_on_sphere():
             raise ValueError(
                 f"A {type(self).__name__} correlation of the great-circle distance "
@@ -405,11 +433,15 @@ class _Decay(_Kernel):
         vector with the distance from row ``rows[p]`` to row ``cols[p]``.
         """
         if self.metric != "euclidean":
+            lat_level, _ = _lat_lon_levels(self.levels)
             lat, lon = self._numbers(coords).T
+            if lat_level != self.levels[0]:
+                lat, lon = lon, lat
+            name = f"Level {lat_level!r}"
             if rows is None or cols is None:
-                term = _half_angle_term(lat, lon)
+                term = _half_angle_term(lat, lon, name)
             else:
-                term = _half_angle_pairs(lat, lon, rows, cols)
+                term = _half_angle_pairs(lat, lon, rows, cols, name)
             measure = _great_circle if self.metric == "haversine" else _chord
             return measure(term) / self.scale
         times = {lv: k for lv in self.levels if (k := _time_kind(coords[lv]))}
@@ -477,7 +509,9 @@ class Exponential(_Decay):
     metric : {"euclidean", "haversine", "chordal"}, default "euclidean"
         How the distance is measured. ``"haversine"`` (great-circle) and
         ``"chordal"`` (through the Earth) read the levels as latitude and
-        longitude in degrees, in that order, and give kilometers.
+        longitude in degrees and give kilometers. Levels named ``lat`` and
+        ``lon`` (or ``latitude`` and ``longitude``, any case) are read by
+        name, in either order; otherwise the first is latitude.
     rtol : float, optional
         Raise the eigenvalues of the correlation that are below `rtol` times
         the largest to that value, then scale it back to ones on the
@@ -497,8 +531,10 @@ class Exponential(_Decay):
     ------
     ValueError
         If the scale is not positive, a level is named twice, the metric
-        is unknown or on the Earth with other than two levels or a time, or
-        `rtol` is not in (0, 1).
+        is unknown or on the Earth with other than two levels, a time, or two
+        levels both named for latitude or both for longitude, or `rtol` is
+        not in (0, 1). Building the model on a space also raises one if a
+        latitude is outside [-90, 90].
 
     Notes
     -----

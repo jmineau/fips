@@ -171,7 +171,10 @@ A bounded posterior is a *sampled* one: the
   of them, made from ``seed`` the first time one is needed, so a solve is
   reproducible. The interval is the draws' quantiles, not the mode plus or
   minus a multiple of the standard deviation. An element on its bound still
-  has spread, on one side of the bound.
+  has spread, on one side of the bound. ``uncertainty`` also has a ``mean``
+  column beside ``estimate`` (the draws' mean, aggregated through ``W``),
+  which a Gaussian posterior's table does not: there ``estimate`` is the
+  mean.
 - **The prior side of** :meth:`~fips.Posterior.uncertainty` (``prior_std``
   and ``reduction``) **and** :attr:`~fips.Posterior.uncertainty_reduction`
   **is the prior with the bounds**: the spread of draws of the bounded
@@ -322,11 +325,11 @@ It raises:
 
 - :class:`TypeError` if the problem's forward is a model, or a bound is not a
   number, a Vector, a dict or ``None``;
+- :class:`KeyError` if a dict names a block the state does not have;
 - :class:`ValueError` if ``lower`` is not below ``upper`` at some element
   (an element held at one value is known, not bounded), a bound is NaN or
-  one no value can satisfy (a ``lower`` of ``inf``), a Vector's labels are
-  not the state's (or its block's), or a dict names a block the state does
-  not have;
+  one no value can satisfy (a ``lower`` of ``inf``), or a Vector's labels are
+  not the state's (or its block's);
 - :class:`numpy.linalg.LinAlgError` if elements on a bound cannot be held
   there: an element whose posterior variance is zero, or elements whose
   posterior errors are tied together. Check the bounds of the elements the

@@ -127,6 +127,24 @@ class TestNormalizedInnovations:
             problem.normalized_innovations().values, reference(problem), rtol=1e-12
         )
 
+    def test_no_expected_spread_gives_infinity_or_zero_for_a_zero_departure(self):
+        cells = pd.Index(["a", "b"], name="cell")
+        obs_id = pd.Index(["o1", "o2", "o3"], name="obs_id")
+        prior = Vector.from_series(pd.Series(0.0, index=cells), block="flux")
+        obs = Vector.from_series(pd.Series([0.0, 1.0, 2.0], index=obs_id), block="co2")
+        problem = Problem(
+            prior,
+            Independent().with_std(1.0),
+            obs,
+            Covariance.diagonal([0.0, 0.0, 1.0], obs.space),
+            Operator(
+                np.array([[0.0, 0.0], [0.0, 0.0], [1.0, 0.0]]), obs.space, prior.space
+            ),
+        )
+        d = problem.normalized_innovations().values
+        np.testing.assert_array_equal(d[:2], [0.0, np.inf])
+        assert np.isfinite(d[2])
+
     def test_rows_in_blocks_give_the_same_values(self, monkeypatch):
         """A block of 2 rows (the last one a single row) is the whole calculation."""
         problem = make("block")

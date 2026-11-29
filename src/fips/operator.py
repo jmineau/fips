@@ -442,6 +442,8 @@ class Operator:
 
         Raises
         ------
+        KeyError
+            If `rows` or `cols` does not have a block a pair names.
         ValueError
             If a pair is given twice, a block's labels are found nowhere, two
             labeled matrices of a block have different labels and `rows` or

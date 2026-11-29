@@ -18,6 +18,7 @@ from typing import Self, TypeAlias
 
 import numpy as np
 import numpy.typing as npt
+import pandas as pd
 import scipy.sparse as sp
 from numpy.linalg import LinAlgError
 from scipy.linalg import cholesky, eigh, solve
@@ -77,6 +78,23 @@ def _solve_psd(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         )
         A = 0.5 * (A + A.T)
         return solve(A, B, assume_a="sym")
+
+
+def _refuse_labeled_or_complex(x) -> None:
+    """Raise TypeError for what a form would read wrongly: a pandas object (by position) or complex data."""
+    if isinstance(x, (pd.DataFrame, pd.Series, pd.Index)):
+        raise TypeError(
+            f"A fips.linalg form has no labels, so it would read a "
+            f"{type(x).__name__} by position. Build a labeled operator with "
+            "fips.Operator.from_frame (or Vector.from_series) and put it on the "
+            "spaces' labels with .align(rows, cols); for the values by "
+            "position, pass .to_numpy()."
+        )
+    if np.iscomplexobj(x):
+        raise TypeError(
+            "The fips.linalg forms are real (float64); complex data would "
+            "lose their imaginary part."
+        )
 
 
 def _as_array(B) -> np.ndarray:
@@ -671,6 +689,9 @@ class DenseOperator(LinearOperator):
 
     Raises
     ------
+    TypeError
+        If `array` is a pandas object (its labels would be ignored: use
+        :meth:`fips.Operator.from_frame`) or complex.
     ValueError
         If `array` is not 2D.
 
@@ -689,6 +710,7 @@ class DenseOperator(LinearOperator):
     """The matrix, a read-only array."""
 
     def __init__(self, array: npt.ArrayLike):
+        _refuse_labeled_or_complex(array)
         self._hold(np.array(array, dtype=float))
 
     @classmethod
@@ -805,6 +827,7 @@ class SparseOperator(LinearOperator):
     def __init__(self, matrix: "sp.spmatrix | sp.sparray"):
         if not sp.issparse(matrix):
             raise TypeError("A SparseOperator takes a SciPy sparse matrix.")
+        _refuse_labeled_or_complex(matrix)
         self._hold(_sparse_array(matrix, copy=True))
 
     @classmethod
@@ -998,6 +1021,9 @@ class DiagonalOperator(LinearOperator):
 
     Raises
     ------
+    TypeError
+        If `values` is a pandas object (its labels would be ignored: use
+        :meth:`fips.Covariance.diagonal`) or complex.
     ValueError
         If `values` is not 1D.
 
@@ -1015,6 +1041,7 @@ class DiagonalOperator(LinearOperator):
     """The diagonal, a read-only array."""
 
     def __init__(self, values: npt.ArrayLike):
+        _refuse_labeled_or_complex(values)
         self._hold(np.array(values, dtype=float))
 
     @classmethod
@@ -1153,8 +1180,9 @@ class MatrixFreeOperator(LinearOperator):
     Raises
     ------
     TypeError
-        If `op` is not a SciPy linear operator, is a fips form already, or
-        has no ``rmatvec`` (nor ``rmatmat``, nor an adjoint of its own).
+        If `op` is not a SciPy linear operator, is a fips form already, has a
+        complex dtype, or has no ``rmatvec`` (nor ``rmatmat``, nor an adjoint
+        of its own).
 
     See Also
     --------
@@ -1187,6 +1215,7 @@ class MatrixFreeOperator(LinearOperator):
                 "MatrixFreeOperator wraps a SciPy LinearOperator that is not a "
                 f"fips form, got {type(op).__name__}."
             )
+        _refuse_labeled_or_complex(op)
         if not _has_adjoint(op):
             raise TypeError(
                 "MatrixFreeOperator needs the transpose's products too: this SciPy "
@@ -1417,6 +1446,9 @@ def as_linear_operator(x: LinearOperatorLike) -> LinearOperator:
 
     Raises
     ------
+    TypeError
+        If `x` is a pandas object, whose labels would be ignored (build a
+        labeled operator with :meth:`fips.Operator.from_frame`), or complex.
     ValueError
         If `x` is not 2D. A diagonal given as its values is a
         :class:`DiagonalOperator`.
@@ -1433,6 +1465,7 @@ def as_linear_operator(x: LinearOperatorLike) -> LinearOperator:
     """
     if isinstance(x, LinearOperator):
         return x
+    _refuse_labeled_or_complex(x)
     if isinstance(x, _SciPyLinearOperator):
         return MatrixFreeOperator(x)
     # isinstance, not issparse: the type checker narrows only this one

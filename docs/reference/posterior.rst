@@ -232,6 +232,10 @@ raise.
      - yes
      - the kept draws' mean
      - yes (linear problem); raises (forward model)
+   * - ``mean`` column of ``uncertainty``
+     - none: ``estimate`` is the mean
+     - beside ``estimate``: the kept draws' mean
+     - none: ``estimate`` is the mean (linear problem) or the mode, with no draws (forward model)
    * - ``lower``, ``upper`` (``uncertainty``, ``trials``)
      - the estimate plus or minus ``z`` standard deviations
      - the kept draws' quantiles
@@ -299,6 +303,9 @@ What a :class:`Posterior` asks of a method: its solution answers the
 questions of :class:`~fips.posterior.Solution`, and its options have the
 regularization factor (:class:`~fips.posterior.Options`). How a method is
 added is in the docstring of :mod:`fips.methods`.
+
+.. automodule:: fips.methods
+   :no-members:
 
 .. currentmodule:: fips.posterior
 

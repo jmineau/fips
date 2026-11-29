@@ -195,6 +195,83 @@ def test_a_sampled_answer_reads_its_mean_and_interval_from_its_draws(case, posts
         )
 
 
+SIX = ["estimate", "prior_std", "posterior_std", "reduction", "lower", "upper"]
+
+
+@pytest.mark.parametrize(
+    "case", ["bounded", "bounded, rectified", "gauss_newton, a model"]
+)
+def test_a_sampled_answer_has_its_mean_beside_its_mode(case, posts):
+    """``uncertainty`` of a sampled posterior has a ``mean`` column after ``estimate``: the kept draws' mean, aggregated through ``W``, and ``estimate`` stays the mode."""
+    post = posts[case]
+    kept = post._solution.kept()
+    total = fips.Operator(np.ones((1, 4)), TOTAL_ROWS, post.problem.prior.space)
+    for W, draws, mode in (
+        (None, kept, post.estimate.values),
+        (total, kept.sum(axis=0, keepdims=True), [post.estimate.values.sum()]),
+    ):
+        table = post.uncertainty(W)
+        assert table.columns.tolist() == [SIX[0], "mean", *SIX[1:]]
+        np.testing.assert_allclose(table["mean"], draws.mean(axis=1), rtol=1e-12)
+        np.testing.assert_allclose(table["estimate"], mode, rtol=1e-12)
+    assert not np.allclose(post.uncertainty()["mean"], post.uncertainty()["estimate"])
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "analytic",
+        "bounded, no finite bound",
+        "gauss_newton, an operator",
+        "ensemble",
+        "variational, linear, full rank",
+        "variational, linear, rank 1",
+        "variational, model, full rank",
+        "variational, model, rank 1",
+    ],
+)
+def test_an_answer_that_keeps_no_draws_has_no_mean_column(case, posts):
+    """Where ``estimate`` is the mean (or the method keeps no draws) ``uncertainty`` has the six columns it always had."""
+    post = posts[case]
+    total = fips.Operator(np.ones((1, 4)), TOTAL_ROWS, post.problem.prior.space)
+    for W in (None, total):
+        assert post.uncertainty(W).columns.tolist() == SIX
+
+
+def test_the_columns_a_sampled_answer_had_are_unchanged():
+    """Golden values taken on ``main`` before the ``mean`` column: the six columns of a seeded bounded solve, of the elements and of their total."""
+    rng = np.random.default_rng(0)
+    cells = fips.Space({"flux": pd.RangeIndex(4, name="cell")})
+    observed = fips.Space({"ch4": pd.RangeIndex(10, name="obs_id")})
+    problem = fips.Problem(
+        prior=fips.Vector(np.zeros(4), cells),
+        prior_cov=fips.Independent().with_std(1.0),
+        obs=fips.Vector(rng.standard_normal(10), observed),
+        obs_cov=fips.Independent().with_std(1.0),
+        forward=fips.Operator(rng.uniform(0.0, 1.0, (10, 4)), observed, cells),
+    )
+    total = fips.aggregate.sum(
+        cells, by=pd.Series("all", index=pd.RangeIndex(4, name="cell"), name="region")
+    )
+    with pytest.warns(fips.FipsWarning):
+        post = fips.solve(problem, "bounded", lower=0.0, seed=1)
+        elements = post.uncertainty()
+        totals = post.uncertainty(total)
+    expected = {
+        "elements": [
+            [0.138421, 0.601069, 0.216218, 0.640278, 0.007953, 0.790036],
+            [0.0, 0.589121, 0.243188, 0.587202, 0.006384, 0.909536],
+            [0.014025, 0.597854, 0.244518, 0.591008, 0.006799, 0.901779],
+            [0.0, 0.597021, 0.196231, 0.671317, 0.006518, 0.735487],
+        ],
+        "total": [[0.152447, 1.192837, 0.383202, 0.678747, 0.387028, 1.851401]],
+    }
+    for table, name in ((elements, "elements"), (totals, "total")):
+        np.testing.assert_allclose(
+            table[SIX].to_numpy(), expected[name], rtol=1e-5, atol=1e-6
+        )
+
+
 @pytest.mark.parametrize("level", [0.0, 1.0, -0.5, 1.5, True, "0.95", None])
 def test_an_interval_needs_a_probability(level, posts):
     """``level`` is a number strictly between 0 and 1, in uncertainty and in trials."""

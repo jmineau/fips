@@ -1481,9 +1481,7 @@ def test_bounds_are_checked_against_the_state():
     """A bound on other labels, a block the state does not have, or bounds that cross at an element are refused by the solve, naming them."""
     arrays, state = _two_blocks(0)
     problem = arrays.problem(state)
-    with pytest.raises(
-        ValueError, match="names a block the state does not have, 'flx'"
-    ):
+    with pytest.raises(KeyError, match="names a block the state does not have, 'flx'"):
         fips.solve(problem, "bounded", lower={"flx": 0.0})
     wrong = Vector(
         np.zeros(8), Space({"flux": pd.Index([f"d{k}" for k in range(8)], name="cell")})

@@ -40,6 +40,7 @@ The result
    Hierarchical.diagnostics
    Hierarchical.chains
    Hierarchical.estimate
+   Hierarchical.mean
    Hierarchical.variances
    Hierarchical.cov
    Hierarchical.uncertainty

@@ -30,6 +30,7 @@ from fips.linalg.forms import (
     _dense_correlation_condition,
     _dense_root,
     _read_only,
+    _refuse_labeled_or_complex,
     _solve_psd,
 )
 
@@ -87,6 +88,9 @@ class KroneckerOperator(LinearOperator):
 
     Raises
     ------
+    TypeError
+        If a factor or `std` is a pandas object (its labels would be ignored:
+        use :meth:`fips.CorrelationModel.with_std`) or complex.
     ValueError
         If there is no factor, a factor is not square, not finite or not
         symmetric (to 1e-10 of its largest entry), the positions do not match
@@ -128,6 +132,8 @@ class KroneckerOperator(LinearOperator):
         std: npt.ArrayLike = 1.0,
         positions: Sequence[npt.ArrayLike] | None = None,
     ):
+        for given in (*factors, std):
+            _refuse_labeled_or_complex(given)
         self._hold(
             [np.array(C, dtype=float) for C in factors],
             np.array(std, dtype=float),

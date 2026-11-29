@@ -343,9 +343,11 @@ def _resolve(
 
     Raises
     ------
+    KeyError
+        If a dict names a block the state does not have.
     ValueError
         If a Vector does not have exactly the labels it bounds (the state's,
-        or its block's), or a dict names a block the state does not have.
+        or its block's).
     """
     none = -math.inf if side == "lower" else math.inf
     values = np.full(len(space), none)
@@ -361,7 +363,7 @@ def _resolve(
         return bound.values[positions].copy()
     for block, value in bound.items():
         if block not in space:
-            raise ValueError(
+            raise KeyError(
                 f"{side} names a block the state does not have, {block!r}; the "
                 f"state's blocks are {_listed(space.names)}."
             )
@@ -1123,18 +1125,6 @@ class Bounded:
     def at_bound(self) -> np.ndarray:
         """Return which elements are held at a bound at the mode (boolean, ``n``)."""
         return self.side != 0
-
-    @property
-    def evidence_is_laplace(self) -> bool:
-        """
-        Whether the log evidence is the Gaussian one: only with no finite bound, when the posterior is the analytic one.
-
-        With a bound, the exact evidence is the Gaussian one times the ratio
-        of the probabilities of the box under the posterior and under the
-        prior, orthant probabilities of a correlated Gaussian, and a Gaussian
-        at a mode on the bound would not give it.
-        """
-        return not (np.isfinite(self.lower).any() or np.isfinite(self.upper).any())
 
     no_evidence: ClassVar[str] = (
         "with bounds on the state, the exact evidence is the Gaussian one "

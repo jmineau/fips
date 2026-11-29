@@ -145,11 +145,14 @@ whose answers are right is above it.
 aggregates, and :meth:`~fips.Hierarchical.chains` the state's draws by chain.
 
 **The state.** :attr:`~fips.Hierarchical.estimate`,
-:attr:`~fips.Hierarchical.variances`, :meth:`~fips.Hierarchical.cov`,
+:attr:`~fips.Hierarchical.mean` (the same numbers: the draws' mean is its
+estimate, and the name is the one a sampled :class:`~fips.Posterior` uses for
+it), :attr:`~fips.Hierarchical.variances`, :meth:`~fips.Hierarchical.cov`,
 :meth:`~fips.Hierarchical.uncertainty` and :meth:`~fips.Hierarchical.sample`
 read the state, or its aggregates with ``W``, from the draws, as a
 :class:`~fips.Posterior`'s members of the same names do. The intervals are the
-draws' quantiles, and ``uncertainty`` has no prior columns: the prior of the
+draws' quantiles, and ``uncertainty`` (columns ``estimate``, ``mean``,
+``posterior_std``, ``lower``, ``upper``) has no prior columns: the prior of the
 state depends on the hyperparameters.
 
 **One hyperparameter.** :meth:`~fips.Hierarchical.at` gives the ordinary posterior
@@ -216,6 +219,11 @@ on the observation standard deviation, pass the problem built at factors of
 One eigendecomposition then gives the evidence at every step without a
 solve, and the state's draws at every kept step in one product, whatever the
 size of the problem.
+:meth:`result.at(hyperparameters) <fips.Hierarchical.at>` then returns the
+problem solved at those scales with ``"gamma"`` as its own, as
+:meth:`fips.Sweep.at` does: ``options.gamma`` reads it, and ``data_misfit`` and
+:meth:`~fips.Posterior.with_gamma` are those of :func:`fips.solve` at that
+gamma.
 
 Fast or not, **the hyperparameters' uncertainty matters most when few observations
 decide them.** Fifteen observations, all in the left two thirds of the line,

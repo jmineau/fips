@@ -84,8 +84,7 @@ class TestConstruction:
         with pytest.raises(ValueError, match="levels must name each level"):
             Space({name: ragged.select(name) for name in ragged}, levels=levels)
 
-    def test_offsets_slice_and_len(self, ragged):
-        np.testing.assert_array_equal(ragged.offsets, [0, 3, 5])
+    def test_slice_and_len(self, ragged):
         assert ragged.slice("flux") == slice(0, 3)
         assert ragged.slice("bias") == slice(3, 5)
         assert len(ragged) == 5

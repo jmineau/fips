@@ -211,9 +211,9 @@ come from three places:
   the model's.
 - **the kept draws of the posterior.** :attr:`~fips.Posterior.mean`,
   :attr:`~fips.Posterior.variances`, :meth:`~fips.Posterior.cov` (of the
-  state, or of aggregates :math:`W x`) and the ``lower`` and ``upper`` of
-  :meth:`~fips.Posterior.uncertainty` and :meth:`~fips.Posterior.trials`
-  (the draws' quantiles) are read from ``draws`` kept draws, made from
+  state, or of aggregates :math:`W x`), the ``mean`` column of
+  :meth:`~fips.Posterior.uncertainty` and its ``lower`` and ``upper`` (as
+  :meth:`~fips.Posterior.trials`'s, the draws' quantiles) are read from ``draws`` kept draws, made from
   ``seed`` the first time one is needed. :meth:`~fips.Posterior.sample`
   makes new ones.
 - **the Gaussian at the mode**, the analytic posterior of the problem

@@ -1,10 +1,9 @@
 """Tests for fips.covariance.distances: the distances between coordinates."""
 
 import numpy as np
-import pandas as pd
 import pytest
 
-from fips.covariance.distances import chordal_matrix, haversine_matrix, time_diff_matrix
+from fips.covariance.distances import chordal_matrix, haversine_matrix
 
 
 def test_haversine_matrix_shape():
@@ -48,23 +47,6 @@ def test_haversine_input_validation():
         haversine_matrix(np.array([[1, 2]]), np.array([3, 4]))
 
 
-def test_time_diff_matrix():
-    """Test time_diff_matrix gives the absolute differences."""
-    times = pd.to_datetime(["2023-01-01 10:00", "2023-01-01 12:00"])
-
-    diffs = time_diff_matrix(times)
-
-    # Expected: 2 hours in nanoseconds
-    # (2 * 3600 * 1e9)
-    expected_ns = pd.Timedelta("2h")
-
-    assert diffs.shape == (2, 2)
-    assert diffs[0, 0] == pd.Timedelta(0)
-    assert diffs[1, 1] == pd.Timedelta(0)
-    assert diffs[0, 1] == expected_ns
-    assert diffs[1, 0] == expected_ns
-
-
 def test_chordal_matrix():
     """The chord through the Earth: shorter than the great circle, equal near zero."""
     lats, lons = [0.0, 0.0, 40.0, 40.001], [0.0, 90.0, -112.0, -112.0]
@@ -76,3 +58,10 @@ def test_chordal_matrix():
     assert (chord <= arc + 1e-9).all()
     with pytest.raises(ValueError, match="1D"):
         chordal_matrix([[0.0]], [[0.0]])
+
+
+@pytest.mark.parametrize("matrix", [haversine_matrix, chordal_matrix])
+def test_latitude_outside_90_raises(matrix):
+    """Longitudes given as latitudes are an error, not a different distance."""
+    with pytest.raises(ValueError, match=r"lats must hold latitudes in \[-90, 90\]"):
+        matrix([500.0, 40.7], [0.0, 0.0])

@@ -103,8 +103,8 @@ from fips.visualization import plot_comparison
 
 monthly = fips.aggregate.mean(prior.space, by="time")
 fig, ax = plot_comparison(
-    (monthly @ prior).to_series().droplevel("block").rename("prior"),
-    (monthly @ post.estimate).to_series().droplevel("block").rename("posterior"),
+    (monthly @ prior).to_series("flux").rename("prior"),
+    (monthly @ post.estimate).to_series("flux").rename("posterior"),
     errors=[problem.prior_cov.aggregate(monthly), post.cov(monthly)],
 )
 ```

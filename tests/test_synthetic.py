@@ -583,9 +583,9 @@ def test_recovery_refuses_what_it_cannot_answer():
         post.recovery(truth=Vector(np.ones(len(FLUX)), Space({"flux": FLUX})))
     with pytest.raises(ValueError, match="aggregation"):
         post.recovery(W=fips.aggregate.sum(Space({"flux": FLUX}), by="time"))
-    for level in (0.0, 1.0, 1.5):
-        with pytest.raises(ValueError, match="level must be between 0 and 1"):
-            post.recovery(level=level)
+    for level in (0.0, 1.0, 1.5, "0.9"):
+        with pytest.raises(ValueError, match="level is a probability between 0 and 1"):
+            post.recovery(level=level)  # type: ignore[arg-type]
 
 
 def test_an_error_with_no_spread_is_inside_or_not():
