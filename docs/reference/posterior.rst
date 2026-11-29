@@ -300,6 +300,9 @@ questions of :class:`~fips.posterior.Solution`, and its options have the
 regularization factor (:class:`~fips.posterior.Options`). How a method is
 added is in the docstring of :mod:`fips.methods`.
 
+.. automodule:: fips.methods
+   :no-members:
+
 .. currentmodule:: fips.posterior
 
 .. autosummary::
