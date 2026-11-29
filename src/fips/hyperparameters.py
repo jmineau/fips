@@ -249,9 +249,8 @@ class _Scales:
         return log_evidence, (gamma, s)
 
     def posterior(self, values: dict[str, float]) -> Posterior:
-        """Return the posterior of the problem with its covariances scaled, solved."""
-        s, c = self.scales(values)
-        return solve(_scaled(self.problem, s * s, c))
+        """Return the posterior of the problem at `values`, solved as a sweep's member is: its scales applied, and gamma its own."""
+        return _member_posterior(self.problem, values)
 
     def keep(self, payload: Any, rng: np.random.Generator) -> Any:
         r"""Return what a kept step's draw needs, :math:`(\gamma', s)`: the draws are made together, in :meth:`stack`."""
@@ -868,6 +867,12 @@ class Hierarchical:
 
         For what the mixture does not define: the gain, DOFS, the chi-squared
         tests, the evidence. ``result.at(result.hyperparameters.median())``.
+        Given a problem, the returned posterior is :func:`fips.solve` of the
+        problem with its prior and observation standard deviations multiplied
+        by ``"prior_scale"`` and ``"obs_scale"`` (1 if not named), at
+        ``"gamma"`` (1 if not named): its ``options.gamma`` is that gamma, and
+        :meth:`~fips.Posterior.with_gamma` and ``data_misfit`` read as they do
+        for :func:`fips.solve` and :meth:`fips.Sweep.at`.
 
         Parameters
         ----------
