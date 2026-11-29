@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=bd84e92a"></script>
+    <script src="../_static/documentation_options.js?v=c19320e2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -741,7 +741,7 @@ name:</p>
 <h2>The posterior of a total<a class="headerlink" href="#the-posterior-of-a-total" title="Link to this heading">#</a></h2>
 <p>Often the question is about an aggregate of the state: the mean slowness of
 each half of the line, a regional total, a monthly mean. An aggregation
-<span class="math notranslate nohighlight">\(W\)</span> (<code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.aggregate</span></code>) groups the labels of a space;
+<span class="math notranslate nohighlight">\(W\)</span> (<a class="reference internal" href="../reference/aggregate.html#module-fips.aggregate" title="fips.aggregate"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.aggregate</span></code></a>) groups the labels of a space;
 <code class="docutils literal notranslate"><span class="pre">post.cov(W)</span></code> is the posterior covariance of the aggregates, computed without
 the full covariance. <code class="docutils literal notranslate"><span class="pre">blocks=&quot;slowness&quot;</span></code> aggregates that block, and
 <code class="docutils literal notranslate"><span class="pre">dropna=True</span></code> leaves out the labels the grouping does not place (here, the

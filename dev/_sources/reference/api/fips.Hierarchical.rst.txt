@@ -21,6 +21,7 @@
    ~Hierarchical.estimate
    ~Hierarchical.hyperparameter_diagnostics
    ~Hierarchical.hyperparameters
+   ~Hierarchical.mean
    ~Hierarchical.mode
    ~Hierarchical.variances
 

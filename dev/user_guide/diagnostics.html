@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=bd84e92a"></script>
+    <script src="../_static/documentation_options.js?v=c19320e2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -557,7 +557,8 @@ and the table, totals and chains of the state
 </table>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">post.estimate</span></code> is not a draw: for <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code> it
-is the mode, found by optimization. <code class="docutils literal notranslate"><span class="pre">post.mean</span></code>, <code class="docutils literal notranslate"><span class="pre">post.variances</span></code>,
+is the mode, found by optimization (<code class="docutils literal notranslate"><span class="pre">uncertainty</span></code> shows the mean of the
+draws beside it, in its <code class="docutils literal notranslate"><span class="pre">mean</span></code> column). <code class="docutils literal notranslate"><span class="pre">post.mean</span></code>, <code class="docutils literal notranslate"><span class="pre">post.variances</span></code>,
 <a class="reference internal" href="../reference/api/fips.Posterior.cov.html#fips.Posterior.cov" title="fips.Posterior.cov"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cov()</span></code></a>, <a class="reference internal" href="../reference/api/fips.Posterior.uncertainty.html#fips.Posterior.uncertainty" title="fips.Posterior.uncertainty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">uncertainty()</span></code></a> and
 <a class="reference internal" href="../reference/api/fips.Posterior.trials.html#fips.Posterior.trials" title="fips.Posterior.trials"><code class="xref py py-meth docutils literal notranslate"><span class="pre">trials()</span></code></a> are read from the draws.</p>
 </section>
@@ -656,10 +657,10 @@ deviations are good to about a tenth.</strong> The tails are thinner still:
 session, that its ends come from too few draws:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [18]: </span><span class="n">post</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[18]: </span>
-<span class="go">               estimate  prior_std  posterior_std  reduction  lower  upper</span>
-<span class="go">block element                                                             </span>
-<span class="go">value a          -0.001        1.0          0.789      0.211 -2.235  0.614</span>
-<span class="go">      b          -0.001        1.0          0.721      0.279 -1.947  0.633</span>
+<span class="go">               estimate   mean  prior_std  posterior_std  reduction  lower  upper</span>
+<span class="go">block element                                                                    </span>
+<span class="go">value a          -0.001 -0.231        1.0          0.789      0.211 -2.235  0.614</span>
+<span class="go">      b          -0.001 -0.204        1.0          0.721      0.279 -1.947  0.633</span>
 </pre></div>
 </div>
 <p>If that is not good enough, raise <code class="docutils literal notranslate"><span class="pre">draws</span></code>:</p>

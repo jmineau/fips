@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=bd84e92a"></script>
+    <script src="../_static/documentation_options.js?v=c19320e2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -646,11 +646,14 @@ whose answers are right is above it.
 <a class="reference internal" href="../reference/api/fips.Hierarchical.diagnostics.html#fips.Hierarchical.diagnostics" title="fips.Hierarchical.diagnostics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">diagnostics()</span></code></a> gives the same table for the state or its
 aggregates, and <a class="reference internal" href="../reference/api/fips.Hierarchical.chains.html#fips.Hierarchical.chains" title="fips.Hierarchical.chains"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chains()</span></code></a> the state’s draws by chain.</p>
 <p><strong>The state.</strong> <a class="reference internal" href="../reference/api/fips.Hierarchical.estimate.html#fips.Hierarchical.estimate" title="fips.Hierarchical.estimate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">estimate</span></code></a>,
-<a class="reference internal" href="../reference/api/fips.Hierarchical.variances.html#fips.Hierarchical.variances" title="fips.Hierarchical.variances"><code class="xref py py-attr docutils literal notranslate"><span class="pre">variances</span></code></a>, <a class="reference internal" href="../reference/api/fips.Hierarchical.cov.html#fips.Hierarchical.cov" title="fips.Hierarchical.cov"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cov()</span></code></a>,
+<a class="reference internal" href="../reference/api/fips.Hierarchical.mean.html#fips.Hierarchical.mean" title="fips.Hierarchical.mean"><code class="xref py py-attr docutils literal notranslate"><span class="pre">mean</span></code></a> (the same numbers: the draws’ mean is its
+estimate, and the name is the one a sampled <a class="reference internal" href="../reference/api/fips.Posterior.html#fips.Posterior" title="fips.Posterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a> uses for
+it), <a class="reference internal" href="../reference/api/fips.Hierarchical.variances.html#fips.Hierarchical.variances" title="fips.Hierarchical.variances"><code class="xref py py-attr docutils literal notranslate"><span class="pre">variances</span></code></a>, <a class="reference internal" href="../reference/api/fips.Hierarchical.cov.html#fips.Hierarchical.cov" title="fips.Hierarchical.cov"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cov()</span></code></a>,
 <a class="reference internal" href="../reference/api/fips.Hierarchical.uncertainty.html#fips.Hierarchical.uncertainty" title="fips.Hierarchical.uncertainty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">uncertainty()</span></code></a> and <a class="reference internal" href="../reference/api/fips.Hierarchical.sample.html#fips.Hierarchical.sample" title="fips.Hierarchical.sample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sample()</span></code></a>
 read the state, or its aggregates with <code class="docutils literal notranslate"><span class="pre">W</span></code>, from the draws, as a
 <a class="reference internal" href="../reference/api/fips.Posterior.html#fips.Posterior" title="fips.Posterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a>’s members of the same names do. The intervals are the
-draws’ quantiles, and <code class="docutils literal notranslate"><span class="pre">uncertainty</span></code> has no prior columns: the prior of the
+draws’ quantiles, and <code class="docutils literal notranslate"><span class="pre">uncertainty</span></code> (columns <code class="docutils literal notranslate"><span class="pre">estimate</span></code>, <code class="docutils literal notranslate"><span class="pre">mean</span></code>,
+<code class="docutils literal notranslate"><span class="pre">posterior_std</span></code>, <code class="docutils literal notranslate"><span class="pre">lower</span></code>, <code class="docutils literal notranslate"><span class="pre">upper</span></code>) has no prior columns: the prior of the
 state depends on the hyperparameters.</p>
 <p><strong>One hyperparameter.</strong> <a class="reference internal" href="../reference/api/fips.Hierarchical.at.html#fips.Hierarchical.at" title="fips.Hierarchical.at"><code class="xref py py-meth docutils literal notranslate"><span class="pre">at()</span></code></a> gives the ordinary posterior
 at one value of every hyperparameter: the gain, DOFS, the chi-squared tests, the

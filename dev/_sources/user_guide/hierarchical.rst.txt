@@ -145,11 +145,14 @@ whose answers are right is above it.
 aggregates, and :meth:`~fips.Hierarchical.chains` the state's draws by chain.
 
 **The state.** :attr:`~fips.Hierarchical.estimate`,
-:attr:`~fips.Hierarchical.variances`, :meth:`~fips.Hierarchical.cov`,
+:attr:`~fips.Hierarchical.mean` (the same numbers: the draws' mean is its
+estimate, and the name is the one a sampled :class:`~fips.Posterior` uses for
+it), :attr:`~fips.Hierarchical.variances`, :meth:`~fips.Hierarchical.cov`,
 :meth:`~fips.Hierarchical.uncertainty` and :meth:`~fips.Hierarchical.sample`
 read the state, or its aggregates with ``W``, from the draws, as a
 :class:`~fips.Posterior`'s members of the same names do. The intervals are the
-draws' quantiles, and ``uncertainty`` has no prior columns: the prior of the
+draws' quantiles, and ``uncertainty`` (columns ``estimate``, ``mean``,
+``posterior_std``, ``lower``, ``upper``) has no prior columns: the prior of the
 state depends on the hyperparameters.
 
 **One hyperparameter.** :meth:`~fips.Hierarchical.at` gives the ordinary posterior

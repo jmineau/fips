@@ -50,3 +50,10 @@ Offsets
    :toctree: api/
 
    offset_block
+
+Module
+~~~~~~
+.. automodule:: fips.aggregate
+   :no-members:
+
+.. currentmodule:: fips

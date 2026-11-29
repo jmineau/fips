@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=bd84e92a"></script>
+    <script src="../_static/documentation_options.js?v=c19320e2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -850,6 +850,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.estimate.html">fips.Hierarchical.estimate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.hyperparameter_diagnostics.html">fips.Hierarchical.hyperparameter_diagnostics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.hyperparameters.html">fips.Hierarchical.hyperparameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.mean.html">fips.Hierarchical.mean</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.mode.html">fips.Hierarchical.mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.variances.html">fips.Hierarchical.variances</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.at.html">fips.Hierarchical.at</a></li>
@@ -867,6 +868,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.diagnostics.html">fips.Hierarchical.diagnostics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.chains.html">fips.Hierarchical.chains</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.estimate.html">fips.Hierarchical.estimate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.mean.html">fips.Hierarchical.mean</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.variances.html">fips.Hierarchical.variances</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.cov.html">fips.Hierarchical.cov</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.uncertainty.html">fips.Hierarchical.uncertainty</a></li>
@@ -1145,6 +1147,48 @@ any model on the offsets’ labels, so <code class="docutils literal notranslate
 </table>
 </div>
 </section>
+<section id="module-fips.aggregate">
+<span id="module"></span><h2>Module<a class="headerlink" href="#module-fips.aggregate" title="Link to this heading">#</a></h2>
+<p>Aggregation: operators that sum or average the labels of a space by group.</p>
+<p><a class="reference internal" href="api/fips.aggregate.sum.html#fips.aggregate.sum" title="fips.aggregate.sum"><code class="xref py py-func docutils literal notranslate"><span class="pre">sum()</span></code></a> and <a class="reference internal" href="api/fips.aggregate.mean.html#fips.aggregate.mean" title="fips.aggregate.mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">mean()</span></code></a> build an aggregation <span class="math notranslate nohighlight">\(W\)</span>, an
+<a class="reference internal" href="api/fips.Operator.html#fips.Operator" title="fips.Operator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operator</span></code></a> from a <a class="reference internal" href="api/fips.Space.html#fips.Space" title="fips.Space"><code class="xref py py-class docutils literal notranslate"><span class="pre">Space</span></code></a> (its columns) to the groups
+of its labels (its rows). The same operator works on both sides of a problem:</p>
+<ul class="simple">
+<li><p>on the observations, <code class="docutils literal notranslate"><span class="pre">problem.aggregate(W)</span></code> gives the problem of the
+aggregated observations, <span class="math notranslate nohighlight">\(W z\)</span>, <span class="math notranslate nohighlight">\(W H\)</span>, <span class="math notranslate nohighlight">\(W S_z W^T\)</span> and
+<span class="math notranslate nohighlight">\(W c\)</span> (hourly observations to daily means, say);</p></li>
+<li><p>on the state, <code class="docutils literal notranslate"><span class="pre">post.cov(W)</span></code> and <code class="docutils literal notranslate"><span class="pre">post.averaging_kernel(W)</span></code> give the
+posterior of the aggregates (a total per month, the mean over a region).</p></li>
+</ul>
+<p>A sum is right for extensive quantities (a total, the columns of a Jacobian),
+a mean for intensive ones (a flux, a concentration). A weighted sum, such as
+fluxes per area to a total mass, is the sum times a diagonal of the weights:
+<code class="docutils literal notranslate"><span class="pre">fips.aggregate.sum(space,</span> <span class="pre">by=&quot;time&quot;)</span> <span class="pre">&#64;</span> <span class="pre">Operator(scipy.sparse.diags(w),</span>
+<span class="pre">space,</span> <span class="pre">space)</span></code>.</p>
+<p><code class="xref py py-func docutils literal notranslate"><span class="pre">offset_block()</span></code> uses the same groups for a block of offsets in the state:
+one unknown offset per group of observations (a site’s background in a month),
+with the forward block that adds each to its observations.</p>
+<p>The groups are given by <code class="docutils literal notranslate"><span class="pre">by</span></code>, one key or a list of keys, each of which gives
+every label of a block a group label on one level:</p>
+<ul class="simple">
+<li><p>a level name: the labels’ values on that level;</p></li>
+<li><p>a <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Grouper.html#pandas.Grouper" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.Grouper</span></code></a> with a <code class="docutils literal notranslate"><span class="pre">level</span></code> and a <code class="docutils literal notranslate"><span class="pre">freq</span></code>: that (datetime)
+level binned at the frequency, labeled by the start of each bin, as pandas
+bins it (<code class="docutils literal notranslate"><span class="pre">pd.Grouper(level=&quot;obs_time&quot;,</span> <span class="pre">freq=&quot;1D&quot;)</span></code>);</p></li>
+<li><p>a <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.IntervalIndex.html#pandas.IntervalIndex" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.IntervalIndex</span></code></a> named after a level: that level binned into
+the intervals, labeled by the left edge of each;</p></li>
+<li><p>a <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.Series</span></code></a> that maps the values of a level (its index, named
+after the level; an IntervalIndex maps the intervals) to group labels (its
+values), on a level named after the Series (or, unnamed, after the level it
+maps): sites to networks, cells to regions.</p></li>
+</ul>
+<p>The group labels of every key together label the groups. A label a key cannot
+place (outside every interval, missing from a mapping, mapped to NaN) raises,
+unless <code class="docutils literal notranslate"><span class="pre">dropna=True</span></code> leaves it out of every group: then a key can pick part
+of a block, such as the cells of one region (a Series that maps only those
+cells) or one year of a longer record (an IntervalIndex of that year), and the
+blocks not named in <code class="docutils literal notranslate"><span class="pre">blocks</span></code> are left out too, instead of passed through.</p>
+</section>
 </section>
 
 
@@ -1196,6 +1240,7 @@ any model on the offsets’ labels, so <code class="docutils literal notranslate
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#aggregation">Aggregation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#offsets">Offsets</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-fips.aggregate">Module</a></li>
 </ul>
   </nav></div>
 

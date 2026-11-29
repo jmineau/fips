@@ -56,7 +56,8 @@ Which answers are draws
        (:meth:`~fips.Hierarchical.diagnostics`).
 
 ``post.estimate`` is not a draw: for ``"gauss_newton"`` and ``"bounded"`` it
-is the mode, found by optimization. ``post.mean``, ``post.variances``,
+is the mode, found by optimization (``uncertainty`` shows the mean of the
+draws beside it, in its ``mean`` column). ``post.mean``, ``post.variances``,
 :meth:`~fips.Posterior.cov`, :meth:`~fips.Posterior.uncertainty` and
 :meth:`~fips.Posterior.trials` are read from the draws.
 

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=bd84e92a"></script>
+    <script src="../_static/documentation_options.js?v=c19320e2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -649,10 +649,10 @@ mean. Here it misses the true total, which the analytic interval holds.</p>
 
 <span class="gp">In [29]: </span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span><span class="s2">"analytic"</span><span class="p">:</span> <span class="n">analytic</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">W</span><span class="p">),</span> <span class="s2">"bounded"</span><span class="p">:</span> <span class="n">post</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">W</span><span class="p">)})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[29]: </span>
-<span class="go">                     estimate  prior_std  posterior_std  reduction  lower  upper</span>
-<span class="go">         block what                                                             </span>
-<span class="go">analytic total flux     3.703      4.065          0.952      0.766  1.838  5.568</span>
-<span class="go">bounded  total flux     3.863      2.469          0.679      0.725  3.894  6.569</span>
+<span class="go">                     estimate  prior_std  posterior_std  reduction  lower  upper   mean</span>
+<span class="go">         block what                                                                    </span>
+<span class="go">analytic total flux     3.703      4.065          0.952      0.766  1.838  5.568    NaN</span>
+<span class="go">bounded  total flux     3.863      2.469          0.679      0.725  3.894  6.569  5.156</span>
 </pre></div>
 </div>
 <p>The two <code class="docutils literal notranslate"><span class="pre">prior_std</span></code> differ too: each method’s is the prior it used. The
@@ -688,7 +688,10 @@ state or of aggregates), <a class="reference internal" href="../reference/api/fi
 of them, made from <code class="docutils literal notranslate"><span class="pre">seed</span></code> the first time one is needed, so a solve is
 reproducible. The interval is the draws’ quantiles, not the mode plus or
 minus a multiple of the standard deviation. An element on its bound still
-has spread, on one side of the bound.</p></li>
+has spread, on one side of the bound. <code class="docutils literal notranslate"><span class="pre">uncertainty</span></code> also has a <code class="docutils literal notranslate"><span class="pre">mean</span></code>
+column beside <code class="docutils literal notranslate"><span class="pre">estimate</span></code> (the draws’ mean, aggregated through <code class="docutils literal notranslate"><span class="pre">W</span></code>),
+which a Gaussian posterior’s table does not: there <code class="docutils literal notranslate"><span class="pre">estimate</span></code> is the
+mean.</p></li>
 <li><p><strong>The prior side of</strong> <a class="reference internal" href="../reference/api/fips.Posterior.uncertainty.html#fips.Posterior.uncertainty" title="fips.Posterior.uncertainty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">uncertainty()</span></code></a> (<code class="docutils literal notranslate"><span class="pre">prior_std</span></code>
 and <code class="docutils literal notranslate"><span class="pre">reduction</span></code>) <strong>and</strong> <a class="reference internal" href="../reference/api/fips.Posterior.uncertainty_reduction.html#fips.Posterior.uncertainty_reduction" title="fips.Posterior.uncertainty_reduction"><code class="xref py py-attr docutils literal notranslate"><span class="pre">uncertainty_reduction</span></code></a>
 <strong>is the prior with the bounds</strong>: the spread of draws of the bounded
@@ -810,10 +813,10 @@ the prior mean at a lower bound, and the rectified draws’ less far above:</p>
 
 <span class="gp">In [37]: </span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span><span class="s2">"truncated"</span><span class="p">:</span> <span class="n">post</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">W</span><span class="p">),</span> <span class="s2">"rectified"</span><span class="p">:</span> <span class="n">rectified</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">W</span><span class="p">)})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[37]: </span>
-<span class="go">                      estimate  prior_std  posterior_std  reduction  lower  upper</span>
-<span class="go">          block what                                                             </span>
-<span class="go">truncated total flux     3.863      2.469          0.679      0.725  3.894  6.569</span>
-<span class="go">rectified total flux     3.863      2.387          0.660      0.724  3.140  5.737</span>
+<span class="go">                      estimate   mean  prior_std  posterior_std  reduction  lower  upper</span>
+<span class="go">          block what                                                                    </span>
+<span class="go">truncated total flux     3.863  5.156      2.469          0.679      0.725  3.894  6.569</span>
+<span class="go">rectified total flux     3.863  4.378      2.387          0.660      0.724  3.140  5.737</span>
 </pre></div>
 </div>
 <p>About half the rectified draws hold that cell at exactly zero, and none of
