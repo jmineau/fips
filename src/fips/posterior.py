@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 from numpy.linalg import LinAlgError
-from scipy.linalg import inv, solve
+from scipy.linalg import solve
 from scipy.special import chdtrc, ndtr, ndtri  # chi-squared sf, normal CDF, inverse
 
 from fips._draws import _diagnostics, _equal_chains, _warn_if_tails_thin
@@ -2438,13 +2438,22 @@ class Posterior:
         Raises
         ------
         ValueError
-            If `x` does not have exactly the state's labels.
+            If `x` does not have exactly the state's labels, or models no
+            observation (:math:`h = 0`, as the zero prior of most examples
+            does with no offset): the projection onto :math:`h` is then
+            undefined. Pass a state with a nonzero :math:`H x + c`.
         """
         problem = self._problem
         Hx = problem.predict(x).values[:, None]
+        if not Hx.any():
+            raise ValueError(
+                "`leverage` is undefined for a state whose modeled observations "
+                "H x + c are all zero (the projection is onto nothing); pass a "
+                "state with a nonzero H x + c, such as `estimate`."
+            )
         G = self.innovation_cov.dense()
         term = _solve_psd(G, Hx)
-        L = Hx @ inv(Hx.T @ term) @ term.T
+        L = Hx @ term.T / (Hx.T @ term).item()
         space = problem.obs.space
         return Operator(_adopt(L), space, space, name="leverage")
 

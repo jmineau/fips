@@ -543,6 +543,13 @@ class TestLeverage:
             post.leverage(Vector(x, space)).dense(),
         )
 
+    def test_a_state_that_models_nothing_raises_value_error(self):
+        H, S_0, S_z, z, x_0, _ = self._arrays(seed=11)
+        post = self._post(H, S_0, S_z, z, x_0)
+        zero = Vector(np.zeros(len(x_0)), post.problem.prior.space)
+        with pytest.raises(ValueError, match="all zero"):
+            post.leverage(zero)
+
     def test_of_the_estimate(self, post):
         L = post.leverage(post.estimate)
         assert np.trace(L.dense()) == pytest.approx(1.0, abs=1e-10)
