@@ -728,20 +728,32 @@ def _kkt(
     gradient :math:`P (x - \hat{x})` is :math:`\lambda`, zero at the free
     elements; at the elements on a bound it is how far :math:`\hat{x}_a +
     \hat{S}_{aa} \lambda_a` is from :math:`b_a`, the error of the solve that
-    made :math:`\lambda_a`. ``sign``: how far a multiplier is
+    made :math:`\lambda_a`. That error moves nothing but the free elements
+    (the elements on a bound are at it exactly), so ``stationary`` is how far
+    they would move at one more step of refinement of the solve,
+    :math:`\hat{S}_{fa} \hat{S}_{aa}^{-1} (b_a - \hat{x}_a - \hat{S}_{aa}
+    \lambda_a)`, or how far they are from :math:`\hat{x}_f + \hat{S}_{fa}
+    \lambda_a`. ``sign``: how far a multiplier is
     of the wrong sign, as :math:`\lambda_i \hat{S}_{ii}`. ``complementary``:
     :math:`|\lambda_i \hat{S}_{ii}|` times how far element :math:`i` is from
     its bound.
     """
     active = np.flatnonzero(side)
+    free = side == 0
     implied = x_hat.copy()
+    refined = 0.0
     if len(active):
-        implied += columns(active) @ multipliers[active]
+        S_a = columns(active)
+        implied += S_a @ multipliers[active]
+        if free.any():
+            solved = _conditioned_solve(S_a[active], (implied - mode)[active])
+            refined = float(np.abs(S_a[free] @ solved).max())
+    stationary = max(refined, float(np.abs(implied - mode)[free].max(initial=0.0)))
     bound = np.where(side > 0, lower, np.where(side < 0, upper, mode))
     pull = side * multipliers * variances
     return {
         "feasible": float(np.maximum(lower - mode, mode - upper).max(initial=0.0)),
-        "stationary": float(np.abs(implied - mode).max(initial=0.0)),
+        "stationary": stationary,
         "sign": float(np.maximum(-pull, 0.0).max(initial=0.0)),
         "complementary": float(
             np.abs(multipliers * variances * (mode - bound)).max(initial=0.0)

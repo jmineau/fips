@@ -382,7 +382,12 @@ were known to be there. An active set finds :math:`a`, exchanging at each
 step every element to hold or release (Nocedal and Wright, 2006; Lawson and
 Hanson, 1974, for nonnegative least squares), and needs :math:`\hat{S}` only
 at the columns of :math:`a`, from the analytic factors. The solve checks the
-optimality conditions of the answer before it returns it.
+optimality conditions of the answer before it returns it. The elements on a
+bound are on it exactly; the check refuses an answer whose free elements
+the solve of :math:`\hat{S}_{aa}` leaves off by more than :math:`\sqrt{\epsilon}`
+of the scale of the state, which happens when the observations are far more
+precise than the prior (the condition of :math:`\hat{S}_{aa}` grows as the
+square of their ratio). Where no element is free, there is nothing to refuse.
 
 **The diagnostics at the mode** are those of the analytic posterior with the
 elements of :math:`a` held at their bounds. With :math:`C = \hat{S}_{aa}`,

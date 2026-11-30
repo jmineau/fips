@@ -717,6 +717,43 @@ def test_a_mode_that_fails_its_conditions_raises(monkeypatch):
         fips.solve(problem, "bounded", lower=0.0)
 
 
+@pytest.mark.parametrize("obs_std", [1e-3, 1e-5, 1e-6])
+def test_observations_far_more_precise_than_the_prior_do_not_fail_the_check(obs_std):
+    """Elements held on a bound are at it exactly, so a solve of their covariance that loses digits (its condition is about (prior sd / obs sd)^2) is no error where nothing is free."""
+    state = Space({"flux": pd.Index(["a", "b"], name="cell")})
+    obs = Space({"co2": pd.RangeIndex(1, name="obs_id")})
+    problem = Problem(
+        prior=Vector([0.5, 0.5], state),
+        prior_cov=fips.Independent().with_std(0.5),
+        obs=Vector([-0.4], obs),  # the sum of the two, observed below zero
+        obs_cov=fips.Independent().with_std(obs_std),
+        forward=Operator(np.ones((1, 2)), obs, state),
+    )
+    post = fips.solve(problem, "bounded", lower=0.0)
+    np.testing.assert_array_equal(post.estimate.values, [0.0, 0.0])
+
+
+def test_the_check_stays_on_free_elements_with_precise_observations():
+    """With an element free, the mode is the bounded least squares to the digits the covariance allows, and one that loses them all is refused."""
+    rng = np.random.default_rng(0)
+    H = rng.random((2, 8))
+    H[:, 4:] *= 0.05
+    H[0, 0] = 2.0
+    kwargs = dict(
+        x_0=np.full(8, 0.5), S_0=0.25 * np.eye(8), H=H, z=np.array([-0.3, 0.05]),
+        c=np.zeros(2),
+    )  # fmt: skip
+    arrays = Arrays(S_z=1e-8 * np.eye(2), **kwargs)  # obs sd 1e-4
+    post = fips.solve(arrays.problem(), "bounded", lower=0.0)
+    reference = arrays.bvls(0.0, np.inf)
+    assert (reference > 0).sum() == 1  # one element free, seven held
+    np.testing.assert_allclose(post.estimate.values, reference, rtol=0, atol=1e-7)
+    with pytest.raises(LinAlgError, match="optimality conditions"):  # obs sd 1e-8
+        fips.solve(
+            Arrays(S_z=1e-16 * np.eye(2), **kwargs).problem(), "bounded", lower=0.0
+        )
+
+
 class DenseColumns:
     """The columns of a dense covariance, as ``bounded._Columns`` gives them, counting the products asked for (one per step of the active set, and one for the optimality conditions)."""
 
