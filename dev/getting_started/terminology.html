@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=ca6c5f6a"></script>
+    <script src="../_static/documentation_options.js?v=ba049373"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -536,9 +536,9 @@ whose Jacobian is itself. <a class="reference internal" href="../user_guide/nonl
 <td><p><span class="math notranslate nohighlight">\(c\)</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">offset</span></code></p></td>
 <td><p>The part of the observations the state does not explain, added to
-<span class="math notranslate nohighlight">\(F(x)\)</span>: a background concentration, a known bias. Optional. An
-offset the data should decide is a block of the state instead
-(<a class="reference internal" href="../reference/api/fips.offset_block.html#fips.offset_block" title="fips.offset_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">offset_block()</span></code></a>).</p></td>
+<span class="math notranslate nohighlight">\(F(x)\)</span>: a background concentration, a known correction.
+Optional. It is known and fixed; an unknown term the data should
+decide is a bias, a block of the state (<a class="reference internal" href="../reference/api/fips.bias_block.html#fips.bias_block" title="fips.bias_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">bias_block()</span></code></a>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>prior</strong></p></td>
 <td><p><span class="math notranslate nohighlight">\(x_0\)</span></p></td>

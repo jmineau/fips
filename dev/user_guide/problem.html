@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=ca6c5f6a"></script>
+    <script src="../_static/documentation_options.js?v=ba049373"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -851,36 +851,36 @@ means:</p>
 <span class="go">dtype: float64</span>
 </pre></div>
 </div>
-<p><strong>An offset the data should decide</strong> (a background that drifts, a calibration
-bias) is a block of the state instead. <a class="reference internal" href="../reference/api/fips.offset_block.html#fips.offset_block" title="fips.offset_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.offset_block()</span></code></a> gives one
-offset per group of observations, zeros as their prior, and the forward block
-that adds each offset to its observations. Their prior covariance is any model
+<p><strong>A bias</strong>, an unknown the data should decide (a background that drifts, a
+calibration error), is a block of the state instead: an offset is known.
+<a class="reference internal" href="../reference/api/fips.bias_block.html#fips.bias_block" title="fips.bias_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.bias_block()</span></code></a> gives one bias per group of observations, zeros as
+their prior, and the forward block that adds each bias to its observations. Their prior covariance is any model
 on their labels; here a site’s days are correlated:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [40]: </span><span class="n">days</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">interval_range</span><span class="p">(</span><span class="n">hours</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">periods</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">,</span> <span class="n">closed</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">)</span>
 
-<span class="gp">In [41]: </span><span class="n">offsets</span><span class="p">,</span> <span class="n">H_offsets</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">offset_block</span><span class="p">(</span><span class="n">ch4</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="n">days</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">])</span>
+<span class="gp">In [41]: </span><span class="n">biases</span><span class="p">,</span> <span class="n">H_biases</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">bias_block</span><span class="p">(</span><span class="n">ch4</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="n">days</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">])</span>
 
-<span class="gp">In [42]: </span><span class="n">with_offsets</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="n">prior</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">flux</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">:</span> <span class="n">offsets</span><span class="p">}),</span>
+<span class="gp">In [42]: </span><span class="n">with_biases</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span>
+<span class="gp">   ....: </span>    <span class="n">prior</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">flux</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">:</span> <span class="n">biases</span><span class="p">}),</span>
 <span class="gp">   ....: </span>    <span class="n">prior_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Covariance</span><span class="o">.</span><span class="n">block_diag</span><span class="p">(</span>
 <span class="gp">   ....: </span>        <span class="n">flux</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span>
-<span class="gp">   ....: </span>        <span class="n">offset</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">(</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="s2">"2D"</span><span class="p">,</span> <span class="n">within</span><span class="o">=</span><span class="s2">"site"</span><span class="p">)</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.1</span><span class="p">),</span>
+<span class="gp">   ....: </span>        <span class="n">bias</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">(</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="s2">"2D"</span><span class="p">,</span> <span class="n">within</span><span class="o">=</span><span class="s2">"site"</span><span class="p">)</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.1</span><span class="p">),</span>
 <span class="gp">   ....: </span>    <span class="p">),</span>
 <span class="gp">   ....: </span>    <span class="n">obs</span><span class="o">=</span><span class="n">ch4</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">obs_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.05</span><span class="p">),</span>
 <span class="gp">   ....: </span>    <span class="n">forward</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">(</span>
-<span class="gp">   ....: </span>        <span class="p">{(</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">):</span> <span class="n">hourly</span><span class="o">.</span><span class="n">forward</span><span class="p">,</span> <span class="p">(</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">):</span> <span class="n">H_offsets</span><span class="p">[</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]}</span>
+<span class="gp">   ....: </span>        <span class="p">{(</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">):</span> <span class="n">hourly</span><span class="o">.</span><span class="n">forward</span><span class="p">,</span> <span class="p">(</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">):</span> <span class="n">H_biases</span><span class="p">[</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">]}</span>
 <span class="gp">   ....: </span>    <span class="p">),</span>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
 
-<span class="gp">In [43]: </span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">with_offsets</span><span class="p">)</span><span class="o">.</span><span class="n">estimate</span><span class="p">[</span><span class="s2">"offset"</span><span class="p">]</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">In [43]: </span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">with_biases</span><span class="p">)</span><span class="o">.</span><span class="n">estimate</span><span class="p">[</span><span class="s2">"bias"</span><span class="p">]</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[43]: </span>
-<span class="go">block   obs_time    site</span>
-<span class="go">offset  2024-01-01  A       1.831</span>
-<span class="go">                    B       1.838</span>
-<span class="go">        2024-01-02  A       1.864</span>
-<span class="go">                    B       1.876</span>
+<span class="go">block  obs_time    site</span>
+<span class="go">bias   2024-01-01  A       1.831</span>
+<span class="go">                   B       1.838</span>
+<span class="go">       2024-01-02  A       1.864</span>
+<span class="go">                   B       1.876</span>
 <span class="go">Name: estimate, dtype: float64</span>
 </pre></div>
 </div>

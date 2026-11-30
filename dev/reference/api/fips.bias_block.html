@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>fips.offset_block &#8212; fips dev</title>
+    <title>fips.bias_block &#8212; fips dev</title>
   
   
   
@@ -42,12 +42,12 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=ca6c5f6a"></script>
+    <script src="../../_static/documentation_options.js?v=ba049373"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/api/fips.offset_block';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/api/fips.bias_block';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/fips/switcher.json';
@@ -73,7 +73,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="fips">
-  <meta property="og:title" content="fips.offset_block">
+  <meta property="og:title" content="fips.bias_block">
   <meta property="og:description" content="Flexible Inverse Problem Solver (FIPS)">
 
   </head>
@@ -922,10 +922,10 @@
 <li class="toctree-l2"><a class="reference internal" href="fips.distributions.Uniform.sample.html">fips.distributions.Uniform.sample</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="../aggregate.html">Aggregation and Offsets</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../aggregate.html">Aggregation and Biases</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="fips.aggregate.sum.html">fips.aggregate.sum</a></li>
 <li class="toctree-l2"><a class="reference internal" href="fips.aggregate.mean.html">fips.aggregate.mean</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">fips.offset_block</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">fips.bias_block</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../visualization.html">Visualization</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1054,9 +1054,9 @@
     <li class="breadcrumb-item"><a href="../index.html" class="nav-link">API Reference</a></li>
     
     
-    <li class="breadcrumb-item"><a href="../aggregate.html" class="nav-link">Aggregation and Offsets</a></li>
+    <li class="breadcrumb-item"><a href="../aggregate.html" class="nav-link">Aggregation and Biases</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">fips.offset_block</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">fips.bias_block</span></li>
   </ul>
 </nav>
 </div>
@@ -1073,31 +1073,32 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="fips-offset-block">
-<h1>fips.offset_block<a class="headerlink" href="#fips-offset-block" title="Link to this heading">#</a></h1>
+  <section id="fips-bias-block">
+<h1>fips.bias_block<a class="headerlink" href="#fips-bias-block" title="Link to this heading">#</a></h1>
 <dl class="py function">
-<dt class="sig sig-object py" id="fips.offset_block">
-<span class="sig-prename descclassname"><span class="pre">fips.</span></span><span class="sig-name descname"><span class="pre">offset_block</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obs_space</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'offset'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">blocks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fips/aggregate.html#offset_block"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.offset_block" title="Link to this definition">#</a></dt>
-<dd><p>Return a block of offsets for the state: one per group of observations, and the map to them.</p>
-<p>An offset is an unknown that adds to each observation of its group (the
-background at a site in a month, a calibration bias of a network): it is
-solved for with the state, as a block of its own, instead of being fixed
-(the problem’s <code class="docutils literal notranslate"><span class="pre">offset</span></code>) or left in the observation covariance. Its prior
-and its covariance are the caller’s: the offsets’ labels are the groups,
-so a covariance model on their levels correlates them (an
-<code class="docutils literal notranslate"><span class="pre">Exponential(&quot;obs_time&quot;,</span> <span class="pre">&quot;30D&quot;)</span></code> between the months of one site).</p>
+<dt class="sig sig-object py" id="fips.bias_block">
+<span class="sig-prename descclassname"><span class="pre">fips.</span></span><span class="sig-name descname"><span class="pre">bias_block</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obs_space</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bias'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">blocks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fips/aggregate.html#bias_block"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.bias_block" title="Link to this definition">#</a></dt>
+<dd><p>Return a block of biases for the state: one per group of observations, and the map to them.</p>
+<p>A bias is an unknown that adds to each observation of its group (the
+background at a site in a month, a calibration error of a network): it is
+solved for with the state, as a block of its own, where the problem’s
+<code class="docutils literal notranslate"><span class="pre">offset</span></code> is known and fixed, and the observation covariance would leave
+it as noise. Its prior and its covariance are the caller’s: the biases’
+labels are the groups, so a covariance model on their levels correlates
+them (an <code class="docutils literal notranslate"><span class="pre">Exponential(&quot;obs_time&quot;,</span> <span class="pre">&quot;30D&quot;)</span></code> between the months of one
+site).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>obs_space</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="fips.Space.html#fips.Space" title="fips.space.Space"><code class="xref py py-class docutils literal notranslate"><span class="pre">Space</span></code></a></span>) – The observations.</p></li>
-<li><p><strong>by</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – The groups, as <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#sum" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">sum()</span></code></a> takes them: one offset for each group of
+<li><p><strong>by</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – The groups, as <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#sum" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">sum()</span></code></a> takes them: one bias for each group of
 observations that has any (<code class="docutils literal notranslate"><span class="pre">[bins,</span> <span class="pre">&quot;site&quot;]</span></code> for one per interval and
 site, with <code class="docutils literal notranslate"><span class="pre">bins</span></code> an IntervalIndex named after the time level).</p></li>
-<li><p><strong>block</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The name of the offsets’ block in the state.</p></li>
-<li><p><strong>blocks</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The blocks of observations the offsets apply to, every block by
-default; their observations share an offset when their groups have
+<li><p><strong>block</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The name of the biases’ block in the state.</p></li>
+<li><p><strong>blocks</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The blocks of observations the biases apply to, every block by
+default; their observations share a bias when their groups have
 the same labels. Observations of another block get none. For separate
-offsets per block, call this once per block with another <cite>block</cite>
+biases per block, call this once per block with another <cite>block</cite>
 name.</p></li>
 </ul>
 </dd>
@@ -1106,10 +1107,10 @@ name.</p></li>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><ul class="simple">
-<li><p><strong>prior</strong> (<em>Vector</em>) – Zeros on the offsets’ space: one block, <cite>block</cite>, labeled by the
+<li><p><strong>prior</strong> (<em>Vector</em>) – Zeros on the biases’ space: one block, <cite>block</cite>, labeled by the
 groups (sorted) on the levels the keys name.</p></li>
-<li><p><strong>forward</strong> (<em>Operator</em>) – The forward block, from the offsets (its columns) to <cite>obs_space</cite> (its
-rows): 1 where an observation has that offset, 0 elsewhere. Sparse.
+<li><p><strong>forward</strong> (<em>Operator</em>) – The forward block, from the biases (its columns) to <cite>obs_space</cite> (its
+rows): 1 where an observation has that bias, 0 elsewhere. Sparse.
 It is the transpose of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#sum" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">sum()</span></code></a>’s operator on the same groups.</p></li>
 </ul>
 </p>
@@ -1129,7 +1130,7 @@ It is the transpose of <a class="reference external" href="https://docs.python.o
 </dl>
 </div>
 <p class="rubric">Examples</p>
-<p>One offset per site and month, for hourly observations at two sites:</p>
+<p>One bias per site and month, for hourly observations at two sites:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">fips</span>
@@ -1145,9 +1146,9 @@ It is the transpose of <a class="reference external" href="https://docs.python.o
 <span class="gp">... </span>    <span class="n">closed</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span>
 <span class="gp">... </span>    <span class="n">name</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">,</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">prior</span><span class="p">,</span> <span class="n">forward</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">offset_block</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="n">months</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prior</span><span class="p">,</span> <span class="n">forward</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">bias_block</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="n">months</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">prior</span><span class="o">.</span><span class="n">space</span>
-<span class="go">Space(offset: 4 x ['obs_time', 'site'])</span>
+<span class="go">Space(bias: 4 x ['obs_time', 'site'])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">forward</span><span class="o">.</span><span class="n">dense</span><span class="p">()</span>
 <span class="go">array([[1., 0., 0., 0.],</span>
 <span class="go">       [1., 0., 0., 0.],</span>
@@ -1157,14 +1158,14 @@ It is the transpose of <a class="reference external" href="https://docs.python.o
 <span class="go">       [0., 0., 0., 1.]])</span>
 </pre></div>
 </div>
-<p>The offsets go in the state beside the fluxes, with a prior covariance of
+<p>The biases go in the state beside the fluxes, with a prior covariance of
 their own:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">prior</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">flux_prior</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">:</span> <span class="n">prior</span><span class="p">})</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">prior</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">flux_prior</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">:</span> <span class="n">prior</span><span class="p">})</span>
 <span class="n">H</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">(</span>
-    <span class="p">{(</span><span class="s2">"co2"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">):</span> <span class="n">H_flux</span><span class="p">,</span> <span class="p">(</span><span class="s2">"co2"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">):</span> <span class="n">forward</span><span class="p">[</span><span class="s2">"co2"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">]}</span>
+    <span class="p">{(</span><span class="s2">"co2"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">):</span> <span class="n">H_flux</span><span class="p">,</span> <span class="p">(</span><span class="s2">"co2"</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">):</span> <span class="n">forward</span><span class="p">[</span><span class="s2">"co2"</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">]}</span>
 <span class="p">)</span>
 <span class="n">prior_cov</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Covariance</span><span class="o">.</span><span class="n">block_diag</span><span class="p">(</span>
-    <span class="n">flux</span><span class="o">=</span><span class="n">flux_cov</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">flux</span><span class="o">=</span><span class="n">flux_cov</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -1219,14 +1220,14 @@ their own:</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fips.offset_block"><code class="docutils literal notranslate"><span class="pre">offset_block()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fips.bias_block"><code class="docutils literal notranslate"><span class="pre">bias_block()</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../../_sources/reference/api/fips.offset_block.rst.txt">
+    <a href="../../_sources/reference/api/fips.bias_block.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

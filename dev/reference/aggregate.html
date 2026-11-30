@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Aggregation and Offsets &#8212; fips dev</title>
+    <title>Aggregation and Biases &#8212; fips dev</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=ca6c5f6a"></script>
+    <script src="../_static/documentation_options.js?v=ba049373"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -75,7 +75,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="fips">
-  <meta property="og:title" content="Aggregation and Offsets">
+  <meta property="og:title" content="Aggregation and Biases">
   <meta property="og:description" content="Flexible Inverse Problem Solver (FIPS)">
 
   </head>
@@ -924,10 +924,10 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.Uniform.sample.html">fips.distributions.Uniform.sample</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Aggregation and Offsets</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Aggregation and Biases</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.aggregate.sum.html">fips.aggregate.sum</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.aggregate.mean.html">fips.aggregate.mean</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/fips.offset_block.html">fips.offset_block</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.bias_block.html">fips.bias_block</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="visualization.html">Visualization</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1055,7 +1055,7 @@
     
     <li class="breadcrumb-item"><a href="index.html" class="nav-link">API Reference</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Aggregation and Offsets</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Aggregation and Biases</span></li>
   </ul>
 </nav>
 </div>
@@ -1072,8 +1072,8 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="aggregation-and-offsets">
-<h1>Aggregation and Offsets<a class="headerlink" href="#aggregation-and-offsets" title="Link to this heading">#</a></h1>
+  <section id="aggregation-and-biases">
+<h1>Aggregation and Biases<a class="headerlink" href="#aggregation-and-biases" title="Link to this heading">#</a></h1>
 <p><a class="reference internal" href="api/fips.aggregate.sum.html#fips.aggregate.sum" title="fips.aggregate.sum"><code class="xref py py-func docutils literal notranslate"><span class="pre">aggregate.sum()</span></code></a> and <a class="reference internal" href="api/fips.aggregate.mean.html#fips.aggregate.mean" title="fips.aggregate.mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">aggregate.mean()</span></code></a> build an aggregation
 <span class="math notranslate nohighlight">\(W\)</span>: an <a class="reference internal" href="api/fips.Operator.html#fips.Operator" title="fips.Operator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operator</span></code></a> from a <a class="reference internal" href="api/fips.Space.html#fips.Space" title="fips.Space"><code class="xref py py-class docutils literal notranslate"><span class="pre">Space</span></code></a> (its columns) to the
 groups of its labels (its rows), sparse. On the observations,
@@ -1085,10 +1085,10 @@ a <a class="reference external" href="https://pandas.pydata.org/docs/reference/a
 <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.IntervalIndex.html#pandas.IntervalIndex" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.IntervalIndex</span></code></a> named after a level (time bins given), or a
 <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.Series</span></code></a> that maps a level’s values to groups (sites to networks,
 cells to regions).</p>
-<p><a class="reference internal" href="api/fips.offset_block.html#fips.offset_block" title="fips.offset_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">offset_block()</span></code></a> uses the same groups for a block of unknown offsets in the
-state: one per group of observations (a site’s background in a month), with
+<p><a class="reference internal" href="api/fips.bias_block.html#fips.bias_block" title="fips.bias_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">bias_block()</span></code></a> uses the same groups for a block of biases (unknown, where
+an offset is known) in the state: one per group of observations (a site’s background in a month), with
 the forward block that adds each to its observations. Its prior covariance is
-any model on the offsets’ labels, so <code class="docutils literal notranslate"><span class="pre">Exponential(&quot;obs_time&quot;,</span> <span class="pre">&quot;30D&quot;,</span>
+any model on the biases’ labels, so <code class="docutils literal notranslate"><span class="pre">Exponential(&quot;obs_time&quot;,</span> <span class="pre">&quot;30D&quot;,</span>
 <span class="pre">within=&quot;site&quot;)</span></code> correlates the months of a site.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -1113,10 +1113,10 @@ any model on the offsets’ labels, so <code class="docutils literal notranslate
 <span class="go">             2024-01-02    10.0</span>
 <span class="go">dtype: float64</span>
 
-<span class="gp">In [9]: </span><span class="n">offsets</span><span class="p">,</span> <span class="n">forward</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">offset_block</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">))</span>
+<span class="gp">In [9]: </span><span class="n">biases</span><span class="p">,</span> <span class="n">forward</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">bias_block</span><span class="p">(</span><span class="n">obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">))</span>
 
-<span class="gp">In [10]: </span><span class="n">offsets</span><span class="o">.</span><span class="n">space</span>
-<span class="gh">Out[10]: </span><span class="go">Space(offset: 2 x ['obs_time'])</span>
+<span class="gp">In [10]: </span><span class="n">biases</span><span class="o">.</span><span class="n">space</span>
+<span class="gh">Out[10]: </span><span class="go">Space(bias: 2 x ['obs_time'])</span>
 </pre></div>
 </div>
 <section id="aggregation">
@@ -1133,12 +1133,12 @@ any model on the offsets’ labels, so <code class="docutils literal notranslate
 </table>
 </div>
 </section>
-<section id="offsets">
-<h2>Offsets<a class="headerlink" href="#offsets" title="Link to this heading">#</a></h2>
+<section id="biases">
+<h2>Biases<a class="headerlink" href="#biases" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.offset_block.html#fips.offset_block" title="fips.offset_block"><code class="xref py py-obj docutils literal notranslate"><span class="pre">offset_block</span></code></a>(obs_space, by[, block, blocks])</p></td>
-<td><p>Return a block of offsets for the state: one per group of observations, and the map to them.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.bias_block.html#fips.bias_block" title="fips.bias_block"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bias_block</span></code></a>(obs_space, by[, block, blocks])</p></td>
+<td><p>Return a block of biases for the state: one per group of observations, and the map to them.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1162,8 +1162,8 @@ a mean for intensive ones (a flux, a concentration). A weighted sum, such as
 fluxes per area to a total mass, is the sum times a diagonal of the weights:
 <code class="docutils literal notranslate"><span class="pre">fips.aggregate.sum(space,</span> <span class="pre">by=&quot;time&quot;)</span> <span class="pre">&#64;</span> <span class="pre">Operator(scipy.sparse.diags(w),</span>
 <span class="pre">space,</span> <span class="pre">space)</span></code>.</p>
-<p><code class="xref py py-func docutils literal notranslate"><span class="pre">offset_block()</span></code> uses the same groups for a block of offsets in the state:
-one unknown offset per group of observations (a site’s background in a month),
+<p><code class="xref py py-func docutils literal notranslate"><span class="pre">bias_block()</span></code> uses the same groups for a block of biases in the state:
+one unknown bias per group of observations (a site’s background in a month),
 with the forward block that adds each to its observations.</p>
 <p>The groups are given by <code class="docutils literal notranslate"><span class="pre">by</span></code>, one key or a list of keys, each of which gives
 every label of a block a group label on one level:</p>
@@ -1239,7 +1239,7 @@ blocks not named in <code class="docutils literal notranslate"><span class="pre"
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#aggregation">Aggregation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#offsets">Offsets</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#biases">Biases</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-fips.aggregate">Module</a></li>
 </ul>
   </nav></div>
