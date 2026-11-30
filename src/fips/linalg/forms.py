@@ -359,6 +359,7 @@ class LinearOperator(_SciPyLinearOperator):
         state = self.__dict__.copy()
         state.pop("_xp", None)
         state.pop("_root", None)  # a cache, built again by the next draw
+        state.pop("_upper_factor", None)  # a cache, built again by the next solve
         return state
 
     def __setstate__(self, state: dict) -> None:
@@ -503,8 +504,9 @@ class LinearOperator(_SciPyLinearOperator):
         so a loop over groups of columns pays for one factorization and holds
         no more than the right-hand side of the group at hand. The factor
         lives as long as the function: the form itself keeps none. A form
-        that already keeps its factors (diagonal, Kronecker) returns
-        :meth:`solve`.
+        that already keeps its factors (diagonal, Kronecker, and dense, whose
+        Cholesky factor is made once and shared by every solver, ``logdet``
+        and condition number) factors nothing here.
         """
         return self.solve
 
@@ -765,19 +767,48 @@ class DenseOperator(LinearOperator):
         """Solve ``self @ X = B`` by Cholesky, falling back to ``LDL^T`` (see :meth:`LinearOperator.solve`)."""
         return _solve_psd(self.array, _as_array(B))
 
+    @cached_property
+    def _upper_factor(self) -> np.ndarray | None:
+        """
+        The upper Cholesky factor in LAPACK's Fortran order, or None if the matrix is not positive-definite to working precision.
+
+        Made once and kept, so that the log-determinant, the condition number
+        and every solver of the same matrix share one factorization (the
+        array is read-only); ``__getstate__`` leaves it out.
+        """
+        # LAPACK directly: SciPy's cho_factor returns a C-ordered factor, and
+        # cho_solve copies it to Fortran order at every call
+        (potrf,) = get_lapack_funcs(("potrf",), (self.array,))
+        factor, info = potrf(self.array, lower=False, clean=False)
+        return factor if info == 0 else None
+
+    def logdet(self) -> float:
+        """Return the log-determinant from the kept Cholesky factor (see :meth:`LinearOperator.logdet`)."""
+        factor = self._upper_factor
+        if factor is None:
+            raise LinAlgError(
+                "The matrix is not positive-definite, so it has no Cholesky factor."
+            )
+        return float(2.0 * np.log(np.diagonal(factor)).sum())
+
+    def _correlation_condition(self) -> float:
+        """Return the condition number from the kept Cholesky factor (see :func:`_dense_correlation_condition`)."""
+        factor = self._upper_factor
+        if factor is None:
+            return np.inf
+        return _dense_correlation_condition(self.array, factor.T)
+
     def _solver(self) -> Callable[[np.ndarray], np.ndarray]:
         """
-        Return the substitution of the Cholesky factor (see :meth:`LinearOperator._solver`).
+        Return the substitution of the kept Cholesky factor (see :meth:`LinearOperator._solver`).
 
         When roundoff has tipped the matrix off positive-definite it returns
         :meth:`solve`, which falls back to ``LDL^T`` with a logged warning.
         """
-        # LAPACK directly: SciPy's cho_factor returns a C-ordered factor, and
-        # cho_solve copies it to Fortran order at every call
-        potrf, potrs = get_lapack_funcs(("potrf", "potrs"), (self.array,))
-        factor, info = potrf(self.array, lower=False, clean=False)
-        if info != 0:
+        factor = self._upper_factor
+        if factor is None:
             return self.solve
+        (potrs,) = get_lapack_funcs(("potrs",), (self.array,))
 
         def substitute(B) -> np.ndarray:
             """Return ``self^-1 B``."""

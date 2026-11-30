@@ -327,6 +327,34 @@ def test_dense_solver_keeps_ldl_fallback(caplog):
     assert any("non-positive-definite" in r.message for r in caplog.records)
 
 
+def test_dense_form_factors_once_for_logdet_condition_and_every_solver(monkeypatch):
+    """A dense form's log-determinant, condition number and solvers share one Cholesky factorization, and a pickle does not carry it."""
+    A = DenseOperator(spd_dense(np.random.default_rng(0), 6))
+    calls = []
+    real = forms.get_lapack_funcs
+
+    def counting(names, arrays, *args, **kwargs):
+        def count(f):
+            def factor(*a, **k):
+                calls.append("potrf")
+                return f(*a, **k)
+
+            return factor
+
+        funcs = real(names, arrays, *args, **kwargs)
+        return tuple(count(f) if f.__name__.endswith("potrf") else f for f in funcs)
+
+    monkeypatch.setattr(forms, "get_lapack_funcs", counting)
+    A.logdet()
+    A._correlation_condition()
+    b = np.arange(6.0)
+    first, second = A._solver(), A._solver()
+    np.testing.assert_array_equal(first(b), second(b))
+    np.testing.assert_allclose(A.array @ first(b), b, atol=1e-10)
+    assert calls == ["potrf"]
+    assert "_upper_factor" not in pickle.loads(pickle.dumps(A)).__dict__
+
+
 def test_dottest_catches_a_wrong_adjoint():
     """``dottest`` fails for an operator whose rmatvec is not its adjoint."""
     A = np.arange(6.0).reshape(2, 3)
