@@ -132,7 +132,7 @@ A solve at the default 2000 draws:
 
 The two R-hats are above Stan's 1.01, and the effective draws in the bulk
 are near a hundred of the 2000. The solve did not warn: fips warns of an
-element's R-hat above 1.05, a cutoff measured on its own sampler (`The
+element's ``split_r_hat`` above 1.05, a cutoff measured on its own sampler (`The
 warnings`_). This is the usual case for these two values at the default
 draws: over eight seeds (2026-11-24) the R-hats were 1.006 to 1.036, the
 effective draws 110 to 500, and the standard deviations 9% below to 14%
@@ -260,8 +260,14 @@ The table
      - The rank-normalized split R-hat: the chains (and each chain's halves)
        compared, in location and spread. Near 1 when they draw the same
        distribution; NaN with one chain.
-     - Above 1.01 (Stan's cutoff): the chains do not yet agree. fips warns
-       above 1.05 (`The warnings`_).
+     - Above 1.01 (Stan's cutoff): the chains do not yet agree.
+   * - ``split_r_hat``
+     - The same on the draws themselves, with no rank-normalization: the
+       statistic the warnings read, so the number a warning quotes is here.
+       The two agree for draws near normal and part for heavy tails, where
+       the rank-normalized one is the more sensitive.
+     - Above 1.05 (an element) or 1.1 (a total): fips warns
+       (`The warnings`_).
 
 Effective draws well below the number of draws mean the chain moves slowly
 there; more draws fix it, at a cost in proportion. The R-hat is the one check

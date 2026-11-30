@@ -26,6 +26,7 @@ table of the right shape, so:
 """
 
 import logging
+import re
 from statistics import NormalDist
 
 import numpy as np
@@ -36,7 +37,16 @@ import fips
 from fips import _draws
 from fips.methods import gauss_newton
 
-COLUMNS = ["mean", "sd", "mcse_mean", "mcse_sd", "ess_bulk", "ess_tail", "r_hat"]
+COLUMNS = [
+    "mean",
+    "sd",
+    "mcse_mean",
+    "mcse_sd",
+    "ess_bulk",
+    "ess_tail",
+    "r_hat",
+    "split_r_hat",
+]
 
 
 def chains_of_each_kind() -> dict[str, np.ndarray]:
@@ -89,6 +99,31 @@ def test_the_checks_are_arviz_s(kind):
         np.testing.assert_allclose(ours[name], values, rtol=1e-9, err_msg=name)
     np.testing.assert_allclose(ours["mean"], draws.mean(axis=1))
     np.testing.assert_allclose(ours["sd"], draws.std(axis=1, ddof=1))
+
+
+def test_the_warning_quotes_a_number_the_table_shows(caplog):
+    """The R-hat a warning names is the table's ``split_r_hat`` of that row, which differs from the rank-normalized ``r_hat`` for heavy tails (issue #304: Cauchy chains, one shifted by 3, are 1.00 and 1.11)."""
+    rng = np.random.default_rng(304)
+    heavy = rng.standard_cauchy((50, 4, 500))
+    heavy[:, 0] += 3.0
+    draws, lengths = side_by_side(heavy)
+    table = _draws._diagnostics(draws, lengths)
+    np.testing.assert_array_equal(
+        table["split_r_hat"], _draws._split_rhat(draws, lengths)
+    )
+    assert np.median(table["r_hat"]) > np.median(table["split_r_hat"]) + 0.05
+
+    shifted = rng.standard_normal((50, 4, 500))
+    shifted[:, 0] += 1.5
+    draws, lengths = side_by_side(shifted)
+    table = pd.DataFrame(_draws._diagnostics(draws, lengths))
+    logger = logging.getLogger("fips.test.table")
+    with caplog.at_level("WARNING", logger="fips.test.table"):
+        _draws._warn_if_aggregates_unmixed(draws, lengths, logger, "why")
+    row, quoted = re.search(r"the worst \(row (\d+)\) ([\d.]+)", caplog.text).groups()
+    assert int(row) == table["split_r_hat"].idxmax()
+    assert float(quoted) == pytest.approx(table["split_r_hat"].max(), abs=0.005)
+    assert np.isnan(_draws._diagnostics(draws[:, :500], (500,))["split_r_hat"]).all()
 
 
 def test_the_checks_tell_the_kinds_apart():

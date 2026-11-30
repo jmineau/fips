@@ -224,56 +224,6 @@ def _chains(draws: np.ndarray, lengths: tuple[int, ...]) -> list[np.ndarray]:
     return [draws[:, end - len_ : end] for len_, end in zip(lengths, ends, strict=True)]
 
 
-def _split_rhat(draws: np.ndarray, lengths: tuple[int, ...]) -> np.ndarray:
-    r"""
-    Return the split R-hat of each row of the chains held side by side in `draws`, of the `lengths` given: the larger of the location's and the spread's.
-
-    Each chain is cut in halves (a chain that drifts disagrees with itself),
-    and every half to the length :math:`L` of the shortest. With :math:`W`
-    the mean of the halves' variances and :math:`B / L` the variance of
-    their means,
-
-    .. math::
-
-        \hat{R} = \sqrt{\frac{(L - 1) W / L + B / L}{W}},
-
-    which is near 1 when the chains draw the same distribution and above it
-    when one has stayed where another has not (Gelman et al., 2013, section
-    11.4). It is computed of the draws, for the location, and of their
-    distance from the median of them all, for the spread (Vehtari et al.,
-    2021, the folded R-hat): a chain held out of a tail has a smaller spread
-    than the others, often with nearly the same mean. A row that never moves
-    has :math:`\hat{R} = 1`.
-
-    References
-    ----------
-    Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., and
-    Rubin, D. B. (2013). *Bayesian Data Analysis*, third edition. CRC Press.
-
-    Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., and Bürkner, P.-C.
-    (2021). Rank-normalization, folding, and localization: an improved
-    R-hat for assessing convergence of MCMC. *Bayesian Analysis*, 16(2),
-    667-718. https://doi.org/10.1214/20-BA1221
-    """
-    folded = np.abs(draws - np.median(draws, axis=1, keepdims=True))
-    half = min(lengths) // 2
-    rhat = np.ones(len(draws))
-    if half < 2:
-        return rhat
-    for values in (draws, folded):
-        halves = np.stack(
-            [
-                part
-                for chain in _chains(values, lengths)
-                for part in (chain[:, :half], chain[:, -half:])
-            ],
-            axis=1,
-        )  # rows x halves x L
-        moves = halves.var(axis=2, ddof=1).mean(axis=1) > 0
-        rhat[moves] = np.maximum(rhat[moves], _rhat_of(halves[moves]))
-    return rhat
-
-
 def _warn_if_unmixed(
     draws: np.ndarray, lengths: tuple[int, ...], logger: logging.Logger, why: str
 ) -> None:
@@ -431,16 +381,21 @@ def _rhat_of(halves: np.ndarray) -> np.ndarray:
         return np.sqrt((B / W + L - 1) / L)
 
 
-def _rhat(draws: np.ndarray, lengths: tuple[int, ...]) -> np.ndarray:
-    """
-    Return the rank-normalized split R-hat of each row of the chains held side by side in `draws`, of the `lengths` given (Vehtari et al., 2021): the larger of the bulk's and the tails'.
+def _rhat(draws: np.ndarray, lengths: tuple[int, ...], rank: bool = True) -> np.ndarray:
+    r"""
+    Return the split R-hat of each row of the chains held side by side in `draws`, of the `lengths` given: the larger of the bulk's and the tails' (Vehtari et al., 2021), of the rank-normalized draws, or with ``rank=False`` of the draws themselves.
 
-    The bulk's is the split R-hat of the rank-normalized draws, the tails' of
-    their rank-normalized distance from the median of the row: a chain held
-    out of a tail has a smaller spread than the others, often with nearly the
-    same location. It is near 1 when the chains draw the same distribution.
-    It is NaN with one chain, or fewer than four draws in each, as in ArviZ;
-    a row that never moves is 1.
+    Each chain is cut in halves (a chain that drifts disagrees with itself).
+    The bulk's is the split R-hat of the draws, the tails' of their distance
+    from the median of the row: a chain held out of a tail has a smaller
+    spread than the others, often with nearly the same location. It is near 1
+    when the chains draw the same distribution. It is NaN with one chain, or
+    fewer than four draws in each, as in ArviZ; a row that never moves is 1.
+
+    Rank-normalization (:func:`_z_scale`) is what ``Posterior.diagnostics``
+    shows and what ArviZ computes. :func:`_split_rhat` is the same without
+    it, the statistic fips's warnings read (their cutoffs were measured on
+    it), shown there as ``split_r_hat``.
     """
     rhat = np.full(len(draws), np.nan)
     if len(lengths) < 2 or min(lengths) < 4:
@@ -454,8 +409,15 @@ def _rhat(draws: np.ndarray, lengths: tuple[int, ...]) -> np.ndarray:
     folded = np.abs(
         halves - np.median(halves.reshape(len(halves), -1), axis=1)[:, None, None]
     )
-    rhat[moves] = np.maximum(_rhat_of(_z_scale(halves)), _rhat_of(_z_scale(folded)))
+    scale = _z_scale if rank else lambda values: values
+    rhat[moves] = np.maximum(_rhat_of(scale(halves)), _rhat_of(scale(folded)))
     return rhat
+
+
+def _split_rhat(draws: np.ndarray, lengths: tuple[int, ...]) -> np.ndarray:
+    """Return the :func:`_rhat` of the draws themselves, which the warnings read; 1 where it is NaN (one chain, or too few draws)."""
+    rhat = _rhat(draws, lengths, rank=False)
+    return np.where(np.isnan(rhat), 1.0, rhat)
 
 
 def _ess_of(chains: np.ndarray) -> np.ndarray:
@@ -556,8 +518,9 @@ def _diagnostics(draws: np.ndarray, lengths: tuple[int, ...]) -> dict[str, np.nd
     ``mcse_sd``, :math:`\sqrt{(\overline{y^2} - \bar{y}^2) / (4\, \bar{y}\,
     \text{ESS}_y)}` with :math:`y` the squared distance from the mean (the
     error of a variance, carried to the standard deviation); ``ess_bulk`` and
-    ``ess_tail`` (:func:`_ess_bulk`, :func:`_ess_tail`); and ``r_hat``
-    (:func:`_rhat`). The chains are cut to the shortest for all but the mean
+    ``ess_tail`` (:func:`_ess_bulk`, :func:`_ess_tail`); ``r_hat``
+    (:func:`_rhat`); and ``split_r_hat`` (:func:`_split_rhat`, the statistic
+    the warnings read). The chains are cut to the shortest for all but the mean
     and the standard deviation. A statistic that needs more draws than there
     are is NaN.
     """
@@ -574,6 +537,7 @@ def _diagnostics(draws: np.ndarray, lengths: tuple[int, ...]) -> dict[str, np.nd
             "ess_bulk": nan,
             "ess_tail": nan,
             "r_hat": _rhat(draws, lengths),
+            "split_r_hat": _rhat(draws, lengths, rank=False),
         }
     chains = _equal_chains(draws, lengths)
     ess_mean = _ess_of(_halves(chains))
@@ -594,6 +558,7 @@ def _diagnostics(draws: np.ndarray, lengths: tuple[int, ...]) -> dict[str, np.nd
         "ess_bulk": _ess_bulk(draws, lengths),
         "ess_tail": _ess_tail(draws, lengths),
         "r_hat": _rhat(draws, lengths),
+        "split_r_hat": _rhat(draws, lengths, rank=False),
     }
 
 

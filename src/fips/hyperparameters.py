@@ -849,7 +849,8 @@ class Hierarchical:
         ``mcse_sd``, the effective numbers of independent draws in the bulk
         (``ess_bulk``) and in the 5% and 95% tails (``ess_tail``), and the
         rank-normalized split R-hat (``r_hat``, near 1 when the chains draw
-        the same distribution; NaN with one chain). A Metropolis chain's
+        the same distribution; NaN with one chain) and the same on the draws
+        themselves (``split_r_hat``, which the run's warning reads). A Metropolis chain's
         draws are far from independent: a few hundred effective draws from
         2000 are usual. A hyperparameter's mean is known to ``mcse_mean``;
         for a smaller error, raise ``draws``.

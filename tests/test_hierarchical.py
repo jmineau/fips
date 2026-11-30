@@ -572,6 +572,7 @@ def test_the_checks_are_the_draws_by_chain(result):
         "ess_bulk",
         "ess_tail",
         "r_hat",
+        "split_r_hat",
     ]
     lengths = (100, 100, 100, 100)
     expected = _diagnostics(result.hyperparameters.values.T, lengths)

@@ -1476,9 +1476,11 @@ class Posterior:
         - ``r_hat``: the rank-normalized split R-hat, comparing the chains
           (and each chain's halves) in location and spread; near 1 when they
           draw the same distribution, NaN with one chain. Stan and ArviZ ask
-          for under 1.01; fips's own warnings read the split R-hat of the
-          draws themselves at their measured cutoffs (``GaussNewtonOptions``'s
-          ``chains``).
+          for under 1.01;
+        - ``split_r_hat``: the same without the rank-normalization, on the
+          draws themselves. It is the statistic fips's warnings read, at
+          their measured cutoffs (``GaussNewtonOptions``'s ``chains``), so the
+          number a warning quotes is in this column.
 
         Effective numbers well below the number of draws mean the chain
         mixes slowly there: raise ``draws``. Chains that agree are not proof
