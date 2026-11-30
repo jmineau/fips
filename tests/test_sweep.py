@@ -72,10 +72,10 @@ def _same_as_solve(result, label, post):
         value = post._gamma if name == "gamma" else getattr(post, name)
         assert row[name] == pytest.approx(value, rel=1e-10, abs=1e-12), name
     np.testing.assert_allclose(
-        result.estimates[label].to_numpy(), post.estimate.values, rtol=1e-10
+        result.member_estimates[label].to_numpy(), post.estimate.values, rtol=1e-10
     )
     np.testing.assert_allclose(
-        result.variances[label].to_numpy(), post.variances.values, rtol=1e-10
+        result.member_variances[label].to_numpy(), post.variances.values, rtol=1e-10
     )
 
 
@@ -88,8 +88,8 @@ def test_each_member_is_the_problem_built_there_solved(result):
         (s, length) for s in GRID["std"] for length in GRID["length"]
     ]
     assert result.table.columns.tolist() == list(fips.hyperparameters._COLUMNS)
-    assert result.estimates.columns.equals(result.table.index)
-    assert result.estimates.index.equals(PROBLEM.prior.space.index)
+    assert result.member_estimates.columns.equals(result.table.index)
+    assert result.member_estimates.index.equals(PROBLEM.prior.space.index)
     for label in result.table.index:
         values = dict(zip(result.table.index.names, label, strict=True))
         _same_as_solve(result, label, fips.solve(build(values)))
@@ -158,8 +158,8 @@ def test_the_uncertainty_of_the_kept_members(result):
     kept = result.table.index[result.table.index.get_level_values("std") >= 1.0]
     assert 1 < len(kept) < len(result.table)
     table = result.uncertainty(kept)
-    estimates = np.column_stack([result.estimates[k] for k in kept])
-    variances = np.column_stack([result.variances[k] for k in kept])
+    estimates = np.column_stack([result.member_estimates[k] for k in kept])
+    variances = np.column_stack([result.member_variances[k] for k in kept])
     assert table.columns.tolist() == ["estimate", "posterior_std", "spread"]
     assert table.index.equals(PROBLEM.prior.space.index)
     np.testing.assert_allclose(table["estimate"], estimates.mean(axis=1), rtol=1e-14)
@@ -171,7 +171,7 @@ def test_the_uncertainty_of_the_kept_members(result):
     )
     every = result.uncertainty()
     np.testing.assert_allclose(
-        every["estimate"], result.estimates.to_numpy().mean(axis=1), rtol=1e-14
+        every["estimate"], result.member_estimates.to_numpy().mean(axis=1), rtol=1e-14
     )
 
 
@@ -179,7 +179,7 @@ def test_one_member_has_no_spread(result):
     best = result.table["log_evidence"].idxmax()
     table = result.uncertainty([best])
     np.testing.assert_array_equal(table["spread"], 0.0)
-    np.testing.assert_allclose(table["estimate"], result.estimates[best], rtol=0)
+    np.testing.assert_allclose(table["estimate"], result.member_estimates[best], rtol=0)
 
 
 def test_at_solves_one_member_again(result):
@@ -226,7 +226,7 @@ def test_a_member_whose_state_is_in_another_order_is_aligned():
     result = fips.sweep(shuffled, {"length": [1.0, 3.0]})
     expected = fips.solve(build({"std": 1.0, "length": 3.0}))
     np.testing.assert_allclose(
-        result.estimates[3.0].to_numpy(), expected.estimate.values, rtol=1e-10
+        result.member_estimates[3.0].to_numpy(), expected.estimate.values, rtol=1e-10
     )
 
 
@@ -242,7 +242,7 @@ def test_a_column_the_method_cannot_give_is_nan():
 def test_the_result_pickles(result):
     back = pickle.loads(pickle.dumps(result))
     pd.testing.assert_frame_equal(back.table, result.table)
-    pd.testing.assert_frame_equal(back.estimates, result.estimates)
+    pd.testing.assert_frame_equal(back.member_estimates, result.member_estimates)
     assert repr(back) == "Sweep(hyperparameters=['std', 'length'], members=6)"
 
 

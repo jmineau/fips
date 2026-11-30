@@ -55,8 +55,8 @@ A grid of hyperparameters
    sweep
    Sweep
    Sweep.table
-   Sweep.estimates
-   Sweep.variances
+   Sweep.member_estimates
+   Sweep.member_variances
    Sweep.uncertainty
    Sweep.at
 

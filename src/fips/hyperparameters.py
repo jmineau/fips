@@ -1494,7 +1494,7 @@ class Sweep:
     :func:`sweep` builds it. A member is one combination of the
     hyperparameters' values, labeled by them (a tuple, or the value itself for
     one hyperparameter) in :attr:`table`'s index and in the columns of
-    :attr:`estimates` and :attr:`variances`. Choose members by filtering
+    :attr:`member_estimates` and :attr:`member_variances`. Choose members by filtering
     :attr:`table`, then pass their labels to :meth:`uncertainty`, or one
     label to :meth:`at` for that member's whole :class:`~fips.Posterior`.
 
@@ -1543,12 +1543,12 @@ class Sweep:
         return self._table
 
     @property
-    def estimates(self) -> pd.DataFrame:
+    def member_estimates(self) -> pd.DataFrame:
         """The estimate of each member: one row a state element, one column a member."""
         return self._estimates
 
     @property
-    def variances(self) -> pd.DataFrame:
+    def member_variances(self) -> pd.DataFrame:
         """The posterior variances of each member: one row a state element, one column a member."""
         return self._variances
 
