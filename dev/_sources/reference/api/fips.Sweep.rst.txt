@@ -17,9 +17,9 @@
    :toctree:
    :nosignatures:
 
-   ~Sweep.estimates
+   ~Sweep.member_estimates
+   ~Sweep.member_variances
    ~Sweep.table
-   ~Sweep.variances
 
 
 
