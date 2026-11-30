@@ -1706,7 +1706,10 @@ def test_an_element_the_posterior_fixes_stays_put_in_rectified_draws():
     assert np.mean(kept[3:] == 0.0) > 0.1
 
 
-def test_a_draw_that_cannot_be_moved_onto_the_bounds_raises_naming_it(monkeypatch):
+@pytest.mark.parametrize("error", [LinAlgError, fips.ConvergenceError])
+def test_a_draw_that_cannot_be_moved_onto_the_bounds_raises_naming_it(
+    monkeypatch, error
+):
     """A draw whose active set fails raises the active set's error when the draws are made, naming the draw: a draw is never dropped, which would bias the rest."""
     problem = Arrays.random(0, 8, 10).problem()
     post = fips.solve(problem, "bounded", lower=0.0, draws=20, distribution="rectified")
@@ -1716,11 +1719,29 @@ def test_a_draw_that_cannot_be_moved_onto_the_bounds_raises_naming_it(monkeypatc
     def failing(*args):
         calls.append(None)
         if len(calls) == 4:
-            raise LinAlgError("The posterior covariance of the elements on a bound")
+            raise error("The posterior covariance of the elements on a bound")
         return real(*args)
 
     monkeypatch.setattr(bounded, "_mode", failing)
-    with pytest.raises(LinAlgError, match="Rectified draw 3 of 20 could not be moved"):
+    with pytest.raises(error, match="Rectified draw 3 of 20 could not be moved"):
+        _ = post.variances
+
+
+def test_an_active_set_that_does_not_end_is_a_convergence_error(monkeypatch):
+    """The set's steps are counted: with none allowed it raises ``fips.ConvergenceError``, which ``"gauss_newton"`` and ``"variational"`` raise when they do not end."""
+    monkeypatch.setattr(bounded, "range", lambda n: iter(()), raising=False)
+    columns = DenseColumns(np.eye(1))
+    with pytest.raises(fips.ConvergenceError, match="active set did not end"):
+        bounded._one_exchange(
+            np.array([-1.0]), np.zeros(1), np.full(1, np.inf), columns, np.ones(1), 1.0
+        )
+
+
+def test_a_draw_that_reflects_too_often_is_a_convergence_error(monkeypatch):
+    """A truncated draw whose path keeps hitting a bound raises ``fips.ConvergenceError``."""
+    post = fips.solve(Arrays.random(0, 8, 10).problem(), "bounded", lower=0.0)
+    monkeypatch.setattr(bounded, "_first_hit", lambda *args: (0.0, 0))
+    with pytest.raises(fips.ConvergenceError, match="reflected off the bounds"):
         _ = post.variances
 
 

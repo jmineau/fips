@@ -97,7 +97,9 @@ class ConvergenceError(RuntimeError):
     ``"gauss_newton"`` and ``"variational"`` raise it when their steps have
     not stopped after ``max_iterations``, and ``"variational"`` when its
     conjugate gradients have not reached ``cg_tol`` after
-    ``max_cg_iterations`` or Lanczos does not find the eigenpairs. The message
+    ``max_cg_iterations`` or Lanczos does not find the eigenpairs;
+    ``"bounded"`` raises it when its active set does not end or a truncated
+    draw reflects off the bounds too often. The message
     says what each step did and what to change. It is a
     :class:`RuntimeError`, so code that catches that still catches it; catch
     ``fips.ConvergenceError`` to retry with more iterations without also

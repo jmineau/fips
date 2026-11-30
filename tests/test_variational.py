@@ -799,6 +799,27 @@ def test_a_generator_is_used_as_given():
     assert rng.bit_generator.state != before
 
 
+@pytest.mark.parametrize("method", ["gauss_newton", "variational"])
+def test_a_model_that_cannot_run_at_the_prior_raises_its_own_error(method):
+    """Both iterative methods let the model's error through at the first state, rather than naming it a RuntimeError."""
+    _, problem = lognormal_problem(seed=1)
+    model = problem.forward
+
+    class Fails(Products):
+        def __call__(self, x):
+            raise ValueError("the model's own error")
+
+    broken = fips.Problem(
+        prior=problem.prior,
+        prior_cov=problem.prior_cov,
+        obs=problem.obs,
+        obs_cov=problem.obs_cov,
+        forward=Fails(model.H, model.reference, model.rows, model.cols),
+    )
+    with pytest.raises(ValueError, match="the model's own error"):
+        fips.solve(broken, method)
+
+
 def test_a_model_with_one_product_has_no_jacobian():
     """A model that writes jvp but not vjp (or neither) has no Jacobian, and says what to write."""
 

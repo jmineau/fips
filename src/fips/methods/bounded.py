@@ -73,7 +73,7 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.stats import norm, truncnorm
 
 from fips._draws import _warn_if_imprecise
-from fips._errors import warn
+from fips._errors import ConvergenceError, warn
 from fips.linalg import DenseOperator, LinearOperator
 from fips.linalg.forms import _read_only
 from fips.methods.analytic import AnalyticOptions, Information, Whitened, _factor
@@ -566,7 +566,9 @@ def _mode(
     numpy.linalg.LinAlgError
         If :math:`\hat{S}_{aa}` is not positive definite (an element on a
         bound whose posterior variance is zero, or two whose errors the
-        posterior ties together), or the set does not end.
+        posterior ties together).
+    fips.ConvergenceError
+        If the set does not end.
     """
     n = len(x_hat)
     side = np.zeros(n, dtype=np.int8)
@@ -635,8 +637,9 @@ def _one_exchange(
     Raises
     ------
     numpy.linalg.LinAlgError
-        If :math:`\hat{S}_{aa}` is not positive definite, or the active set
-        does not end.
+        If :math:`\hat{S}_{aa}` is not positive definite.
+    fips.ConvergenceError
+        If the active set does not end.
     """
     n = len(x_hat)
     side = np.zeros(n, dtype=np.int8)
@@ -682,7 +685,7 @@ def _one_exchange(
             multipliers[active] = lam
             return x, side, multipliers
         side[active[worst]] = 0
-    raise LinAlgError(
+    raise ConvergenceError(
         "The bounded mode was not found: the active set did not end after "
         f"{10 * n + 100} steps."
     )
@@ -934,7 +937,7 @@ class _Sampler:
             a[i] = self.bound[k] - mean[i]
             v = _reflect(v, self.columns.column(i), i)
             left -= t
-        raise RuntimeError(
+        raise ConvergenceError(
             "A draw of the truncated posterior reflected off the bounds more than "
             f"{most} times."
         )
@@ -1027,6 +1030,8 @@ class Bounded:
             meet the optimality conditions to ``sqrt(eps)`` of the scale of the
             state (the largest of its values, bounds and posterior standard
             deviations).
+        fips.ConvergenceError
+            If the active set does not end (``_mode``).
         """
         if columns is None:
             columns = _Columns(analytic)
@@ -1413,6 +1418,8 @@ def _rectify(
     numpy.linalg.LinAlgError
         If a draw's active set fails or ends off the optimality
         conditions (``_checked_mode``), naming the draw.
+    fips.ConvergenceError
+        If a draw's active set does not end, naming the draw.
     """
     variances = analytic.variances()
     fixed = ~(variances > 0)
@@ -1422,8 +1429,8 @@ def _rectify(
         x[fixed] = x_hat[fixed]
         try:
             draws[:, j] = _checked_mode(x, lower, upper, columns, variances)[0]
-        except LinAlgError as err:
-            raise LinAlgError(
+        except (LinAlgError, ConvergenceError) as err:
+            raise type(err)(
                 f"Rectified draw {j} of {draws.shape[1]} could not be moved "
                 f"onto the bounds: {err}"
             ) from err

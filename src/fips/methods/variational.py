@@ -787,13 +787,17 @@ def _iterate(
     root = problem.prior_cov.data._root
     solve_S_z = problem.obs_cov.data._solver()
 
-    def cost(xi: np.ndarray) -> tuple[float, float, np.ndarray, np.ndarray] | None:
-        """Return the data and state misfits at ``x_0 + R xi``, the state and the model there; None where the model fails."""
+    def cost(
+        xi: np.ndarray, first: bool = False
+    ) -> tuple[float, float, np.ndarray, np.ndarray] | None:
+        """Return the data and state misfits at ``x_0 + R xi``, the state and the model there; None where the model fails (at the first state, its own error is raised)."""
         x = x_0 + np.asarray(root @ xi, dtype=float)
         with np.errstate(over="ignore", invalid="ignore"):
             try:
                 modeled = problem._apply(x)
             except _FAILED:
+                if first:
+                    raise
                 return None
         if not np.isfinite(modeled).all():
             return None
@@ -802,7 +806,7 @@ def _iterate(
         return data, float(xi @ xi), x, modeled
 
     xi = np.zeros(root.shape[1]) if start is None else np.array(start.point_xi)
-    here = cost(xi)
+    here = cost(xi, first=True)
     if here is None:
         raise RuntimeError("The forward model cannot model the starting state.")
     current = gamma * here[0] + here[1]
