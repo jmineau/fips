@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=e932ab82"></script>
+    <script src="../../_static/documentation_options.js?v=25535798"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1082,7 +1082,9 @@
 <p><code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code> raise it when their steps have
 not stopped after <code class="docutils literal notranslate"><span class="pre">max_iterations</span></code>, and <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code> when its
 conjugate gradients have not reached <code class="docutils literal notranslate"><span class="pre">cg_tol</span></code> after
-<code class="docutils literal notranslate"><span class="pre">max_cg_iterations</span></code> or Lanczos does not find the eigenpairs. The message
+<code class="docutils literal notranslate"><span class="pre">max_cg_iterations</span></code> or Lanczos does not find the eigenpairs;
+<code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code> raises it when its active set does not end or a truncated
+draw reflects off the bounds too often. The message
 says what each step did and what to change. It is a
 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>, so code that catches that still catches it; catch
 <code class="docutils literal notranslate"><span class="pre">fips.ConvergenceError</span></code> to retry with more iterations without also

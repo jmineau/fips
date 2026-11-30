@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=e932ab82"></script>
+    <script src="../_static/documentation_options.js?v=25535798"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -638,15 +638,15 @@ a grid, so the right answer is known:</p>
 
 <span class="gp">In [17]: </span><span class="n">post</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[17]: </span>
-<span class="go">                mean     sd  mcse_mean  mcse_sd  ess_bulk  ess_tail  r_hat</span>
-<span class="go">block element                                                             </span>
-<span class="go">value a       -0.174  0.743      0.059    0.039   131.730   186.925  1.025</span>
-<span class="go">      b       -0.300  0.829      0.075    0.058   128.082   164.267  1.028</span>
+<span class="go">                mean     sd  mcse_mean  mcse_sd  ess_bulk  ess_tail  r_hat  split_r_hat</span>
+<span class="go">block element                                                                          </span>
+<span class="go">value a       -0.231  0.789      0.075    0.076   131.305   115.571  1.026        1.040</span>
+<span class="go">      b       -0.204  0.721      0.056    0.043   131.972   169.687  1.027        1.019</span>
 </pre></div>
 </div>
 <p>The two R-hats are above Stan’s 1.01, and the effective draws in the bulk
 are near a hundred of the 2000. The solve did not warn: fips warns of an
-element’s R-hat above 1.05, a cutoff measured on its own sampler (<a class="reference internal" href="#the-warnings">The
+element’s <code class="docutils literal notranslate"><span class="pre">split_r_hat</span></code> above 1.05, a cutoff measured on its own sampler (<a class="reference internal" href="#the-warnings">The
 warnings</a>). This is the usual case for these two values at the default
 draws: over eight seeds (2026-11-24) the R-hats were 1.006 to 1.036, the
 effective draws 110 to 500, and the standard deviations 9% below to 14%
@@ -659,8 +659,8 @@ session, that its ends come from too few draws:</p>
 <span class="gh">Out[18]: </span>
 <span class="go">               estimate   mean  prior_std  posterior_std  reduction  lower  upper</span>
 <span class="go">block element                                                                    </span>
-<span class="go">value a          -0.001 -0.174        1.0          0.743      0.257 -2.049  0.654</span>
-<span class="go">      b          -0.001 -0.300        1.0          0.829      0.171 -2.321  0.624</span>
+<span class="go">value a          -0.001 -0.231        1.0          0.789      0.211 -2.235  0.614</span>
+<span class="go">      b          -0.001 -0.204        1.0          0.721      0.279 -1.947  0.633</span>
 </pre></div>
 </div>
 <p>If that is not good enough, raise <code class="docutils literal notranslate"><span class="pre">draws</span></code>:</p>
@@ -668,10 +668,10 @@ session, that its ends come from too few draws:</p>
 
 <span class="gp">In [20]: </span><span class="n">more</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[20]: </span>
-<span class="go">                mean     sd  mcse_mean  mcse_sd  ess_bulk  ess_tail  r_hat</span>
-<span class="go">block element                                                             </span>
-<span class="go">value a       -0.257  0.766       0.03    0.027   629.918   729.597  1.003</span>
-<span class="go">      b       -0.169  0.734       0.03    0.031   627.761   661.172  1.002</span>
+<span class="go">                mean     sd  mcse_mean  mcse_sd  ess_bulk  ess_tail  r_hat  split_r_hat</span>
+<span class="go">block element                                                                          </span>
+<span class="go">value a       -0.223  0.771      0.033    0.034   569.499   655.149  1.004        1.004</span>
+<span class="go">      b       -0.222  0.767      0.031    0.028   588.639   730.008  1.005        1.008</span>
 </pre></div>
 </div>
 <p>Over the same eight seeds, 10,000 draws gave R-hats of 1.003 to 1.02 and
@@ -798,8 +798,15 @@ mean and the spread.</p></td>
 <td><p>The rank-normalized split R-hat: the chains (and each chain’s halves)
 compared, in location and spread. Near 1 when they draw the same
 distribution; NaN with one chain.</p></td>
-<td><p>Above 1.01 (Stan’s cutoff): the chains do not yet agree. fips warns
-above 1.05 (<a class="reference internal" href="#the-warnings">The warnings</a>).</p></td>
+<td><p>Above 1.01 (Stan’s cutoff): the chains do not yet agree.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">split_r_hat</span></code></p></td>
+<td><p>The same on the draws themselves, with no rank-normalization: the
+statistic the warnings read, so the number a warning quotes is here.
+The two agree for draws near normal and part for heavy tails, where
+the rank-normalized one is the more sensitive.</p></td>
+<td><p>Above 1.05 (an element) or 1.1 (a total): fips warns
+(<a class="reference internal" href="#the-warnings">The warnings</a>).</p></td>
 </tr>
 </tbody>
 </table>
@@ -836,10 +843,10 @@ sampler could not follow the posterior:</p>
 <span class="gh">Out[21]: </span>
 <span class="go">       diverging  acceptance_rate  n_steps</span>
 <span class="go">chain                                     </span>
-<span class="go">0          0.004         0.929169     28.0</span>
-<span class="go">1          0.002         0.928381     28.0</span>
-<span class="go">2          0.016         0.865294     25.0</span>
-<span class="go">3          0.004         0.926268     28.0</span>
+<span class="go">0          0.008         0.924401     27.0</span>
+<span class="go">1          0.000         0.927752     27.0</span>
+<span class="go">2          0.000         0.944992     30.0</span>
+<span class="go">3          0.032         0.852050     24.0</span>
 </pre></div>
 </div>
 <p>Stan warns of any divergence. For fips’s sampler they did not mark the

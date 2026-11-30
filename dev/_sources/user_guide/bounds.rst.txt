@@ -333,7 +333,9 @@ It raises:
 - :class:`numpy.linalg.LinAlgError` if elements on a bound cannot be held
   there: an element whose posterior variance is zero, or elements whose
   posterior errors are tied together. Check the bounds of the elements the
-  prior or the observations fix.
+  prior or the observations fix;
+- :class:`~fips.ConvergenceError` (a :class:`RuntimeError`) if the active set
+  does not end, or a truncated draw reflects off the bounds too often.
 
 A member a sampled posterior cannot give raises
 :class:`~fips.UnavailableError` (:ref:`the table <posterior-members>`).

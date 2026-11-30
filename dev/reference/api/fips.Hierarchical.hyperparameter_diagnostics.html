@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=e932ab82"></script>
+    <script src="../../_static/documentation_options.js?v=25535798"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1088,7 +1088,8 @@ them (ArviZ’s <code class="docutils literal notranslate"><span class="pre">sum
 <code class="docutils literal notranslate"><span class="pre">mcse_sd</span></code>, the effective numbers of independent draws in the bulk
 (<code class="docutils literal notranslate"><span class="pre">ess_bulk</span></code>) and in the 5% and 95% tails (<code class="docutils literal notranslate"><span class="pre">ess_tail</span></code>), and the
 rank-normalized split R-hat (<code class="docutils literal notranslate"><span class="pre">r_hat</span></code>, near 1 when the chains draw
-the same distribution; NaN with one chain). A Metropolis chain’s
+the same distribution; NaN with one chain) and the same on the draws
+themselves (<code class="docutils literal notranslate"><span class="pre">split_r_hat</span></code>, which the run’s warning reads). A Metropolis chain’s
 draws are far from independent: a few hundred effective draws from
 2000 are usual. A hyperparameter’s mean is known to <code class="docutils literal notranslate"><span class="pre">mcse_mean</span></code>;
 for a smaller error, raise <code class="docutils literal notranslate"><span class="pre">draws</span></code>.</p>

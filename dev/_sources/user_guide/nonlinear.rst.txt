@@ -362,8 +362,8 @@ Stan user reads after a run, as ArviZ computes them: the mean and standard
 deviation of the draws with their Monte Carlo errors, the effective number of
 independent draws in the bulk and in the tails, and the rank-normalized split
 R-hat (Vehtari et al., 2021). Stan asks for an R-hat under 1.01 and 100
-effective draws per chain; the warnings above use the cutoffs measured for
-fips's sampler.
+effective draws per chain; the warnings above read the ``split_r_hat``
+column, at the cutoffs measured for fips's sampler.
 
 .. ipython:: python
    :okwarning:

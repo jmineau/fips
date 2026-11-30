@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=e932ab82"></script>
+    <script src="../_static/documentation_options.js?v=25535798"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -877,22 +877,22 @@ Stan user reads after a run, as ArviZ computes them: the mean and standard
 deviation of the draws with their Monte Carlo errors, the effective number of
 independent draws in the bulk and in the tails, and the rank-normalized split
 R-hat (Vehtari et al., 2021). Stan asks for an R-hat under 1.01 and 100
-effective draws per chain; the warnings above use the cutoffs measured for
-fips’s sampler.</p>
+effective draws per chain; the warnings above read the <code class="docutils literal notranslate"><span class="pre">split_r_hat</span></code>
+column, at the cutoffs measured for fips’s sampler.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [30]: </span><span class="n">post</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[30]: </span>
-<span class="go">             mean     sd  mcse_mean  mcse_sd  ess_bulk  ess_tail  r_hat</span>
-<span class="go">block cell                                                             </span>
-<span class="go">flux  0     0.337  0.147      0.002    0.004  5344.606  1316.371  1.001</span>
-<span class="go">      1     0.444  0.044      0.001    0.001   987.185  1445.267  1.004</span>
-<span class="go">      2     0.432  0.052      0.002    0.001   907.798   969.584  1.003</span>
-<span class="go">      3    -0.104  0.157      0.003    0.005  3985.749   986.083  1.004</span>
-<span class="go">      4     0.005  0.215      0.003    0.006  4254.047  1427.116  1.007</span>
-<span class="go">      5     0.172  0.092      0.004    0.002   565.859   922.933  1.004</span>
-<span class="go">      6    -0.193  0.166      0.002    0.007  6602.060   904.195  1.007</span>
-<span class="go">      7     0.210  0.048      0.002    0.001   840.577  1250.435  1.007</span>
-<span class="go">      8     0.251  0.045      0.002    0.001   529.922   762.861  1.006</span>
-<span class="go">      9     0.248  0.063      0.003    0.001   554.479  1124.039  1.005</span>
+<span class="go">             mean     sd  mcse_mean  mcse_sd  ess_bulk  ess_tail  r_hat  split_r_hat</span>
+<span class="go">block cell                                                                          </span>
+<span class="go">flux  0     0.337  0.147      0.002    0.004  5344.606  1316.371  1.001        1.001</span>
+<span class="go">      1     0.444  0.044      0.001    0.001   987.185  1445.267  1.004        1.004</span>
+<span class="go">      2     0.432  0.052      0.002    0.001   907.798   969.584  1.003        1.003</span>
+<span class="go">      3    -0.104  0.157      0.003    0.005  3985.749   986.083  1.004        1.005</span>
+<span class="go">      4     0.005  0.215      0.003    0.006  4254.047  1427.116  1.007        1.006</span>
+<span class="go">      5     0.172  0.092      0.004    0.002   565.859   922.933  1.004        1.003</span>
+<span class="go">      6    -0.193  0.166      0.002    0.007  6602.060   904.195  1.007        1.006</span>
+<span class="go">      7     0.210  0.048      0.002    0.001   840.577  1250.435  1.007        1.007</span>
+<span class="go">      8     0.251  0.045      0.002    0.001   529.922   762.861  1.006        1.006</span>
+<span class="go">      9     0.248  0.063      0.003    0.001   554.479  1124.039  1.005        1.005</span>
 </pre></div>
 </div>
 <p><strong>The chains themselves.</strong> <a class="reference internal" href="../reference/api/fips.Posterior.chains.html#fips.Posterior.chains" title="fips.Posterior.chains"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chains()</span></code></a> gives the kept
@@ -954,7 +954,7 @@ Vehtari et al. (2021) and Stan do. Set it to 0.95 for the same numbers.</p>
 <span class="go">    Data variables:</span>
 <span class="go">        flux     (chain, draw, cell) float64 160kB 0.5425 0.3668 ... 0.2786 0.1602</span>
 <span class="go">    Attributes:</span>
-<span class="go">        created_at:                 2026-11-30T20:57:37.429462+00:00</span>
+<span class="go">        created_at:                 2026-11-30T21:17:00.201964+00:00</span>
 <span class="go">        creation_library:           ArviZ</span>
 <span class="go">        creation_library_version:   1.3.1</span>
 <span class="go">        creation_library_language:  Python</span>
