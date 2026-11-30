@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=afd74451"></script>
+    <script src="../../_static/documentation_options.js?v=971a51c0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -3584,6 +3584,10 @@
 <span class="sd">        fit that is off by a constant or a factor scores as well as an exact</span>
 <span class="sd">        one. :attr:`rmse` measures the misfit itself.</span>
 
+<span class="sd">        It pools every observation block, so it means something only when</span>
+<span class="sd">        the blocks share units: with two of different scales, the larger</span>
+<span class="sd">        one decides it.</span>
+
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
 <span class="sd">        modeled_obs : :math:`H\hat{x} + c`.</span>
@@ -3630,7 +3634,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">rmse</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The root mean square of the observations minus :attr:`modeled_obs`."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The root mean square of the observations minus :attr:`modeled_obs`.</span>
+
+<span class="sd">        It pools every observation block, so it means something only when</span>
+<span class="sd">        the blocks share units: with one in ppm and one in ppb, it has</span>
+<span class="sd">        neither unit and the ppb block decides it.</span>
+<span class="sd">        """</span>
         <span class="n">r</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">obs</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">modeled_obs</span><span class="o">.</span><span class="n">values</span>
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">r</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)))</span>
 
@@ -3646,6 +3656,10 @@
 <span class="sd">        those of the prior members, in place of :math:`\operatorname{tr}(S_0)`.</span>
 <span class="sd">        Observations that tell nothing (no DOFS) give 0, for a sampled</span>
 <span class="sd">        posterior within the Monte Carlo error of its draws.</span>
+
+<span class="sd">        It pools every state block, so it means something only when the</span>
+<span class="sd">        blocks share units: the block with the largest prior variances</span>
+<span class="sd">        decides it. :meth:`uncertainty` gives each element's reduction.</span>
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
@@ -3673,7 +3687,8 @@
 <span class="sd">            ``n_obs`` (the sizes of the state and of the observations), then</span>
 <span class="sd">            :attr:`dofs`, :attr:`information_content`, :attr:`chi2`,</span>
 <span class="sd">            :attr:`reduced_chi2`, :attr:`r2`, :attr:`rmse` and</span>
-<span class="sd">            :attr:`uncertainty_reduction`.</span>
+<span class="sd">            :attr:`uncertainty_reduction`. Those last three pool every</span>
+<span class="sd">            block, so they mean something only when the blocks share units.</span>
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>

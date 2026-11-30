@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=afd74451"></script>
+    <script src="../../_static/documentation_options.js?v=971a51c0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1091,6 +1091,9 @@ variances of draws of the prior with the bounds, for <code class="docutils liter
 those of the prior members, in place of <span class="math notranslate nohighlight">\(\operatorname{tr}(S_0)\)</span>.
 Observations that tell nothing (no DOFS) give 0, for a sampled
 posterior within the Monte Carlo error of its draws.</p>
+<p>It pools every state block, so it means something only when the
+blocks share units: the block with the largest prior variances
+decides it. <a class="reference internal" href="fips.Posterior.uncertainty.html#fips.Posterior.uncertainty" title="fips.Posterior.uncertainty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">uncertainty()</span></code></a> gives each element’s reduction.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
