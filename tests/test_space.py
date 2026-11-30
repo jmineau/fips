@@ -45,7 +45,7 @@ class TestConstruction:
         assert pd.api.types.is_datetime64_any_dtype(gridded.index.levels[1])
 
     def test_levels_are_sorted_so_the_index_sorts(self, ragged):
-        """Each level is sorted, as from_arrays makes it; pandas 2.0's sort_index needs it."""
+        """Each level is sorted, as from_arrays makes it, so the index sorts."""
         assert all(level.is_monotonic_increasing for level in ragged.index.levels)
         series = pd.Series(np.arange(5.0), index=ragged.index)
         assert series.sort_index().index.get_level_values("block").tolist() == [

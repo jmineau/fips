@@ -3797,7 +3797,8 @@ class Posterior:
         >>> post.recovery()["std"].round(2).tolist()  # the exact spread
         [0.15, 0.15]
         """
-        resolve = self._optional("with_data", "the posterior of other observations")
+        # fetched only to raise early; with_data is called again in each trial
+        self._optional("with_data", "the posterior of other observations")
         if not isinstance(n, numbers.Integral) or isinstance(n, bool) or n < 1:
             raise ValueError(
                 f"n is the number of trials, a positive integer, got {n!r}."
@@ -3838,7 +3839,6 @@ class Posterior:
         # depend on the data); any other is asked of each trial's own posterior
         linear = getattr(self._solution, "estimate_is_linear", False)
         claimed = claims(self) if linear else None
-        del resolve  # with_data checks the observations' labels each trial
 
         # a trial's sampler draws from its own seed, made from the method's and the
         # trial's number (so the worlds, drawn from `rng`, are those of before);

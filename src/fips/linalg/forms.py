@@ -369,7 +369,8 @@ class LinearOperator(_SciPyLinearOperator):
 
     # SciPy is not annotated, so pyrefly takes the type of each default it
     # infers (a private SciPy class) as the type an override must return.
-    def _transpose(self) -> "LinearOperator":  # pyrefly: ignore[bad-override]
+    # pyrefly: ignore[bad-override]
+    def _transpose(self) -> "LinearOperator":
         """Return the transpose; each form implements it."""
         raise NotImplementedError
 
@@ -416,7 +417,8 @@ class LinearOperator(_SciPyLinearOperator):
             out[:, cols < 0] = 0.0
             return DenseOperator._adopt(out)
         # SciPy is not annotated, so pyrefly finds no __getitem__ on a sparse array
-        out = csr[r][:, c]  # pyrefly: ignore[bad-index]
+        # pyrefly: ignore[bad-index]
+        out = csr[r][:, c]
         if (rows < 0).any() or (cols < 0).any():
             keep_r = sp.diags_array((rows >= 0).astype(float))
             keep_c = sp.diags_array((cols >= 0).astype(float))
@@ -649,14 +651,16 @@ class LinearOperator(_SciPyLinearOperator):
         return self.__rmatmul__(x)
 
     # Returns a LinearOperator, not SciPy's private class (see _transpose)
-    def __truediv__(self, other):  # pyrefly: ignore[bad-override]
+    # pyrefly: ignore[bad-override]
+    def __truediv__(self, other):
         """Return the form divided by a scalar."""
         if np.ndim(other) != 0:  # a scalar, or a 0-d array
             raise ValueError("Can only divide a form by a scalar.")
         return self._elementwise(lambda a: a / float(other))
 
     # Returns a LinearOperator, not SciPy's private class (see _transpose)
-    def __neg__(self):  # pyrefly: ignore[bad-override]
+    # pyrefly: ignore[bad-override]
+    def __neg__(self):
         """Return ``-self``."""
         return self._elementwise(lambda a: -a)
 
@@ -842,7 +846,8 @@ class SparseOperator(LinearOperator):
         self.matrix = matrix
         self._freeze()
         # pyrefly reads SciPy's unannotated `shape` as possibly None (its initial value)
-        super().__init__(matrix.shape)  # pyrefly: ignore[bad-argument-type]
+        # pyrefly: ignore[bad-argument-type]
+        super().__init__(matrix.shape)
 
     def _freeze(self) -> None:
         """Make the matrix's data, indices and index pointers read-only."""
@@ -900,7 +905,8 @@ class SparseOperator(LinearOperator):
         ends = np.cumsum(np.bincount(label, minlength=count))
         starts = ends - np.bincount(label, minlength=count)
         # SciPy is not annotated, so pyrefly finds no __getitem__ on a sparse array
-        return order, starts, ends, sp.csr_array(A[order][:, order])  # pyrefly: ignore[bad-index]
+        # pyrefly: ignore[bad-index]
+        return order, starts, ends, sp.csr_array(A[order][:, order])
 
     def _correlation_condition(self) -> float:
         """Return the largest condition number of its independent groups of rows (see :meth:`LinearOperator._correlation_condition`)."""
@@ -909,7 +915,8 @@ class SparseOperator(LinearOperator):
         for a, b in zip(starts, ends, strict=True):
             if b - a > 1:
                 # pyrefly reads a slice of the array as the bare `sparray` (no toarray)
-                block = ordered[a:b, a:b].toarray()  # pyrefly: ignore[missing-attribute]
+                # pyrefly: ignore[missing-attribute]
+                block = ordered[a:b, a:b].toarray()
                 largest = max(largest, _dense_correlation_condition(block))
         return largest
 
@@ -935,7 +942,8 @@ class SparseOperator(LinearOperator):
         rows, cols, vals = [order[alone]], [order[alone]], [roots]
         for a, b in zip(starts[sizes > 1], ends[sizes > 1], strict=True):
             # pyrefly reads a slice of the array as the bare `sparray` (no toarray)
-            block = ordered[a:b, a:b].toarray()  # pyrefly: ignore[missing-attribute]
+            # pyrefly: ignore[missing-attribute]
+            block = ordered[a:b, a:b].toarray()
             R, semi = _dense_root(block)
             semidefinite = semidefinite or semi
             i, j = np.nonzero(R)

@@ -93,6 +93,9 @@ _NAMED = 8
 _ROWS = 256
 """The rows whose autocorrelation is computed at once."""
 
+_BLOCK = 512
+"""The number of draws a sampler makes in one block, so that its working arrays stay small."""
+
 
 def _autocorrelation_times(draws: np.ndarray) -> np.ndarray:
     r"""

@@ -117,7 +117,7 @@ from fips._errors import ConvergenceError, warn
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _read_only
 from fips.methods.analytic import AnalyticOptions
-from fips.methods.gauss_newton import _unconverged
+from fips.methods.gauss_newton import _FAILED, _HALVINGS, _RISE, _unconverged
 from fips.operator import Operator
 from fips.posterior import Posterior, UnavailableError
 from fips.problem import Problem
@@ -755,16 +755,6 @@ def _linear(
     )
     solution.__dict__["_system_"] = system
     return solution
-
-
-_HALVINGS = 30
-"""The most times a step is halved before the cost stops rising along it."""
-
-_RISE = 1e-12
-"""How much the cost may rise along a step, relative, and the step still be taken (roundoff near the mode)."""
-
-_FAILED = (ValueError, FloatingPointError, OverflowError)
-"""What a model raises at a state it cannot model: a step that reaches one is taken shorter."""
 
 
 def _iterate(

@@ -356,8 +356,7 @@ class Space:
         """
         # Built from levels and codes, so that a block lacking a level gets
         # code -1 (missing) and the level keeps its dtype. Each level is
-        # sorted, as MultiIndex.from_arrays makes it: pandas 2.0's sort_index
-        # turns a missing code into an invalid cast when it re-sorts a level.
+        # sorted, as MultiIndex.from_arrays makes it.
         blocks = list(self._blocks.values())
         in_order = pd.Index(list(self._blocks), name="block")
         names = _sorted(in_order)

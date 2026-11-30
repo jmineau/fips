@@ -1213,7 +1213,7 @@ def _decompose(
     `eigendecompose` (the first ``with_gamma`` asks for it), and when `A` is
     not positive semidefinite to roundoff (``_cholesky_inverse``), so that
     ``_clip`` clips its negative eigenvalues and names `matrix` and
-    `covariance` in its warning, as for every solve before.
+    `covariance` in its warning.
     """
     if not eigendecompose:
         R_inv = _cholesky_inverse(A, gamma)

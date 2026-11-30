@@ -116,6 +116,7 @@ import numpy as np
 from numpy.linalg import LinAlgError
 
 from fips._draws import (
+    _BLOCK,
     _DIVERGENT,
     _UNMIXED,
     _log_divergent,
@@ -630,11 +631,8 @@ _MOST_STEPS = 1000
 _MANY_STEPS = 200
 """The steps a draw takes at which a solve warns that the posterior bends very much or the Jacobian is wrong."""
 
-_BLOCK = 512
-"""The number of velocities the sampler draws in one block."""
-
-_FAILED = (ValueError, FloatingPointError, OverflowError, LinAlgError)
-"""What a model (or a transform) raises at a state it cannot model: a path that reaches one is rejected."""
+_FAILED = (ValueError, FloatingPointError, OverflowError)
+"""What a model (or a transform) raises at a state it cannot model: a path that reaches one is rejected, a step is taken shorter."""
 
 _WIDER = 0.03
 """The fraction of gamma the sampler's Gaussian is solved at where the posterior is not the Gaussian at the mode: the Gaussian at the mode of the problem linearized there, with a thirtieth of the data's weight (chosen on plan 010's measurements, 2026-11-15)."""

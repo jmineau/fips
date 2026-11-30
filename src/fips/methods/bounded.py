@@ -72,7 +72,7 @@ from numpy.linalg import LinAlgError
 from scipy.linalg import cho_factor, cho_solve
 from scipy.stats import norm, truncnorm
 
-from fips._draws import _warn_if_imprecise
+from fips._draws import _BLOCK, _warn_if_imprecise
 from fips._errors import ConvergenceError, warn
 from fips.linalg import DenseOperator, LinearOperator
 from fips.linalg.forms import _read_only
@@ -93,9 +93,6 @@ _DECISION_RTOL = 1e-10
 
 _TRIES = 3
 """The steps of block exchanges the active set takes in a row without a new least count of broken conditions before it exchanges one element a step instead (``_one_exchange``)."""
-
-_BLOCK = 512
-"""The number of velocities the sampler draws in one block."""
 
 _COLUMNS = 64
 """The number of neighboring columns of the posterior covariance computed in one product."""
