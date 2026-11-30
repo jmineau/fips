@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=ba049373"></script>
+    <script src="../_static/documentation_options.js?v=a01a0a81"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -902,7 +902,12 @@ were known to be there. An active set finds <span class="math notranslate nohigh
 step every element to hold or release (Nocedal and Wright, 2006; Lawson and
 Hanson, 1974, for nonnegative least squares), and needs <span class="math notranslate nohighlight">\(\hat{S}\)</span> only
 at the columns of <span class="math notranslate nohighlight">\(a\)</span>, from the analytic factors. The solve checks the
-optimality conditions of the answer before it returns it.</p>
+optimality conditions of the answer before it returns it. The elements on a
+bound are on it exactly; the check refuses an answer whose free elements
+the solve of <span class="math notranslate nohighlight">\(\hat{S}_{aa}\)</span> leaves off by more than <span class="math notranslate nohighlight">\(\sqrt{\epsilon}\)</span>
+of the scale of the state, which happens when the observations are far more
+precise than the prior (the condition of <span class="math notranslate nohighlight">\(\hat{S}_{aa}\)</span> grows as the
+square of their ratio). Where no element is free, there is nothing to refuse.</p>
 <p><strong>The diagnostics at the mode</strong> are those of the analytic posterior with the
 elements of <span class="math notranslate nohighlight">\(a\)</span> held at their bounds. With <span class="math notranslate nohighlight">\(C = \hat{S}_{aa}\)</span>,</p>
 <div class="math notranslate nohighlight">
