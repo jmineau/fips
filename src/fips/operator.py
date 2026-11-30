@@ -890,10 +890,6 @@ class Operator:
 
     def _combine(self, other: "Operator", sign: float) -> "Operator":
         """Return ``self + sign * other``, with `other` aligned to this operator's labels."""
-        if not isinstance(other, Operator):
-            raise TypeError(
-                f"An Operator adds an Operator, not {type(other).__name__}."
-            )
         theirs = other._on(self._rows, self._cols)
         total = self._data + theirs if sign > 0 else self._data - theirs
         # two covariances sum to a covariance; a difference, or a covariance and
@@ -926,7 +922,15 @@ class Operator:
         The difference of two covariances is a plain operator, since it need
         not be positive semidefinite.
         """
+        if not isinstance(other, Operator):
+            return NotImplemented
         return self._combine(other, -1.0)
+
+    def __radd__(self, other: int) -> "Operator":
+        """Return the operator for the ``0`` that :func:`sum` starts from."""
+        if isinstance(other, int) and other == 0:
+            return self
+        return NotImplemented
 
     def __mul__(self, scalar: float) -> "Operator":
         """

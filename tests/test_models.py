@@ -252,6 +252,12 @@ class TestSums:
             S.dense(), a.build(OBS).dense() + b.build(OBS).dense(), rtol=1e-15
         )
 
+    def test_builtin_sum_of_models(self):
+        """``sum`` starts from 0, so a model adds to it."""
+        a = Independent().with_std(0.1)
+        total = sum([a, a]).build(OBS)
+        np.testing.assert_allclose(total.dense(), 2 * a.build(OBS).dense())
+
     def test_covariance_on_either_side(self):
         """A covariance in a sum is aligned to the space by label."""
         C = Covariance.diagonal([1.0, 2.0, 3.0, 4.0], SPACE)

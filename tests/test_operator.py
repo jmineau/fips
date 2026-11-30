@@ -883,8 +883,13 @@ class TestSum:
         """A scalar or array has no labels to join."""
         with pytest.raises(TypeError):
             H + other
-        with pytest.raises(TypeError, match="adds an Operator"):
+        with pytest.raises(TypeError):
             H - other
+
+    def test_sum_adds_operators(self, H):
+        """``sum`` starts from 0, which an operator accepts."""
+        np.testing.assert_array_equal(sum([H, H]).dense(), 2.0 * H.dense())
+        np.testing.assert_array_equal(sum([H]).dense(), H.dense())
 
     @pytest.mark.parametrize(
         ("left", "right", "expected"),

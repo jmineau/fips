@@ -642,6 +642,14 @@ class TestArithmeticAndBlocks:
         np.testing.assert_allclose(total.dense(), S.dense() + np.eye(len(S.space)))
 
     @EACH_FORM
+    def test_builtin_sum_of_covariances(self, form):
+        """``sum`` starts from 0, so a covariance adds to it."""
+        S = COVS[form]
+        total = sum([S, S])
+        assert isinstance(total, Covariance)
+        np.testing.assert_allclose(total.dense(), 2 * S.dense())
+
+    @EACH_FORM
     def test_difference_is_an_operator(self, form):
         """A difference need not be positive semidefinite, so it is a plain operator with the right values."""
         S = COVS[form]

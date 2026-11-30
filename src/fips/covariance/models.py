@@ -472,7 +472,9 @@ class CovarianceModel(ABC):
         return _Sum((*_terms(self), *_terms(other)))
 
     def __radd__(self, other: "CovarianceModel | Covariance") -> "CovarianceModel":
-        """Return the sum of a covariance and this model."""
+        """Return the sum of a covariance and this model (or the model, for the ``0`` that :func:`sum` starts from)."""
+        if isinstance(other, int) and other == 0:
+            return self
         if not isinstance(other, (CovarianceModel, Covariance)):
             return NotImplemented
         return _Sum((*_terms(other), *_terms(self)))
