@@ -3045,6 +3045,10 @@ class Posterior:
         fit that is off by a constant or a factor scores as well as an exact
         one. :attr:`rmse` measures the misfit itself.
 
+        It pools every observation block, so it means something only when
+        the blocks share units: with two of different scales, the larger
+        one decides it.
+
         See Also
         --------
         modeled_obs : :math:`H\hat{x} + c`.
@@ -3091,7 +3095,13 @@ class Posterior:
 
     @property
     def rmse(self) -> float:
-        """The root mean square of the observations minus :attr:`modeled_obs`."""
+        """
+        The root mean square of the observations minus :attr:`modeled_obs`.
+
+        It pools every observation block, so it means something only when
+        the blocks share units: with one in ppm and one in ppb, it has
+        neither unit and the ppb block decides it.
+        """
         r = self._problem.obs.values - self.modeled_obs.values
         return float(np.sqrt((r**2).sum() / len(r)))
 
@@ -3107,6 +3117,10 @@ class Posterior:
         those of the prior members, in place of :math:`\operatorname{tr}(S_0)`.
         Observations that tell nothing (no DOFS) give 0, for a sampled
         posterior within the Monte Carlo error of its draws.
+
+        It pools every state block, so it means something only when the
+        blocks share units: the block with the largest prior variances
+        decides it. :meth:`uncertainty` gives each element's reduction.
 
         See Also
         --------
@@ -3132,7 +3146,8 @@ class Posterior:
             ``n_obs`` (the sizes of the state and of the observations), then
             :attr:`dofs`, :attr:`information_content`, :attr:`chi2`,
             :attr:`reduced_chi2`, :attr:`r2`, :attr:`rmse` and
-            :attr:`uncertainty_reduction`.
+            :attr:`uncertainty_reduction`. Those last three pool every
+            block, so they mean something only when the blocks share units.
 
         See Also
         --------
