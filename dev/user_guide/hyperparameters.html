@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=a01a0a81"></script>
+    <script src="../_static/documentation_options.js?v=e932ab82"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -788,8 +788,8 @@ the kept members’ estimates, their posterior standard deviation, and the
 <em>spread</em> of their estimates: how much the answer moves between hyperparameters
 the rule could not tell apart. Averaged over the line:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [37]: </span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-<span class="gp">   ....: </span>    <span class="s2">"by evidence"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">by_evidence</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
-<span class="gp">   ....: </span>    <span class="s2">"by chi2"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">by_chi2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+<span class="gp">   ....: </span>    <span class="s2">"by evidence"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">members</span><span class="o">=</span><span class="n">by_evidence</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+<span class="gp">   ....: </span>    <span class="s2">"by chi2"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">members</span><span class="o">=</span><span class="n">by_chi2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
 <span class="gp">   ....: </span><span class="p">})</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="s2">"posterior_std"</span><span class="p">,</span> <span class="s2">"spread"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gp">   ....: </span>
 <span class="gh">Out[37]: </span>

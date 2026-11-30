@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=a01a0a81"></script>
+    <script src="../../_static/documentation_options.js?v=e932ab82"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1080,12 +1080,14 @@
 <h1>fips.Sweep.uncertainty<a class="headerlink" href="#fips-sweep-uncertainty" title="Link to this heading">#</a></h1>
 <dl class="py method">
 <dt class="sig sig-object py" id="fips.Sweep.uncertainty">
-<span class="sig-prename descclassname"><span class="pre">Sweep.</span></span><span class="sig-name descname"><span class="pre">uncertainty</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">members</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fips/hyperparameters.html#Sweep.uncertainty"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.Sweep.uncertainty" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">Sweep.</span></span><span class="sig-name descname"><span class="pre">uncertainty</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">members</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fips/hyperparameters.html#Sweep.uncertainty"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.Sweep.uncertainty" title="Link to this definition">#</a></dt>
 <dd><p>Return the mean of the members’ estimates, their posterior standard deviation, and the spread of their estimates.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>members</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – The labels of the members to keep, from <a class="reference internal" href="fips.Sweep.table.html#fips.Sweep.table" title="fips.Sweep.table"><code class="xref py py-attr docutils literal notranslate"><span class="pre">table</span></code></a>’s index
-(<code class="docutils literal notranslate"><span class="pre">result.table.index[mask]</span></code>). By default, every member.</p>
+<dd class="field-odd"><p><strong>members</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – The members to keep: their labels, from <a class="reference internal" href="fips.Sweep.table.html#fips.Sweep.table" title="fips.Sweep.table"><code class="xref py py-attr docutils literal notranslate"><span class="pre">table</span></code></a>’s index, or
+a boolean filter of the table (<code class="docutils literal notranslate"><span class="pre">result.table[&quot;reduced_chi2&quot;]</span> <span class="pre">&lt;</span> <span class="pre">10</span></code>).
+By default, every member. Unlike <a class="reference internal" href="fips.Posterior.uncertainty.html#fips.Posterior.uncertainty" title="fips.Posterior.uncertainty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Posterior.uncertainty</span></code></a>, it takes no aggregation <cite>W</cite>: the
+sweep keeps each member’s variances, not its covariance.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>One row per state element: <code class="docutils literal notranslate"><span class="pre">estimate</span></code> (the mean of the
@@ -1099,7 +1101,8 @@ The members mixed with equal weights have a variance of
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a label is not a member’s, or none is given.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a label is not a member’s, a mask does not have the table’s
+    index, or no member is kept.</p>
 </dd>
 </dl>
 </dd></dl>
