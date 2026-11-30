@@ -29,7 +29,10 @@ every label of a block a group label on one level:
   level binned at the frequency, labeled by the start of each bin, as pandas
   bins it (``pd.Grouper(level="obs_time", freq="1D")``);
 - a :class:`pandas.IntervalIndex` named after a level: that level binned into
-  the intervals, labeled by the left edge of each;
+  the intervals, labeled by the edge each holds: the left edge, or the
+  right edge of one closed on the right (pandas' ``interval_range`` and
+  ``cut`` close on the right unless given ``closed="left"``, which labels
+  at the start of each period need);
 - a :class:`pandas.Series` that maps the values of a level (its index, named
   after the level; an IntervalIndex maps the intervals) to group labels (its
   values), on a level named after the Series (or, unnamed, after the level it
@@ -92,7 +95,9 @@ def _key_labels(
                 "An IntervalIndex in `by` must be named after the level it bins "
                 '(bins.rename("obs_time")).'
             )
-        return _mapped(index, key, pd.Index(key.left), key.name, block, dropna)
+        # each bin is named by the edge it holds, as pandas' resample labels
+        edges = key.right if key.closed == "right" else key.left
+        return _mapped(index, key, pd.Index(edges), key.name, block, dropna)
     if isinstance(key, pd.Series):
         if key.index.name is None:
             raise ValueError(

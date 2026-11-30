@@ -54,6 +54,25 @@ def test_sum_over_time_bins_keeps_the_other_levels():
     np.testing.assert_array_equal((W @ v).values, 2.0)
 
 
+@pytest.mark.parametrize(
+    ("closed", "labels"),
+    [
+        ("left", ["2020-03-01", "2020-04-01", "2020-05-01", "2020-06-01"]),
+        ("right", ["2020-03-01", "2020-04-01", "2020-05-01", "2020-06-01"]),
+    ],
+)
+def test_a_bin_is_labeled_by_the_edge_it_holds(closed, labels):
+    """Month-start labels keep their month in bins closed on either side (#290)."""
+    months = pd.date_range("2020-03-01", periods=4, freq="MS", name="time")
+    v = Vector.from_series(pd.Series([3.0, 4.0, 5.0, 6.0], index=months), block="flux")
+    bins = pd.interval_range(
+        pd.Timestamp("2020-01-01"), periods=12, freq="MS", closed=closed, name="time"
+    )
+    total = (fips.aggregate.sum(v.space, by=bins) @ v).to_series("flux")
+    assert list(total.index) == list(pd.to_datetime(labels))
+    np.testing.assert_array_equal(total.values, [3.0, 4.0, 5.0, 6.0])
+
+
 def test_a_missing_level_raises():
     """A key on a level the block lacks names the block and its levels."""
     v = Vector.from_series(
