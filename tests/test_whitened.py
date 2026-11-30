@@ -49,6 +49,7 @@ from fips.linalg import (
 from fips.linalg.forms import _dense_correlation_condition
 from fips.methods.analytic import AnalyticOptions, Information, Whitened
 from fips.posterior import Posterior
+from tests.helpers import spd
 
 RTOL = 1e-10
 GAMMAS = [0.1, 0.5, 1.0, 3.0, 20.0]
@@ -63,12 +64,6 @@ def _close(actual, expected, what, rtol=RTOL):
     )
 
 
-def _spd(rng, k):
-    """A well-conditioned SPD matrix."""
-    B = rng.standard_normal((k, k))
-    return B @ B.T + k * np.eye(k)
-
-
 # ---------------------------------------------------------------------------
 # Problems, in the forms the solver takes
 # ---------------------------------------------------------------------------
@@ -81,15 +76,15 @@ def _arrays(form: str, seed: int, n_time: int = 3, n_cell: int = 4, m: int = 7):
     rng = np.random.default_rng(seed)
     n = n_time * n_cell
     H = rng.standard_normal((m, n))
-    S_0 = _spd(rng, n)
-    S_z = _spd(rng, m)
+    S_0 = spd(rng, n)
+    S_z = spd(rng, m)
     if form == "sparse H, diagonal S_z":
         H[np.abs(H) < 0.8] = 0.0
         H = sp.csr_matrix(H)
         S_z = sp.diags(rng.uniform(0.5, 2.0, m)).tocsr()
     elif form == "Kronecker S_0":
         S_0 = KroneckerOperator(
-            [_spd(rng, n_time) / n_time, _spd(rng, n_cell) / n_cell],
+            [spd(rng, n_time) / n_time, spd(rng, n_cell) / n_cell],
             std=rng.uniform(0.5, 2.0, n),
         )
     elif form == "sparse S_0 and S_z":
@@ -483,7 +478,7 @@ def _labeled(seed: int = 0, n_time: int = 3, n_cell: int = 4, m: int = 9):
     H = rng.uniform(0.0, 1.0, (m, len(state)))
     H[H < 0.5] = 0.0
     S_0 = KroneckerOperator(
-        [_spd(rng, n_time) / n_time, _spd(rng, n_cell) / n_cell],
+        [spd(rng, n_time) / n_time, spd(rng, n_cell) / n_cell],
         std=rng.uniform(0.5, 2.0, len(state)),
     )
     x_0 = rng.normal(2.0, 1.0, len(state))
@@ -1060,10 +1055,10 @@ def _mismatch(kind: str, m: int, rng) -> object:
         )
     if kind == "block diagonal":
         k = m // 2
-        return BlockDiagonalOperator([_spd(rng, k), DiagonalOperator(np.ones(m - k))])
+        return BlockDiagonalOperator([spd(rng, k), DiagonalOperator(np.ones(m - k))])
     if kind == "Kronecker":
-        return KroneckerOperator([_spd(rng, 2), _spd(rng, m // 2)])
-    return _spd(rng, m)  # dense
+        return KroneckerOperator([spd(rng, 2), spd(rng, m // 2)])
+    return spd(rng, m)  # dense
 
 
 @pytest.mark.parametrize(
@@ -1125,7 +1120,7 @@ def test_a_kronecker_mismatch_with_fewer_states_than_observations(gamma, seed):
     """``n < m`` and a Kronecker ``S_z`` (with standard deviations, not chosen by a fixture): the information form, with the closed form's outputs and the same ones as the whitened form."""
     rng = np.random.default_rng(100 + seed)
     z, x_0, H, S_0, _, c = _arrays("dense", seed, n_time=2, n_cell=3, m=20)
-    S_z = KroneckerOperator([_spd(rng, 4), _spd(rng, 5)], std=rng.uniform(0.5, 2.0, 20))
+    S_z = KroneckerOperator([spd(rng, 4), spd(rng, 5)], std=rng.uniform(0.5, 2.0, 20))
     problem = _problem(z, x_0, H, S_0, S_z, c)
     post = fips.solve(problem, gamma=gamma)
     assert type(post._solution) is Information
@@ -1152,7 +1147,7 @@ def test_a_kronecker_mismatch_that_is_not_positive_definite_raises():
     """A Kronecker ``S_z`` with a factor that is not positive-definite (only semidefinite) gives the clear error, not a wrong answer."""
     z, x_0, H, S_0, _, c = _arrays("dense", 0, n_time=1, n_cell=3, m=8)
     rng = np.random.default_rng(0)
-    S_z = KroneckerOperator([np.array([[1.0, 1.0], [1.0, 1.0]]), _spd(rng, 4)])
+    S_z = KroneckerOperator([np.array([[1.0, 1.0], [1.0, 1.0]]), spd(rng, 4)])
     with pytest.raises(
         LinAlgError, match="observation covariance is not positive-definite"
     ):
@@ -1268,12 +1263,12 @@ def test_the_information_form_allocates_nothing_m_by_m(mismatch):
         forward=Operator(
             sp.random(m, n, density=0.2, random_state=1, format="csr"), obs, state
         ),
-        prior_cov=Covariance(_spd(rng, n), state),
+        prior_cov=Covariance(spd(rng, n), state),
         obs_cov=Covariance(
             DiagonalOperator(rng.uniform(0.1, 0.5, m))
             if mismatch == "diagonal"
             else KroneckerOperator(
-                [_spd(rng, 40), _spd(rng, 60)], std=rng.uniform(0.5, 2.0, m)
+                [spd(rng, 40), spd(rng, 60)], std=rng.uniform(0.5, 2.0, m)
             ),
             obs,
         ),

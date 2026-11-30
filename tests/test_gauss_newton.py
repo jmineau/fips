@@ -62,7 +62,6 @@ import pytest
 from scipy.linalg import cholesky
 from scipy.optimize import least_squares
 from scipy.special import ndtri
-from scipy.stats import chi2 as chi2_distribution
 
 import fips
 from fips import Covariance, ForwardModel, Operator, Problem, Space, Vector
@@ -78,29 +77,11 @@ from fips.methods import gauss_newton
 from fips.methods.analytic import Information, Whitened
 from fips.methods.gauss_newton import GaussNewton, GaussNewtonOptions
 from fips.problem import Problem as _Problem
+from tests.helpers import LinearModel, cycled, rank_summary, two_cells
 
 # ---------------------------------------------------------------------------
 # Models, at the top level of the module so that they pickle
 # ---------------------------------------------------------------------------
-
-
-def cycled(index: pd.Index) -> pd.Index:
-    """`index` with its last label moved to the front."""
-    return index[np.roll(np.arange(len(index)), 1)]
-
-
-class LinearModel(ForwardModel):
-    """A linear map written as a model: ``F(x) = H x``, the Jacobian ``H``."""
-
-    def __init__(self, H: Operator):
-        super().__init__(H.rows, H.cols)
-        self.H = H
-
-    def __call__(self, x):
-        return self.H @ x
-
-    def jacobian(self, x):
-        return self.H
 
 
 class ExpModel(ForwardModel):
@@ -1083,27 +1064,6 @@ def check_one_cell(kind: str, chains: int, draws: int) -> fips.Posterior:
     return post
 
 
-def two_cells(noise: float = 0.05) -> Problem:
-    """
-    The user guide's two cells: their total observed as 2 with error `noise`, each with a lognormal prior of mean 1 and log standard deviation 1.
-
-    The states that give the total lie on a curve, ``exp(u_a) + exp(u_b) =
-    2``, and the Gaussian at the mode along its tangent: its draws give a total
-    of 2.6 +- 0.9, the posterior 2.00 +- 0.05.
-    """
-    state = Space({"flux": pd.Index(["a", "b"], name="cell")})
-    obs = Space({"conc": pd.RangeIndex(1, name="obs_id")})
-    model = fips.LogNormalForward(Operator(np.ones((1, 2)), obs, state), 1.0)
-    mu, sigma = model.prior_for(1.0, np.sqrt(np.e - 1.0))
-    return Problem(
-        prior=mu,
-        prior_cov=Covariance(np.diag(sigma.values**2), state),
-        obs=Vector([2.0], obs),
-        obs_cov=Covariance(np.array([[noise**2]]), obs),
-        forward=model,
-    )
-
-
 def two_cell_moments(problem: Problem) -> np.ndarray:
     """The posterior's total mean and standard deviation, and the correlation of the two cells' ``u``, on a fine grid (the trapezoidal rule, exact to roundoff on this smooth density)."""
     x_0 = problem.prior.values
@@ -1407,13 +1367,7 @@ def _calibration(trials: int, draws: int, seed: int) -> tuple[np.ndarray, float]
         quantities = np.vstack([kept, flux.sum(axis=0), flux[0] - flux[1]])
         values = np.concatenate([truth.values, [true.sum(), true[0] - true[1]]])
         ranks[k] = (quantities < values[:, None]).mean(axis=1)
-    counts = np.stack([np.histogram(r, bins=10, range=(0.0, 1.0))[0] for r in ranks.T])
-    expected = trials / 10
-    p_values = chi2_distribution.sf(
-        ((counts - expected) ** 2 / expected).sum(axis=1), 9
-    )
-    coverage = float(np.mean((ranks > 0.05) & (ranks < 0.95)))
-    return p_values, coverage
+    return rank_summary(ranks)
 
 
 def test_draws_are_calibrated_in_their_own_world():

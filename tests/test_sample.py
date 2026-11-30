@@ -30,14 +30,9 @@ from fips.linalg import (
     KroneckerOperator,
     SparseOperator,
 )
+from tests.helpers import spd
 
 N_DRAWS = 20_000
-
-
-def _spd(rng, k):
-    """A well-conditioned symmetric positive-definite matrix."""
-    B = rng.standard_normal((k, k))
-    return B @ B.T + k * np.eye(k)
 
 
 def _block_diagonal_csr(blocks):
@@ -47,7 +42,7 @@ def _block_diagonal_csr(blocks):
 
 def _correlation(rng, k):
     """A correlation matrix (unit diagonal) that is positive-definite."""
-    C = _spd(rng, k)
+    C = spd(rng, k)
     s = np.sqrt(np.diag(C))
     return C / np.outer(s, s)
 
@@ -57,7 +52,7 @@ def _diagonal():
 
 
 def _dense():
-    return DenseOperator(_spd(np.random.default_rng(2), 12))
+    return DenseOperator(spd(np.random.default_rng(2), 12))
 
 
 def _kronecker_whole():
@@ -87,7 +82,7 @@ def _kronecker_subset(keep=0.6, sizes=(4, 5, 3), seed=4):
 def _sparse_groups():
     """Independent groups of 1 to 5 rows, scattered through the matrix by a permutation."""
     rng = np.random.default_rng(5)
-    blocks = [_spd(rng, k) for k in (1, 3, 1, 4, 2, 5, 1, 3)]
+    blocks = [spd(rng, k) for k in (1, 3, 1, 4, 2, 5, 1, 3)]
     A = _block_diagonal_csr(blocks)
     p = rng.permutation(A.shape[0])
     return SparseOperator(A[p][:, p])
@@ -98,7 +93,7 @@ def _block_diagonal():
     rng = np.random.default_rng(6)
     return BlockDiagonalOperator(
         [
-            DenseOperator(_spd(rng, 6)),
+            DenseOperator(spd(rng, 6)),
             DiagonalOperator([1.0, 2.0, 3.0]),
             _kronecker_subset(),
         ]
@@ -325,7 +320,7 @@ def test_a_sparse_draw_with_many_groups_stays_sparse():
     the groups (30,000 entries). The traced peak must stay under 5% of one.
     """
     rng = np.random.default_rng(0)
-    blocks = [_spd(rng, 5) for _ in range(2000)]
+    blocks = [spd(rng, 5) for _ in range(2000)]
     p = rng.permutation(10_000)
     form = SparseOperator(_block_diagonal_csr(blocks)[p][:, p])
     cov = _covariance(form)
@@ -388,7 +383,7 @@ def test_a_roundoff_negative_eigenvalue_is_clipped(caplog):
 def test_a_sparse_group_that_is_semidefinite_logs_once(caplog):
     """Two groups of ones in a sparse covariance are drawn by ``eigh`` and logged as one line."""
     A = _block_diagonal_csr(
-        [np.ones((2, 2)), _spd(np.random.default_rng(0), 3), np.ones((3, 3))]
+        [np.ones((2, 2)), spd(np.random.default_rng(0), 3), np.ones((3, 3))]
     )
     with caplog.at_level(logging.INFO, logger="fips"):
         cov = _covariance(SparseOperator(A))  # its root is built here

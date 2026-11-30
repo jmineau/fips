@@ -30,30 +30,7 @@ import pytest
 
 import fips
 from fips.methods import gauss_newton
-
-
-def two_cells(noise: float = 0.5) -> fips.Problem:
-    """Two cells with lognormal priors (mean 1, log standard deviation 1) whose total is observed as 2 with error `noise`: a curved posterior."""
-    state = fips.Space({"flux": pd.Index(["a", "b"], name="cell")})
-    obs = fips.Space({"conc": pd.RangeIndex(1, name="obs_id")})
-    model = fips.LogNormalForward(fips.Operator(np.ones((1, 2)), obs, state), 1.0)
-    mu, sigma = model.prior_for(1.0, np.sqrt(np.e - 1.0))
-    return fips.Problem(
-        prior=mu,
-        prior_cov=fips.Covariance(np.diag(sigma.values**2), state),
-        obs=fips.Vector([2.0], obs),
-        obs_cov=fips.Covariance(np.array([[noise**2]]), obs),
-        forward=model,
-    )
-
-
-def total(problem: fips.Problem) -> fips.Operator:
-    """The sum of the state's elements, one row."""
-    return fips.Operator(
-        np.ones((1, len(problem.prior.index))),
-        fips.Space({"total": pd.Index(["all"], name="region")}),
-        problem.prior.space,
-    )
+from tests.helpers import total, two_cells
 
 
 def linear_problem(state: fips.Space) -> fips.Problem:
@@ -76,7 +53,7 @@ def linear_problem(state: fips.Space) -> fips.Problem:
 
 def test_the_chains_are_the_kept_draws_labeled_by_chain_and_draw():
     """403 draws in four chains are 101, 101, 101 and 100: the columns count each chain's draws from 0, the rows are the state's labels, and the values are the kept draws the mean is read from."""
-    problem = two_cells()
+    problem = two_cells(0.5)
     post = fips.solve(problem, "gauss_newton", draws=403)
     chains = post.chains()
     pd.testing.assert_index_equal(chains.index, problem.prior.index)
@@ -96,7 +73,7 @@ def test_the_chains_are_the_kept_draws_labeled_by_chain_and_draw():
 
 def test_the_chains_of_an_aggregation_are_its_rows():
     """With `W`, the rows are the aggregates of the same draws."""
-    problem = two_cells()
+    problem = two_cells(0.5)
     post = fips.solve(problem, "gauss_newton", draws=200)
     W = total(problem)
     chains = post.chains(W)
@@ -154,13 +131,13 @@ def test_the_record_is_of_each_kept_draws_path():
 def test_divergent_paths_are_in_the_record(monkeypatch):
     """With the energy's limit set below any rise, every path diverged, and the record says so."""
     monkeypatch.setattr(gauss_newton, "_DIVERGENT", -np.inf)
-    post = fips.solve(two_cells(), "gauss_newton", draws=40)
+    post = fips.solve(two_cells(0.5), "gauss_newton", draws=40)
     assert post.sample_stats["diverging"].all()
 
 
 def test_a_pickled_posterior_draws_the_same_record_again():
     """The record is kept with the draws, outside the pickle, and drawn again, the same, from the seed."""
-    post = fips.solve(two_cells(), "gauss_newton", draws=100)
+    post = fips.solve(two_cells(0.5), "gauss_newton", draws=100)
     stats = post.sample_stats
     assert "_stats" not in post._solution.__getstate__()
     again = pickle.loads(pickle.dumps(post))
@@ -176,7 +153,7 @@ def test_a_pickled_posterior_draws_the_same_record_again():
 def test_the_inference_data_holds_the_chains_and_the_record():
     """The ``posterior`` group has the block over its labels, ``(chain, draw, cell)``, each chain cut to the shortest (100 of 403); ``sample_stats`` has the record, cut the same way."""
     pytest.importorskip("arviz_base")
-    problem = two_cells()
+    problem = two_cells(0.5)
     post = fips.solve(problem, "gauss_newton", draws=403)
     data = post.to_inference_data()
     flux = data.posterior["flux"]
@@ -204,7 +181,7 @@ def test_arvizs_summary_of_it_is_the_diagnostics():
     """ArviZ's own ``summary`` of the ``DataTree`` gives the numbers :meth:`~fips.Posterior.diagnostics` computes, for the elements and for an aggregate, with its ``stats.ci_prob`` at 0.95: ArviZ 1 reads the tail's effective draws at the quantiles ``1 - ci_prob`` and ``ci_prob`` (11% and 89% at its default), fips at 5% and 95%, as Vehtari et al. (2021) and Stan do."""
     arviz_stats = pytest.importorskip("arviz_stats")
     arviz_base = pytest.importorskip("arviz_base")
-    problem = two_cells()
+    problem = two_cells(0.5)
     post = fips.solve(problem, "gauss_newton", draws=400)
     for W in (None, total(problem)):
         with arviz_base.rc_context({"stats.ci_prob": 0.95}):
@@ -247,7 +224,7 @@ def test_blocks_are_named_by_their_labels_and_renamed_where_they_share_them():
 def test_without_arviz_it_says_how_to_install_it(monkeypatch):
     """With ArviZ missing, the error names the extra; the chains need no ArviZ."""
     monkeypatch.setitem(sys.modules, "arviz_base", None)
-    post = fips.solve(two_cells(), "gauss_newton", draws=20)
+    post = fips.solve(two_cells(0.5), "gauss_newton", draws=20)
     with pytest.raises(ImportError, match=r"fips\[arviz\]"):
         post.to_inference_data()
     assert post.chains().shape == (2, 20)

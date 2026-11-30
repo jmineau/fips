@@ -30,6 +30,7 @@ from scipy import integrate
 from scipy.stats import norm, truncnorm
 
 import fips
+from tests.helpers import total
 
 N, M = 8, 6
 
@@ -54,15 +55,6 @@ def correlated(H_scale: float, seed: int = 0) -> fips.Problem:
         obs=fips.Vector(rng.normal(0.0, 1.0, M), observed),
         obs_cov=fips.Covariance(0.1 * np.eye(M), observed),
         forward=fips.Operator(H_scale * rng.uniform(0.0, 1.0, (M, N)), observed, state),
-    )
-
-
-def total(problem: fips.Problem) -> fips.Operator:
-    """The sum of the state."""
-    return fips.Operator(
-        np.ones((1, len(problem.prior))),
-        fips.Space({"total": pd.Index(["all"], name="region")}),
-        problem.prior.space,
     )
 
 

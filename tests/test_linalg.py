@@ -29,6 +29,7 @@ from fips.linalg import (
     forms,
 )
 from fips.linalg.kronecker import _KroneckerRoot
+from tests.helpers import close
 
 RTOL = 1e-12
 
@@ -1200,15 +1201,6 @@ COMBINATIONS = [
 ]
 
 
-def _close(actual, expected, what):
-    """Compare at 1e-10 relative, with an absolute floor of 1e-10 of the largest entry."""
-    expected = np.asarray(expected, dtype=float)
-    floor = 1e-10 * max(np.abs(expected).max(), 1.0)
-    np.testing.assert_allclose(
-        np.asarray(actual, dtype=float), expected, rtol=1e-10, atol=floor, err_msg=what
-    )
-
-
 def _assert_same_posterior(post, ref) -> None:
     """Every Posterior output of `post` matches `ref`."""
     for name in POSTERIOR_OUTPUTS:
@@ -1226,7 +1218,7 @@ def _assert_same_posterior(post, ref) -> None:
         elif hasattr(value, "index"):
             assert value.index.equals(expected.index), name
             value, expected = value.values, expected.values
-        _close(value, expected, f"posterior {name}")
+        close(value, expected, f"posterior {name}")
 
 
 @pytest.mark.parametrize("cov_shape", ["banded", "diagonal"])

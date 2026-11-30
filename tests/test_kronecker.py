@@ -45,6 +45,7 @@ from fips.linalg import (
     dottest,
 )
 from fips.linalg.kronecker import _KroneckerRoot
+from tests.helpers import close
 
 TIMES = pd.date_range("2024-01-01", periods=4, freq="D")
 LATS = [40.0, 40.5, 41.0]
@@ -960,7 +961,7 @@ class TestCovarianceOnFactors:
         assert isinstance(problem.prior_cov.data, KroneckerOperator)
         post = fips.solve(problem)
         ref = fips.solve(Problem(prior_cov=_dense_cov(op, _product()), **inputs))
-        _close(post.estimate.values, ref.estimate.values, "estimate")
+        close(post.estimate.values, ref.estimate.values, "estimate")
 
     def test_problem_with_a_new_label_raises(self):
         """A state label the covariance does not have raises, naming it: no zero fill."""
@@ -1045,15 +1046,6 @@ POSTERIOR_OUTPUTS = [
 ]  # fmt: skip
 
 
-def _close(actual, expected, what):
-    """Compare at 1e-10 relative, with an absolute floor of 1e-10 of the largest entry."""
-    expected = np.asarray(expected, dtype=float)
-    floor = 1e-10 * max(np.abs(expected).max(), 1.0)
-    np.testing.assert_allclose(
-        np.asarray(actual, dtype=float), expected, rtol=1e-10, atol=floor, err_msg=what
-    )
-
-
 def _problem_inputs(state_index, sparse_h: bool, seed: int = 11):
     """The obs, prior, H, S_z and offset of a small problem on `state_index`."""
     rng = np.random.default_rng(seed)
@@ -1093,7 +1085,7 @@ def _compare(post, ref):
         elif hasattr(value, "index"):
             assert value.index.equals(expected.index), name
             value, expected = value.values, expected.values
-        _close(value, expected, f"posterior {name}")
+        close(value, expected, f"posterior {name}")
 
 
 @pytest.mark.parametrize("sparse_h", [False, True], ids=["dense H", "sparse H"])

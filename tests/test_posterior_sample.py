@@ -37,14 +37,9 @@ from fips.linalg import DiagonalOperator, KroneckerOperator, SparseOperator
 from fips.methods import analytic
 from fips.methods.analytic import AnalyticOptions, Information, Whitened
 from fips.posterior import Posterior
+from tests.helpers import spd
 
 N_DRAWS = 20_000
-
-
-def _spd(rng, k):
-    """A well-conditioned correlated SPD matrix."""
-    B = rng.standard_normal((k, k))
-    return B @ B.T + k * np.eye(k)
 
 
 def _tridiagonal(rng, k):
@@ -79,10 +74,10 @@ def _problem(case: str, seed: int = 0) -> tuple[Problem, float]:
     )
     obs = Space({"conc": pd.Index(range(m), name="obs_id")})
     H = rng.standard_normal((m, n))
-    S_0, S_z = _spd(rng, n), _spd(rng, m)
+    S_0, S_z = spd(rng, n), spd(rng, m)
     if case == "kronecker prior, sparse mismatch":
         S_0 = KroneckerOperator(
-            [_spd(rng, n_time) / n_time, _spd(rng, n_cell) / n_cell],
+            [spd(rng, n_time) / n_time, spd(rng, n_cell) / n_cell],
             std=rng.uniform(0.5, 2.0, n),
         )
         S_z = _tridiagonal(rng, m)
@@ -203,7 +198,7 @@ def test_a_semidefinite_prior_draws_its_mean_and_covariance(monkeypatch):
         prior=Vector(rng.normal(size=n), state),
         prior_cov=Covariance(B @ B.T, state),
         obs=Vector(rng.normal(size=m), obs),
-        obs_cov=Covariance(_spd(rng, m), obs),
+        obs_cov=Covariance(spd(rng, m), obs),
         forward=Operator(rng.standard_normal((m, n)), obs, state),
     )
     monkeypatch.setattr(
@@ -474,10 +469,10 @@ def test_sampling_with_many_observations_allocates_nothing_m_by_m():
         forward=Operator(
             sp.random(m, n, density=0.2, random_state=1, format="csr"), obs, state
         ),
-        prior_cov=Covariance(_spd(rng, n), state),
+        prior_cov=Covariance(spd(rng, n), state),
         obs_cov=Covariance(
             KroneckerOperator(
-                [_spd(rng, 40), _spd(rng, 60)], std=rng.uniform(0.5, 2.0, m)
+                [spd(rng, 40), spd(rng, 60)], std=rng.uniform(0.5, 2.0, m)
             ),
             obs,
         ),

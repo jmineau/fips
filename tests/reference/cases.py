@@ -31,7 +31,8 @@ from scipy.optimize import minimize
 
 import fips
 from fips import Covariance, Operator, Problem, Space, Vector
-from tests.test_gauss_newton import two_cells, two_exp
+from tests.helpers import two_cells
+from tests.test_gauss_newton import two_exp
 from tests.test_outside_sampler import REGIMES, Transformed
 
 

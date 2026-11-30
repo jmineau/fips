@@ -40,7 +40,6 @@ import fips
 from fips import (
     Covariance,
     Exponential,
-    ForwardModel,
     Independent,
     Operator,
     Problem,
@@ -53,16 +52,11 @@ from fips.linalg import (
     KroneckerOperator,
     SparseOperator,
 )
+from tests.helpers import LinearModel, spd
 
 RTOL = 1e-10
 
 logger = logging.getLogger(__name__)
-
-
-def _spd(rng: np.random.Generator, k: int) -> np.ndarray:
-    """A well-conditioned SPD matrix."""
-    B = rng.standard_normal((k, k))
-    return B @ B.T + k * np.eye(k)
 
 
 def _scipy_evidence(
@@ -103,20 +97,6 @@ def _problem(state, observed, H, x_0, z, prior_cov, obs_cov, offset=2.0) -> Prob
         forward=Operator(H, observed, state),
         offset=offset,
     )
-
-
-class LinearModel(ForwardModel):
-    """A linear map written as a model, so that ``"gauss_newton"`` iterates on it."""
-
-    def __init__(self, H: Operator):
-        super().__init__(H.rows, H.cols)
-        self.H = H
-
-    def __call__(self, x):
-        return self.H @ x
-
-    def jacobian(self, x):
-        return self.H
 
 
 # ---------------------------------------------------------------------------
@@ -195,7 +175,7 @@ def _structured(rng: np.random.Generator, structure: str, k: int):
             "permuted": rng.permutation(total),
             "part": np.sort(rng.permutation(total)[:k]),
         }[kind][:k]
-        factors = [_spd(rng, s) for s in sizes]
+        factors = [spd(rng, s) for s in sizes]
         std = rng.uniform(0.5, 2.0, k)
         form = KroneckerOperator(
             factors, std=std, positions=np.unravel_index(chosen, sizes)
@@ -204,7 +184,7 @@ def _structured(rng: np.random.Generator, structure: str, k: int):
         return form, dense
     if kind == "block-diagonal":
         half = k // 2
-        block, variances = _spd(rng, half), rng.uniform(0.2, 2.0, k - half)
+        block, variances = spd(rng, half), rng.uniform(0.2, 2.0, k - half)
         dense = np.zeros((k, k))
         dense[:half, :half], dense[half:, half:] = block, np.diag(variances)
         return BlockDiagonalOperator([block, DiagonalOperator(variances)]), dense
@@ -229,10 +209,10 @@ def test_covariance_forms(structure, n, m):
     form, dense = _structured(rng, structure, n if on_prior else m)
     if on_prior:
         prior_cov, S_0 = Covariance(form, state), dense
-        S_z = _spd(rng, m) / m
+        S_z = spd(rng, m) / m
         obs_cov = Covariance(S_z, observed)
     else:
-        S_0 = _spd(rng, n) / n
+        S_0 = spd(rng, n) / n
         prior_cov, obs_cov, S_z = (
             Covariance(S_0, state),
             Covariance(form, observed),
@@ -295,7 +275,7 @@ def _correlated_problem(n: int, m: int, seed: int = 11) -> Problem:
         x_0,
         z,
         Exponential("x", 2.0).with_std(0.7),
-        Covariance(_spd(rng, m) / m, observed),
+        Covariance(spd(rng, m) / m, observed),
     )
 
 

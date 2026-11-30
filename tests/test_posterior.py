@@ -21,11 +21,7 @@ import pytest
 
 import fips
 from fips import Covariance, Operator, Posterior, Problem, Space, Vector
-
-
-def _spd(rng, n):
-    a = rng.normal(size=(n, n))
-    return a @ a.T + n * np.eye(n)
+from tests.helpers import spd
 
 
 def _problem(seed=0) -> Problem:
@@ -66,13 +62,13 @@ def _problem(seed=0) -> Problem:
     S_0 = Covariance.from_blocks(
         {
             ("flux", "flux"): pd.DataFrame(
-                _spd(rng, 6), index=flux_idx, columns=flux_idx
+                spd(rng, 6), index=flux_idx, columns=flux_idx
             ),
             ("bias", "bias"): Covariance.diagonal(0.01, Space({"bias": bias_idx})),
         }
     )
     S_z = Covariance.from_frame(
-        pd.DataFrame(_spd(rng, 8), index=obs_idx, columns=obs_idx),
+        pd.DataFrame(spd(rng, 8), index=obs_idx, columns=obs_idx),
         row_block="concentration",
         col_block="concentration",
     )

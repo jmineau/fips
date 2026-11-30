@@ -44,7 +44,6 @@ from numpy.linalg import LinAlgError
 from scipy import integrate
 from scipy.linalg import cholesky
 from scipy.optimize import lsq_linear
-from scipy.stats import chi2 as chi2_distribution
 from scipy.stats import norm, truncnorm
 
 import fips
@@ -53,6 +52,7 @@ from fips.linalg import KroneckerOperator
 from fips.methods import bounded
 from fips.methods.analytic import Information, Whitened
 from fips.methods.bounded import Bounded, BoundedOptions
+from tests.helpers import rank_summary
 
 # ---------------------------------------------------------------------------
 # Problems, written as arrays, and the references written with them
@@ -1173,13 +1173,7 @@ def _calibration(trials: int, draws: int, seed: int) -> tuple[np.ndarray, float]
         z = H @ truth + rng.normal(0.0, sz)
         kept = post.with_data(Vector(z, obs))._solution.kept()
         ranks[k] = ((Q @ kept) < (Q @ truth)[:, None]).mean(axis=1)
-    counts = np.stack([np.histogram(r, bins=10, range=(0.0, 1.0))[0] for r in ranks.T])
-    expected = trials / 10
-    p_values = chi2_distribution.sf(
-        ((counts - expected) ** 2 / expected).sum(axis=1), 9
-    )
-    coverage = float(np.mean((ranks > 0.05) & (ranks < 0.95)))
-    return p_values, coverage
+    return rank_summary(ranks)
 
 
 def test_draws_are_calibrated_in_their_own_world():

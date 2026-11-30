@@ -36,6 +36,7 @@ import pytest
 import fips
 from fips import _draws
 from fips.methods import gauss_newton
+from tests.helpers import LinearModel, total, two_cells
 
 COLUMNS = [
     "mean",
@@ -182,46 +183,8 @@ def test_unequal_chains_are_cut_to_the_shortest():
 # ---------------------------------------------------------------------------
 
 
-def two_cells(noise: float) -> fips.Problem:
-    """Two cells with lognormal priors (mean 1, log standard deviation 1) whose total is observed as 2 with error `noise`: a curved posterior where the error is small."""
-    state = fips.Space({"flux": pd.Index(["a", "b"], name="cell")})
-    obs = fips.Space({"conc": pd.RangeIndex(1, name="obs_id")})
-    model = fips.LogNormalForward(fips.Operator(np.ones((1, 2)), obs, state), 1.0)
-    mu, sigma = model.prior_for(1.0, np.sqrt(np.e - 1.0))
-    return fips.Problem(
-        prior=mu,
-        prior_cov=fips.Covariance(np.diag(sigma.values**2), state),
-        obs=fips.Vector([2.0], obs),
-        obs_cov=fips.Covariance(np.array([[noise**2]]), obs),
-        forward=model,
-    )
-
-
-def total(problem: fips.Problem) -> fips.Operator:
-    """The sum of the state's elements, one row."""
-    return fips.Operator(
-        np.ones((1, 2)),
-        fips.Space({"total": pd.Index(["all"], name="region")}),
-        problem.prior.space,
-    )
-
-
-class Linear(fips.ForwardModel):
-    """A linear map written as a model, ``F(x) = H x``: its posterior is the Gaussian at the mode, and the sampler's draws are independent."""
-
-    def __init__(self, H: fips.Operator):
-        super().__init__(H.rows, H.cols)
-        self.H = H
-
-    def __call__(self, x):
-        return self.H @ x
-
-    def jacobian(self, x):
-        return self.H
-
-
 def linear_problem(n: int = 30) -> fips.Problem:
-    """`n` elements, half as many observations of pairs of them, through :class:`Linear`."""
+    """`n` elements, half as many observations of pairs of them, through :class:`LinearModel`."""
     state = fips.Space({"x": pd.RangeIndex(n, name="i")})
     obs = fips.Space({"z": pd.RangeIndex(n // 2, name="j")})
     H = np.random.default_rng(3).normal(size=(n // 2, n))
@@ -230,7 +193,7 @@ def linear_problem(n: int = 30) -> fips.Problem:
         prior_cov=fips.Independent().with_std(1.0),
         obs=fips.Vector(np.ones(n // 2), obs),
         obs_cov=fips.Independent().with_std(0.5),
-        forward=Linear(fips.Operator(H, obs, state)),
+        forward=LinearModel(fips.Operator(H, obs, state)),
     )
 
 

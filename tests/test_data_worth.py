@@ -20,6 +20,7 @@ from fips import Covariance, Operator, Problem, Space, Vector
 from fips.linalg import DiagonalOperator, KroneckerOperator, forms
 from fips.methods import analytic
 from fips.posterior import _VARIANCE_RTOL
+from tests.helpers import fips_warnings
 
 # ---------------------------------------------------------------------------
 # Small problems with every form of covariance
@@ -283,15 +284,6 @@ def test_a_row_of_zeros_has_no_reduction():
     assert np.isfinite(table["reduction"].iloc[1])
 
 
-def _warnings(caplog) -> list[str]:
-    """The WARNING lines fips logged."""
-    return [
-        r.getMessage()
-        for r in caplog.records
-        if r.name.startswith("fips") and r.levelno == logging.WARNING
-    ]
-
-
 def _indefinite_problem() -> tuple[Problem, Operator]:
     """
     A prior that is not positive semidefinite, and the total along its negative direction.
@@ -333,14 +325,14 @@ def test_uncertainty_of_a_prior_that_is_not_positive_semidefinite_is_nan(caplog)
     with caplog.at_level(logging.WARNING, logger="fips"):
         table = post.uncertainty(W)
     assert table[["prior_std", "posterior_std", "reduction"]].isna().all(axis=None)
-    lines = _warnings(caplog)
+    lines = fips_warnings(caplog)
     assert len(lines) == 2
     assert "1 of the 1 prior variances" in lines[0]
     assert "1 of the 1 posterior variances" in lines[1]
     caplog.clear()
     with caplog.at_level(logging.WARNING, logger="fips"):
         each = post.uncertainty()
-    assert not _warnings(caplog)
+    assert not fips_warnings(caplog)
     assert each.notna().all(axis=None)
 
 
@@ -363,7 +355,7 @@ def test_a_posterior_variance_below_zero_alone_gives_nan_reduction(caplog):
     assert table["prior_std"].iloc[0] == pytest.approx(0.8**0.5, rel=0.01)
     assert np.isnan(table["posterior_std"].iloc[0])
     assert np.isnan(table["reduction"].iloc[0])
-    (line,) = _warnings(caplog)
+    (line,) = fips_warnings(caplog)
     assert "posterior variances" in line
 
 
@@ -401,7 +393,7 @@ def test_a_variance_half_the_roundoff_below_zero_is_zero_and_twice_it_is_nan(cap
     caplog.set_level(logging.WARNING, logger="fips")
     problem, total = _boundary_problem(0.5 * roundoff)
     within = fips.solve(problem).uncertainty(total)
-    assert not _warnings(caplog)
+    assert not fips_warnings(caplog)
     np.testing.assert_array_equal(within["prior_std"], 0.0)
     np.testing.assert_array_equal(within["posterior_std"], 0.0)
     assert within["reduction"].isna().all()  # a prior of no spread: nothing to reduce
@@ -409,7 +401,7 @@ def test_a_variance_half_the_roundoff_below_zero_is_zero_and_twice_it_is_nan(cap
     problem, total = _boundary_problem(2.0 * roundoff)
     beyond = fips.solve(problem).uncertainty(total)
     assert beyond[["prior_std", "posterior_std", "reduction"]].isna().all(axis=None)
-    lines = _warnings(caplog)
+    lines = fips_warnings(caplog)
     assert len(lines) == 2  # the prior's variance and the posterior's, the same here
     assert all(f"{-2.0 * roundoff:.3g}" in line for line in lines)
 
@@ -464,7 +456,7 @@ def test_uncertainty_of_a_semidefinite_problem_warns_nothing(analytic_form, capl
     post = fips.solve(problem)
     with caplog.at_level(logging.WARNING, logger="fips"):
         tables = [post.uncertainty(W), post.uncertainty()]
-    assert not _warnings(caplog)
+    assert not fips_warnings(caplog)
     for table in tables:
         assert table[["prior_std", "posterior_std"]].notna().all(axis=None)
     if analytic_form is analytic.Whitened:
@@ -872,7 +864,7 @@ def test_data_worth_of_a_prior_that_is_not_positive_semidefinite_is_nan(caplog):
     with caplog.at_level(logging.WARNING, logger="fips"):
         table = post.data_worth(by=np.array([0, 0, 0, 1, 1, 1]), W=W)
     assert table[["std_without", "std_with", "reduction"]].isna().all(axis=None)
-    lines = _warnings(caplog)
+    lines = fips_warnings(caplog)
     assert len(lines) == 4
     assert "2 of the 2 variances without the group" in lines[0]
     assert "2 of the 2 variances with the group" in lines[1]
@@ -890,14 +882,14 @@ def test_data_worth_variance_half_the_roundoff_below_zero_is_zero_and_twice_it_i
     groups = np.array([0, 1])
     problem, total = _boundary_problem(0.5 * roundoff)
     within = fips.solve(problem).data_worth(by=groups, W=total)
-    assert not _warnings(caplog)
+    assert not fips_warnings(caplog)
     np.testing.assert_array_equal(within[["std_without", "std_with"]], 0.0)
     assert within["reduction"].isna().all()
 
     problem, total = _boundary_problem(2.0 * roundoff)
     beyond = fips.solve(problem).data_worth(by=groups, W=total)
     assert beyond[["std_without", "std_with", "reduction"]].isna().all(axis=None)
-    lines = _warnings(caplog)
+    lines = fips_warnings(caplog)
     assert len(lines) == 4  # without the group, with it, with it alone, the prior
     assert "2 of the 2 variances without the group" in lines[0]
     assert "2 of the 2 variances with the group" in lines[1]
@@ -912,7 +904,7 @@ def test_data_worth_of_a_semidefinite_problem_warns_nothing(analytic_form, caplo
     post = fips.solve(problem)
     with caplog.at_level(logging.WARNING, logger="fips"):
         table = post.data_worth(by=np.array([0, 0, 1, 1, 1]), W=W)
-    assert not _warnings(caplog)
+    assert not fips_warnings(caplog)
     assert table[["std_without", "std_with"]].notna().all(axis=None)
     if analytic_form is analytic.Whitened:
         # the differences and the bias have no spread: nothing for a group to reduce
@@ -1122,7 +1114,7 @@ def test_candidate_worth_of_a_prior_that_is_not_positive_semidefinite_is_nan(cap
             forward, fips.Independent().with_std(1.0), by=np.array([0, 0, 1]), W=W
         )
     assert table[["std_without", "std_with", "reduction"]].isna().all(axis=None)
-    lines = _warnings(caplog)
+    lines = fips_warnings(caplog)
     assert len(lines) == 2
     assert "2 of the 2 variances without the group" in lines[0]
     assert "2 of the 2 variances with the group" in lines[1]
@@ -1144,13 +1136,13 @@ def test_candidate_worth_variance_half_the_roundoff_below_zero_is_zero_and_twice
         )
 
     within = table(0.5 * roundoff)
-    assert not _warnings(caplog)
+    assert not fips_warnings(caplog)
     np.testing.assert_array_equal(within[["std_without", "std_with"]], 0.0)
     assert within["reduction"].isna().all()
 
     beyond = table(2.0 * roundoff)
     assert beyond[["std_without", "std_with", "reduction"]].isna().all(axis=None)
-    lines = _warnings(caplog)
+    lines = fips_warnings(caplog)
     assert len(lines) == 2  # without the group, and with it
     assert all(f"{-2.0 * roundoff:.3g}" in line for line in lines)
 
@@ -1165,7 +1157,7 @@ def test_candidate_worth_of_a_semidefinite_problem_warns_nothing(analytic_form, 
         table = post.candidate_worth(
             forward, fips.Independent().with_std(0.5), by=np.array([0, 1, 1]), W=W
         )
-    assert not _warnings(caplog)
+    assert not fips_warnings(caplog)
     assert table[["std_without", "std_with"]].notna().all(axis=None)
 
 

@@ -45,6 +45,7 @@ from fips._draws import _diagnostics
 from fips.distributions import HalfNormal, LogNormal, Uniform
 from fips.hyperparameters import _Scales
 from fips.methods import analytic
+from tests.helpers import correlated_problem
 
 
 def every_draw(result, **kwargs):
@@ -193,23 +194,6 @@ def test_the_state_drawn_at_the_mode_fails_the_law_of_total_variance(exact):
 # -- the fast path ------------------------------------------------------------
 
 
-def _problem(n, m, seed=3):
-    """A problem with a correlated prior and mismatch, in the whitened (n >= m) or the information form."""
-    rng = np.random.default_rng(seed)
-    state = fips.Space({"flux": pd.RangeIndex(n, name="cell")})
-    observed = fips.Space({"ch4": pd.RangeIndex(m, name="obs")})
-    Hm = rng.uniform(0, 1, (m, n)) * (rng.uniform(size=(m, n)) < 0.4)
-    x0 = rng.normal(size=n)
-    z = Hm @ x0 + 2.0 * rng.normal(size=m)
-    return fips.Problem(
-        fips.Vector(x0, state),
-        fips.Exponential("cell", 3.0).with_std(1.0),
-        fips.Vector(z, observed),
-        fips.Independent().with_std(0.5) + fips.Exponential("obs", 2.0).with_std(0.2),
-        fips.Operator(Hm, observed, state),
-    )
-
-
 @pytest.mark.parametrize(("n", "m"), [(12, 20), (20, 12)])
 @pytest.mark.parametrize(
     "values",
@@ -221,7 +205,7 @@ def _problem(n, m, seed=3):
     ],
 )
 def test_the_fast_evidence_is_the_scaled_problems(n, m, values):
-    problem = _problem(n, m)
+    problem = correlated_problem(n, m)
     target = _Scales(problem)
     expected_form = analytic.Information if n < m else analytic.Whitened
     assert isinstance(target.factors, expected_form)
@@ -245,7 +229,7 @@ def test_the_fast_evidence_is_the_scaled_problems(n, m, values):
 )
 def test_at_gives_the_posterior_a_sweep_gives(values):
     """`Hierarchical.at` keeps gamma as gamma: its options, misfits and `with_gamma` are `Sweep.at`'s."""
-    problem = _problem(6, 9)
+    problem = correlated_problem(6, 9)
     run = fips.hierarchical(
         problem,
         {name: LogNormal(0.0, 1.0) for name in values},
@@ -267,7 +251,7 @@ def test_at_gives_the_posterior_a_sweep_gives(values):
 
 
 def test_at_gamma_is_solves_gamma():
-    problem = _problem(6, 9)
+    problem = correlated_problem(6, 9)
     run = fips.hierarchical(
         problem, {"gamma": LogNormal(0.0, 1.0)}, draws=300, burn_in=100, seed=4
     )
@@ -282,7 +266,7 @@ def test_at_gamma_is_solves_gamma():
 @pytest.mark.parametrize(("n", "m"), [(12, 20), (20, 12)])
 def test_the_fast_path_gives_the_general_paths_chain_and_draws(n, m):
     """The same seed: the same hyperparameters and the same draws of the state, to the optimizer's tolerance."""
-    problem = _problem(n, m)
+    problem = correlated_problem(n, m)
 
     def build(s):
         return fips.solve(

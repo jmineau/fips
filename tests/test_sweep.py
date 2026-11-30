@@ -24,26 +24,9 @@ import pytest
 
 import fips
 import fips.hyperparameters
+from tests.helpers import correlated_problem
 
-
-def _problem(n=12, m=20, seed=3):
-    """A problem with a correlated prior and mismatch."""
-    rng = np.random.default_rng(seed)
-    state = fips.Space({"flux": pd.RangeIndex(n, name="cell")})
-    observed = fips.Space({"ch4": pd.RangeIndex(m, name="obs")})
-    Hm = rng.uniform(0, 1, (m, n)) * (rng.uniform(size=(m, n)) < 0.4)
-    x0 = rng.normal(size=n)
-    z = Hm @ x0 + 2.0 * rng.normal(size=m)
-    return fips.Problem(
-        fips.Vector(x0, state),
-        fips.Exponential("cell", 3.0).with_std(1.0),
-        fips.Vector(z, observed),
-        fips.Independent().with_std(0.5) + fips.Exponential("obs", 2.0).with_std(0.2),
-        fips.Operator(Hm, observed, state),
-    )
-
-
-PROBLEM = _problem()
+PROBLEM = correlated_problem()
 
 
 def build(s):
@@ -134,7 +117,7 @@ def test_a_problems_scales_are_the_scaled_problem_solved(grid):
 
 @pytest.mark.parametrize(("n", "m"), [(12, 20), (20, 12)])
 def test_a_grid_over_gamma_solves_once(n, m, monkeypatch):
-    problem = _problem(n, m)
+    problem = correlated_problem(n, m)
     calls = []
     real = fips.hyperparameters.solve
 

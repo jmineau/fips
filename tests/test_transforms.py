@@ -57,15 +57,11 @@ from fips.linalg import (
     SparseOperator,
 )
 from fips.transforms import _softplus_moments, _Transformed
+from tests.helpers import cycled
 
 # ---------------------------------------------------------------------------
 # The user guide's model, at the top level so that it pickles
 # ---------------------------------------------------------------------------
-
-
-def cycled(index: pd.Index) -> pd.Index:
-    """`index` with its last label moved to the front."""
-    return index[np.roll(np.arange(len(index)), 1)]
 
 
 class ScaledInventory(fips.ForwardModel):
