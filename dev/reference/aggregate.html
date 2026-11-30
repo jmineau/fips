@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=25fde16f"></script>
+    <script src="../_static/documentation_options.js?v=ca6c5f6a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1173,7 +1173,10 @@ every label of a block a group label on one level:</p>
 level binned at the frequency, labeled by the start of each bin, as pandas
 bins it (<code class="docutils literal notranslate"><span class="pre">pd.Grouper(level=&quot;obs_time&quot;,</span> <span class="pre">freq=&quot;1D&quot;)</span></code>);</p></li>
 <li><p>a <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.IntervalIndex.html#pandas.IntervalIndex" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.IntervalIndex</span></code></a> named after a level: that level binned into
-the intervals, labeled by the left edge of each;</p></li>
+the intervals, labeled by the edge each holds: the left edge, or the
+right edge of one closed on the right (pandas’ <code class="docutils literal notranslate"><span class="pre">interval_range</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cut</span></code> close on the right unless given <code class="docutils literal notranslate"><span class="pre">closed=&quot;left&quot;</span></code>, which labels
+at the start of each period need);</p></li>
 <li><p>a <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.Series</span></code></a> that maps the values of a level (its index, named
 after the level; an IntervalIndex maps the intervals) to group labels (its
 values), on a level named after the Series (or, unnamed, after the level it
