@@ -284,9 +284,9 @@ class KroneckerOperator(LinearOperator):
         )
 
     def _elementwise(self, func):
-        """Return the operator times a scalar; a positive scalar keeps the factors."""
+        """Return the operator times a scalar; a scalar that is not negative keeps the factors (zero scales the standard deviations to zero)."""
         scale = float(func(1.0))
-        if scale > 0:
+        if scale >= 0:
             return KroneckerOperator._adopt(
                 self.factors, self.std * np.sqrt(scale), positions=self.positions
             )

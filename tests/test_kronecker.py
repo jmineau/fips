@@ -554,13 +554,15 @@ def test_solve_of_a_factor_off_positive_definite_falls_back(caplog):
 
 @FORMS
 def test_scalar_arithmetic(which):
-    """A positive scalar keeps the factors; a negative one gives the dense matrix."""
+    """A scalar that is not negative (zero too) keeps the factors; a negative one gives the dense matrix."""
     op = OPS[which]
     S = op.dense()
     for result, expected in [
         (op * 4.0, 4.0 * S),
         (2.0 * op, 2.0 * S),
         (op / 4.0, S / 4.0),
+        (0 * op, 0.0 * S),
+        (op * 0.0, 0.0 * S),
     ]:
         assert isinstance(result, KroneckerOperator)
         np.testing.assert_allclose(result.dense(), expected, rtol=1e-14)

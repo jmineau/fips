@@ -22,7 +22,9 @@ Each is a :class:`scipy.sparse.linalg.LinearOperator`, so ``matvec``,
 - ``A + B`` and ``A - B`` follow the same rule (an array counts as dense),
   except that a block diagonal form plus a diagonal one, or a block diagonal
   one on the same rows, is added block by block and stays block diagonal; a
-  scalar ``*`` or ``/`` keeps the form.
+  scalar ``*`` or ``/`` keeps the form, except that a Kronecker form times a
+  negative scalar is dense (its factors are correlations, which a negative
+  scale cannot reach).
 - A product of a sparse form and a dense array (``H @ X``, ``X @ H.T``) runs
   on threads when it is large, one block of the sparse matrix's rows to a
   thread, and is the same bit for bit as on one. The threads are the CPUs the

@@ -671,17 +671,18 @@ class TestArithmeticAndBlocks:
 
     @EACH_FORM
     def test_scalars_keep_a_covariance(self, form):
-        """``*`` and ``/`` by a positive scalar, and ``0 *``, give a covariance in the same form."""
+        """``*`` and ``/`` by a positive scalar, and ``*`` by zero, give a covariance in the same form."""
         S = COVS[form]
         for result, expected in [
             (S * 2.0, 2.0 * S.dense()),
             (3.0 * S, 3.0 * S.dense()),
             (S / 4.0, S.dense() / 4.0),
+            (S * 0.0, 0.0 * S.dense()),
+            (0 * S, 0.0 * S.dense()),
         ]:
             assert isinstance(result, Covariance) and result.space is S.space
             assert isinstance(result.data, FORM_TYPES[form])
             np.testing.assert_allclose(result.dense(), expected, rtol=1e-14)
-        assert isinstance(0.0 * S, Covariance)
 
     @EACH_FORM
     def test_negative_scalars_make_an_operator(self, form):
