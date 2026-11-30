@@ -272,7 +272,7 @@ class TestToXarray:
 
 
 class TestFromBlocksWithVectors:
-    """``from_blocks`` takes a vector of one block too, as ``offset_block`` gives it."""
+    """``from_blocks`` takes a vector of one block too, as ``bias_block`` gives it."""
 
     def test_a_vector_beside_a_series(self, vector):
         """The key names the block; the vector brings its labels and values."""

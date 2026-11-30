@@ -1,6 +1,6 @@
-=======================
-Aggregation and Offsets
-=======================
+======================
+Aggregation and Biases
+======================
 
 .. currentmodule:: fips
 
@@ -16,10 +16,10 @@ a :class:`pandas.Grouper` with a ``freq`` (time bins at a frequency), an
 :class:`pandas.Series` that maps a level's values to groups (sites to networks,
 cells to regions).
 
-:func:`offset_block` uses the same groups for a block of unknown offsets in the
-state: one per group of observations (a site's background in a month), with
+:func:`bias_block` uses the same groups for a block of biases (unknown, where
+an offset is known) in the state: one per group of observations (a site's background in a month), with
 the forward block that adds each to its observations. Its prior covariance is
-any model on the offsets' labels, so ``Exponential("obs_time", "30D",
+any model on the biases' labels, so ``Exponential("obs_time", "30D",
 within="site")`` correlates the months of a site.
 
 .. ipython:: python
@@ -33,8 +33,8 @@ within="site")`` correlates the months of a site.
    obs = fips.Vector.from_series(pd.Series(np.arange(12.0), index=labels), block="ch4")
    W = fips.aggregate.mean(obs.space, by=["site", pd.Grouper(level="obs_time", freq="1D")])
    (W @ obs).to_series()
-   offsets, forward = fips.offset_block(obs.space, by=pd.Grouper(level="obs_time", freq="1D"))
-   offsets.space
+   biases, forward = fips.bias_block(obs.space, by=pd.Grouper(level="obs_time", freq="1D"))
+   biases.space
 
 Aggregation
 ~~~~~~~~~~~
@@ -44,12 +44,12 @@ Aggregation
    aggregate.sum
    aggregate.mean
 
-Offsets
-~~~~~~~
+Biases
+~~~~~~
 .. autosummary::
    :toctree: api/
 
-   offset_block
+   bias_block
 
 Module
 ~~~~~~

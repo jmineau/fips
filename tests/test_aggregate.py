@@ -357,9 +357,9 @@ class TestOperators:
             W = fips.aggregate.sum(space, by=DAILY, blocks=blocks)
             assert W.rows == once.rows
             np.testing.assert_array_equal(W.dense(), once.dense())
-        _, forward = fips.offset_block(space, by=DAILY, blocks=["0", "0"])
+        _, forward = fips.bias_block(space, by=DAILY, blocks=["0", "0"])
         np.testing.assert_array_equal(
-            forward.dense(), fips.offset_block(space, by=DAILY, blocks="0")[1].dense()
+            forward.dense(), fips.bias_block(space, by=DAILY, blocks="0")[1].dense()
         )
 
     def test_every_block_on_its_own(self):

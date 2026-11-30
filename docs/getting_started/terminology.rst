@@ -87,9 +87,9 @@ The words
      - :math:`c`
      - ``offset``
      - The part of the observations the state does not explain, added to
-       :math:`F(x)`: a background concentration, a known bias. Optional. An
-       offset the data should decide is a block of the state instead
-       (:func:`~fips.offset_block`).
+       :math:`F(x)`: a background concentration, a known correction.
+       Optional. It is known and fixed; an unknown term the data should
+       decide is a bias, a block of the state (:func:`~fips.bias_block`).
    * - **prior**
      - :math:`x_0`
      - ``prior``

@@ -309,29 +309,29 @@ means:
    )
    daily.obs.to_series()
 
-**An offset the data should decide** (a background that drifts, a calibration
-bias) is a block of the state instead. :func:`fips.offset_block` gives one
-offset per group of observations, zeros as their prior, and the forward block
-that adds each offset to its observations. Their prior covariance is any model
+**A bias**, an unknown the data should decide (a background that drifts, a
+calibration error), is a block of the state instead: an offset is known.
+:func:`fips.bias_block` gives one bias per group of observations, zeros as
+their prior, and the forward block that adds each bias to its observations. Their prior covariance is any model
 on their labels; here a site's days are correlated:
 
 .. ipython:: python
 
    days = pd.interval_range(hours[0], periods=2, freq="1D", closed="left", name="obs_time")
-   offsets, H_offsets = fips.offset_block(ch4.space, by=[days, "site"])
-   with_offsets = fips.Problem(
-       prior=fips.Vector.from_blocks({"flux": flux, "offset": offsets}),
+   biases, H_biases = fips.bias_block(ch4.space, by=[days, "site"])
+   with_biases = fips.Problem(
+       prior=fips.Vector.from_blocks({"flux": flux, "bias": biases}),
        prior_cov=fips.Covariance.block_diag(
            flux=fips.Independent().with_std(0.5),
-           offset=fips.Exponential("obs_time", "2D", within="site").with_std(0.1),
+           bias=fips.Exponential("obs_time", "2D", within="site").with_std(0.1),
        ),
        obs=ch4,
        obs_cov=fips.Independent().with_std(0.05),
        forward=fips.Operator.from_blocks(
-           {("ch4", "flux"): hourly.forward, ("ch4", "offset"): H_offsets["ch4", "offset"]}
+           {("ch4", "flux"): hourly.forward, ("ch4", "bias"): H_biases["ch4", "bias"]}
        ),
    )
-   fips.solve(with_offsets).estimate["offset"].to_series().round(3)
+   fips.solve(with_biases).estimate["bias"].to_series().round(3)
 
 **Part of the state held at its prior.** :meth:`Problem.restrict
 <fips.Problem.restrict>` solves for part of the state (leaving out elements no

@@ -1264,7 +1264,7 @@ AGGREGATIONS = {
         True,
     ),
     "offsets": (
-        lambda s: fips.offset_block(s, by=_DAILY, blocks="co2")[1].T,
+        lambda s: fips.bias_block(s, by=_DAILY, blocks="co2")[1].T,
         ["co2", "ch4"],
         ["co2"],
         ["day"],

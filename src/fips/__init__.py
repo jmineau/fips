@@ -17,8 +17,8 @@ them (:class:`Sweep`).
 A finding that changes how far an answer can be trusted is logged under the
 ``fips`` logger and issued as a :class:`FipsWarning`.
 :mod:`fips.aggregate` sums or averages a space by group (the observations to
-daily means, the state to monthly totals), and :func:`offset_block` adds a
-block of offsets to the state.
+daily means, the state to monthly totals), and :func:`bias_block` adds a
+block of biases to the state.
 """
 
 import logging
@@ -27,7 +27,7 @@ from importlib.metadata import version as _version
 
 from . import aggregate, distributions
 from ._errors import ConvergenceError, FipsWarning
-from .aggregate import offset_block
+from .aggregate import bias_block
 from .covariance import (
     Constant,
     Covariance,
@@ -83,5 +83,5 @@ __all__ = [
     "Sweep",
     "distributions",
     "aggregate",
-    "offset_block",
+    "bias_block",
 ]

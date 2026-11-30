@@ -23,7 +23,7 @@ LEVEL_LOOKUPS = {
     "covariance model": lambda: Exponential("nolevel", 1.0).with_std(1.0).build(STATE),
     "aggregate.sum": lambda: fips.aggregate.sum(STATE, by="nolevel"),
     "aggregate.mean": lambda: fips.aggregate.mean(STATE, by="nolevel"),
-    "aggregate.offset_block": lambda: fips.aggregate.offset_block(STATE, "nolevel"),
+    "aggregate.bias_block": lambda: fips.aggregate.bias_block(STATE, "nolevel"),
 }
 
 BLOCK_LOOKUPS = {
@@ -39,7 +39,7 @@ BLOCK_LOOKUPS = {
     ),
     "aggregate.sum": lambda: fips.aggregate.sum(STATE, by="site", blocks="nope"),
     "aggregate.mean": lambda: fips.aggregate.mean(STATE, by="site", blocks=["nope"]),
-    "aggregate.offset_block": lambda: fips.aggregate.offset_block(
+    "aggregate.bias_block": lambda: fips.aggregate.bias_block(
         STATE, "site", blocks="nope"
     ),
     "bounded bounds": lambda: _resolve({"nope": 0.0}, STATE, "lower"),

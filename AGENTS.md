@@ -54,7 +54,7 @@ src/fips/
   problem.py        Problem: the inputs, checked once; predict, normalized_innovations, linearized, aggregate,
                     restrict, keep_obs
   posterior.py      Posterior (labels a method's answer); the Solution and Options protocols
-  aggregate.py      sum, mean (an aggregation W), offset_block
+  aggregate.py      sum, mean (an aggregation W), bias_block
   _draws.py         the checks of a sampler's chains: autocorrelation, split R-hat, ArviZ's rank-normalized
                     R-hat, bulk and tail ESS, MCSE (`Posterior.diagnostics`); the warnings (divergent paths, thin tails)
   distributions.py  LogNormal, HalfNormal, Uniform: the priors of a hyperparameter, on `_Distribution`
