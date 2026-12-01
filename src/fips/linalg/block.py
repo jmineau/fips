@@ -13,6 +13,7 @@ import scipy.sparse as sp
 from scipy.linalg import block_diag
 
 from fips.linalg.forms import (
+    DenseOperator,
     DiagonalOperator,
     LinearOperator,
     _as_array,
@@ -33,7 +34,7 @@ class BlockDiagonalOperator(LinearOperator):
     ----------
     blocks : sequence of LinearOperator, SciPy sparse matrix or 2D array
         The diagonal blocks, in order, each square. A form is kept as it is
-        (it holds its own copy); an array or a sparse matrix is copied, as
+        (it holds its own copy; a block diagonal one is replaced by its blocks); an array or a sparse matrix is copied, as
         :func:`as_linear_operator` does.
 
     Raises
@@ -60,13 +61,19 @@ class BlockDiagonalOperator(LinearOperator):
     """The diagonal blocks, each in its own form."""
 
     def __init__(self, blocks):
-        forms = tuple(as_linear_operator(b) for b in blocks)
+        forms = []
+        for b in blocks:
+            form = as_linear_operator(b)
+            # a block diagonal block is its own blocks, so sums of equal offsets stay block diagonal
+            forms.extend(
+                form.blocks if isinstance(form, BlockDiagonalOperator) else [form]
+            )
         if not forms:
             raise ValueError("A BlockDiagonalOperator needs at least one block.")
         for form in forms:
             if form.shape[0] != form.shape[1]:
                 raise ValueError(f"Each block must be square; got shape {form.shape}.")
-        self.blocks = forms
+        self.blocks = tuple(forms)
         self._offsets = np.concatenate([[0], np.cumsum([f.shape[0] for f in forms])])
         n = int(self._offsets[-1])
         super().__init__((n, n))
@@ -104,7 +111,8 @@ class BlockDiagonalOperator(LinearOperator):
 
         The same rows and columns that keep each block's rows together (in
         any order of blocks, and any order within one) keep the blocks: a
-        block diagonal form, or the one block that is left.
+        block diagonal form, or the one block that is left. Any other
+        selection is dense, from the entries of the blocks it reaches.
         """
         rows = np.asarray(rows, dtype=np.intp)
         if np.array_equal(rows, cols) and (rows >= 0).all():
@@ -117,7 +125,22 @@ class BlockDiagonalOperator(LinearOperator):
                     mine = rows[owner == k] - self._offsets[k]
                     kept.append(self.blocks[k]._select(mine, mine))
                 return kept[0] if len(kept) == 1 else BlockDiagonalOperator(kept)
-        return super()._select(rows, cols)
+        # any other selection: the entries of each pair of blocks that is on the diagonal, zeros between
+        cols = np.asarray(cols, dtype=np.intp)
+        out = np.zeros((len(rows), len(cols)))
+        for k, (form, span) in enumerate(self._parts()):
+            mine_r = np.flatnonzero(
+                np.searchsorted(self._offsets, rows, side="right") - 1 == k
+            )
+            mine_c = np.flatnonzero(
+                np.searchsorted(self._offsets, cols, side="right") - 1 == k
+            )
+            if len(mine_r) and len(mine_c):
+                kept = form._select(
+                    rows[mine_r] - span.start, cols[mine_c] - span.start
+                )
+                out[np.ix_(mine_r, mine_c)] = kept.dense()
+        return DenseOperator._adopt(out)
 
     def _add(self, other):
         """Return ``self + other`` block by block when `other` is diagonal or block diagonal on the same rows, else None."""

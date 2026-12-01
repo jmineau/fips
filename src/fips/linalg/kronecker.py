@@ -293,7 +293,7 @@ class KroneckerOperator(LinearOperator):
         return DenseOperator._adopt(func(self.dense()))
 
     def _select(self, rows, cols):
-        """Return the entries at `rows` and `cols`; the same rows and columns (none of them -1) keep the factors."""
+        """Return the entries at `rows` and `cols`; the same rows and columns (none of them -1) keep the factors, others give the entries, never the whole matrix."""
         rows = np.asarray(rows, dtype=np.intp)
         if np.array_equal(rows, cols) and (rows >= 0).all():
             return KroneckerOperator._adopt(
@@ -301,7 +301,21 @@ class KroneckerOperator(LinearOperator):
                 self.std[rows],
                 positions=[p[rows] for p in self.positions],
             )
-        return super()._select(rows, cols)
+        cols = np.asarray(cols, dtype=np.intp)
+        r, c = np.maximum(rows, 0), np.maximum(cols, 0)
+        # the entries of dense(), computed the same way, only at `rows` and `cols`
+        corr = (
+            self.factors[0]
+            .take(self.positions[0][r], axis=0)
+            .take(self.positions[0][c], axis=1)
+        )
+        for C, p in zip(self.factors[1:], self.positions[1:], strict=True):
+            corr *= C.take(p[r], axis=0).take(p[c], axis=1)
+        corr *= self.std[r][:, None]
+        corr *= self.std[c][None, :]
+        corr[rows < 0] = 0.0
+        corr[:, cols < 0] = 0.0
+        return DenseOperator._adopt(corr)
 
     def dense(self) -> np.ndarray:
         """

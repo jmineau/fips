@@ -737,6 +737,34 @@ class TestBlockDiagonal:
         assert isinstance(out, DenseOperator)
         np.testing.assert_allclose(out.dense(), masked(A, rows, cols))
 
+    def test_an_off_diagonal_selection_never_forms_the_whole_matrix(self, monkeypatch):
+        """Entries between blocks come from products of the chosen columns: no block diagonal or Kronecker form is made dense."""
+        B, A = block_operator()
+
+        def refuse(self):
+            raise AssertionError("formed the whole matrix")
+
+        monkeypatch.setattr(BlockDiagonalOperator, "dense", refuse)
+        monkeypatch.setattr(KroneckerOperator, "dense", refuse)
+        for rows, cols in [
+            ([0, 1, 5], [9, 10]),  # a Kronecker block by a diagonal one: zeros
+            ([10, 9], [3, 0, 7]),
+            ([0, -1, 4], [8, 2, -1, 2]),  # across blocks, with -1 and a repeat
+        ]:
+            out = B._select(np.array(rows), np.array(cols))
+            np.testing.assert_allclose(out.dense(), masked(A, rows, cols), atol=1e-15)
+
+    def test_a_block_diagonal_block_is_replaced_by_its_blocks(self):
+        """A block diagonal made of block diagonals is flat, so its sum with a flat one stays block diagonal."""
+        B, A = block_operator()
+        nested = BlockDiagonalOperator(
+            [BlockDiagonalOperator(B.blocks[:2]), B.blocks[2]]
+        )
+        assert nested.blocks == B.blocks
+        total = nested + B
+        assert type(total) is BlockDiagonalOperator
+        np.testing.assert_allclose(total.dense(), 2 * A, rtol=1e-12)
+
     def test_HSHT_with_a_sparse_jacobian(self):
         """``H @ S @ H.T`` with a sparse ``H`` equals the dense product, unlabeled and labeled."""
         B, A = block_operator()

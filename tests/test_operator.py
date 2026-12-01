@@ -14,9 +14,15 @@ import numpy as np
 import pandas as pd
 import pytest
 import scipy.sparse as sp
+from scipy.sparse.linalg import aslinearoperator
 
 from fips import Covariance, Exponential, Kronecker, Operator, Space, Vector
-from fips.linalg import DenseOperator, DiagonalOperator, SparseOperator
+from fips.linalg import (
+    DenseOperator,
+    DiagonalOperator,
+    MatrixFreeOperator,
+    SparseOperator,
+)
 
 # A scalar in each form a caller might pass: Python float and int, a NumPy scalar, a 0-d array
 SCALARS = [5.0, 5, np.float64(5.0), np.array(5.0)]
@@ -307,6 +313,32 @@ class TestOwnsItsDataFromOtherWays:
         b.fill(-1.0)
         np.testing.assert_array_equal(op.dense(), before)
         assert not np.asarray(op).flags.writeable
+
+    def test_from_blocks_keeps_a_matrix_free_block_as_products(
+        self, obs, state, monkeypatch
+    ):
+        """A block of products beside a dense one is placed by selection: the whole is products, equal to the dense matrix, and no block is formed."""
+        rng = np.random.default_rng(3)
+        a, b = rng.standard_normal((2, 3)), rng.standard_normal((2, 1))
+        bias = Space({"bias": pd.Index(["x"], name="site")})
+        cols = Space({"flux": state.select("flux"), "bias": bias.select("bias")})
+        free = MatrixFreeOperator(aslinearoperator(a))
+
+        def refuse(self):
+            raise AssertionError("formed a block")
+
+        monkeypatch.setattr(MatrixFreeOperator, "dense", refuse)
+        op = Operator.from_blocks(
+            {
+                ("co2", "flux"): Operator(free, obs, state),
+                ("co2", "bias"): Operator(b, obs, bias),
+            },
+            rows=obs,
+            cols=cols,
+        )
+        assert isinstance(op.data, MatrixFreeOperator)
+        monkeypatch.undo()
+        np.testing.assert_allclose(op.dense(), np.hstack([a, b]), rtol=1e-14)
 
     def test_a_form_is_kept_not_copied(self, state):
         """A form already holds its own copy, so an operator takes it as it is."""
