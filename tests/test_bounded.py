@@ -1418,14 +1418,14 @@ def test_what_a_bounded_posterior_cannot_give():
     np.testing.assert_array_equal(post.mean.values, kept.mean(axis=1))
     assert post.mean.space == post.estimate.space
     assert not np.allclose(post.mean.values, post.estimate.values)
-    with pytest.raises(TypeError, match="estimate_is_linear"):
+    with pytest.raises(TypeError, match="linear in the observations"):
         post.recovery()
     W = _halves(problem.prior.space)
-    with pytest.raises(TypeError, match="innovation_precision"):
+    with pytest.raises(TypeError, match="data worth"):
         post.data_worth("obs_id", W=W)
-    with pytest.raises(TypeError, match="estimate_is_linear"):
+    with pytest.raises(TypeError, match="linear in the observations"):
         post.candidate_worth(problem.forward, problem.obs_cov, "obs_id", W=W)
-    with pytest.raises(TypeError, match="no at_bound"):
+    with pytest.raises(TypeError, match="finite bound"):
         _ = fips.solve(problem).at_bound
     analytic = fips.solve(problem)
     assert not hasattr(analytic, "at_bound") and hasattr(post, "at_bound")

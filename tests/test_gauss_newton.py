@@ -331,7 +331,7 @@ def test_an_operator_forward_gives_the_analytic_solution_itself(n, m):
     np.testing.assert_array_equal(post.estimate.values, analytic.estimate.values)
     np.testing.assert_array_equal(post.variances.values, analytic.variances.values)
     assert post.chi2 == analytic.chi2
-    with pytest.raises(TypeError, match="iterations"):
+    with pytest.raises(TypeError, match="steps of an iterated solve"):
         _ = post.iterations
 
 
@@ -843,7 +843,7 @@ def test_the_posterior_refuses_what_its_method_cannot_give():
     problem = Arrays.random(14, 4, 6).problem()
     post = fips.solve(problem, "gauss_newton")
     np.testing.assert_array_equal(post.mean.values, post._solution.kept().mean(axis=1))
-    with pytest.raises(TypeError, match="with_gamma"):
+    with pytest.raises(TypeError, match="another gamma"):
         post.with_gamma(2.0)
     with pytest.raises(TypeError, match="trials"):
         post.recovery()

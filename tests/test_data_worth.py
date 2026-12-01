@@ -848,7 +848,7 @@ def test_data_worth_refuses_what_it_cannot_use():
             return getattr(post._solution, name)
 
     bare = fips.Posterior(post.problem, Bare(), post.options)  # pyrefly: ignore[bad-argument-type]
-    with pytest.raises(TypeError, match="innovation_precision"):
+    with pytest.raises(TypeError, match="data worth"):
         bare.data_worth(by="site", W=W)
 
 
@@ -1184,7 +1184,7 @@ def test_candidate_worth_refuses_what_it_cannot_use():
             return getattr(post._solution, name)
 
     other = fips.Posterior(post.problem, NotLinear(), post.options)  # pyrefly: ignore[bad-argument-type]
-    with pytest.raises(TypeError, match="estimate_is_linear"):
+    with pytest.raises(TypeError, match="linear in the observations"):
         other.candidate_worth(H_c, R_c, by="site", W=W)
 
 

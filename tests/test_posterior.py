@@ -732,7 +732,7 @@ class TestAnotherMethod:
     def test_analytic_only_members_say_so(self, problem, other):
         with pytest.raises(TypeError, match="cannot give another gamma's posterior"):
             other.with_gamma(2.0)
-        with pytest.raises(TypeError, match="_DenseSolution has no with_data"):
+        with pytest.raises(TypeError, match="other observations"):
             other.with_data(problem.obs)
         with pytest.raises(TypeError, match="cannot give draws from the posterior"):
             other.sample(3)

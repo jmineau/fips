@@ -519,7 +519,7 @@ def test_trials_reuse_the_modeled_ensemble():
 def test_refused_features():
     """The ensemble refuses recovery and log_evidence; the averaging kernel needs H."""
     post = fips.solve(build(15), "ensemble", members=10)
-    with pytest.raises(TypeError, match="estimate_is_linear"):
+    with pytest.raises(TypeError, match="linear in the observations"):
         post.recovery()
     with pytest.raises(fips.UnavailableError, match="sample covariance of its members"):
         _ = post.log_evidence

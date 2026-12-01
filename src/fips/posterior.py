@@ -48,6 +48,12 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+_SAMPLED = (
+    'Only a sampled posterior has it: solve with "bounded" and a finite bound, '
+    'or with "gauss_newton" and a forward model.'
+)
+_LINEAR = 'a problem with a linear operator, solved by the default method, "analytic"'
+
 
 class UnavailableError(AttributeError, TypeError):
     """
@@ -682,21 +688,20 @@ class Posterior:
         linearized = getattr(self._solution, "linearized", None)
         return self._problem if linearized is None else linearized()
 
-    def _optional(self, name: str, feature: str) -> Any:
+    def _optional(self, name: str, feature: str, remedy: str) -> Any:
         """
         Return the solution's optional member `name`.
 
         Raises
         ------
         UnavailableError
-            If the solution does not have it: the method cannot give `feature`.
+            If the solution does not have it: the method cannot give `feature`,
+            and `remedy` says what to do (public names only).
         """
         member = getattr(self._solution, name, None)
         if member is None:
             raise UnavailableError(
-                f"The method that solved this problem cannot give {feature} "
-                f"({type(self._solution).__name__} has no {name}); solve the "
-                "problem again with fips.solve."
+                f"The method that solved this problem cannot give {feature}. {remedy}"
             )
         return member
 
@@ -919,7 +924,11 @@ class Posterior:
                 f"{given[1]!r}), so the posterior is the analytic one and no "
                 "element sits on a bound."
             )
-        at = self._optional("at_bound", "which state elements sit on a bound")
+        at = self._optional(
+            "at_bound",
+            "which state elements sit on a bound",
+            'Solve with "bounded" and a finite bound.',
+        )
         return pd.Series(
             np.asarray(at(), dtype=bool),
             index=self._problem.prior.index,
@@ -1004,7 +1013,12 @@ class Posterior:
         >>> post.modeled_obs.values.round(3)  # F(x) at the mode, near the data
         array([1.496, 3.003])
         """
-        history = self._optional("iterations", "the steps of an iterated solve")
+        history = self._optional(
+            "iterations",
+            "the steps of an iterated solve",
+            'Only "gauss_newton" with a forward model and "variational" iterate: '
+            "solve with one of them.",
+        )
         d2, cost, *cg = history()
         columns = {
             "d2": np.asarray(d2, dtype=float),
@@ -1053,7 +1067,11 @@ class Posterior:
         --------
         fips.methods.variational.VariationalOptions : ``rank``.
         """
-        spectrum = self._optional("spectrum", "the eigenvalues of a low-rank posterior")
+        spectrum = self._optional(
+            "spectrum",
+            "the eigenvalues of a low-rank posterior",
+            'Solve with "variational".',
+        )
         eigenvalues = np.asarray(spectrum(), dtype=float)
         dofs = eigenvalues / (1.0 + eigenvalues)
         return pd.DataFrame(
@@ -1433,7 +1451,7 @@ class Posterior:
         improved R-hat for assessing convergence of MCMC. *Bayesian
         Analysis*, 16(2), 667-718. https://doi.org/10.1214/20-BA1221
         """
-        kept = self._optional("kept", "the checks of its draws (it is not sampled)")
+        kept = self._optional("kept", "the checks of its draws", _SAMPLED)
         draws = kept()
         index = self._problem.prior.index
         if W is not None:
@@ -1480,7 +1498,7 @@ class Posterior:
         to_inference_data : The same draws, for ArviZ.
         diagnostics : The checks of these draws.
         """
-        kept = self._optional("kept", "chains of draws (it is not sampled)")
+        kept = self._optional("kept", "chains of draws", _SAMPLED)
         draws, index = kept(), self._problem.prior.index
         if W is not None:
             draws = np.asarray(self._aggregation(W) @ draws, dtype=float)
@@ -1522,8 +1540,12 @@ class Posterior:
         chains : The draws these are of.
         to_inference_data : These and the draws, for ArviZ.
         """
-        stats = self._optional("stats", "the sampler's record of its draws")()
-        draws = self._optional("kept", "chains of draws (it is not sampled)")()
+        stats = self._optional(
+            "stats",
+            "the sampler's record of its draws",
+            'Only "gauss_newton" with a forward model records it: solve with it.',
+        )()
+        draws = self._optional("kept", "chains of draws", _SAMPLED)()
         return pd.DataFrame(stats, index=_chain_draw_index(self._lengths(draws)))
 
     def to_inference_data(self, W: Operator | None = None) -> "xr.DataTree":
@@ -1579,7 +1601,7 @@ class Posterior:
         diagnostics : ArviZ's checks of them, computed by fips.
         """
         from_dict = _require_arviz()
-        kept = self._optional("kept", "chains of draws (it is not sampled)")
+        kept = self._optional("kept", "chains of draws", _SAMPLED)
         draws, space = kept(), self._problem.prior.space
         if W is not None:
             draws = np.asarray(self._aggregation(W) @ draws, dtype=float)
@@ -1697,10 +1719,10 @@ class Posterior:
 
         Raises
         ------
+        UnavailableError
+            If the method cannot draw from its posterior.
         TypeError
-            If `W` is not an Operator; or (an :class:`UnavailableError`) the
-            method cannot draw from its posterior (its solution has no
-            ``sample``).
+            If `W` is not an Operator.
         ValueError
             If `n` is not a positive integer (or, for the ensemble method, is
             above its number of members), or the columns of `W` do not have
@@ -1750,7 +1772,11 @@ class Posterior:
         >>> round(float((draws.iloc[0] < 3.0).mean()), 1)  # exactly 0.84 for a Gaussian
         0.8
         """
-        sample = self._optional("sample", "draws from the posterior")
+        sample = self._optional(
+            "sample",
+            "draws from the posterior",
+            'Solve with a method that draws, such as "analytic".',
+        )
         if not isinstance(n, numbers.Integral) or isinstance(n, bool) or n < 1:
             raise ValueError(
                 f"n is the number of draws, a positive integer, got {n!r}."
@@ -1855,11 +1881,11 @@ class Posterior:
 
         Raises
         ------
+        UnavailableError
+            If the method cannot give the blocks of :math:`P` and the
+            self-sensitivity.
         TypeError
-            If `W` is not an Operator, or (an :class:`UnavailableError`) the
-            method cannot give the blocks of :math:`P` and the
-            self-sensitivity (its solution lacks ``innovation_precision`` or
-            ``self_sensitivity``).
+            If `W` is not an Operator.
         ValueError
             If the columns of `W` do not have exactly the state's labels, or
             `by` puts no observation in a group.
@@ -1914,12 +1940,13 @@ class Posterior:
         0    A      0.500            0.500
         1    B      0.707            0.293
         """
+        worth = "the data worth of groups of observations"
         precision = self._optional(
-            "innovation_precision", "the data worth of groups of observations"
+            "innovation_precision",
+            worth,
+            f"It needs an estimate linear in the observations: use {_LINEAR}.",
         )
-        sensitivity = self._optional(
-            "self_sensitivity", "the data worth of groups of observations"
-        )
+        sensitivity = self._optional("self_sensitivity", worth, f"Use {_LINEAR}.")
         groups, positions = _obs_groups(self._problem.obs.index, by)
         W_form = self._aggregation(W)
         WK = self._solution.gain(W_form)  # k x m
@@ -2026,11 +2053,11 @@ class Posterior:
 
         Raises
         ------
+        UnavailableError
+            If the method's estimate is not linear in the observations.
         TypeError
-            If the method's estimate is not linear in the observations (its
-            solution does not set ``estimate_is_linear``; an
-            :class:`UnavailableError`), `forward` or `W` is not an Operator,
-            or `obs_cov` is not a covariance.
+            If `forward` or `W` is not an Operator, or `obs_cov` is not a
+            covariance.
         ValueError
             If the columns of `forward` or `W` do not have exactly the state's
             labels, `obs_cov` is not on the rows of `forward`, or `by` puts
@@ -2092,9 +2119,8 @@ class Posterior:
         if not getattr(self._solution, "estimate_is_linear", False):
             raise UnavailableError(
                 "The method that solved this problem does not give an estimate "
-                f"linear in the observations ({type(self._solution).__name__} does "
-                "not set estimate_is_linear), so adding observations is not a "
-                "rank update of its covariance: solve the problem with them."
+                "linear in the observations, so adding observations is not a "
+                f"rank update of its covariance. Use {_LINEAR}."
             )
         if not isinstance(forward, Operator):
             raise TypeError(
@@ -3189,7 +3215,12 @@ class Posterior:
         >>> [round(post.with_gamma(g).dofs, 3) for g in (0.1, 1.0, 10.0)]
         [1.25, 1.877, 1.987]
         """
-        sweep = self._optional("with_gamma", "another gamma's posterior")
+        sweep = self._optional(
+            "with_gamma",
+            "another gamma's posterior",
+            "Its linearization depends on gamma: solve again with "
+            'fips.solve(problem, "gauss_newton", gamma=...).',
+        )
         options = dataclasses.replace(self._options, gamma=gamma)
         post = type(self)(self._problem, sweep(options.gamma), options)
         _ = post.estimate
@@ -3225,16 +3256,20 @@ class Posterior:
         ------
         ValueError
             If `obs` does not have exactly the observations' labels.
+        UnavailableError
+            If the method cannot take new observations without solving again.
         TypeError
-            If `obs` is not a Vector; or (an :class:`UnavailableError`) the
-            method cannot take new observations without solving again (its
-            solution has no ``with_data``).
+            If `obs` is not a Vector.
         """
         return self._with_data(obs)
 
     def _with_data(self, obs: Vector, seed: int | None = None) -> "Posterior":
         """Return :meth:`with_data`'s posterior, its sampler (if any) drawing from `seed` instead of the method's."""
-        resolve = self._optional("with_data", "the posterior of other observations")
+        resolve = self._optional(
+            "with_data",
+            "the posterior of other observations",
+            "Solve again on a problem with the new observations.",
+        )
         obs = _vector(obs, "obs")
         problem = self._problem
         space = problem.obs.space
@@ -3404,12 +3439,12 @@ class Posterior:
 
         Raises
         ------
+        UnavailableError
+            If the method's estimate is not linear in the observations.
         TypeError
-            If the method's estimate is not linear in the observations (its
-            solution does not set ``estimate_is_linear``; an
-            :class:`UnavailableError`), or `world` is not a Problem, or
-            `truth` not a Vector, or the world's forward is a forward model
-            (its data are not Gaussian: use :meth:`trials`).
+            If `world` is not a Problem, or `truth` not a Vector, or the
+            world's forward is a forward model (its data are not Gaussian: use
+            :meth:`trials`).
         ValueError
             If the world's observations or, without `W_world`, its state, the
             truth or the columns of `W` do not have exactly this posterior's
@@ -3477,9 +3512,8 @@ class Posterior:
         if not getattr(self._solution, "estimate_is_linear", False):
             raise UnavailableError(
                 "The method that solved this problem does not give an estimate "
-                f"linear in the observations ({type(self._solution).__name__} does "
-                "not set estimate_is_linear), so its error has no closed form: "
-                "measure it by sampling, with Posterior.trials."
+                "linear in the observations, so its error has no closed form. "
+                f"Measure it by sampling with Posterior.trials, or use {_LINEAR}."
             )
         level = _checked_level(level)
         problem = self._problem
@@ -3663,11 +3697,11 @@ class Posterior:
 
         Raises
         ------
+        UnavailableError
+            If the method cannot take new observations.
         TypeError
             If `world` is neither a Problem nor callable, or returns something
-            other than two Vectors; or (an :class:`UnavailableError`) the
-            method cannot take new observations (its solution has no
-            ``with_data``).
+            other than two Vectors.
         ValueError
             If `n` is not a positive integer, or `level` not between 0 and 1;
             if the world's observations do not have exactly this posterior's
@@ -3717,7 +3751,11 @@ class Posterior:
         [0.15, 0.15]
         """
         # fetched only to raise early; with_data is called again in each trial
-        self._optional("with_data", "the posterior of other observations")
+        self._optional(
+            "with_data",
+            "the posterior of other observations",
+            "Solve again on a problem with the new observations.",
+        )
         if not isinstance(n, numbers.Integral) or isinstance(n, bool) or n < 1:
             raise ValueError(
                 f"n is the number of trials, a positive integer, got {n!r}."

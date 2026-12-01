@@ -590,7 +590,7 @@ def test_no_recovery_but_trials():
     """The estimate is not claimed linear in the data (recovery refuses); trials runs on with_data."""
     problem = build(seed=17)
     post = fips.solve(problem, "variational")
-    with pytest.raises(TypeError, match="estimate_is_linear"):
+    with pytest.raises(TypeError, match="linear in the observations"):
         post.recovery(problem)
     table = post.trials(problem, 5, rng=0)
     assert len(table) == 5 * len(problem.prior)
@@ -712,7 +712,7 @@ def test_forward_model_with_data_and_no_with_gamma():
     """With a forward model, with_data solves again (the same as a fresh solve) and with_gamma refuses."""
     problem, _ = lognormal_problem(seed=3)
     post = fips.solve(problem, "variational", cg_tol=TIGHT, tol=1e-14)
-    with pytest.raises(TypeError, match="with_gamma"):
+    with pytest.raises(TypeError, match="another gamma"):
         post.with_gamma(2.0)
     obs = fips.Vector(problem.obs.values * 1.05, problem.obs.space)
     fresh = fips.solve(

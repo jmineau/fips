@@ -177,7 +177,12 @@ class _Built:
         """
         space = self.space
         assert space is not None  # the search for the mode built a problem
-        draw = post._optional("sample", "draws from the posterior")(1, rng)[:, 0]
+        sample = post._optional(
+            "sample",
+            "draws from the posterior",
+            'Solve with a method that draws, such as "analytic".',
+        )
+        draw = sample(1, rng)[:, 0]
         other = post.problem.prior.space
         if other is not space and other != space:
             draw = draw[

@@ -694,8 +694,8 @@ class Variational:
         """
         if not self.estimate_is_mean:
             raise UnavailableError(
-                "The variational solution of a problem with a forward model has no "
-                "with_gamma: its linearization depends on gamma. Solve again with "
+                "With a forward model, the variational posterior cannot give another "
+                "gamma's: its linearization depends on gamma. Solve again with "
                 'fips.solve(problem, "variational", gamma=...).'
             )
         options = dataclasses.replace(self.options, gamma=gamma)

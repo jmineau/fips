@@ -112,6 +112,25 @@ def test_the_table_is_what_each_posterior_gives(case, posts):
                 ask(posts[case], member, linear)
 
 
+@pytest.mark.parametrize("case", EXPECTED)
+def test_a_refusal_names_a_method_that_has_the_member(case, posts):
+    """What a refusal says to do uses public names: it names a method, never the solution's class or its members."""
+    linear = posts["analytic"].problem
+    asked = [m for m in MEMBERS if m not in ("mean", "log_evidence")]
+    asked += ["chains", "diagnostics", "sample_stats"]
+    for member in asked:
+        try:
+            ask(posts[case], member, linear)
+        except fips.UnavailableError as error:
+            message = str(error)
+        else:
+            continue
+        assert type(posts[case]._solution).__name__ not in message, message
+        assert "estimate_is_linear" not in message, message
+        if not message.startswith("No finite bound"):
+            assert any(f'"{m}"' in message for m in fips.available_methods()), message
+
+
 TOTAL_ROWS = fips.Space({"all": pd.Index(["all"], name="region")})
 
 
