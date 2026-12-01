@@ -577,104 +577,14 @@ class Posterior:
     (:attr:`innovation_cov`); what needs neither is on the
     :class:`~fips.Problem` (:meth:`~fips.Problem.predict`).
 
-    **A posterior's members belong to the kind of answer, not the method.**
-    There are three kinds: a *Gaussian* posterior (``estimate`` is its mean
-    and the covariance is known), a *sampled* one (``estimate`` is the mode,
-    and the mean, the spread and the intervals are those of draws) and a
-    *low-rank* one (the covariance is kept as ``rank`` directions). A member
-    its kind cannot give raises :class:`~fips.UnavailableError` (for a
-    property, ``hasattr`` is then False):
-
-    .. list-table::
-       :header-rows: 1
-       :stub-columns: 1
-       :widths: 16 28 28 28
-
-       * - Member
-         - Gaussian
-         - Sampled
-         - Low-rank
-       * - Methods
-         - ``"analytic"``; ``"ensemble"``; ``"variational"`` on a linear problem
-           with ``rank`` at the problem's rank
-         - ``"bounded"`` with a finite bound; ``"gauss_newton"`` with a forward
-           model
-         - ``"variational"`` with ``rank`` below the problem's rank, or with a
-           forward model (the Gaussian at the mode)
-       * - ``estimate``
-         - the mean
-         - the mode
-         - the mean (linear problem), the mode (forward model)
-       * - ``variances``, ``cov``
-         - exact (an ensemble's: those of its members)
-         - those of the kept draws (a Monte Carlo estimate)
-         - the prior's less ``rank`` pairs: too large below the problem's rank
-       * - ``mean``
-         - yes
-         - the kept draws' mean
-         - yes (linear problem); raises (forward model)
-       * - ``mean`` column of ``uncertainty``
-         - none: ``estimate`` is the mean
-         - beside ``estimate``: the kept draws' mean
-         - none: ``estimate`` is the mean (linear problem) or the mode, with no draws (forward model)
-       * - ``lower``, ``upper`` (``uncertainty``, ``trials``)
-         - the estimate plus or minus ``z`` standard deviations
-         - the kept draws' quantiles
-         - the estimate plus or minus ``z`` standard deviations
-       * - ``prior_std``, ``reduction`` (``uncertainty``),
-           ``uncertainty_reduction``
-         - against :math:`S_0`; ``"ensemble"``: against its prior members
-         - ``"bounded"``: against draws of the prior with the bounds;
-           ``"gauss_newton"``: against :math:`S_0`
-         - against :math:`S_0`
-       * - ``with_gamma``
-         - yes
-         - ``"bounded"``: yes; ``"gauss_newton"``: raises (its linearization
-           depends on gamma)
-         - yes (linear problem); raises (forward model)
-       * - ``log_evidence``
-         - yes; ``"ensemble"``: raises
-         - ``"gauss_newton"``: Laplace's; ``"bounded"``: raises
-         - yes (Laplace's with a forward model) unless ``rank`` left out pairs
-           that still hold information
-       * - ``recovery``, ``data_worth``, ``candidate_worth``
-         - ``"analytic"`` only: they need an estimate linear in the observations
-         - raises
-         - raises
-       * - ``chains``, ``diagnostics``, ``to_inference_data``
-         - raises
-         - the kept draws; ``sample_stats``: ``"gauss_newton"`` only
-         - raises
-       * - ``at_bound``
-         - raises
-         - ``"bounded"`` with a finite bound
-         - raises
-       * - ``iterations``
-         - ``"variational"`` only
-         - ``"gauss_newton"`` only
-         - yes
-       * - ``eigenvalues``
-         - ``"variational"`` only
-         - raises
-         - yes
-
-    ``"bounded"`` with no finite bound and ``"gauss_newton"`` with a linear
-    operator return the analytic solution itself, so they are Gaussian. Every
-    posterior has ``estimate``, ``variances``, ``cov``, :meth:`uncertainty`,
-    :meth:`sample`, :meth:`with_data`, :meth:`trials`, :attr:`kalman_gain`,
-    :meth:`chi2_tests` and :meth:`summary`; what needs the forward model as an
-    operator (the averaging kernel, :attr:`innovation_cov`,
-    :attr:`dofs_per_element`, :meth:`leverage`) raises for the ensemble with a
-    model, and ``"gauss_newton"`` reads the Jacobian of its last step for
-    them.
-    An ensemble's :meth:`sample` returns its updated members, at most as many
-    as it has; a ``"gauss_newton"`` posterior's :attr:`problem` is the problem
-    with the model, as solved. Each method's options are its own class
-    (:class:`~fips.methods.analytic.AnalyticOptions`,
-    :class:`~fips.methods.bounded.BoundedOptions`,
-    :class:`~fips.methods.gauss_newton.GaussNewtonOptions`,
-    :class:`~fips.methods.ensemble.EnsembleOptions`,
-    :class:`~fips.methods.variational.VariationalOptions`).
+    **A posterior's members belong to the kind of answer, not the method**: a
+    *Gaussian*, a *sampled* or a *low-rank* posterior. A member its kind
+    cannot give raises :class:`~fips.UnavailableError` (for a property,
+    ``hasattr`` is then False). The table of what each kind gives is in
+    :ref:`posterior-members`. An ensemble's :meth:`sample` returns its updated
+    members, at most as many as it has; a ``"gauss_newton"`` posterior's
+    :attr:`problem` is the problem with the model, as solved. Each method's
+    options are its own class (see :func:`fips.solve`).
 
     Parameters
     ----------

@@ -243,54 +243,9 @@ posterior's where the posterior is skewed.
 Options
 -------
 
-Each is a keyword of ``fips.solve(problem, "gauss_newton", ...)``
-(:class:`~fips.methods.gauss_newton.GaussNewtonOptions`).
-
-.. list-table::
-   :header-rows: 1
-   :widths: 20 12 68
-
-   * - Option
-     - Default
-     - What it does
-   * - ``tol``
-     - ``1e-6``
-     - The iterations stop when a step's :math:`d^2` is below ``tol`` times
-       the number of state elements. At the default the last step is about a
-       thousandth of a posterior standard deviation.
-   * - ``max_iterations``
-     - 50
-     - The most steps to take; a solve that has not stopped by then raises.
-   * - ``draws``
-     - 2000
-     - The number of draws of the posterior kept for the variances, the
-       covariances, the mean and the intervals, from all the chains together.
-       Fewer make each trial of :meth:`~fips.Posterior.trials` quicker.
-   * - ``burn_in``
-     - 200
-     - The draws each chain makes from its start and leaves out before those
-       it keeps, while it tunes its step. Where the chains disagree, each
-       tunes its step again over half as many (below).
-   * - ``seed``
-     - 0
-     - The seed of the starts, the tuning and the kept draws.
-   * - ``chains``
-     - 4
-     - The number of chains the draws are split among, each from its own
-       draw of the Gaussian at the mode. The solve warns when they disagree.
-       ``chains=1`` is the sampler of 0.2.0b2, one chain from the mode, which
-       cannot be checked this way.
-   * - ``starts``
-     - 4
-     - The number of starts of Gauss-Newton: the prior mean and ``starts - 1``
-       draws of the prior. The solve warns when they end at different modes,
-       and takes the one of lowest cost; on a posterior of one mode the
-       answer is the same as from one start. Each start costs a Gauss-Newton
-       solve.
-   * - ``gamma``
-     - 1.0
-     - The regularization factor: the observation covariance is divided by
-       it, as for the analytic method.
+Each option is a keyword of ``fips.solve(problem, "gauss_newton", ...)``. Its name,
+default and meaning are those of the fields of
+:class:`~fips.methods.gauss_newton.GaussNewtonOptions`.
 
 There is no option to skip the draws. The Gaussian at the mode, which is not
 the posterior where the model bends, is

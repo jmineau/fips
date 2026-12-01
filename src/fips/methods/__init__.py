@@ -4,49 +4,18 @@ Solving an inverse problem: :func:`solve` and the methods it can use.
 Each method is registered under a name with the dataclass of its options,
 declared once: :func:`solve` checks the options a caller passes against it
 before anything is computed, and an unknown method or option raises with the
-names it knows. The methods are ``"analytic"`` (:mod:`fips.methods.analytic`),
-the closed-form Gaussian posterior; ``"bounded"``
-(:mod:`fips.methods.bounded`), that posterior with bounds on the state: its
-mode, and draws of the Gaussian truncated to the bounds (or rectified
-draws, the bounded problem solved again for draws of the prior and the
-data); and
-``"gauss_newton"`` (:mod:`fips.methods.gauss_newton`), the mode of the
-posterior of a problem with a forward model, and draws of that posterior; and
-``"ensemble"`` (:mod:`fips.methods.ensemble`), a square-root ensemble Kalman
-update of members drawn from the prior, for a model that can only be run;
-and ``"variational"`` (:mod:`fips.methods.variational`), the estimate by
-conjugate gradients and a low-rank posterior by Lanczos, from products
-alone, for a problem too large to factor.
+names it knows. :func:`available_methods` lists the names, and the guide
+(:ref:`methods`) says what each is for.
 
 A method is a module here with three things, and a line in ``_METHODS``
 below:
 
 - its options, a frozen dataclass with a ``gamma`` field (the regularization
-  factor; :class:`~fips.posterior.Options`) and any others it needs;
-- its solution, the object it keeps from a solve, which answers the questions
-  of :class:`~fips.posterior.Solution` with unlabeled arrays in the order of
-  the problem's spaces: ``estimate()``, ``variances()``, ``cov(W)``,
-  ``gain(W)``, ``dofs()``, ``dofs_per_element()``, ``information()``,
-  ``chi2()``, ``misfits()`` and ``chi2_tests()``. It may also have
-  ``with_gamma(gamma)`` and ``with_data(problem, seed=None)``, which give
-  another solution without solving again (`seed`, given only when the
-  options have one, is for a sampler and ignored by any other solution),
-  ``sample(N, rng)``, which draws from the posterior (``Posterior.sample``),
-  ``at_bound()``, which says which state
-  elements sit on a bound (``Posterior.at_bound``), ``iterations()`` and
-  ``linearized()`` for an iterated method (``Posterior.iterations``, and the
-  linear problem its gain is of), ``spectrum()`` for a low-rank posterior
-  (``Posterior.eigenvalues``), ``estimate_is_mean = True`` when its
-  estimate is the posterior mean, and ``estimate_is_linear = True`` when its
-  estimate is :math:`x_0 + K (z - H x_0 - c)` with the gain of ``gain()``
-  (what ``Posterior.recovery`` needs), and ``evidence_is_laplace = True``
-  when its posterior is the Gaussian at its estimate, exactly or
-  approximately, so that ``chi2()`` and ``information()`` give the evidence
-  (``Posterior.log_evidence``; ``no_evidence``, a sentence, says why when
-  it is False), ``kept()`` for a sampled posterior (the draws it reads its
-  mean, variances and intervals from), and ``innovation_precision(groups)``
-  with ``self_sensitivity()`` (for ``Posterior.data_worth``); a posterior
-  whose solution lacks one of them raises when that feature is asked for;
+  factor; :class:`~fips.posterior.Options`) and any others it needs, each
+  documented in its class;
+- its solution, the object it keeps from a solve, which answers
+  :class:`~fips.posterior.Solution`: the questions every solution answers and
+  the optional members it may add (each documented there);
 - a function from a :class:`~fips.Problem` and the options to
   ``Posterior(problem, solution, options)``.
 
@@ -62,31 +31,7 @@ the tolerance the oracle holds it to (``oracle_rtol``).
 The :class:`~fips.Posterior` puts the labels on, keeps each output, and
 writes everything else (the averaging kernel, the innovation covariance,
 Desroziers, leverage, the scalars, the summary) from those answers and the
-problem, so a new method gets them all. The analytic method's solution is
-``Whitened`` or ``Information``, the factorization of its whitened
-(``m x m``) or information (``n x n``) system, whichever its size calls for.
-The bounded method's solution (``fips.methods.bounded.Bounded``) holds the
-analytic one and the mode, and answers the variances from its draws (of its
-truncated posterior, or rectified) and the gain from the Gaussian at the mode; it has no
-``estimate_is_mean`` and no ``estimate_is_linear`` (the mode is not linear in
-the data), and its ``kept`` draws give the posterior's mean and intervals, and its ``with_gamma`` and ``with_data`` find the mode again on the
-analytic factors. The Gauss-Newton method's solution
-(``fips.methods.gauss_newton.GaussNewton``) keeps its mode and the analytic
-solution of the problem linearized at its last iterate (a lognormal transform
-is such a forward model), answers the gain from it and the variances, the mean
-and the intervals from its ``kept`` draws of the posterior, which it
-preconditions, and its evidence is Laplace's from
-the Gaussian at the mode; it has no ``with_gamma``, since its
-linearization depends on gamma. The ensemble method's solution
-(``fips.methods.ensemble.Ensemble``) keeps the prior members, their modeled
-observations and the factors of the update, and answers from the updated
-members (``estimate_is_mean = True``); its ``with_gamma`` and ``with_data``
-reuse the modeled members. The variational method's solution
-(``fips.methods.variational.Variational``) keeps the whitened estimate and
-the leading eigenpairs of the prior-preconditioned Hessian, and answers from
-the low-rank posterior they make (``estimate_is_mean`` for a linear
-problem); its ``with_gamma`` and ``with_data`` take one CG solve each, the
-eigenpairs kept, for a linear problem. A method imports
+problem, so a new method gets them all. A method imports
 :mod:`fips.posterior`; :mod:`fips.posterior` never imports a method.
 """
 
@@ -159,28 +104,15 @@ def solve(problem: Problem, method: str = "analytic", **options: Any) -> Posteri
     problem : Problem
         The problem to solve.
     method : str, default "analytic"
-        The name of a method (see :func:`available_methods`). ``"analytic"``
-        is the closed-form Gaussian posterior; ``"bounded"`` the posterior
-        with bounds on the state; ``"gauss_newton"`` the mode of the
-        posterior of a problem with a forward model, and draws of it;
-        ``"ensemble"`` the update of an ensemble of members, for a model that
-        can only be run; ``"variational"`` the estimate by conjugate gradients
-        and a low-rank posterior, from products alone, for a problem too
-        large to factor.
+        The name of a method, one of :func:`available_methods`; the guide
+        (:ref:`methods`) says which to use.
     **options
-        The method's options, by name: for ``"analytic"``, ``gamma`` (see
-        :class:`~fips.methods.analytic.AnalyticOptions`); for ``"bounded"``,
-        ``gamma``, ``lower``, ``upper``, ``draws``, ``burn_in``, ``seed`` and
-        ``distribution`` (see :class:`~fips.methods.bounded.BoundedOptions`); for
-        ``"gauss_newton"``, ``gamma``, ``max_iterations``, ``tol``, ``draws``,
-        ``burn_in`` and ``seed`` (see
-        :class:`~fips.methods.gauss_newton.GaussNewtonOptions`); for
-        ``"ensemble"``, ``gamma``, ``members``, ``predicted``,
-        ``localization``, ``obs_localization`` and ``seed`` (see
-        :class:`~fips.methods.ensemble.EnsembleOptions`); for
-        ``"variational"``, ``gamma``, ``rank``, ``cg_tol``,
-        ``max_cg_iterations``, ``max_iterations``, ``tol`` and ``seed`` (see
-        :class:`~fips.methods.variational.VariationalOptions`).
+        The method's options, by name: the fields of its options class,
+        :class:`~fips.methods.analytic.AnalyticOptions`,
+        :class:`~fips.methods.bounded.BoundedOptions`,
+        :class:`~fips.methods.gauss_newton.GaussNewtonOptions`,
+        :class:`~fips.methods.ensemble.EnsembleOptions` or
+        :class:`~fips.methods.variational.VariationalOptions`.
 
     Returns
     -------

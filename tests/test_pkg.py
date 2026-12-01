@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 import fips
+from fips.methods import _METHODS
 
 
 def test_version():
@@ -47,9 +48,9 @@ def test_no_blanket_type_ignore():
 
 
 def _public_callables():
-    """Yield ``(name, callable)`` for each public function, class, ``__init__`` and public method of ``fips.__all__`` and ``fips.distributions``."""
+    """Yield ``(name, callable)`` for each public function, class, ``__init__`` and public method of ``fips.__all__``, ``fips.distributions``, ``fips.aggregate`` and each registered method's options class."""
     modules = [fips, fips.distributions, fips.aggregate]
-    seen = set()
+    named = []
     for module in modules:
         for name in getattr(module, "__all__", None) or [
             n for n in vars(module) if not n.startswith("_")
@@ -59,24 +60,28 @@ def _public_callables():
                 continue
             if getattr(obj, "__module__", "").split(".")[0] != "fips":
                 continue
-            if id(obj) in seen:
-                continue
-            seen.add(id(obj))
-            if inspect.isclass(obj):
-                yield f"{name}", obj
-                for member_name, member in vars(obj).items():
-                    if member_name.startswith("_") and member_name != "__init__":
-                        continue
-                    if isinstance(member, property):
-                        member = member.fget
-                    elif isinstance(member, classmethod | staticmethod):
-                        member = member.__func__
-                    elif isinstance(member, functools.cached_property):
-                        member = member.func
-                    if callable(member):
-                        yield f"{name}.{member_name}", member
-            elif callable(obj):
-                yield name, obj
+            named.append((name, obj))
+    named += [(m.options.__name__, m.options) for m in _METHODS.values()]
+    seen = set()
+    for name, obj in named:
+        if id(obj) in seen:
+            continue
+        seen.add(id(obj))
+        if inspect.isclass(obj):
+            yield f"{name}", obj
+            for member_name, member in vars(obj).items():
+                if member_name.startswith("_") and member_name != "__init__":
+                    continue
+                if isinstance(member, property):
+                    member = member.fget
+                elif isinstance(member, classmethod | staticmethod):
+                    member = member.__func__
+                elif isinstance(member, functools.cached_property):
+                    member = member.func
+                if callable(member):
+                    yield f"{name}.{member_name}", member
+        elif callable(obj):
+            yield name, obj
 
 
 @pytest.mark.parametrize(

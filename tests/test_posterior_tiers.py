@@ -1,15 +1,10 @@
-"""The table of the ``Posterior`` docstring: which member each kind of answer gives, held to the code, and the same table on the reference page."""
-
-import inspect
-from pathlib import Path
+"""The table of members on the reference page (``docs/reference/posterior.rst``): which member each kind of answer gives, held to the code."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
 import fips
-
-ROOT = Path(__file__).resolve().parents[1]
 
 MEMBERS = (
     "mean",
@@ -115,27 +110,6 @@ def test_the_table_is_what_each_posterior_gives(case, posts):
         else:
             with pytest.raises(fips.UnavailableError):
                 ask(posts[case], member, linear)
-
-
-def table(text: str) -> list[str]:
-    """Return the lines of the first ``list-table`` in `text`, dedented."""
-    lines = inspect.cleandoc(text).splitlines() if "\n" in text else [text]
-    start = next(i for i, line in enumerate(lines) if line.strip() == ".. list-table::")
-    indent = len(lines[start]) - len(lines[start].lstrip())
-    block = []
-    for line in lines[start:]:
-        if line.strip() and len(line) - len(line.lstrip()) <= indent and block:
-            break
-        block.append(line[indent:] if line.strip() else "")
-    while block and not block[-1]:
-        block.pop()
-    return block
-
-
-def test_the_reference_page_has_the_same_table():
-    """The table is written twice (the docstring and ``docs/reference/posterior.rst``); one must not drift from the other."""
-    page = (ROOT / "docs" / "reference" / "posterior.rst").read_text()
-    assert table(page) == table(fips.Posterior.__doc__ or "")
 
 
 TOTAL_ROWS = fips.Space({"all": pd.Index(["all"], name="region")})
