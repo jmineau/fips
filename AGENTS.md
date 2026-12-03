@@ -13,28 +13,22 @@
 
 Orientation for contributors and coding agents. Contribution mechanics are in
 [CONTRIBUTING.md](CONTRIBUTING.md); the words (state, observation, forward
-operator, prior covariance, ...) are defined in `docs/terminology.rst`.
+operator, prior covariance, ...) are defined in `docs/getting_started/terminology.rst`.
 
 ## What fips is
 
 The **Flexible Inverse Problem Solver**: the posterior of an inverse problem
 with a Gaussian prior and Gaussian errors, `z = H x + c + e` (or `F(x)`, a
 `ForwardModel` the caller writes with its Jacobian), whose state and
-observations are labeled by pandas indexes in named blocks: exact for a linear
-problem; with bounds on the state, its mode and draws of the Gaussian truncated
-to the bounds; with a forward model, its mode by Gauss-Newton and draws of its
-posterior; with priors on the covariance hyperparameters, draws of the hyperparameters and
-of the state at each (`fips.hierarchical`), or a grid of them solved (`fips.sweep`); for a model that can only be run,
-an ensemble square-root update of members drawn from the prior (`"ensemble"`); too large to factor, CG and a
-low-rank posterior from products alone (`"variational"`). fips samples the posteriors it
-cannot give in closed form. Labels
-are matched, never positions; each matrix is kept in its cheapest form (dense,
-sparse, diagonal, Kronecker factors). Beta: the API may change between
-releases. PyPI and import name `fips`.
+observations are labeled by pandas indexes in named blocks. The methods
+(`docs/user_guide/methods.rst`) cover linear, bounded, nonlinear, hierarchical,
+ensemble and matrix-free problems, and fips samples the posteriors it cannot
+give in closed form. Labels are matched, never positions; each matrix is kept in
+its cheapest form (dense, sparse, diagonal, Kronecker factors). Beta: the API
+may change between releases.
 
 It is not a general optimizer, not a file format, and not tied to a science
-domain: a flux inversion is a `Problem` whose blocks are named `flux` and
-`concentration`, and its workflow, maps and STILT code live in its user's
+domain: a flux inversion's workflow, maps and STILT code live in its user's
 package (no domain subpackages, no lat/lon defaults, no cartopy). fips builds
 no Jacobian: the caller places one with `Operator.from_blocks`, or writes it.
 
@@ -47,33 +41,24 @@ src/fips/
   space.py          Space: ordered named blocks, the padded MultiIndex, select, align
   vector.py         Vector: values on a Space (read-only), from_series/from_blocks
   operator.py       Operator: a fips.linalg form with a Space on each axis
-  forward.py        Forward (what problem.forward is), ForwardModel (F and its Jacobian, or its products
-                    jvp/vjp), taylortest (and the adjoint)
+  forward.py        Forward (what problem.forward is), ForwardModel (F and its Jacobian, or jvp/vjp), taylortest
   transforms.py     LogNormalForward, SoftplusForward: H on a positive T(u) of one block; prior_for
-                    (softplus moments by panels split at the bend: Gauss-Hermite fails past 2 scales)
-  problem.py        Problem: the inputs, checked once; predict, normalized_innovations, linearized, aggregate,
-                    restrict, keep_obs
+  problem.py        Problem: the inputs, checked once, and what needs no solve
   posterior.py      Posterior (labels a method's answer); the Solution and Options protocols
   aggregate.py      sum, mean (an aggregation W), bias_block
-  _draws.py         the checks of a sampler's chains: autocorrelation, split R-hat, ArviZ's rank-normalized
-                    R-hat, bulk and tail ESS, MCSE (`Posterior.diagnostics`); the warnings (divergent paths, thin tails)
+  _draws.py         the checks of a sampler's chains (R-hat, ESS, MCSE: `Posterior.diagnostics`) and their warnings
   distributions.py  LogNormal, HalfNormal, Uniform: the priors of a hyperparameter, on `_Distribution`
-  hyperparameters.py  hierarchical, Hierarchical: the hyperparameters by Metropolis on the exact evidence (four
-                    chains, R-hat warned), the state drawn at each kept step; `_Built` (the caller's function) or
-                    `_Scales` (a Problem: the fast path). sweep, Sweep: a grid solved member by member
+  hyperparameters.py  hierarchical (Metropolis on the exact evidence, the state drawn at each kept step;
+                    `_Built` the caller's function, `_Scales` the fast path); sweep, a grid solved member by member
   visualization.py  plot_comparison, the one plot (the `viz` extra: matplotlib)
   covariance/       Covariance and the models that write one down (public)
-    covariance.py   Covariance: diagonal, block_diag, variances, solve, logdet, sqrt, sample,
-                    aggregate (W S W^T)
-    models.py       CorrelationModel, Independent, Kronecker, CovarianceModel
-                    (`with_std` takes a number, a Vector or a Series, never an array)
+    covariance.py   Covariance: diagonal, block_diag, variances, solve, logdet, sqrt, sample, aggregate
+    models.py       CorrelationModel, Independent, Kronecker, CovarianceModel (`with_std`: never an array)
     kernels.py      Exponential, Gaussian, Matern, Constant; within= groups
     distances.py    haversine_matrix, chordal_matrix
   methods/          solve, the method table (_METHODS), one module per method
-    analytic.py     AnalyticOptions; its two Solutions, Whitened (m x m) and
-                    Information (n x n); `_choose` picks the form by size
-    bounded.py      BoundedOptions; Bounded: the mode by an active set on the analytic
-                    posterior, draws by exact HMC (_Sampler) or rectified (`_mode` at analytic draws)
+    analytic.py     AnalyticOptions; Whitened (m x m) and Information (n x n); `_choose` picks by size
+    bounded.py      BoundedOptions; Bounded: the mode by an active set, draws by exact HMC (_Sampler) or rectified
     gauss_newton.py GaussNewtonOptions; GaussNewton: the mode by linearizations (Newton for a transform), draws by HMC
     ensemble.py     EnsembleOptions; Ensemble: batch EnSRF of the members and their runs (no Jacobian)
     variational.py  VariationalOptions; Variational: CG on the whitened system, Lanczos pairs (rank)
@@ -81,8 +66,7 @@ src/fips/
     forms.py        LinearOperator and the Dense-, Sparse-, Diagonal- and MatrixFreeOperator it builds
     block.py        BlockDiagonalOperator
     kronecker.py    KroneckerOperator: a covariance kept as its factors
-tests/              pytest; test_oracle.py holds every exact method to the closed form;
-                    reference/ the sampled methods against references fips did not compute (its README)
+tests/              pytest; test_oracle.py: every exact method against the closed form; reference/ (its README)
 docs/               Sphinx: guides, reference/ (by topic), examples/ (notebooks)
 ```
 
@@ -96,16 +80,12 @@ and `_errors` import nothing of fips's, `_draws` only `_errors` (so `posterior` 
 
 ## Mental model
 
-Wrap the prior and the observations in `Vector`s (`from_series`, `from_blocks`);
-express `H` as an `Operator` (by position, `from_frame`, or `from_blocks`,
-which places labeled blocks by label); write each covariance as a correlation
-model times standard deviations (`Kronecker(...).with_std(std)`, sums,
-`Covariance.block_diag(flux=..., bias=...)`); hand them to `Problem`, which
-checks the labels and builds the models; `fips.solve(problem)` returns the
-`Posterior` (`"gauss_newton"` for a `ForwardModel` in place of `H`). **An `Operator` is a
-forward model** whose Jacobian is itself (`H(x)` is `H @ x`, `H.jacobian(x)` is `H`), so
-`Problem.forward` is one type, `fips.forward.Forward`, a protocol both answer. A repeated
-inversion is a function that builds the `Problem`.
+`Vector`s for the prior and the observations, an `Operator` for `H`, each
+covariance a correlation model times standard deviations; `Problem` checks the
+labels and builds the models; `fips.solve(problem)` returns the `Posterior`
+(`docs/getting_started/first_problem.rst`). **An `Operator` is a forward model**
+whose Jacobian is itself, so `Problem.forward` is one type, `fips.forward.Forward`,
+a protocol both answer. A repeated inversion is a function that builds the `Problem`.
 
 ## Invariants
 
@@ -178,91 +158,43 @@ inversion is a function that builds the `Problem`.
   `_solve_psd`'s `LDL^T` stays the last fallback.
 - An aggregation has one row per group that holds a label; `Problem` and
   `Posterior` pickle with plain `pickle` (a posterior never stores an output).
-- **Logging, not printing.** A module that logs uses
-  `logger = logging.getLogger(__name__)`; `__init__.py` adds a `NullHandler`.
-  A warning goes through `_errors.warn(logger, msg, *args)`, which logs it and
-  issues a `FipsWarning` at the user's line (never `logger.warning` alone; INFO
-  and DEBUG stay log-only). The tests ignore `FipsWarning` (`pyproject.toml`) and
-  check a warning's log line with `caplog`; `tests/test_warnings.py` the warning.
-  A report is returned (`summary()` is a DataFrame), and a plot returns its
-  figure and axes without `plt.show()`.
+- **Logging, not printing.** A warning goes through `_errors.warn(logger, msg,
+  *args)`, which logs it and issues a `FipsWarning` at the user's line (never
+  `logger.warning` alone). Tests check its log line with `caplog`. A report is
+  returned (`summary()` is a DataFrame); a plot returns its figure and axes.
 
 ## Adding a method
 
-A module `methods/<name>.py` with three things: its options (a frozen dataclass
-with a `gamma` field, values checked in `__post_init__`, each field documented in the
-class), its solution (answers `posterior.Solution`, whose docstring is the contract: the
-members every solution has, and the optional ones a method adds only if it can; a member
-it lacks raises `fips.UnavailableError`; `with_data` takes a `seed`, which `trials` gives
-each trial when the options have one, so every solution the method can return takes it,
-the analytic one too), and a function `(problem, options) -> Posterior`. Add a line to
-`_METHODS` in `methods/__init__.py`, the options class to `docs/reference/posterior.rst`
-and the name to the table in `docs/user_guide/methods.rst` (`tests/test_method_docs.py`
-fails until each is there). **A solve has a `seed` (an int, in its options), a draw takes an
-`rng`** (`int | Generator | None`, through `np.random.default_rng`): `sample`, `simulate`,
-`ensemble`, `trials`, `taylortest`, `dottest`, `Hierarchical.sample`. **The same kind of argument has one
-name, in one place**: a number of draws is `n` (always given), an aggregation `W` and a known `truth`
-are keyword-only (`W` is positional only where it is the one argument: `cov`, `averaging_kernel`,
-`uncertainty`). `tests/data/public_signatures.txt` holds the signature of each public name of `fips`, `fips.distributions` and `fips.aggregate` and each method's options class; a change to one
-regenerates it with `FIPS_WRITE_SIGNATURES=1 pytest tests/test_pkg.py`. **A method's default options on a linear, unbounded
-problem give the analytic posterior** (`"bounded"` with no finite bound and
-`"gauss_newton"` with an operator return the analytic solution itself):
-`tests/test_oracle.py` runs every registered method, with its defaults, against the closed-form posterior and the
-permutation test, except one registered `exact=False` (`"ensemble"`), held instead
-to its update's exactness for its own covariance and a `1/sqrt(N)` curve (`tests/test_ensemble.py`);
-an iterative one is solved with its `_Method.oracle` options, held at its `oracle_rtol` (`"variational"`). A method that samples is held to exact answers in small cases
-(`truncnorm`, integration; Monte Carlo errors counting autocorrelation), to the
-truth's rank among its draws in its own world, and to wrong variants that fail
-them (`tests/test_bounded.py`, `tests/test_gauss_newton.py`).
+A method is a module `methods/<name>.py`: its options, its solution, and a
+function `(problem, options) -> Posterior`. The contract and the tests that hold
+it (the oracle, the docs tables, the pinned signatures): CONTRIBUTING.md,
+"Adding a method". **A method's default options on a linear, unbounded problem
+give the analytic posterior.**
 
 ## Dev commands
 
-Driven by `just` and `uv`; CI runs the same recipes.
+`just` lists the recipes, which CI runs; before a pull request, the checks in
+CONTRIBUTING.md, "Development Workflow". `just test` skips `network`, `slow`, `reference`:
 
-| Command | What it does |
-|---|---|
-| `just sync` | `uv sync`: fips, its extras, and the dev tools |
-| `just quality-check` | `lint` + `type-check` + `docstr` + `test`: what CI checks |
-| `just test` | pytest in parallel, skipping `network`/`slow` (`-n 0` for serial); also the docstring examples |
-| `just sync-floors` | every dependency at its declared minimum (then `just test`); CI's "minimum dependencies" job: give each direct dependency a minimum |
-| `just test-slow` | only the `slow` tests: the long statistical checks, among them `tests/test_outside_sampler.py` (the sampled methods against emcee) |
-| `just test-reference` | only `tests/reference/` (marked `reference`, never in CI): hours of solves, so under SLURM (`tests/reference/run.sbatch`); ends with its table |
-| `just lint` / `just format` | ruff check and format check / fix and format |
-| `just type-check` | pyrefly (no baseline: every error fails) |
-| `just docstr` | docstr-coverage of the public API |
-| `just build-docs` | Sphinx, running every example; warnings are errors |
-| `just pre-commit`, `just dist` | every hook on every file; build and check the dists |
-
-`just test` also runs the `>>>` examples in docstrings under `src/`
-(`--doctest-modules`), so an example that stops matching the code fails the
-tests; one that needs data CI lacks gets `# doctest: +SKIP` on its `>>>` line.
-Workflows: `tests.yml`, `quality.yml`, `slow-tests.yml` (`just test-slow`, on a pull request that touches the methods or `uv.lock`, and by the lock upgrade), `docs.yml` (versioned docs on gh-pages),
-`lock-upgrade.yml` (monthly `uv lock --upgrade` pull request), `publish.yml` (a
-`vX.Y.Z` tag publishes). The version comes from git tags; the maintainer cuts
-releases. A pull request leaves `CHANGELOG.md` alone: at release `just
-changelog` drafts the entries from the commit messages (`cliff.toml`), so write
-each message as the line a user would read. Tooling comes from
-[jmineau/python-template](https://github.com/jmineau/python-template) (copier).
+- `just test-slow`: the long statistical checks, among them
+  `tests/test_outside_sampler.py` (the sampled methods against emcee). CI runs
+  them (`slow-tests.yml`) on a pull request that touches the methods or `uv.lock`.
+- `just test-reference`: `tests/reference/`, never in CI; hours of solves, so
+  submit `tests/reference/run.sbatch` as a job.
 
 ## Conventions
 
-- Python 3.11+; ruff (`E, F, UP, B, SIM, I, D, D213, NPY, RUF100`), the whole
-  repo including tests and notebooks; NumPy docstrings, code in them formatted.
-- pyrefly with no baseline. Fix a type where it comes from, not with `cast` or
-  `Any`; where pandas-stubs or SciPy are wrong, `# pyrefly: ignore[<code>]` on
-  the line above, after a comment saying why.
-- `docs/reference/` groups the API by topic; each class gets a page, and each
-  documented member a page of its own (`docs/_templates/autosummary/`,
-  `docs/_ext/api_pages.py`). A new public attribute needs a docstring.
-- Examples run when the docs build (python-template's rules): `.. plot::` and
-  `.. ipython:: python` (one session for all pages), and notebooks in
-  `docs/examples/` committed without outputs; synthetic, seeded data only.
+- Python 3.11+; ruff over the whole repo, tests and notebooks included; NumPy
+  docstrings. pyrefly with no baseline: fix a type where it comes from, not with
+  `cast` or `Any`; where pandas-stubs or SciPy are wrong,
+  `# pyrefly: ignore[<code>]` on the line above, after a comment saying why.
+- `docs/reference/` groups the API by topic; each class and each documented
+  member gets a page (`docs/_ext/api_pages.py`), so a new public attribute needs
+  a docstring. Examples run when the docs build: synthetic, seeded data only.
 
 ## Dependencies
 
-fips owns the core solve (the labeled layer around a few `scipy.linalg` calls;
-an outside solver loses the labels) and delegates factorizations and storage to
-SciPy (`scipy.linalg`, `scipy.sparse`, `LinearOperator`, `eigsh`).
+fips owns the labeled solve and delegates factorizations and storage to SciPy.
 pylops is read, not installed or copied (LGPL). GSTools only in an extra,
 if `covariance/kernels.py` outgrows its kernels. fips writes the samplers its
 methods need (HMC: exact for the bounded posterior, split at a Gaussian about the mode for a model) on NumPy and SciPy. The other inverse-problem libraries (pyOE, hippylib, pyemu, the
@@ -285,9 +217,9 @@ dependency needs a reason, proposed first.
   `Covariance(...)` builds the root (its positive semidefinite check), so its
   INFO line comes when the covariance is built, not at the first draw.
 - **Docs:** an `.. ipython::` block runs only the first line of a multi-line
-  statement that is its 10th (or 100th), so split long blocks; napoleon reads a colon in an attribute docstring's first
-  line as a type; docstr-coverage counts each `@overload` (give it a one-liner
-  with `# noqa: D418`); a `.. currentmodule::` goes after an `.. automodule::`.
+  statement that is its 10th (or 100th); napoleon reads a colon in an attribute
+  docstring's first line as a type; give each `@overload` a one-liner (`# noqa: D418`);
+  a `.. currentmodule::` goes after an `.. automodule::`.
 - **Name no fips class in pyproject's `filterwarnings`**: pytest resolves those
   lines at startup, importing fips before pytest-cov measures, and coverage then
   misses every module-level line (`__init__.py` reads 0%). `tests/conftest.py`
@@ -345,7 +277,7 @@ dependency needs a reason, proposed first.
   misfits: the model's at the mode; `with_data` solves again from the last linearization), and the
   Gaussian at the mode, the analytic solution linearized at the last iterate (gain, DOFS, the `H` of `A`
   and `innovation_cov`: `Posterior._linear`). `variances`, `cov(W)`, `sample`: draws (`_Sampler`, HMC split
-  at that Gaussian only where it is the posterior, else at it solved at `gamma / 30`: #203), kept as `"bounded"`'s;
+  at that Gaussian only where it is the posterior, else at it solved at `gamma / 30`), kept as `"bounded"`'s;
   where the kept chains disagree (any element's split R-hat above 1.05), `kept()` refits that Gaussian from them
   (`_Sampler.refit`: `S' + U U^T`, `U = S' B`, Woodbury, so no `S'^-1`), retunes and draws again (`_redraw`). `cov(W)` checks the chains on `W x`
   (`_draws._warn_if_aggregates_unmixed`: any row's split R-hat above 1.1 warns); `uncertainty(W)` and `trials` read it first. Iterates and draws are `x_0 + S_0 y`:
