@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5097f73f"></script>
+    <script src="../_static/documentation_options.js?v=a8fb8b80"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -393,6 +393,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="problem.html">Building a problem</a></li>
 <li class="toctree-l1"><a class="reference internal" href="posterior.html">Reading the posterior</a></li>
+<li class="toctree-l1"><a class="reference internal" href="errors.html">Common errors</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Beyond the linear Gaussian problem</span></p>
 <ul class="nav bd-sidenav">
@@ -502,38 +503,41 @@ problem</p></td>
 <tr class="row-odd"><td><p>read the estimate, its uncertainty, aggregates, and the diagnostics</p></td>
 <td><p><a class="reference internal" href="posterior.html"><span class="doc">Reading the posterior</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>pick a method for a problem that is not linear, has bounds, or is too
+<tr class="row-even"><td><p>understand an error fips raised, and what to do next</p></td>
+<td><p><a class="reference internal" href="errors.html"><span class="doc">Common errors</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>pick a method for a problem that is not linear, has bounds, or is too
 large to factor</p></td>
 <td><p><a class="reference internal" href="methods.html"><span class="doc">Choosing a method</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>keep part of the state at or above zero</p></td>
+<tr class="row-even"><td><p>keep part of the state at or above zero</p></td>
 <td><p><a class="reference internal" href="bounds.html"><span class="doc">Bounds on the state</span></a>, <a class="reference internal" href="positive.html"><span class="doc">Values that stay positive</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>solve with a forward model that is not linear, and its Jacobian</p></td>
+<tr class="row-odd"><td><p>solve with a forward model that is not linear, and its Jacobian</p></td>
 <td><p><a class="reference internal" href="nonlinear.html"><span class="doc">A nonlinear forward model</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>solve with a model that can only be run</p></td>
+<tr class="row-even"><td><p>solve with a model that can only be run</p></td>
 <td><p><a class="reference internal" href="ensemble.html"><span class="doc">A model without a Jacobian: the ensemble method</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>solve a problem too large to factor, or with an adjoint model</p></td>
+<tr class="row-odd"><td><p>solve a problem too large to factor, or with an adjoint model</p></td>
 <td><p><a class="reference internal" href="variational.html"><span class="doc">A problem too large to factor: the variational method</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>choose the covariance hyperparameters from the data</p></td>
+<tr class="row-even"><td><p>choose the covariance hyperparameters from the data</p></td>
 <td><p><a class="reference internal" href="hyperparameters.html"><span class="doc">Fitting the covariance hyperparameters</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>solve on a grid of hyperparameters, and see how much the answer moves</p></td>
+<tr class="row-odd"><td><p>solve on a grid of hyperparameters, and see how much the answer moves</p></td>
 <td><p><a class="reference internal" href="hyperparameters.html#hyperparameters-grid"><span class="std std-ref">A grid of hyperparameters</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>carry the uncertainty of those hyperparameters into the answer</p></td>
+<tr class="row-even"><td><p>carry the uncertainty of those hyperparameters into the answer</p></td>
 <td><p><a class="reference internal" href="hierarchical.html"><span class="doc">The uncertainty of the hyperparameters</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>check the draws of a nonlinear, bounded or hierarchical solve</p></td>
+<tr class="row-odd"><td><p>check the draws of a nonlinear, bounded or hierarchical solve</p></td>
 <td><p><a class="reference internal" href="diagnostics.html"><span class="doc">Can I trust the draws?</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>test an inversion on data whose answer you know</p></td>
+<tr class="row-even"><td><p>test an inversion on data whose answer you know</p></td>
 <td><p><a class="reference internal" href="synthetic.html"><span class="doc">Synthetic experiments</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>see whole problems worked from start to finish</p></td>
+<tr class="row-odd"><td><p>see whole problems worked from start to finish</p></td>
 <td><p><a class="reference internal" href="examples/index.html"><span class="doc">Examples</span></a></p></td>
 </tr>
 </tbody>
@@ -544,6 +548,7 @@ large to factor</p></td>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="problem.html">Building a problem</a></li>
 <li class="toctree-l1"><a class="reference internal" href="posterior.html">Reading the posterior</a></li>
+<li class="toctree-l1"><a class="reference internal" href="errors.html">Common errors</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">

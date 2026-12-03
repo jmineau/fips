@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5097f73f"></script>
+    <script src="../_static/documentation_options.js?v=a8fb8b80"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1534,7 +1534,23 @@ the tolerance the oracle holds it to (<code class="docutils literal notranslate"
 writes everything else (the averaging kernel, the innovation covariance,
 Desroziers, leverage, the scalars, the summary) from those answers and the
 problem, so a new method gets them all. A method imports
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.posterior</span></code>; <code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.posterior</span></code> never imports a method.</p>
+<a class="reference internal" href="#module-fips.posterior" title="fips.posterior"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.posterior</span></code></a>; <a class="reference internal" href="#module-fips.posterior" title="fips.posterior"><code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.posterior</span></code></a> never imports a method.</p>
+<p id="module-fips.posterior">The posterior of a solved inverse problem.</p>
+<p><a class="reference internal" href="api/fips.solve.html#fips.solve" title="fips.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.solve()</span></code></a> returns a <a class="reference internal" href="api/fips.Posterior.html#fips.Posterior" title="fips.Posterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a>: the problem, the options of
+the method, and what the method kept from its solve (a <a class="reference internal" href="api/fips.posterior.Solution.html#fips.posterior.Solution" title="fips.posterior.Solution"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solution</span></code></a>).
+The posterior labels the answer; the method keeps its own machinery. It asks
+the solution for unlabeled arrays (the estimate, the variances, the
+covariance of aggregates, the gain, DOFS and its share per state element, the
+information content, chi-squared and its two misfits), puts the problem’s labels on them and keeps
+each one once computed. Everything else it gives is
+written from those and the problem, so it holds for every method that gives
+them; a member a method cannot give raises <a class="reference internal" href="api/fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnavailableError</span></code></a>. The
+analytic method’s solution is the factorization of its whitened system, or of
+its information system when that is smaller (<code class="docutils literal notranslate"><span class="pre">fips.methods._shared</span></code>).</p>
+<p>The <a class="reference internal" href="api/fips.Problem.html#fips.Problem" title="fips.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a> is the question and the posterior the answer: the
+posterior holds what depends on the solve or on the <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">x</span> <span class="pre">m</span></code> matrix it
+factors; what needs neither (<a class="reference internal" href="api/fips.Problem.predict.html#fips.Problem.predict" title="fips.Problem.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Problem.predict</span></code></a>)
+is on the problem.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="api/fips.posterior.Solution.html#fips.posterior.Solution" title="fips.posterior.Solution"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Solution</span></code></a>(*args, **kwargs)</p></td>

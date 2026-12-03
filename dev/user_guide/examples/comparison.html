@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=5097f73f"></script>
+    <script src="../../_static/documentation_options.js?v=a8fb8b80"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -395,6 +395,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../problem.html">Building a problem</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../posterior.html">Reading the posterior</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../errors.html">Common errors</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Beyond the linear Gaussian problem</span></p>
 <ul class="nav bd-sidenav">
@@ -775,10 +776,10 @@ this page:</p>
 <span class="gp">In [42]: </span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">m</span><span class="p">:</span> <span class="n">summarize</span><span class="p">(</span><span class="n">in_lognormal</span><span class="p">[</span><span class="n">m</span><span class="p">])</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">methods</span><span class="p">})</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[42]: </span>
 <span class="go">            bias  bias se  spread  claimed  coverage  elements  elements se  element error  s a trial</span>
-<span class="go">analytic   0.036    0.017   0.108    0.122     0.925     0.950        0.007          0.632      0.003</span>
+<span class="go">analytic   0.036    0.017   0.108    0.122     0.925     0.950        0.007          0.632      0.004</span>
 <span class="go">bounded    0.228    0.013   0.082    0.065     0.075     0.895        0.009          0.618      0.143</span>
-<span class="go">lognormal  0.006    0.012   0.077    0.084     0.975     0.928        0.005          0.563      7.281</span>
-<span class="go">softplus   0.010    0.013   0.084    0.107     0.975     0.975        0.004          0.606      9.525</span>
+<span class="go">lognormal  0.006    0.012   0.077    0.084     0.975     0.928        0.005          0.563      7.433</span>
+<span class="go">softplus   0.010    0.013   0.084    0.107     0.975     0.975        0.004          0.606      9.605</span>
 </pre></div>
 </div>
 <p><strong>Each method in its own world</strong> (the lognormal model’s is the table above):</p>
@@ -793,8 +794,8 @@ this page:</p>
 <span class="go">            bias  bias se  spread  claimed  coverage  elements  elements se  element error  s a trial</span>
 <span class="go">analytic   0.029    0.018   0.113    0.122     0.950     0.927        0.006          0.566      0.003</span>
 <span class="go">bounded    0.006    0.016   0.102    0.097     0.925     0.929        0.005          0.429      0.022</span>
-<span class="go">lognormal  0.006    0.012   0.077    0.084     0.975     0.928        0.005          0.563      7.281</span>
-<span class="go">softplus   0.014    0.014   0.089    0.097     0.925     0.929        0.005          0.538     10.204</span>
+<span class="go">lognormal  0.006    0.012   0.077    0.084     0.975     0.928        0.005          0.563      7.433</span>
+<span class="go">softplus   0.014    0.014   0.089    0.097     0.925     0.929        0.005          0.538     10.315</span>
 </pre></div>
 </div>
 <p>Forty trials know a coverage near 0.95 to about 0.034
@@ -828,7 +829,10 @@ run. The same code with <code class="docutils literal notranslate"><span class="
 <span class="pre">n_draws,</span> <span class="pre">burn_in</span> <span class="pre">=</span> <span class="pre">200,</span> <span class="pre">400,</span> <span class="pre">100</span></code>, on seed 1, has 400 elements, 69% of them
 with an averaging kernel below 0.1. Its coverages near 0.95 are known to
 about 0.015 and its element coverages to about 0.002; the standard error of
-each bias is in parentheses:</p>
+each bias is in parentheses. Unlike the tables above, these numbers, and those
+of the rest of this page outside its code’s output, are not recomputed when the
+documentation is built: they were measured on 2026-11-06, with the development
+version of fips of that day (after 0.2.0b2).</p>
 <div class="pst-scrollable-table-container"><table class="table" id="id1">
 <caption><span class="caption-text">The lognormal truth (400 elements, 200 trials)</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
 <thead>
@@ -982,7 +986,7 @@ own size, say how its methods compare; this page is the code to run them.</p>
 </section>
 <section id="cost">
 <h2><a class="toc-backref" href="#id8" role="doc-backlink">Cost</a><a class="headerlink" href="#cost" title="Link to this heading">#</a></h2>
-<p>At 400 elements, a solve takes about ten milliseconds for the analytic and
+<p>At 400 elements (measured with the tables above, on 2026-11-06), a solve takes about ten milliseconds for the analytic and
 bounded methods, and tens of milliseconds for <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code>, which takes
 about ten Newton or Gauss-Newton steps to find the mode. The draws are where
 they differ. The default 2000 draws take seconds for <code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code> and tens

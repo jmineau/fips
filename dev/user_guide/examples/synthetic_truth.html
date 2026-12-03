@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=5097f73f"></script>
+    <script src="../../_static/documentation_options.js?v=a8fb8b80"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -393,6 +393,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../problem.html">Building a problem</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../posterior.html">Reading the posterior</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../errors.html">Common errors</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Beyond the linear Gaussian problem</span></p>
 <ul class="nav bd-sidenav">
@@ -485,29 +486,21 @@
   <section class="tex2jax_ignore mathjax_ignore" id="does-the-inversion-recover-a-known-flux">
 <h1>Does the inversion recover a known flux?<a class="headerlink" href="#does-the-inversion-recover-a-known-flux" title="Link to this heading">#</a></h1>
 <p>An inversion returns an estimate and a claim about how uncertain it is. To
-check both, give it data whose answer you know. Every such test has the same
-shape: a <strong>world</strong> makes the data, and the inversion you run on them has its
-own assumptions. When the world is the problem itself, the test asks whether
-the inversion is honest; when one input of the world differs from what the
-inversion assumes, it asks how much that input matters.</p>
+check both, give it data whose answer you know: a <strong>world</strong> makes the data,
+and the inversion you run on them has its own assumptions.</p>
 <p><a class="reference internal" href="../synthetic.html#synthetic-data"><span class="std std-ref">Synthetic experiments</span></a> in the user guide explains
-<code class="docutils literal notranslate"><span class="pre">Problem.simulate</span></code>, <code class="docutils literal notranslate"><span class="pre">post.with_data</span></code>, the coverage loop and <code class="docutils literal notranslate"><span class="pre">post.recovery</span></code>.
-This notebook runs six experiments on the problem of the
+<code class="docutils literal notranslate"><span class="pre">Problem.simulate</span></code>, <code class="docutils literal notranslate"><span class="pre">post.with_data</span></code>, <code class="docutils literal notranslate"><span class="pre">post.recovery</span></code> and <code class="docutils literal notranslate"><span class="pre">post.trials</span></code>, and
+runs the experiments every problem has: the honest world, an observation error
+assumed too small or too large, a chosen truth such as 1.5 times the prior,
+and a season aliased by an inversion whose state has none. This notebook runs
+the two that belong to a flux inversion, on the problem of the
 <a class="reference internal" href="flux_regional.html"><span class="std std-doc">regional flux inversion</span></a> (monthly fluxes on a grid from
-daily concentrations at three sites), each on a different world:</p>
+daily concentrations at three sites):</p>
 <ol class="arabic simple">
-<li><p>the problem itself: is the inversion honest?</p></li>
-<li><p>the problem with a mismatch that is larger or smaller than the inversion assumes;</p></li>
-<li><p>the problem with a bias on the observations of one site;</p></li>
-<li><p>a chosen truth, 1.5 times the prior, with no noise: how much of it is recovered?</p></li>
-<li><p>a monthly truth with a season, recovered by an annual inversion: is the season aliased?</p></li>
+<li><p>a bias on the observations of one site: where does it go in the map?</p></li>
 <li><p>a lognormal truth and a transport error the inversion cannot see: what error bar does
 the inversion earn, and what truth is consistent with a retrieved number?</p></li>
 </ol>
-<p>Where the world is Gaussian and the method linear, <code class="docutils literal notranslate"><span class="pre">post.recovery(world)</span></code>
-answers exactly, with no sampling; <code class="docutils literal notranslate"><span class="pre">post.trials(world)</span></code> samples the same
-question for what the exact answer does not cover, and the two are compared
-where both apply.</p>
 <section id="the-problem-and-a-function-that-builds-it">
 <h2>The problem, and a function that builds it<a class="headerlink" href="#the-problem-and-a-function-that-builds-it" title="Link to this heading">#</a></h2>
 <p>The grid, the sites and the forward operator are those of the
@@ -521,7 +514,6 @@ there is no truth or observations to make by hand: the world makes them.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">fips</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_comparison</span>
 
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>  <span class="c1"># the sites and the winds, as in flux_regional</span>
 
@@ -595,422 +587,42 @@ or the standard deviation of the prior. The observations are zeros, because
 </div>
 </div>
 </section>
-<section id="the-honest-world">
-<h2>1. The honest world<a class="headerlink" href="#the-honest-world" title="Link to this heading">#</a></h2>
-<p><strong>If the inversion’s assumptions are true, the 95% interval of each monthly
-total holds the truth in about 95% of the trials, and the reduced chi-squared
-averages 1.</strong></p>
-<p>The world is <code class="docutils literal notranslate"><span class="pre">problem</span></code>. The estimate is linear in the observations, so what
-the inversion does on data from a world has an exact answer, without drawing
-any: <code class="docutils literal notranslate"><span class="pre">post.recovery(world,</span> <span class="pre">W=W)</span></code> gives, for each monthly total, the bias of the
-estimate, its real spread (<code class="docutils literal notranslate"><span class="pre">std</span></code>), the spread the posterior claims
-(<code class="docutils literal notranslate"><span class="pre">posterior_std</span></code>), and the probability that the posterior’s 95% interval holds
-the truth (<code class="docutils literal notranslate"><span class="pre">coverage</span></code>). <code class="docutils literal notranslate"><span class="pre">recover</span></code> is that call with the months named.</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">recover</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">world</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">truth</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Return `post.recovery` of the monthly totals, indexed by month."""</span>
-    <span class="n">table</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">recovery</span><span class="p">(</span><span class="n">world</span><span class="p">,</span> <span class="n">truth</span><span class="o">=</span><span class="n">truth</span><span class="p">,</span> <span class="n">W</span><span class="o">=</span><span class="n">W</span><span class="p">)</span><span class="o">.</span><span class="n">droplevel</span><span class="p">(</span><span class="s2">"block"</span><span class="p">)</span>
-    <span class="n">table</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">months</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%b"</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"month"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">table</span>
-
-
-<span class="n">exact</span> <span class="o">=</span> <span class="n">recover</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">problem</span><span class="p">)</span>
-<span class="n">exact</span><span class="p">[[</span><span class="s2">"bias"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">,</span> <span class="s2">"posterior_std"</span><span class="p">,</span> <span class="s2">"coverage"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>bias</th>
-      <th>std</th>
-      <th>posterior_std</th>
-      <th>coverage</th>
-    </tr>
-    <tr>
-      <th>month</th>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>Jan</th>
-      <td>0.0</td>
-      <td>0.037</td>
-      <td>0.037</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>Feb</th>
-      <td>0.0</td>
-      <td>0.049</td>
-      <td>0.049</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>Mar</th>
-      <td>0.0</td>
-      <td>0.030</td>
-      <td>0.030</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>Apr</th>
-      <td>0.0</td>
-      <td>0.042</td>
-      <td>0.042</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>May</th>
-      <td>0.0</td>
-      <td>0.053</td>
-      <td>0.053</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>Jun</th>
-      <td>0.0</td>
-      <td>0.030</td>
-      <td>0.030</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>Jul</th>
-      <td>0.0</td>
-      <td>0.034</td>
-      <td>0.034</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>Aug</th>
-      <td>0.0</td>
-      <td>0.050</td>
-      <td>0.050</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>Sep</th>
-      <td>0.0</td>
-      <td>0.035</td>
-      <td>0.035</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>Oct</th>
-      <td>0.0</td>
-      <td>0.038</td>
-      <td>0.038</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>Nov</th>
-      <td>0.0</td>
-      <td>0.037</td>
-      <td>0.037</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>Dec</th>
-      <td>0.0</td>
-      <td>0.048</td>
-      <td>0.048</td>
-      <td>0.95</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
-</div>
-<p>In its own world the bias is zero, the real spread is the one the posterior
-claims, and the coverage is 0.95 in every month. That is the Monte Carlo
-result, with no sampling noise.</p>
-<p><code class="docutils literal notranslate"><span class="pre">post.trials(world,</span> <span class="pre">n,</span> <span class="pre">rng,</span> <span class="pre">W=W)</span></code> is the sampled version of the same question:
-each trial the world makes the data with <code class="docutils literal notranslate"><span class="pre">world.simulate(rng)</span></code>, the inversion
-solves them at the cost of a product with <code class="docutils literal notranslate"><span class="pre">post.with_data(obs)</span></code>, and the truth
-and the estimate of each total go into one row. <code class="docutils literal notranslate"><span class="pre">performance</span></code> reads the table:
-how often the truth falls inside the posterior’s 95% interval, and the mean
-reduced chi-squared of a trial, the statistic the exact table does not have.
-One seed makes the truths and the noise the same draws every time, so two
-inversions given the same seed see the same worlds.</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">performance</span><span class="p">(</span><span class="n">table</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the coverage of each monthly total and the mean reduced chi-squared of a trial table.</span>
-
-<span class="sd">    The table is one row per trial and total; the groupby keeps NaN levels</span>
-<span class="sd">    (``dropna=False``) because a state of several blocks has them.</span>
-<span class="sd">    """</span>
-    <span class="n">by</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">names</span> <span class="k">if</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"trial"</span><span class="p">]</span>
-    <span class="n">error</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">"estimate"</span><span class="p">]</span> <span class="o">-</span> <span class="n">table</span><span class="p">[</span><span class="s2">"truth"</span><span class="p">]</span>
-    <span class="n">inside</span> <span class="o">=</span> <span class="n">error</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">table</span><span class="p">[</span><span class="s2">"posterior_std"</span><span class="p">]</span>
-    <span class="n">coverage</span> <span class="o">=</span> <span class="n">inside</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">by</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">droplevel</span><span class="p">(</span><span class="s2">"block"</span><span class="p">)</span>
-    <span class="n">coverage</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">months</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%b"</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"month"</span><span class="p">)</span>
-    <span class="n">chi2</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">"reduced_chi2"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"trial"</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"coverage"</span><span class="p">:</span> <span class="n">coverage</span><span class="p">,</span> <span class="s2">"reduced_chi2"</span><span class="p">:</span> <span class="n">chi2</span><span class="p">}</span>
-
-
-<span class="n">honest</span> <span class="o">=</span> <span class="n">performance</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">trials</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">W</span><span class="o">=</span><span class="n">W</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mean reduced chi-squared: </span><span class="si">{</span><span class="n">honest</span><span class="p">[</span><span class="s1">'reduced_chi2'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span>
-    <span class="sa">f</span><span class="s2">"coverage, mean </span><span class="si">{</span><span class="n">honest</span><span class="p">[</span><span class="s1">'coverage'</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (exact: </span><span class="si">{</span><span class="n">exact</span><span class="p">[</span><span class="s1">'coverage'</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)"</span>
-<span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"exact"</span><span class="p">:</span> <span class="n">exact</span><span class="p">[</span><span class="s2">"coverage"</span><span class="p">],</span> <span class="s2">"500 trials"</span><span class="p">:</span> <span class="n">honest</span><span class="p">[</span><span class="s2">"coverage"</span><span class="p">]})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>mean reduced chi-squared: 1.000
-coverage, mean 0.948 (exact: 0.950)
-</pre></div>
-</div>
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th>month</th>
-      <th>Jan</th>
-      <th>Feb</th>
-      <th>Mar</th>
-      <th>Apr</th>
-      <th>May</th>
-      <th>Jun</th>
-      <th>Jul</th>
-      <th>Aug</th>
-      <th>Sep</th>
-      <th>Oct</th>
-      <th>Nov</th>
-      <th>Dec</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>exact</th>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.95</td>
-    </tr>
-    <tr>
-      <th>500 trials</th>
-      <td>0.94</td>
-      <td>0.96</td>
-      <td>0.95</td>
-      <td>0.97</td>
-      <td>0.96</td>
-      <td>0.94</td>
-      <td>0.96</td>
-      <td>0.95</td>
-      <td>0.95</td>
-      <td>0.93</td>
-      <td>0.94</td>
-      <td>0.95</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
-</div>
-<p>With 500 trials a coverage is known to about 0.01, so each month agrees with
-the exact 0.95. <code class="docutils literal notranslate"><span class="pre">trials</span></code> is the way for anything <code class="docutils literal notranslate"><span class="pre">recovery</span></code> does not cover: a
-statistic it does not give, such as the reduced chi-squared, which averages 1
-here; a world no <code class="docutils literal notranslate"><span class="pre">Problem</span></code> can describe (section 6); or a method whose estimate
-is not linear in the data. One trial looks like this: the error of each
-monthly total (the estimate minus the truth the world drew) against the 95%
-interval the posterior claims. The truth is at zero, and the interval should
-hold it in about 19 of 20 months.</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">truth</span><span class="p">,</span> <span class="n">obs</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
-<span class="n">miss</span> <span class="o">=</span> <span class="p">(</span><span class="n">W</span> <span class="o">@</span> <span class="n">post</span><span class="o">.</span><span class="n">with_data</span><span class="p">(</span><span class="n">obs</span><span class="p">)</span><span class="o">.</span><span class="n">estimate</span><span class="p">)</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="p">(</span><span class="n">W</span> <span class="o">@</span> <span class="n">truth</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
-<span class="n">half_width</span> <span class="o">=</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">W</span><span class="p">)</span><span class="o">.</span><span class="n">variances</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
-
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">errorbar</span><span class="p">(</span><span class="n">months</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%b"</span><span class="p">),</span> <span class="n">miss</span><span class="p">,</span> <span class="n">yerr</span><span class="o">=</span><span class="n">half_width</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">capsize</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"estimate - truth</span><span class="se">\n</span><span class="s2">(total flux, µmol/m²/s)"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">miss</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">half_width</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of 12 intervals hold the truth"</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>11 of 12 intervals hold the truth
-</pre></div>
-</div>
-<img alt="../../_images/26a916402c3fe72d297df01ade9f731b792411211578c248e9fd179226151b18.png" src="../../_images/26a916402c3fe72d297df01ade9f731b792411211578c248e9fd179226151b18.png" />
-</div>
-</div>
-</section>
-<section id="the-mismatch-assumed-too-small-then-too-large">
-<h2>2. The mismatch assumed too small, then too large<a class="headerlink" href="#the-mismatch-assumed-too-small-then-too-large" title="Link to this heading">#</a></h2>
-<p><strong>An inversion that assumes a mismatch smaller than the real one is overconfident
-(its reduced chi-squared is above 1 and its intervals miss the truth too often);
-one that assumes a larger mismatch is underconfident (below 1, intervals that
-hold the truth too often).</strong></p>
-<p>The world’s mismatch is scaled and the inversion’s is not: <code class="docutils literal notranslate"><span class="pre">post</span></code> still assumes
-a standard deviation of 0.002 ppm (2 ppb). Everything else is the world of
-section 1. The coverage is exact, from <code class="docutils literal notranslate"><span class="pre">recovery</span></code>; the reduced chi-squared is
-the one number that needs trials, so the table runs <code class="docutils literal notranslate"><span class="pre">performance</span></code> on them.</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">scales</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"assumed 4 times too small"</span><span class="p">:</span> <span class="mf">4.0</span><span class="p">,</span>
-    <span class="s2">"honest"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
-    <span class="s2">"assumed 4 times too large"</span><span class="p">:</span> <span class="mf">0.25</span><span class="p">,</span>
-<span class="p">}</span>
-<span class="n">worlds</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="n">label</span><span class="p">:</span> <span class="n">build_problem</span><span class="p">(</span><span class="n">obs_std</span><span class="o">=</span><span class="n">scale</span> <span class="o">*</span> <span class="n">noise</span><span class="p">)</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">scale</span> <span class="ow">in</span> <span class="n">scales</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-<span class="p">}</span>
-<span class="n">tables</span> <span class="o">=</span> <span class="p">{</span><span class="n">label</span><span class="p">:</span> <span class="n">recover</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">world</span><span class="p">)</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">world</span> <span class="ow">in</span> <span class="n">worlds</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-    <span class="p">{</span>
-        <span class="n">label</span><span class="p">:</span> <span class="p">{</span>
-            <span class="s2">"world's mismatch sd (ppb)"</span><span class="p">:</span> <span class="mi">1000</span> <span class="o">*</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">noise</span><span class="p">,</span>
-            <span class="s2">"mean reduced chi-squared"</span><span class="p">:</span> <span class="n">performance</span><span class="p">(</span>
-                <span class="n">post</span><span class="o">.</span><span class="n">trials</span><span class="p">(</span><span class="n">worlds</span><span class="p">[</span><span class="n">label</span><span class="p">],</span> <span class="mi">500</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">W</span><span class="o">=</span><span class="n">W</span><span class="p">)</span>
-            <span class="p">)[</span><span class="s2">"reduced_chi2"</span><span class="p">],</span>
-            <span class="s2">"mean coverage"</span><span class="p">:</span> <span class="n">tables</span><span class="p">[</span><span class="n">label</span><span class="p">][</span><span class="s2">"coverage"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
-            <span class="s2">"worst month"</span><span class="p">:</span> <span class="n">tables</span><span class="p">[</span><span class="n">label</span><span class="p">][</span><span class="s2">"coverage"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
-        <span class="p">}</span>
-        <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">scale</span> <span class="ow">in</span> <span class="n">scales</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-    <span class="p">}</span>
-<span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>world's mismatch sd (ppb)</th>
-      <th>mean reduced chi-squared</th>
-      <th>mean coverage</th>
-      <th>worst month</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>assumed 4 times too small</th>
-      <td>8.0</td>
-      <td>12.184</td>
-      <td>0.533</td>
-      <td>0.506</td>
-    </tr>
-    <tr>
-      <th>honest</th>
-      <td>2.0</td>
-      <td>1.000</td>
-      <td>0.950</td>
-      <td>0.950</td>
-    </tr>
-    <tr>
-      <th>assumed 4 times too large</th>
-      <td>0.5</td>
-      <td>0.301</td>
-      <td>0.988</td>
-      <td>0.984</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
-</div>
-<p>The reduced chi-squared gives the direction: above 1 when the data scatter
-more than the inversion assumed, below 1 when they scatter less. The coverage
-says what it costs. The 95% interval of an overconfident inversion holds the truth
-about half the time; an underconfident one is safe but wider than it needs to be.</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
-<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">tables</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">table</span><span class="p">[</span><span class="s2">"coverage"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"coverage of the 95</span><span class="si">% i</span><span class="s2">nterval"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">);</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<img alt="../../_images/e195176f2f1f00f9ac6d061c1edbabae13b4a9ac38f068ff1af1693f7f5c9a08.png" src="../../_images/e195176f2f1f00f9ac6d061c1edbabae13b4a9ac38f068ff1af1693f7f5c9a08.png" />
-</div>
-</div>
-</section>
 <section id="a-bias-on-one-site-s-observations">
-<h2>3. A bias on one site’s observations<a class="headerlink" href="#a-bias-on-one-site-s-observations" title="Link to this heading">#</a></h2>
+<h2>1. A bias on one site’s observations<a class="headerlink" href="#a-bias-on-one-site-s-observations" title="Link to this heading">#</a></h2>
 <p><strong>An inversion cannot tell a bias in the observations from a flux, so a bias on
 one site’s block lands in the estimated fluxes, and the intervals around the
 totals no longer hold the truth.</strong></p>
 <p>The world’s offset is changed on that block only: site A reads 0.01 ppm
 (10 ppb) too high, five times the noise, all year. The inversion still assumes
-the background of 1.9 ppm everywhere. <code class="docutils literal notranslate"><span class="pre">recovery</span></code> gives the bias of each total
-and the coverage of its interval; the chi-squared again comes from the trials.</p>
+the background of 1.9 ppm everywhere. <code class="docutils literal notranslate"><span class="pre">recovery</span></code> gives the coverage of each
+monthly total’s 95% interval, exactly; the mean reduced chi-squared comes from
+500 trials. The honest world, the problem itself, is beside it.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">from_site_a</span> <span class="o">=</span> <span class="n">obs_labels</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"site"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"site_a"</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">coverage</span><span class="p">(</span><span class="n">world</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the probability that each monthly total's 95% interval holds the truth."""</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">recovery</span><span class="p">(</span><span class="n">world</span><span class="p">,</span> <span class="n">W</span><span class="o">=</span><span class="n">W</span><span class="p">)</span><span class="o">.</span><span class="n">droplevel</span><span class="p">(</span><span class="s2">"block"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+        <span class="n">table</span><span class="p">[</span><span class="s2">"coverage"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">months</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%b"</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"month"</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">reduced_chi2</span><span class="p">(</span><span class="n">world</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the mean reduced chi-squared of 500 trials in `world`."""</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">trials</span><span class="p">(</span><span class="n">world</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">W</span><span class="o">=</span><span class="n">W</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">table</span><span class="p">[</span><span class="s2">"reduced_chi2"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"trial"</span><span class="p">)</span><span class="o">.</span><span class="n">first</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+
+<span class="n">from_site_a</span> <span class="o">=</span> <span class="n">obs_labels</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"site"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"site_a"</span>
 <span class="n">biased_offset</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">background</span> <span class="o">+</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="n">from_site_a</span><span class="p">,</span> <span class="n">obs_space</span><span class="p">)</span>
 <span class="n">biased_world</span> <span class="o">=</span> <span class="n">build_problem</span><span class="p">(</span><span class="n">offset</span><span class="o">=</span><span class="n">biased_offset</span><span class="p">)</span>
-<span class="n">biased</span> <span class="o">=</span> <span class="n">recover</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">biased_world</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span>
-    <span class="sa">f</span><span class="s2">"mean reduced chi-squared: </span><span class="si">{</span><span class="n">performance</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">trials</span><span class="p">(</span><span class="n">biased_world</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="n">rng</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">W</span><span class="o">=</span><span class="n">W</span><span class="p">))[</span><span class="s1">'reduced_chi2'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> "</span>
-    <span class="sa">f</span><span class="s2">"(honest: </span><span class="si">{</span><span class="n">honest</span><span class="p">[</span><span class="s1">'reduced_chi2'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)"</span>
+    <span class="sa">f</span><span class="s2">"mean reduced chi-squared: </span><span class="si">{</span><span class="n">reduced_chi2</span><span class="p">(</span><span class="n">biased_world</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> "</span>
+    <span class="sa">f</span><span class="s2">"(honest: </span><span class="si">{</span><span class="n">reduced_chi2</span><span class="p">(</span><span class="n">problem</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)"</span>
 <span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"honest"</span><span class="p">:</span> <span class="n">exact</span><span class="p">[</span><span class="s2">"coverage"</span><span class="p">],</span> <span class="s2">"biased"</span><span class="p">:</span> <span class="n">biased</span><span class="p">[</span><span class="s2">"coverage"</span><span class="p">]})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="n">coverages</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"honest"</span><span class="p">:</span> <span class="n">coverage</span><span class="p">(</span><span class="n">problem</span><span class="p">),</span> <span class="s2">"biased"</span><span class="p">:</span> <span class="n">coverage</span><span class="p">(</span><span class="n">biased_world</span><span class="p">)}</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">coverages</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
 </pre></div>
 </div>
 </div>
@@ -1126,374 +738,8 @@ whose total it moves the most, with the sites marked. The honest world has none.
 the whole domain, the largest at the western edge, far from every site. The
 inversion does not remove a bias: it moves it into the fluxes.</p>
 </section>
-<section id="testing-a-prior-a-truth-of-1-5-times-the-prior">
-<h2>4. Testing a prior: a truth of 1.5 times the prior<a class="headerlink" href="#testing-a-prior-a-truth-of-1-5-times-the-prior" title="Link to this heading">#</a></h2>
-<p><strong>With no noise, the share of a true departure from the prior that the
-inversion recovers is set by how much the inversion trusts its data against its
-prior.</strong></p>
-<p>Give the world a chosen truth instead of a draw: 1.5 times the prior,
-<code class="docutils literal notranslate"><span class="pre">post.recovery(truth=truth,</span> <span class="pre">W=W)</span></code>. The expected estimate is the one the
-noise-free observations give, since the noise has mean zero; <code class="docutils literal notranslate"><span class="pre">std</span></code> is the
-spread the noise adds. The recovered fraction of each total is
-<code class="docutils literal notranslate"><span class="pre">(estimate</span> <span class="pre">-</span> <span class="pre">prior)</span> <span class="pre">/</span> <span class="pre">(truth</span> <span class="pre">-</span> <span class="pre">prior)</span></code>: 1 if the inversion finds the whole 50%,
-0 if it stays at the prior. This is the design of an observing system
-simulation experiment (OSSE) with a known truth.</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">truth</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">prior</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="mf">1.5</span><span class="p">,</span> <span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"truth"</span><span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">recovered</span><span class="p">(</span><span class="n">post</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Return the share of the true departure from the prior that each total recovers."""</span>
-    <span class="n">table</span> <span class="o">=</span> <span class="n">recover</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">truth</span><span class="o">=</span><span class="n">truth</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="s2">"estimate"</span><span class="p">]</span> <span class="o">-</span> <span class="n">table</span><span class="p">[</span><span class="s2">"prior"</span><span class="p">])</span> <span class="o">/</span> <span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="s2">"truth"</span><span class="p">]</span> <span class="o">-</span> <span class="n">table</span><span class="p">[</span><span class="s2">"prior"</span><span class="p">])</span>
-
-
-<span class="n">recovered</span><span class="p">(</span><span class="n">post</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"as built"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">T</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th>month</th>
-      <th>Jan</th>
-      <th>Feb</th>
-      <th>Mar</th>
-      <th>Apr</th>
-      <th>May</th>
-      <th>Jun</th>
-      <th>Jul</th>
-      <th>Aug</th>
-      <th>Sep</th>
-      <th>Oct</th>
-      <th>Nov</th>
-      <th>Dec</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>as built</th>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-      <td>1.0</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
-</div>
-<p>The data of this problem are precise (0.002 ppm against a signal of a few ppm),
-so they decide, and the whole 50% comes back. The fraction falls as the
-inversion trusts its data less. The same noise-free observations, solved with
-a mismatch standard deviation assumed larger, in ppm:</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">weaker</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">std</span><span class="si">}</span><span class="s2"> ppm"</span><span class="p">:</span> <span class="n">recovered</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">build_problem</span><span class="p">(</span><span class="n">obs_std</span><span class="o">=</span><span class="n">std</span><span class="p">)))</span>
-    <span class="k">for</span> <span class="n">std</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
-<span class="p">}</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">weaker</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th>month</th>
-      <th>Jan</th>
-      <th>Feb</th>
-      <th>Mar</th>
-      <th>Apr</th>
-      <th>May</th>
-      <th>Jun</th>
-      <th>Jul</th>
-      <th>Aug</th>
-      <th>Sep</th>
-      <th>Oct</th>
-      <th>Nov</th>
-      <th>Dec</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>1 ppm</th>
-      <td>0.99</td>
-      <td>0.99</td>
-      <td>0.99</td>
-      <td>0.99</td>
-      <td>0.99</td>
-      <td>0.99</td>
-      <td>0.99</td>
-      <td>0.99</td>
-      <td>0.99</td>
-      <td>0.99</td>
-      <td>0.99</td>
-      <td>0.99</td>
-    </tr>
-    <tr>
-      <th>10 ppm</th>
-      <td>0.92</td>
-      <td>0.94</td>
-      <td>0.94</td>
-      <td>0.94</td>
-      <td>0.94</td>
-      <td>0.94</td>
-      <td>0.94</td>
-      <td>0.94</td>
-      <td>0.94</td>
-      <td>0.94</td>
-      <td>0.94</td>
-      <td>0.92</td>
-    </tr>
-    <tr>
-      <th>30 ppm</th>
-      <td>0.75</td>
-      <td>0.82</td>
-      <td>0.83</td>
-      <td>0.84</td>
-      <td>0.85</td>
-      <td>0.84</td>
-      <td>0.84</td>
-      <td>0.84</td>
-      <td>0.84</td>
-      <td>0.84</td>
-      <td>0.82</td>
-      <td>0.75</td>
-    </tr>
-    <tr>
-      <th>100 ppm</th>
-      <td>0.28</td>
-      <td>0.34</td>
-      <td>0.37</td>
-      <td>0.39</td>
-      <td>0.39</td>
-      <td>0.39</td>
-      <td>0.39</td>
-      <td>0.38</td>
-      <td>0.38</td>
-      <td>0.37</td>
-      <td>0.33</td>
-      <td>0.28</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">own</span> <span class="o">=</span> <span class="n">recover</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">truth</span><span class="o">=</span><span class="n">truth</span><span class="p">)</span>
-<span class="n">weak</span> <span class="o">=</span> <span class="n">recover</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">build_problem</span><span class="p">(</span><span class="n">obs_std</span><span class="o">=</span><span class="mi">30</span><span class="p">)),</span> <span class="n">truth</span><span class="o">=</span><span class="n">truth</span><span class="p">)</span>
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot_comparison</span><span class="p">(</span>
-    <span class="n">own</span><span class="p">[</span><span class="s2">"prior"</span><span class="p">]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"prior"</span><span class="p">),</span>
-    <span class="n">own</span><span class="p">[</span><span class="s2">"estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"mismatch 0.002 ppm"</span><span class="p">),</span>
-    <span class="n">weak</span><span class="p">[</span><span class="s2">"estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"mismatch 30 ppm"</span><span class="p">),</span>
-    <span class="n">truth</span><span class="o">=</span><span class="n">own</span><span class="p">[</span><span class="s2">"truth"</span><span class="p">]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"truth"</span><span class="p">),</span>
-<span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"center left"</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"domain total flux (µmol/m²/s, summed over cells)"</span><span class="p">);</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<img alt="../../_images/2643f17d1a6d5a9b5567539e378b6648fe901775c4b222b011cbc6286dc0d054.png" src="../../_images/2643f17d1a6d5a9b5567539e378b6648fe901775c4b222b011cbc6286dc0d054.png" />
-</div>
-</div>
-</section>
-<section id="a-monthly-truth-an-annual-inversion-is-the-season-aliased">
-<h2>5. A monthly truth, an annual inversion: is the season aliased?<a class="headerlink" href="#a-monthly-truth-an-annual-inversion-is-the-season-aliased" title="Link to this heading">#</a></h2>
-<p><strong>An inversion whose state has no season cannot tell a strong month from a
-strong cell. Fed a year of observations of a seasonal flux, it recovers the
-annual mean with a bias that depends on when the flux peaks; the monthly
-inversion, averaged over its months, does not.</strong></p>
-<p>The annual inversion has one flux per cell. Its forward operator is the monthly
-one with each cell’s twelve columns added, and its prior the monthly prior
-averaged, both through aggregations of the state (<code class="docutils literal notranslate"><span class="pre">fips.aggregate</span></code>), so no
-array is built by hand. The world is the monthly problem. Its state has other
-labels than the annual inversion’s, so the two are compared on a total that
-both add up to, through an aggregation on each side: <code class="docutils literal notranslate"><span class="pre">W</span></code> on the annual state
-and <code class="docutils literal notranslate"><span class="pre">W_world</span></code> on the monthly one. Here it is one number, the annual-mean
-domain total: the sum over the cells of the annual state, and the mean over
-the months of the monthly totals (<code class="docutils literal notranslate"><span class="pre">W</span></code> of section 1).</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">to_cells</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">aggregate</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span>
-    <span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">]</span>
-<span class="p">)</span>  <span class="c1"># a monthly element -&gt; its cell</span>
-<span class="n">over_months</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">aggregate</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span>
-<span class="n">annual_space</span> <span class="o">=</span> <span class="n">to_cells</span><span class="o">.</span><span class="n">rows</span>
-<span class="n">annual</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span>
-    <span class="n">prior</span><span class="o">=</span><span class="n">over_months</span> <span class="o">@</span> <span class="n">prior</span><span class="p">,</span>
-    <span class="n">prior_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">([</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">],</span> <span class="mf">20.0</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"haversine"</span><span class="p">)</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.25</span><span class="p">),</span>
-    <span class="n">obs</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">obs_labels</span><span class="p">)),</span> <span class="n">obs_space</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"concentration"</span><span class="p">),</span>
-    <span class="n">obs_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="n">noise</span><span class="p">),</span>
-    <span class="n">forward</span><span class="o">=</span><span class="n">forward</span> <span class="o">@</span> <span class="n">to_cells</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>  <span class="c1"># each cell's twelve columns added</span>
-    <span class="n">offset</span><span class="o">=</span><span class="n">background</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">post_annual</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">annual</span><span class="p">)</span>
-
-<span class="n">every_lat</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"domain"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">lats</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"region"</span><span class="p">)</span>
-<span class="n">W_annual</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">aggregate</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span>
-    <span class="n">annual_space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="n">every_lat</span>
-<span class="p">)</span>  <span class="c1"># the annual state's domain total</span>
-<span class="n">every_month</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"domain"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"region"</span><span class="p">)</span>
-<span class="n">W_mean</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">fips</span><span class="o">.</span><span class="n">aggregate</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="n">every_month</span><span class="p">)</span> <span class="o">@</span> <span class="n">W</span>
-<span class="p">)</span>  <span class="c1"># the mean of the monthly totals</span>
-</pre></div>
-</div>
-</div>
-</div>
-<p>The truth is 1.5 times the prior with a season: a cosine over the year, 30%
-above the mean at its peak and 30% below half a year later, so every seasonal
-truth has the same annual mean as the flat one. The observations are
-noise-free, which isolates the aliasing: <code class="docutils literal notranslate"><span class="pre">recovery</span></code> with the truth fixed gives
-the estimate the annual inversion reaches, and the monthly inversion’s
-estimate averaged over the months beside it.</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">aliasing</span><span class="p">(</span><span class="n">peak</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Return the annual-mean domain total each inversion recovers from a truth peaking in month `peak`."""</span>
-    <span class="n">season</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">peak</span> <span class="ow">is</span> <span class="kc">None</span>
-        <span class="k">else</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">months</span><span class="o">.</span><span class="n">month</span> <span class="o">-</span> <span class="n">peak</span><span class="p">)</span> <span class="o">/</span> <span class="mf">12.0</span><span class="p">)</span>
-    <span class="p">)</span>
-    <span class="n">truth</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="mf">1.5</span> <span class="o">*</span> <span class="n">prior</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">season</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">lats</span><span class="p">)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">lons</span><span class="p">))</span>
-    <span class="p">)</span>  <span class="c1"># a Vector times an array</span>
-    <span class="n">yearly</span> <span class="o">=</span> <span class="n">post_annual</span><span class="o">.</span><span class="n">recovery</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">truth</span><span class="o">=</span><span class="n">truth</span><span class="p">,</span> <span class="n">W</span><span class="o">=</span><span class="n">W_annual</span><span class="p">,</span> <span class="n">W_world</span><span class="o">=</span><span class="n">W_mean</span><span class="p">)</span>
-    <span class="n">monthly</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">recovery</span><span class="p">(</span><span class="n">truth</span><span class="o">=</span><span class="n">truth</span><span class="p">,</span> <span class="n">W</span><span class="o">=</span><span class="n">W_mean</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
-        <span class="p">{</span>
-            <span class="s2">"truth"</span><span class="p">:</span> <span class="n">yearly</span><span class="p">[</span><span class="s2">"truth"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-            <span class="s2">"annual inversion"</span><span class="p">:</span> <span class="n">yearly</span><span class="p">[</span><span class="s2">"estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-            <span class="s2">"monthly inversion, averaged"</span><span class="p">:</span> <span class="n">monthly</span><span class="p">[</span><span class="s2">"estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-        <span class="p">}</span>
-    <span class="p">)</span>
-
-
-<span class="n">peaks</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"flat"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="s2">"peak in January"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-    <span class="s2">"peak in April"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
-    <span class="s2">"peak in July"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>
-    <span class="s2">"peak in October"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
-<span class="p">}</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">aliasing</span><span class="p">(</span><span class="n">peak</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">peak</span> <span class="ow">in</span> <span class="n">peaks</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>truth</th>
-      <th>annual inversion</th>
-      <th>monthly inversion, averaged</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>flat</th>
-      <td>7.5</td>
-      <td>7.50</td>
-      <td>7.5</td>
-    </tr>
-    <tr>
-      <th>peak in January</th>
-      <td>7.5</td>
-      <td>4.99</td>
-      <td>7.5</td>
-    </tr>
-    <tr>
-      <th>peak in April</th>
-      <td>7.5</td>
-      <td>11.13</td>
-      <td>7.5</td>
-    </tr>
-    <tr>
-      <th>peak in July</th>
-      <td>7.5</td>
-      <td>10.01</td>
-      <td>7.5</td>
-    </tr>
-    <tr>
-      <th>peak in October</th>
-      <td>7.5</td>
-      <td>3.87</td>
-      <td>7.5</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
-</div>
-<p>The flat truth comes back exactly from both. Every seasonal truth has the
-same annual mean, and the monthly inversion averaged finds it every time; the
-annual inversion’s answer swings with the peak, far above the truth for a
-spring or summer peak and far below for a winter or autumn one. The footprints
-differ from month to month, so the annual state can only explain a seasonal
-signal by moving flux between cells, and the annual-mean total goes with it.
-That is aliasing, and this is the experiment that shows it: a fixed truth the
-inversion’s state cannot hold, no noise, and the exact answer read off
-<code class="docutils literal notranslate"><span class="pre">recovery</span></code>. The annual inversion’s chi-squared in such a world is enormous,
-which is how a real inversion would notice.</p>
-</section>
 <section id="a-lognormal-truth-and-a-transport-error-the-inversion-cannot-see">
-<h2>6. A lognormal truth and a transport error the inversion cannot see<a class="headerlink" href="#a-lognormal-truth-and-a-transport-error-the-inversion-cannot-see" title="Link to this heading">#</a></h2>
+<h2>2. A lognormal truth and a transport error the inversion cannot see<a class="headerlink" href="#a-lognormal-truth-and-a-transport-error-the-inversion-cannot-see" title="Link to this heading">#</a></h2>
 <p><strong>The error bar an inversion earns is the spread of its error over the worlds
 it might be in. When those worlds hold an error the inversion’s covariances do
 not describe, the earned error bar is wider than the claimed one, and a table
@@ -1507,11 +753,15 @@ knows nothing about. A world is any function of a generator that returns a
 truth and observations, and <code class="docutils literal notranslate"><span class="pre">trials</span></code> takes it as it takes a <code class="docutils literal notranslate"><span class="pre">Problem</span></code>. Vectors
 do arithmetic by label, so the world is three lines: a draw from a covariance
 model (<code class="docutils literal notranslate"><span class="pre">Covariance.sample</span></code>), the noise-free observations of any truth
-(<code class="docutils literal notranslate"><span class="pre">Problem.predict</span></code>) and a draw of the mismatch. The total is the annual-mean
-domain total of section 5, <code class="docutils literal notranslate"><span class="pre">W_mean</span></code>.</p>
+(<code class="docutils literal notranslate"><span class="pre">Problem.predict</span></code>) and a draw of the mismatch. The total is the annual mean
+of the domain’s monthly totals, <code class="docutils literal notranslate"><span class="pre">W_mean</span></code>.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">field</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Kronecker</span><span class="p">(</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">every_month</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"domain"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"region"</span><span class="p">)</span>
+<span class="c1"># the mean of the monthly totals</span>
+<span class="n">W_mean</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">aggregate</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="n">every_month</span><span class="p">)</span> <span class="o">@</span> <span class="n">W</span>
+
+<span class="n">field</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Kronecker</span><span class="p">(</span>
     <span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"60D"</span><span class="p">),</span>
     <span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">([</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">],</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"haversine"</span><span class="p">),</span>
 <span class="p">)</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.4</span><span class="p">)</span>
@@ -1544,8 +794,8 @@ coverage of the 95% interval: 0.09
 </div>
 </div>
 </div>
-<p>The inversion earns an error bar twenty times the one it claims, and its
-95% interval almost never holds the truth. The lognormal pattern is not what
+<p>The inversion earns an error bar many times the one it claims, and its
+95% interval rarely holds the truth. The lognormal pattern is not what
 does it: without the transport factor the same world gives a spread below the
 claimed one, because the data are precise. A 2% error on every observation of
 a day’s worth of signal is far larger than the 0.002 ppm noise the inversion
@@ -1644,12 +894,8 @@ cannot give.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-problem-and-a-function-that-builds-it">The problem, and a function that builds it</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-honest-world">1. The honest world</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-mismatch-assumed-too-small-then-too-large">2. The mismatch assumed too small, then too large</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-bias-on-one-site-s-observations">3. A bias on one site’s observations</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#testing-a-prior-a-truth-of-1-5-times-the-prior">4. Testing a prior: a truth of 1.5 times the prior</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-monthly-truth-an-annual-inversion-is-the-season-aliased">5. A monthly truth, an annual inversion: is the season aliased?</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-lognormal-truth-and-a-transport-error-the-inversion-cannot-see">6. A lognormal truth and a transport error the inversion cannot see</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-bias-on-one-site-s-observations">1. A bias on one site’s observations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-lognormal-truth-and-a-transport-error-the-inversion-cannot-see">2. A lognormal truth and a transport error the inversion cannot see</a></li>
 </ul>
   </nav></div>
 

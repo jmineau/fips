@@ -4,6 +4,9 @@ Aggregation and Biases
 
 .. currentmodule:: fips
 
+``fips.aggregate.sum`` and ``fips.aggregate.mean`` are reached through the
+module, ``fips.bias_block`` from the top level.
+
 :func:`aggregate.sum` and :func:`aggregate.mean` build an aggregation
 :math:`W`: an :class:`Operator` from a :class:`Space` (its columns) to the
 groups of its labels (its rows), sparse. On the observations,

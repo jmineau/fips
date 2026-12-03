@@ -8,30 +8,21 @@
     "# Does the inversion recover a known flux?\n",
     "\n",
     "An inversion returns an estimate and a claim about how uncertain it is. To\n",
-    "check both, give it data whose answer you know. Every such test has the same\n",
-    "shape: a **world** makes the data, and the inversion you run on them has its\n",
-    "own assumptions. When the world is the problem itself, the test asks whether\n",
-    "the inversion is honest; when one input of the world differs from what the\n",
-    "inversion assumes, it asks how much that input matters.\n",
+    "check both, give it data whose answer you know: a **world** makes the data,\n",
+    "and the inversion you run on them has its own assumptions.\n",
     "\n",
     "{ref}`Synthetic experiments <synthetic-data>` in the user guide explains\n",
-    "`Problem.simulate`, `post.with_data`, the coverage loop and `post.recovery`.\n",
-    "This notebook runs six experiments on the problem of the\n",
+    "`Problem.simulate`, `post.with_data`, `post.recovery` and `post.trials`, and\n",
+    "runs the experiments every problem has: the honest world, an observation error\n",
+    "assumed too small or too large, a chosen truth such as 1.5 times the prior,\n",
+    "and a season aliased by an inversion whose state has none. This notebook runs\n",
+    "the two that belong to a flux inversion, on the problem of the\n",
     "[regional flux inversion](flux_regional.ipynb) (monthly fluxes on a grid from\n",
-    "daily concentrations at three sites), each on a different world:\n",
+    "daily concentrations at three sites):\n",
     "\n",
-    "1. the problem itself: is the inversion honest?\n",
-    "2. the problem with a mismatch that is larger or smaller than the inversion assumes;\n",
-    "3. the problem with a bias on the observations of one site;\n",
-    "4. a chosen truth, 1.5 times the prior, with no noise: how much of it is recovered?\n",
-    "5. a monthly truth with a season, recovered by an annual inversion: is the season aliased?\n",
-    "6. a lognormal truth and a transport error the inversion cannot see: what error bar does\n",
-    "   the inversion earn, and what truth is consistent with a retrieved number?\n",
-    "\n",
-    "Where the world is Gaussian and the method linear, `post.recovery(world)`\n",
-    "answers exactly, with no sampling; `post.trials(world)` samples the same\n",
-    "question for what the exact answer does not cover, and the two are compared\n",
-    "where both apply.\n"
+    "1. a bias on the observations of one site: where does it go in the map?\n",
+    "2. a lognormal truth and a transport error the inversion cannot see: what error bar does\n",
+    "   the inversion earn, and what truth is consistent with a retrieved number?"
    ]
   },
   {
@@ -59,7 +50,6 @@
     "import scipy.sparse as sp\n",
     "\n",
     "import fips\n",
-    "from fips.visualization import plot_comparison\n",
     "\n",
     "rng = np.random.default_rng(42)  # the sites and the winds, as in flux_regional\n",
     "\n",
@@ -142,206 +132,10 @@
   },
   {
    "cell_type": "markdown",
-   "id": "cell-05",
-   "metadata": {},
-   "source": [
-    "## 1. The honest world\n",
-    "\n",
-    "**If the inversion's assumptions are true, the 95% interval of each monthly\n",
-    "total holds the truth in about 95% of the trials, and the reduced chi-squared\n",
-    "averages 1.**\n",
-    "\n",
-    "The world is `problem`. The estimate is linear in the observations, so what\n",
-    "the inversion does on data from a world has an exact answer, without drawing\n",
-    "any: `post.recovery(world, W=W)` gives, for each monthly total, the bias of the\n",
-    "estimate, its real spread (`std`), the spread the posterior claims\n",
-    "(`posterior_std`), and the probability that the posterior's 95% interval holds\n",
-    "the truth (`coverage`). `recover` is that call with the months named."
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "cell-06",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "def recover(post, world=None, truth=None):\n",
-    "    \"\"\"Return `post.recovery` of the monthly totals, indexed by month.\"\"\"\n",
-    "    table = post.recovery(world, truth=truth, W=W).droplevel(\"block\")\n",
-    "    table.index = pd.Index(months.strftime(\"%b\"), name=\"month\")\n",
-    "    return table\n",
-    "\n",
-    "\n",
-    "exact = recover(post, problem)\n",
-    "exact[[\"bias\", \"std\", \"posterior_std\", \"coverage\"]].round(3)"
-   ]
-  },
-  {
-   "cell_type": "markdown",
-   "id": "cell-07",
-   "metadata": {},
-   "source": [
-    "In its own world the bias is zero, the real spread is the one the posterior\n",
-    "claims, and the coverage is 0.95 in every month. That is the Monte Carlo\n",
-    "result, with no sampling noise.\n",
-    "\n",
-    "`post.trials(world, n, rng, W=W)` is the sampled version of the same question:\n",
-    "each trial the world makes the data with `world.simulate(rng)`, the inversion\n",
-    "solves them at the cost of a product with `post.with_data(obs)`, and the truth\n",
-    "and the estimate of each total go into one row. `performance` reads the table:\n",
-    "how often the truth falls inside the posterior's 95% interval, and the mean\n",
-    "reduced chi-squared of a trial, the statistic the exact table does not have.\n",
-    "One seed makes the truths and the noise the same draws every time, so two\n",
-    "inversions given the same seed see the same worlds.\n"
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "cell-07b",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "def performance(table):\n",
-    "    \"\"\"\n",
-    "    Return the coverage of each monthly total and the mean reduced chi-squared of a trial table.\n",
-    "\n",
-    "    The table is one row per trial and total; the groupby keeps NaN levels\n",
-    "    (``dropna=False``) because a state of several blocks has them.\n",
-    "    \"\"\"\n",
-    "    by = [name for name in table.index.names if name != \"trial\"]\n",
-    "    error = table[\"estimate\"] - table[\"truth\"]\n",
-    "    inside = error.abs() <= 1.96 * table[\"posterior_std\"]\n",
-    "    coverage = inside.groupby(level=by, dropna=False).mean().droplevel(\"block\")\n",
-    "    coverage.index = pd.Index(months.strftime(\"%b\"), name=\"month\")\n",
-    "    chi2 = table[\"reduced_chi2\"].groupby(level=\"trial\").first().mean()\n",
-    "    return {\"coverage\": coverage, \"reduced_chi2\": chi2}\n",
-    "\n",
-    "\n",
-    "honest = performance(post.trials(problem, 500, rng=0, W=W))\n",
-    "print(f\"mean reduced chi-squared: {honest['reduced_chi2']:.3f}\")\n",
-    "print(\n",
-    "    f\"coverage, mean {honest['coverage'].mean():.3f} (exact: {exact['coverage'].mean():.3f})\"\n",
-    ")\n",
-    "pd.DataFrame({\"exact\": exact[\"coverage\"], \"500 trials\": honest[\"coverage\"]}).round(2).T"
-   ]
-  },
-  {
-   "cell_type": "markdown",
-   "id": "cell-07c",
-   "metadata": {},
-   "source": [
-    "With 500 trials a coverage is known to about 0.01, so each month agrees with\n",
-    "the exact 0.95. `trials` is the way for anything `recovery` does not cover: a\n",
-    "statistic it does not give, such as the reduced chi-squared, which averages 1\n",
-    "here; a world no `Problem` can describe (section 6); or a method whose estimate\n",
-    "is not linear in the data. One trial looks like this: the error of each\n",
-    "monthly total (the estimate minus the truth the world drew) against the 95%\n",
-    "interval the posterior claims. The truth is at zero, and the interval should\n",
-    "hold it in about 19 of 20 months.\n"
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "cell-08",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "truth, obs = problem.simulate(np.random.default_rng(1))\n",
-    "miss = (W @ post.with_data(obs).estimate).values - (W @ truth).values\n",
-    "half_width = 1.96 * np.sqrt(post.cov(W).variances.values)\n",
-    "\n",
-    "fig, ax = plt.subplots(figsize=(7, 3))\n",
-    "ax.errorbar(months.strftime(\"%b\"), miss, yerr=half_width, fmt=\"o\", capsize=3)\n",
-    "ax.axhline(0, color=\"black\", linewidth=1)\n",
-    "ax.set_ylabel(\"estimate - truth\\n(total flux, µmol/m²/s)\")\n",
-    "print(f\"{(np.abs(miss) <= half_width).sum()} of 12 intervals hold the truth\")"
-   ]
-  },
-  {
-   "cell_type": "markdown",
-   "id": "cell-09",
-   "metadata": {},
-   "source": [
-    "## 2. The mismatch assumed too small, then too large\n",
-    "\n",
-    "**An inversion that assumes a mismatch smaller than the real one is overconfident\n",
-    "(its reduced chi-squared is above 1 and its intervals miss the truth too often);\n",
-    "one that assumes a larger mismatch is underconfident (below 1, intervals that\n",
-    "hold the truth too often).**\n",
-    "\n",
-    "The world's mismatch is scaled and the inversion's is not: `post` still assumes\n",
-    "a standard deviation of 0.002 ppm (2 ppb). Everything else is the world of\n",
-    "section 1. The coverage is exact, from `recovery`; the reduced chi-squared is\n",
-    "the one number that needs trials, so the table runs `performance` on them."
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "cell-10",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "scales = {\n",
-    "    \"assumed 4 times too small\": 4.0,\n",
-    "    \"honest\": 1.0,\n",
-    "    \"assumed 4 times too large\": 0.25,\n",
-    "}\n",
-    "worlds = {\n",
-    "    label: build_problem(obs_std=scale * noise) for label, scale in scales.items()\n",
-    "}\n",
-    "tables = {label: recover(post, world) for label, world in worlds.items()}\n",
-    "pd.DataFrame(\n",
-    "    {\n",
-    "        label: {\n",
-    "            \"world's mismatch sd (ppb)\": 1000 * scale * noise,\n",
-    "            \"mean reduced chi-squared\": performance(\n",
-    "                post.trials(worlds[label], 500, rng=0, W=W)\n",
-    "            )[\"reduced_chi2\"],\n",
-    "            \"mean coverage\": tables[label][\"coverage\"].mean(),\n",
-    "            \"worst month\": tables[label][\"coverage\"].min(),\n",
-    "        }\n",
-    "        for label, scale in scales.items()\n",
-    "    }\n",
-    ").T.round(3)"
-   ]
-  },
-  {
-   "cell_type": "markdown",
-   "id": "cell-11",
-   "metadata": {},
-   "source": [
-    "The reduced chi-squared gives the direction: above 1 when the data scatter\n",
-    "more than the inversion assumed, below 1 when they scatter less. The coverage\n",
-    "says what it costs. The 95% interval of an overconfident inversion holds the truth\n",
-    "about half the time; an underconfident one is safe but wider than it needs to be."
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "cell-12",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "fig, ax = plt.subplots(figsize=(7, 3))\n",
-    "for label, table in tables.items():\n",
-    "    ax.plot(table.index, table[\"coverage\"].values, marker=\"o\", label=label)\n",
-    "ax.axhline(0.95, color=\"black\", linestyle=\"--\", linewidth=1)\n",
-    "ax.set_ylim(0, 1.02)\n",
-    "ax.set_ylabel(\"coverage of the 95% interval\")\n",
-    "ax.legend(loc=\"lower left\");"
-   ]
-  },
-  {
-   "cell_type": "markdown",
    "id": "cell-13",
    "metadata": {},
    "source": [
-    "## 3. A bias on one site's observations\n",
+    "## 1. A bias on one site's observations\n",
     "\n",
     "**An inversion cannot tell a bias in the observations from a flux, so a bias on\n",
     "one site's block lands in the estimated fluxes, and the intervals around the\n",
@@ -349,8 +143,9 @@
     "\n",
     "The world's offset is changed on that block only: site A reads 0.01 ppm\n",
     "(10 ppb) too high, five times the noise, all year. The inversion still assumes\n",
-    "the background of 1.9 ppm everywhere. `recovery` gives the bias of each total\n",
-    "and the coverage of its interval; the chi-squared again comes from the trials."
+    "the background of 1.9 ppm everywhere. `recovery` gives the coverage of each\n",
+    "monthly total's 95% interval, exactly; the mean reduced chi-squared comes from\n",
+    "500 trials. The honest world, the problem itself, is beside it."
    ]
   },
   {
@@ -360,16 +155,30 @@
    "metadata": {},
    "outputs": [],
    "source": [
+    "def coverage(world):\n",
+    "    \"\"\"Return the probability that each monthly total's 95% interval holds the truth.\"\"\"\n",
+    "    table = post.recovery(world, W=W).droplevel(\"block\")\n",
+    "    return pd.Series(\n",
+    "        table[\"coverage\"].values, index=pd.Index(months.strftime(\"%b\"), name=\"month\")\n",
+    "    )\n",
+    "\n",
+    "\n",
+    "def reduced_chi2(world):\n",
+    "    \"\"\"Return the mean reduced chi-squared of 500 trials in `world`.\"\"\"\n",
+    "    table = post.trials(world, 500, rng=0, W=W)\n",
+    "    return table[\"reduced_chi2\"].groupby(level=\"trial\").first().mean()\n",
+    "\n",
+    "\n",
     "from_site_a = obs_labels.get_level_values(\"site\") == \"site_a\"\n",
     "biased_offset = fips.Vector(background + 0.01 * from_site_a, obs_space)\n",
     "biased_world = build_problem(offset=biased_offset)\n",
-    "biased = recover(post, biased_world)\n",
     "\n",
     "print(\n",
-    "    f\"mean reduced chi-squared: {performance(post.trials(biased_world, 500, rng=0, W=W))['reduced_chi2']:.3f} \"\n",
-    "    f\"(honest: {honest['reduced_chi2']:.3f})\"\n",
+    "    f\"mean reduced chi-squared: {reduced_chi2(biased_world):.3f} \"\n",
+    "    f\"(honest: {reduced_chi2(problem):.3f})\"\n",
     ")\n",
-    "pd.DataFrame({\"honest\": exact[\"coverage\"], \"biased\": biased[\"coverage\"]}).round(2).T"
+    "coverages = {\"honest\": coverage(problem), \"biased\": coverage(biased_world)}\n",
+    "pd.DataFrame(coverages).round(2).T"
    ]
   },
   {
@@ -428,216 +237,10 @@
   },
   {
    "cell_type": "markdown",
-   "id": "cell-18",
-   "metadata": {},
-   "source": [
-    "## 4. Testing a prior: a truth of 1.5 times the prior\n",
-    "\n",
-    "**With no noise, the share of a true departure from the prior that the\n",
-    "inversion recovers is set by how much the inversion trusts its data against its\n",
-    "prior.**\n",
-    "\n",
-    "Give the world a chosen truth instead of a draw: 1.5 times the prior,\n",
-    "`post.recovery(truth=truth, W=W)`. The expected estimate is the one the\n",
-    "noise-free observations give, since the noise has mean zero; `std` is the\n",
-    "spread the noise adds. The recovered fraction of each total is\n",
-    "`(estimate - prior) / (truth - prior)`: 1 if the inversion finds the whole 50%,\n",
-    "0 if it stays at the prior. This is the design of an observing system\n",
-    "simulation experiment (OSSE) with a known truth."
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "cell-19",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "truth = fips.Vector(prior.values * 1.5, prior.space, name=\"truth\")\n",
-    "\n",
-    "\n",
-    "def recovered(post):\n",
-    "    \"\"\"Return the share of the true departure from the prior that each total recovers.\"\"\"\n",
-    "    table = recover(post, truth=truth)\n",
-    "    return (table[\"estimate\"] - table[\"prior\"]) / (table[\"truth\"] - table[\"prior\"])\n",
-    "\n",
-    "\n",
-    "recovered(post).round(3).rename(\"as built\").to_frame().T"
-   ]
-  },
-  {
-   "cell_type": "markdown",
-   "id": "cell-20",
-   "metadata": {},
-   "source": [
-    "The data of this problem are precise (0.002 ppm against a signal of a few ppm),\n",
-    "so they decide, and the whole 50% comes back. The fraction falls as the\n",
-    "inversion trusts its data less. The same noise-free observations, solved with\n",
-    "a mismatch standard deviation assumed larger, in ppm:"
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "cell-21",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "weaker = {\n",
-    "    f\"{std} ppm\": recovered(fips.solve(build_problem(obs_std=std)))\n",
-    "    for std in (1, 10, 30, 100)\n",
-    "}\n",
-    "pd.DataFrame(weaker).round(2).T"
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "cell-22",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "own = recover(post, truth=truth)\n",
-    "weak = recover(fips.solve(build_problem(obs_std=30)), truth=truth)\n",
-    "fig, ax = plot_comparison(\n",
-    "    own[\"prior\"].rename(\"prior\"),\n",
-    "    own[\"estimate\"].rename(\"mismatch 0.002 ppm\"),\n",
-    "    weak[\"estimate\"].rename(\"mismatch 30 ppm\"),\n",
-    "    truth=own[\"truth\"].rename(\"truth\"),\n",
-    ")\n",
-    "ax.legend(loc=\"center left\", bbox_to_anchor=(1, 0.5))\n",
-    "ax.set_ylabel(\"domain total flux (µmol/m²/s, summed over cells)\");"
-   ]
-  },
-  {
-   "cell_type": "markdown",
-   "id": "7fb27b941602401d91542211134fc71a",
-   "metadata": {},
-   "source": [
-    "## 5. A monthly truth, an annual inversion: is the season aliased?\n",
-    "\n",
-    "**An inversion whose state has no season cannot tell a strong month from a\n",
-    "strong cell. Fed a year of observations of a seasonal flux, it recovers the\n",
-    "annual mean with a bias that depends on when the flux peaks; the monthly\n",
-    "inversion, averaged over its months, does not.**\n",
-    "\n",
-    "The annual inversion has one flux per cell. Its forward operator is the monthly\n",
-    "one with each cell's twelve columns added, and its prior the monthly prior\n",
-    "averaged, both through aggregations of the state (`fips.aggregate`), so no\n",
-    "array is built by hand. The world is the monthly problem. Its state has other\n",
-    "labels than the annual inversion's, so the two are compared on a total that\n",
-    "both add up to, through an aggregation on each side: `W` on the annual state\n",
-    "and `W_world` on the monthly one. Here it is one number, the annual-mean\n",
-    "domain total: the sum over the cells of the annual state, and the mean over\n",
-    "the months of the monthly totals (`W` of section 1).\n"
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "acae54e37e7d407bbb7b55eff062a284",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "to_cells = fips.aggregate.sum(\n",
-    "    prior.space, by=[\"lat\", \"lon\"]\n",
-    ")  # a monthly element -> its cell\n",
-    "over_months = fips.aggregate.mean(prior.space, by=[\"lat\", \"lon\"])\n",
-    "annual_space = to_cells.rows\n",
-    "annual = fips.Problem(\n",
-    "    prior=over_months @ prior,\n",
-    "    prior_cov=fips.Exponential([\"lat\", \"lon\"], 20.0, metric=\"haversine\").with_std(0.25),\n",
-    "    obs=fips.Vector(np.zeros(len(obs_labels)), obs_space, name=\"concentration\"),\n",
-    "    obs_cov=fips.Independent().with_std(noise),\n",
-    "    forward=forward @ to_cells.T,  # each cell's twelve columns added\n",
-    "    offset=background,\n",
-    ")\n",
-    "post_annual = fips.solve(annual)\n",
-    "\n",
-    "every_lat = pd.Series(\"domain\", index=pd.Index(lats, name=\"lat\"), name=\"region\")\n",
-    "W_annual = fips.aggregate.sum(\n",
-    "    annual_space, by=every_lat\n",
-    ")  # the annual state's domain total\n",
-    "every_month = pd.Series(\"domain\", index=W.rows.select(\"flux\"), name=\"region\")\n",
-    "W_mean = (\n",
-    "    fips.aggregate.mean(W.rows, by=every_month) @ W\n",
-    ")  # the mean of the monthly totals"
-   ]
-  },
-  {
-   "cell_type": "markdown",
-   "id": "9a63283cbaf04dbcab1f6479b197f3a8",
-   "metadata": {},
-   "source": [
-    "The truth is 1.5 times the prior with a season: a cosine over the year, 30%\n",
-    "above the mean at its peak and 30% below half a year later, so every seasonal\n",
-    "truth has the same annual mean as the flat one. The observations are\n",
-    "noise-free, which isolates the aliasing: `recovery` with the truth fixed gives\n",
-    "the estimate the annual inversion reaches, and the monthly inversion's\n",
-    "estimate averaged over the months beside it.\n"
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "8dd0d8092fe74a7c96281538738b07e2",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "def aliasing(peak):\n",
-    "    \"\"\"Return the annual-mean domain total each inversion recovers from a truth peaking in month `peak`.\"\"\"\n",
-    "    season = (\n",
-    "        np.ones(12)\n",
-    "        if peak is None\n",
-    "        else 1.0 + 0.3 * np.cos(2 * np.pi * (months.month - peak) / 12.0)\n",
-    "    )\n",
-    "    truth = (\n",
-    "        1.5 * prior * np.repeat(np.asarray(season), len(lats) * len(lons))\n",
-    "    )  # a Vector times an array\n",
-    "    yearly = post_annual.recovery(problem, truth=truth, W=W_annual, W_world=W_mean)\n",
-    "    monthly = post.recovery(truth=truth, W=W_mean)\n",
-    "    return pd.Series(\n",
-    "        {\n",
-    "            \"truth\": yearly[\"truth\"].iloc[0],\n",
-    "            \"annual inversion\": yearly[\"estimate\"].iloc[0],\n",
-    "            \"monthly inversion, averaged\": monthly[\"estimate\"].iloc[0],\n",
-    "        }\n",
-    "    )\n",
-    "\n",
-    "\n",
-    "peaks = {\n",
-    "    \"flat\": None,\n",
-    "    \"peak in January\": 1,\n",
-    "    \"peak in April\": 4,\n",
-    "    \"peak in July\": 7,\n",
-    "    \"peak in October\": 10,\n",
-    "}\n",
-    "pd.DataFrame({name: aliasing(peak) for name, peak in peaks.items()}).round(2).T"
-   ]
-  },
-  {
-   "cell_type": "markdown",
-   "id": "72eea5119410473aa328ad9291626812",
-   "metadata": {},
-   "source": [
-    "The flat truth comes back exactly from both. Every seasonal truth has the\n",
-    "same annual mean, and the monthly inversion averaged finds it every time; the\n",
-    "annual inversion's answer swings with the peak, far above the truth for a\n",
-    "spring or summer peak and far below for a winter or autumn one. The footprints\n",
-    "differ from month to month, so the annual state can only explain a seasonal\n",
-    "signal by moving flux between cells, and the annual-mean total goes with it.\n",
-    "That is aliasing, and this is the experiment that shows it: a fixed truth the\n",
-    "inversion's state cannot hold, no noise, and the exact answer read off\n",
-    "`recovery`. The annual inversion's chi-squared in such a world is enormous,\n",
-    "which is how a real inversion would notice.\n"
-   ]
-  },
-  {
-   "cell_type": "markdown",
    "id": "8edb47106e1a46a883d545849b8ab81b",
    "metadata": {},
    "source": [
-    "## 6. A lognormal truth and a transport error the inversion cannot see\n",
+    "## 2. A lognormal truth and a transport error the inversion cannot see\n",
     "\n",
     "**The error bar an inversion earns is the spread of its error over the worlds\n",
     "it might be in. When those worlds hold an error the inversion's covariances do\n",
@@ -653,8 +256,9 @@
     "truth and observations, and `trials` takes it as it takes a `Problem`. Vectors\n",
     "do arithmetic by label, so the world is three lines: a draw from a covariance\n",
     "model (`Covariance.sample`), the noise-free observations of any truth\n",
-    "(`Problem.predict`) and a draw of the mismatch. The total is the annual-mean\n",
-    "domain total of section 5, `W_mean`.\n"
+    "(`Problem.predict`) and a draw of the mismatch. The total is the annual mean\n",
+    "of the domain's monthly totals, `W_mean`.\n",
+    ""
    ]
   },
   {
@@ -664,6 +268,10 @@
    "metadata": {},
    "outputs": [],
    "source": [
+    "every_month = pd.Series(\"domain\", index=W.rows.select(\"flux\"), name=\"region\")\n",
+    "# the mean of the monthly totals\n",
+    "W_mean = fips.aggregate.mean(W.rows, by=every_month) @ W\n",
+    "\n",
     "field = fips.Kronecker(\n",
     "    fips.Exponential(\"time\", \"60D\"),\n",
     "    fips.Exponential([\"lat\", \"lon\"], 10.0, metric=\"haversine\"),\n",
@@ -694,8 +302,8 @@
    "id": "8763a12b2bbd4a93a75aff182afb95dc",
    "metadata": {},
    "source": [
-    "The inversion earns an error bar twenty times the one it claims, and its\n",
-    "95% interval almost never holds the truth. The lognormal pattern is not what\n",
+    "The inversion earns an error bar many times the one it claims, and its\n",
+    "95% interval rarely holds the truth. The lognormal pattern is not what\n",
     "does it: without the transport factor the same world gives a spread below the\n",
     "claimed one, because the data are precise. A 2% error on every observation of\n",
     "a day's worth of signal is far larger than the 0.002 ppm noise the inversion\n",
@@ -705,7 +313,8 @@
     "truth is consistent with the number the inversion retrieved? Each dot is one\n",
     "world with a known answer; a regression of the truth on the estimate over the\n",
     "trials reads a retrieved total back to a truth, and the quantiles of its\n",
-    "residuals are the interval that goes with it.\n"
+    "residuals are the interval that goes with it.\n",
+    ""
    ]
   },
   {

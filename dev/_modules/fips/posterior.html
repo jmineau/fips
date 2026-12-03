@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=5097f73f"></script>
+    <script src="../../_static/documentation_options.js?v=a8fb8b80"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -430,7 +430,7 @@
 <span></span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">The posterior of a solved inverse problem.</span>
 
-<span class="sd">:func:`fips.solve` returns a :class:`Posterior`: the problem, the options of</span>
+<span class="sd">:func:`fips.solve` returns a :class:`~fips.Posterior`: the problem, the options of</span>
 <span class="sd">the method, and what the method kept from its solve (a :class:`Solution`).</span>
 <span class="sd">The posterior labels the answer; the method keeps its own machinery. It asks</span>
 <span class="sd">the solution for unlabeled arrays (the estimate, the variances, the</span>
@@ -438,9 +438,9 @@
 <span class="sd">information content, chi-squared and its two misfits), puts the problem's labels on them and keeps</span>
 <span class="sd">each one once computed. Everything else it gives is</span>
 <span class="sd">written from those and the problem, so it holds for every method that gives</span>
-<span class="sd">them; a member a method cannot give raises :class:`UnavailableError`. The</span>
+<span class="sd">them; a member a method cannot give raises :class:`~fips.UnavailableError`. The</span>
 <span class="sd">analytic method's solution is the factorization of its whitened system, or of</span>
-<span class="sd">its information system when that is smaller (:mod:`fips.methods._shared`).</span>
+<span class="sd">its information system when that is smaller (``fips.methods._shared``).</span>
 
 <span class="sd">The :class:`~fips.Problem` is the question and the posterior the answer: the</span>
 <span class="sd">posterior holds what depends on the solve or on the ``m x m`` matrix it</span>

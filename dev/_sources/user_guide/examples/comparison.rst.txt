@@ -327,7 +327,10 @@ run. The same code with ``side, n_obs, n_sites = 20, 120, 3`` and ``trials,
 n_draws, burn_in = 200, 400, 100``, on seed 1, has 400 elements, 69% of them
 with an averaging kernel below 0.1. Its coverages near 0.95 are known to
 about 0.015 and its element coverages to about 0.002; the standard error of
-each bias is in parentheses:
+each bias is in parentheses. Unlike the tables above, these numbers, and those
+of the rest of this page outside its code's output, are not recomputed when the
+documentation is built: they were measured on 2026-11-06, with the development
+version of fips of that day (after 0.2.0b2).
 
 .. list-table:: The lognormal truth (400 elements, 200 trials)
    :header-rows: 1
@@ -475,7 +478,7 @@ own size, say how its methods compare; this page is the code to run them.
 Cost
 ----
 
-At 400 elements, a solve takes about ten milliseconds for the analytic and
+At 400 elements (measured with the tables above, on 2026-11-06), a solve takes about ten milliseconds for the analytic and
 bounded methods, and tens of milliseconds for ``"gauss_newton"``, which takes
 about ten Newton or Gauss-Newton steps to find the mode. The draws are where
 they differ. The default 2000 draws take seconds for ``"bounded"`` and tens

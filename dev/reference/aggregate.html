@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5097f73f"></script>
+    <script src="../_static/documentation_options.js?v=a8fb8b80"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1071,6 +1071,8 @@
                   
   <section id="aggregation-and-biases">
 <h1>Aggregation and Biases<a class="headerlink" href="#aggregation-and-biases" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">fips.aggregate.sum</span></code> and <code class="docutils literal notranslate"><span class="pre">fips.aggregate.mean</span></code> are reached through the
+module, <code class="docutils literal notranslate"><span class="pre">fips.bias_block</span></code> from the top level.</p>
 <p><a class="reference internal" href="api/fips.aggregate.sum.html#fips.aggregate.sum" title="fips.aggregate.sum"><code class="xref py py-func docutils literal notranslate"><span class="pre">aggregate.sum()</span></code></a> and <a class="reference internal" href="api/fips.aggregate.mean.html#fips.aggregate.mean" title="fips.aggregate.mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">aggregate.mean()</span></code></a> build an aggregation
 <span class="math notranslate nohighlight">\(W\)</span>: an <a class="reference internal" href="api/fips.Operator.html#fips.Operator" title="fips.Operator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operator</span></code></a> from a <a class="reference internal" href="api/fips.Space.html#fips.Space" title="fips.Space"><code class="xref py py-class docutils literal notranslate"><span class="pre">Space</span></code></a> (its columns) to the
 groups of its labels (its rows), sparse. On the observations,
@@ -1159,7 +1161,7 @@ a mean for intensive ones (a flux, a concentration). A weighted sum, such as
 fluxes per area to a total mass, is the sum times a diagonal of the weights:
 <code class="docutils literal notranslate"><span class="pre">fips.aggregate.sum(space,</span> <span class="pre">by=&quot;time&quot;)</span> <span class="pre">&#64;</span> <span class="pre">Operator(scipy.sparse.diags(w),</span>
 <span class="pre">space,</span> <span class="pre">space)</span></code>.</p>
-<p><code class="xref py py-func docutils literal notranslate"><span class="pre">bias_block()</span></code> uses the same groups for a block of biases in the state:
+<p><a class="reference internal" href="api/fips.bias_block.html#fips.bias_block" title="fips.bias_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">bias_block()</span></code></a> uses the same groups for a block of biases in the state:
 one unknown bias per group of observations (a site’s background in a month),
 with the forward block that adds each to its observations.</p>
 <p>The groups are given by <code class="docutils literal notranslate"><span class="pre">by</span></code>, one key or a list of keys, each of which gives

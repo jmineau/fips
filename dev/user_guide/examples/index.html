@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=5097f73f"></script>
+    <script src="../../_static/documentation_options.js?v=a8fb8b80"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -393,6 +393,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../problem.html">Building a problem</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../posterior.html">Reading the posterior</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../errors.html">Common errors</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Beyond the linear Gaussian problem</span></p>
 <ul class="nav bd-sidenav">
@@ -502,12 +503,10 @@ a sweep over the regularization factor.</p>
 sites: a sparse forward operator, a background as the offset, maps from
 <code class="docutils literal notranslate"><span class="pre">to_xarray</span></code>, and the posterior of monthly totals.</p>
 </dd>
-<dt><a class="reference internal" href="synthetic_truth.html"><span class="doc">Does the inversion recover a known flux?</span></a></dt><dd><p>Does the inversion recover a known flux? A world makes the data and the
-inversion solves them, exactly with <code class="docutils literal notranslate"><span class="pre">recovery</span></code> and sampled with <code class="docutils literal notranslate"><span class="pre">trials</span></code>:
-coverage of the monthly totals, an observation error assumed too small or too large, a
-bias on one site, a truth of 1.5 times the prior, a seasonal truth aliased by
-an annual inversion, and a lognormal world with a transport error the
-inversion cannot see.</p>
+<dt><a class="reference internal" href="synthetic_truth.html"><span class="doc">Does the inversion recover a known flux?</span></a></dt><dd><p>Does the inversion recover a known flux? The two synthetic experiments
+that belong to a flux inversion (<a class="reference internal" href="../synthetic.html"><span class="doc">Synthetic experiments</span></a> has the rest): a bias
+on one site’s observations and where it lands in the map, and a lognormal
+world with a transport error the inversion cannot see.</p>
 </dd>
 <dt><a class="reference internal" href="data_worth.html"><span class="doc">Which observations constrain a regional total?</span></a></dt><dd><p>Which observations constrain a regional total? The prior and posterior
 uncertainty of a region’s annual total and of a seasonal difference, what

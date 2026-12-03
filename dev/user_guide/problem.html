@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5097f73f"></script>
+    <script src="../_static/documentation_options.js?v=a8fb8b80"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -395,6 +395,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Building a problem</a></li>
 <li class="toctree-l1"><a class="reference internal" href="posterior.html">Reading the posterior</a></li>
+<li class="toctree-l1"><a class="reference internal" href="errors.html">Common errors</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Beyond the linear Gaussian problem</span></p>
 <ul class="nav bd-sidenav">
@@ -1009,25 +1010,12 @@ have a <code class="docutils literal notranslate"><span class="pre">concentratio
 <span class="n">post</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>  <span class="c1"># DOFS, chi-squared, R², RMSE, ... as one row</span>
 </pre></div>
 </div>
-<p>For a STILT Jacobian, <a class="reference external" href="https://jmineau.github.io/PYSTILT">PYSTILT</a> sums the
-footprints onto your grid and time bins, as a sparse matrix with its row and
-column labels. It has columns only for the cells a footprint touched, while a
-problem needs the forward operator on exactly the prior’s labels.
-<a class="reference internal" href="../reference/api/fips.Operator.from_blocks.html#fips.Operator.from_blocks" title="fips.Operator.from_blocks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Operator.from_blocks</span></code></a> places it on the
-whole state by its labels, and keeps it sparse:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
-
-<span class="n">project</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s2">"my_project"</span><span class="p">)</span>
-<span class="n">J</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">simulations</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">time_bins</span><span class="p">)</span>
-<span class="n">jacobian</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">(</span>
-    <span class="p">{(</span><span class="s2">"concentration"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">):</span> <span class="p">(</span><span class="n">J</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">J</span><span class="o">.</span><span class="n">releases</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"receptor"</span><span class="p">),</span> <span class="n">J</span><span class="o">.</span><span class="n">columns</span><span class="p">)},</span>
-    <span class="n">rows</span><span class="o">=</span><span class="n">obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
-    <span class="n">cols</span><span class="o">=</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
-<span class="p">)</span>
-</pre></div>
-</div>
-<p>Label the observations and the prior to match the Jacobian’s rows (receptor
-ids) and columns (<code class="docutils literal notranslate"><span class="pre">(time,</span> <span class="pre">lon,</span> <span class="pre">lat)</span></code>).</p>
+<p>A transport model’s Jacobian often has columns only for the cells its
+footprints touched, while a problem needs the forward operator on exactly the
+prior’s labels. <a class="reference internal" href="../reference/api/fips.Operator.from_blocks.html#fips.Operator.from_blocks" title="fips.Operator.from_blocks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Operator.from_blocks</span></code></a>
+places it on the whole state by its labels, and keeps it sparse. For a STILT
+Jacobian, PYSTILT’s guide <a class="reference external" href="https://jmineau.github.io/PYSTILT/stable/guides/aggregation.html#many-footprints-the-jacobian">Many footprints: the Jacobian</a>
+says how to build it and how its rows and columns are labeled.</p>
 </section>
 </section>
 
