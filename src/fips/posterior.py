@@ -450,6 +450,41 @@ def _largest_variance(
     return np.asarray(absolute.T @ sigma) ** 2
 
 
+def _aggregation(W: Operator, space: Space) -> LinearOperator:
+    """
+    Return an aggregation's matrix with its columns in the order of the state's `space`.
+
+    Raises
+    ------
+    TypeError
+        If `W` is not an Operator.
+    ValueError
+        If its columns do not have exactly the state's labels.
+    """
+    if not isinstance(W, Operator):
+        raise TypeError(
+            f"An aggregation is an Operator, not {type(W).__name__}: build one "
+            "with Operator.from_frame or Operator.from_blocks."
+        )
+    return W._on(W.rows, space, "the aggregation", ("its rows", "the state"))
+
+
+def _aggregated(
+    draws: np.ndarray, space: Space, W: Operator | None
+) -> tuple[np.ndarray, Space]:
+    """Return `draws` of the state on `space` (one column each) and their space, or with `W` the draws of :math:`W x` and its rows."""
+    if W is None:
+        return draws, space
+    return np.asarray(_aggregation(W, space) @ draws, dtype=float), W.rows
+
+
+def _is_count(n: Any, least: int = 1) -> bool:
+    """Return whether `n` is an integer of at least `least` (a bool is not)."""
+    return (
+        isinstance(n, numbers.Integral) and not isinstance(n, bool) and int(n) >= least
+    )
+
+
 def _checked_level(level: float) -> float:
     """
     Return `level`, the probability of an interval, as a float.
@@ -1083,29 +1118,6 @@ class Posterior:
             index=pd.RangeIndex(1, len(eigenvalues) + 1, name="pair"),
         )
 
-    def _aggregation(self, W: Operator) -> LinearOperator:
-        """
-        Return an aggregation's matrix with its columns in the state's order.
-
-        Raises
-        ------
-        TypeError
-            If `W` is not an Operator.
-        ValueError
-            If its columns do not have exactly the state's labels.
-        """
-        if not isinstance(W, Operator):
-            raise TypeError(
-                f"An aggregation is an Operator, not {type(W).__name__}: build one "
-                "with Operator.from_frame or Operator.from_blocks."
-            )
-        return W._on(
-            W.rows,
-            self._problem.prior.space,
-            "the aggregation",
-            ("its rows", "the state"),
-        )
-
     @cached_property
     def _cov(self) -> Covariance:
         """The full posterior covariance, formed once."""
@@ -1182,7 +1194,7 @@ class Posterior:
         """
         if W is None:
             return self._cov
-        values = self._solution.cov(self._aggregation(W))
+        values = self._solution.cov(_aggregation(W, self._problem.prior.space))
         return Covariance._computed(_adopt(values), W.rows, name="posterior_cov")
 
     def _prior_scale(self, W_form: LinearOperator | None) -> np.ndarray:
@@ -1344,7 +1356,7 @@ class Posterior:
             index = self._problem.prior.index
         else:
             posterior = self.cov(W).variances.values  # checks W against the state
-            W_form = self._aggregation(W)
+            W_form = _aggregation(W, self._problem.prior.space)
             index = W.rows.index
         prior = self._prior_variances(W, W_form)
         scale = self._prior_scale(W_form)
@@ -1452,12 +1464,10 @@ class Posterior:
         Analysis*, 16(2), 667-718. https://doi.org/10.1214/20-BA1221
         """
         kept = self._optional("kept", "the checks of its draws", _SAMPLED)
-        draws = kept()
-        index = self._problem.prior.index
-        if W is not None:
-            draws = np.asarray(self._aggregation(W) @ draws, dtype=float)
-            index = W.rows.index
-        return pd.DataFrame(_diagnostics(draws, self._lengths(draws)), index=index)
+        draws, space = _aggregated(kept(), self._problem.prior.space, W)
+        return pd.DataFrame(
+            _diagnostics(draws, self._lengths(draws)), index=space.index
+        )
 
     def chains(self, W: Operator | None = None) -> pd.DataFrame:
         """
@@ -1499,12 +1509,9 @@ class Posterior:
         diagnostics : The checks of these draws.
         """
         kept = self._optional("kept", "chains of draws", _SAMPLED)
-        draws, index = kept(), self._problem.prior.index
-        if W is not None:
-            draws = np.asarray(self._aggregation(W) @ draws, dtype=float)
-            index = W.rows.index
+        draws, space = _aggregated(kept(), self._problem.prior.space, W)
         return pd.DataFrame(
-            draws, index=index, columns=_chain_draw_index(self._lengths(draws))
+            draws, index=space.index, columns=_chain_draw_index(self._lengths(draws))
         )
 
     @cached_property
@@ -1602,10 +1609,7 @@ class Posterior:
         """
         from_dict = _require_arviz()
         kept = self._optional("kept", "chains of draws", _SAMPLED)
-        draws, space = kept(), self._problem.prior.space
-        if W is not None:
-            draws = np.asarray(self._aggregation(W) @ draws, dtype=float)
-            space = W.rows
+        draws, space = _aggregated(kept(), self._problem.prior.space, W)
         lengths = self._lengths(draws)
         chains = _equal_chains(draws, lengths)  # rows x chains x draws
         posterior, dims, coords = {}, {}, {}
@@ -1777,11 +1781,11 @@ class Posterior:
             "draws from the posterior",
             'Solve with a method that draws, such as "analytic".',
         )
-        if not isinstance(n, numbers.Integral) or isinstance(n, bool) or n < 1:
+        if not _is_count(n):
             raise ValueError(
                 f"n is the number of draws, a positive integer, got {n!r}."
             )
-        form = None if W is None else self._aggregation(W)
+        form = None if W is None else _aggregation(W, self._problem.prior.space)
         draws = sample(int(n), np.random.default_rng(rng))
         if form is None:
             values, index = draws, self._problem.prior.index
@@ -1948,7 +1952,7 @@ class Posterior:
         )
         sensitivity = self._optional("self_sensitivity", worth, f"Use {_LINEAR}.")
         groups, positions = _obs_groups(self._problem.obs.index, by)
-        W_form = self._aggregation(W)
+        W_form = _aggregation(W, self._problem.prior.space)
         WK = self._solution.gain(W_form)  # k x m
         var_with = self.cov(W).variances.values
         shares = sensitivity()
@@ -2131,7 +2135,7 @@ class Posterior:
         H_c = forward._on(candidates, state, "forward", ("the candidates", "the state"))
         R_c = _covariance(obs_cov, candidates, "obs_cov", "the candidates").data
         groups, positions = _obs_groups(candidates.index, by)
-        W_form = self._aggregation(W)
+        W_form = _aggregation(W, self._problem.prior.space)
         k = W_form.shape[0]
         columns = np.arange(len(state))
         var_without, var_with, dofs = [], [], []
@@ -2214,7 +2218,7 @@ class Posterior:
         """
         if W is None:
             return self._averaging_kernel
-        W_form = self._aggregation(W)
+        W_form = _aggregation(W, self._problem.prior.space)
         WK = self._solution.gain(W_form)  # k x m
         HWt = np.asarray(self._linear._operator.data @ W_form.T)  # m x k
         values = _times_pseudo_inverse(WK @ HWt, W_form)
@@ -3559,7 +3563,7 @@ class Posterior:
             W_form = Ww_form = None  # the per-element case: W = I
             index = state.index
         else:
-            W_form = self._aggregation(W)
+            W_form = _aggregation(W, self._problem.prior.space)
             WK = self._solution.gain(W_form)  # k x m
             Wx0 = np.asarray(W_form @ problem.prior.values)
             posterior_var = self.cov(W).variances.values
@@ -3756,7 +3760,7 @@ class Posterior:
             "the posterior of other observations",
             "Solve again on a problem with the new observations.",
         )
-        if not isinstance(n, numbers.Integral) or isinstance(n, bool) or n < 1:
+        if not _is_count(n):
             raise ValueError(
                 f"n is the number of trials, a positive integer, got {n!r}."
             )
@@ -3785,7 +3789,11 @@ class Posterior:
         if W is None:
             W_form, rows_of_W, index = None, state, state.index
         else:
-            W_form, rows_of_W, index = self._aggregation(W), W.rows, W.rows.index
+            W_form, rows_of_W, index = (
+                _aggregation(W, self._problem.prior.space),
+                W.rows,
+                W.rows.index,
+            )
 
         def claims(post: "Posterior") -> np.ndarray:
             """Return the spread `post` claims for each row: the root of its variances."""

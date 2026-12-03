@@ -62,7 +62,14 @@ from fips.methods import solve
 from fips.methods.analytic import AnalyticOptions, Information, Whitened
 from fips.methods.gauss_newton import _split
 from fips.operator import Operator
-from fips.posterior import Posterior, UnavailableError, _chain_draw_index
+from fips.posterior import (
+    Posterior,
+    UnavailableError,
+    _aggregated,
+    _chain_draw_index,
+    _checked_level,
+    _is_count,
+)
 from fips.problem import Problem
 from fips.space import Space
 from fips.vector import Vector
@@ -441,13 +448,25 @@ def _warn_if_unmixed(u: np.ndarray, lengths: tuple[int, ...], names: list[str]) 
     )
 
 
+def _check_scale_names(names: list[str], does: str) -> None:
+    """Raise unless `names`, a fast path's hyperparameters, are scales (:data:`_SCALES`), not both obs_scale and gamma; `does` says what the caller does with them ("sweep varies")."""
+    unknown = [name for name in names if name not in _SCALES]
+    if unknown:
+        raise ValueError(
+            f"Given a problem, {does} only the scales of its covariances, "
+            f"named {', '.join(map(repr, _SCALES))}; it has no "
+            f"{', '.join(map(repr, unknown))}. For other hyperparameters, pass a "
+            "function that builds the problem from them."
+        )
+    if "obs_scale" in names and "gamma" in names:
+        raise ValueError(
+            "obs_scale and gamma both scale the observation covariance: give one."
+        )
+
+
 def _count(value: Any, what: str, least: int) -> int:
     """Return `value` as an int, or raise unless it is an integer of at least `least`."""
-    if (
-        not isinstance(value, numbers.Integral)
-        or isinstance(value, bool)
-        or value < least
-    ):
+    if not _is_count(value, least):
         raise ValueError(
             f"{what} must be an integer of at least {least}, got {value!r}."
         )
@@ -652,18 +671,7 @@ def hierarchical(
         )
     target: _Built | _Scales
     if isinstance(build, Problem):
-        unknown = [name for name in names if name not in _SCALES]
-        if unknown:
-            raise ValueError(
-                f"Given a problem, hierarchical samples only the scales of its "
-                f"covariances, named {', '.join(map(repr, _SCALES))}; it has no "
-                f"{', '.join(map(repr, unknown))}. For other hyperparameters, pass a "
-                "function that builds the problem from them."
-            )
-        if "obs_scale" in names and "gamma" in names:
-            raise ValueError(
-                "obs_scale and gamma both scale the observation covariance: give one."
-            )
+        _check_scale_names(names, "hierarchical samples")
         target = _Scales(build)
     elif callable(build):
         target = _Built(build)
@@ -908,20 +916,10 @@ class Hierarchical:
 
     # -- the state -------------------------------------------------------------
 
-    def _aggregation(self, W: Operator) -> Any:
-        """Return an aggregation's matrix with its columns in the state's order (as :class:`~fips.Posterior` checks it)."""
-        if not isinstance(W, Operator):
-            raise TypeError(
-                f"An aggregation is an Operator, not {type(W).__name__}: build one "
-                "with Operator.from_frame or Operator.from_blocks."
-            )
-        return W._on(W.rows, self._space, "the aggregation", ("its rows", "the state"))
-
     def _draws(self, W: Operator | None) -> tuple[np.ndarray, pd.Index]:
         """Return the draws of the state (or of `W` x) and their row labels."""
-        if W is None:
-            return self._states, self._space.index
-        return np.asarray(self._aggregation(W) @ self._states), W.rows.index
+        values, space = _aggregated(self._states, self._space, W)
+        return values, space.index
 
     def _read(self, W: Operator | None) -> tuple[np.ndarray, pd.Index]:
         """Return the draws of the state (or of `W` x) and their row labels, with a warning if the chains disagree on an aggregate of `W` (any one row, above 1.1)."""
@@ -1089,8 +1087,7 @@ class Hierarchical:
             If `level` is not between 0 and 1, or the columns of `W` do not
             have exactly the state's labels.
         """
-        if not (isinstance(level, numbers.Real) and 0.0 < level < 1.0):
-            raise ValueError(f"level is a probability between 0 and 1, got {level!r}.")
+        level = _checked_level(level)
         values, index = self._read(W)
         _warn_if_tails_thin(
             values, self._lengths, logger, aggregates=W is not None, level=level
@@ -1154,11 +1151,7 @@ class Hierarchical:
             columns of `W` do not have exactly the state's labels.
         """
         kept = self._states.shape[1]
-        if (
-            not isinstance(n, numbers.Integral)
-            or isinstance(n, bool)
-            or not 1 <= int(n) <= kept
-        ):
+        if not _is_count(n) or n > kept:
             raise ValueError(
                 f"n is a number of draws from 1 to the {kept} kept, got {n!r}; "
                 "for more, run hierarchical with more draws."
@@ -1253,18 +1246,7 @@ def _scales_of(values: Mapping[str, Any]) -> tuple[float, float, float]:
 def _check_scales(members: pd.Index) -> None:
     """Raise unless a grid on a problem names only the scales, not both obs_scale and gamma, each a positive number."""
     names = _names(members)
-    unknown = [name for name in names if name not in _SCALES]
-    if unknown:
-        raise ValueError(
-            f"Given a problem, sweep varies only the scales of its covariances, "
-            f"named {', '.join(map(repr, _SCALES))}; it has no "
-            f"{', '.join(map(repr, unknown))}. For other hyperparameters, pass a "
-            "function that builds the problem from them."
-        )
-    if "obs_scale" in names and "gamma" in names:
-        raise ValueError(
-            "obs_scale and gamma both scale the observation covariance: give one."
-        )
+    _check_scale_names(names, "sweep varies")
     for name in names:
         values = members.get_level_values(name).unique()
         bad = [
