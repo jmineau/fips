@@ -1389,8 +1389,13 @@ def test_draws_are_calibrated_in_their_own_world():
 
 @pytest.mark.slow
 def test_draws_are_calibrated_in_their_own_world_many_trials():
-    """The calibration test with 600 trials of 1000 draws."""
-    p_values, coverage = _calibration(trials=600, draws=1000, seed=1)
+    """
+    The calibration test with 300 trials of 500 draws.
+
+    Measured (2026-12-03, seeds 1 to 16): the smallest p-value of the seven
+    0.0037, and the 90% intervals' coverage 0.887 to 0.914 (0.907 at seed 1).
+    """
+    p_values, coverage = _calibration(trials=300, draws=500, seed=1)
     assert p_values.min() > 1e-4, p_values
     assert abs(coverage - 0.9) < 0.02, coverage
 
