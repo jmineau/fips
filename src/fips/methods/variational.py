@@ -38,7 +38,8 @@ CG, started from :math:`\xi_i`, and the iterations stop by Rodgers' rule, as
 ``"gauss_newton"``'s do: the step measured in the posterior covariance of
 that solve, :math:`d^2 = \Delta\xi^T (I + \tilde{H}_i) \Delta\xi`, below
 ``tol`` times ``n``. A step that raises the cost is halved until it
-does not.
+does not, and steps that fall so slowly that the last iterate may be
+further from the mode than the rule meant warn, as ``"gauss_newton"``'s do.
 
 **The uncertainty.** The posterior covariance is :math:`\hat{S} = R (I +
 \tilde{H})^{-1} R^T`. Its ``k`` leading eigenpairs :math:`\tilde{H} v_j =
@@ -106,20 +107,24 @@ operational implementation of 4D-Var, using an incremental approach.
 import dataclasses
 import logging
 import math
-import numbers
 from dataclasses import dataclass
 
 import numpy as np
 from scipy.linalg import eigh
 from scipy.sparse.linalg import ArpackNoConvergence, eigsh
 
-from fips._errors import ConvergenceError, warn
+from fips._errors import ConvergenceError, _count, _positive, warn
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _read_only
-from fips.methods.analytic import AnalyticOptions
-from fips.methods.gauss_newton import _FAILED, _HALVINGS, _RISE, _unconverged
+from fips.methods.gauss_newton import (
+    _FAILED,
+    _HALVINGS,
+    _RISE,
+    _unconverged,
+    _warn_if_slow,
+)
 from fips.operator import Operator
-from fips.posterior import Posterior, UnavailableError
+from fips.posterior import Posterior, UnavailableError, _Pickled
 from fips.problem import Problem
 
 logger = logging.getLogger(__name__)
@@ -195,39 +200,18 @@ class VariationalOptions:
     """The seed of Lanczos's starting vector."""
 
     def __post_init__(self):
-        object.__setattr__(self, "gamma", AnalyticOptions(self.gamma).gamma)
+        object.__setattr__(self, "gamma", _positive(self.gamma, "gamma"))
         for name in ("rank", "max_cg_iterations", "max_iterations"):
-            value = getattr(self, name)
-            if (
-                not isinstance(value, numbers.Integral)
-                or isinstance(value, bool)
-                or value < 1
-            ):
-                raise ValueError(f"{name} must be a positive integer, got {value!r}.")
-            object.__setattr__(self, name, int(value))
+            object.__setattr__(self, name, _count(getattr(self, name), name, 1))
         for name in ("cg_tol", "tol"):
-            value = getattr(self, name)
-            try:
-                number = float(value)
-            except (TypeError, ValueError):
-                raise ValueError(f"{name} must be a number, got {value!r}.") from None
-            if not (math.isfinite(number) and number > 0):
-                raise ValueError(f"{name} must be positive and finite, got {number}.")
-            object.__setattr__(self, name, number)
+            object.__setattr__(self, name, _positive(getattr(self, name), name))
         if self.cg_tol >= 1.0:
             raise ValueError(
                 f"cg_tol must be below 1, got {self.cg_tol}: it scales the residual "
                 "the conjugate gradients stop at, and at 1 their start, the prior, "
                 "can already meet it (cg_tol=1 can return the prior)."
             )
-        value = self.seed
-        if (
-            not isinstance(value, numbers.Integral)
-            or isinstance(value, bool)
-            or value < 0
-        ):
-            raise ValueError(f"seed must be a nonnegative integer, got {value!r}.")
-        object.__setattr__(self, "seed", int(value))
+        object.__setattr__(self, "seed", _count(self.seed, "seed", 0))
 
 
 class _System:
@@ -454,7 +438,7 @@ def _report(eigenvalues: np.ndarray, limited: bool) -> None:
 
 
 @dataclass(frozen=True, eq=False)
-class Variational:
+class Variational(_Pickled):
     r"""
     The variational method's solution: the estimate by conjugate gradients and the low-rank posterior.
 
@@ -500,17 +484,6 @@ class Variational:
     r"""The state misfit at the estimate, :math:`\xi^T \xi`."""
     options: VariationalOptions
     """The options it solved with."""
-
-    def __getstate__(self) -> dict:
-        """Return the fields for a pickle or a copy, without the cached system of products."""
-        return {k: v for k, v in self.__dict__.items() if k != "_system_"}
-
-    def __setstate__(self, state: dict) -> None:
-        """Restore from a pickle or a copy, the arrays read-only again."""
-        self.__dict__.update(state)
-        for value in state.values():
-            if isinstance(value, np.ndarray):
-                _read_only(value)
 
     @property
     def estimate_is_mean(self) -> bool:
@@ -861,6 +834,7 @@ def _iterate(
                 d2,
                 limit,
             )
+            _warn_if_slow(d2s, limit)
             solution = Variational(
                 problem=problem,
                 linear=linear,

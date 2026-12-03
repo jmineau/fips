@@ -54,7 +54,7 @@ from fips._draws import (
     _warn_if_aggregates_unmixed,
     _warn_if_tails_thin,
 )
-from fips._errors import warn
+from fips._errors import _is_count, warn
 from fips.covariance import Covariance
 from fips.distributions import _LOG_2PI, _Distribution
 from fips.linalg.forms import _adopt
@@ -68,7 +68,6 @@ from fips.posterior import (
     _aggregated,
     _chain_draw_index,
     _checked_level,
-    _is_count,
 )
 from fips.problem import Problem
 from fips.space import Space

@@ -5,7 +5,8 @@ The Monte Carlo error of what a sampling method reads from its kept draws.
 chains of draws of their posterior. The draws are exact, but each starts
 from the last, so a chain of ``N`` holds fewer than ``N`` independent ones,
 and a standard deviation read from it has a larger error than ``N``
-independent draws would give. :func:`_std_errors` estimates that error from
+independent draws would give (:func:`_variances` and :func:`_covariance`
+read the kept draws). :func:`_std_errors` estimates that error from
 the chains themselves, and :func:`_warn_if_imprecise` warns when it passes
 :data:`_IMPRECISE`.
 
@@ -217,6 +218,19 @@ def _warn_if_imprecise(
         round(100 * _IMPRECISE),
         why,
     )
+
+
+def _variances(draws: np.ndarray) -> np.ndarray:
+    """Return the variance of each row of `draws` (``n x N``), with ``N - 1`` in the denominator."""
+    centered = draws - draws.mean(axis=1, keepdims=True)
+    return np.einsum("ij,ij->i", centered, centered) / (draws.shape[1] - 1)
+
+
+def _covariance(draws: np.ndarray) -> np.ndarray:
+    """Return the covariance of the rows of `draws` (``n x N``), ``n x n``, with ``N - 1`` in the denominator, made exactly symmetric."""
+    centered = draws - draws.mean(axis=1, keepdims=True)
+    S = centered @ centered.T / (draws.shape[1] - 1)
+    return 0.5 * (S + S.T)
 
 
 def _chains(draws: np.ndarray, lengths: tuple[int, ...]) -> list[np.ndarray]:

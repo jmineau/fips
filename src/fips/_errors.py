@@ -1,5 +1,5 @@
 """
-fips's warning class, its error for an iteration that did not converge, and the one helper that logs a warning and issues it.
+fips's warning class, its error for an iteration that did not converge, the one helper that logs a warning and issues it, and the checks of a method's options.
 
 A warning that changes how far an answer can be trusted goes to both places:
 the ``fips`` logger, for a program that configures logging, and Python's
@@ -13,9 +13,12 @@ import contextlib
 import contextvars
 import inspect
 import logging
+import math
+import numbers
 import os
 import warnings
 from collections.abc import Iterator
+from typing import Any
 
 _PACKAGE = os.path.dirname(os.path.abspath(__file__)) + os.sep
 """The folder fips is imported from: a frame whose file is in it is fips's own."""
@@ -139,3 +142,36 @@ def warn(logger: logging.Logger, message: str, *args: object) -> None:
     while frame is not None and frame.f_code.co_filename.startswith(_PACKAGE):
         frame, level = frame.f_back, level + 1
     warnings.warn(message % args if args else message, FipsWarning, stacklevel=level)
+
+
+_COUNTS = {
+    0: "a nonnegative integer",
+    1: "a positive integer",
+    2: "an integer of at least 2 (a variance needs two draws)",
+}
+"""How an option's message names an integer of at least 0, 1 or 2."""
+
+
+def _is_count(n: Any, least: int = 1) -> bool:
+    """Return whether `n` is an integer of at least `least` (a bool is not)."""
+    return (
+        isinstance(n, numbers.Integral) and not isinstance(n, bool) and int(n) >= least
+    )
+
+
+def _count(value: Any, name: str, least: int) -> int:
+    """Return the option `value` as an int, or raise unless it is an integer (not a bool) of at least `least` (0, 1 or 2)."""
+    if not _is_count(value, least):
+        raise ValueError(f"{name} must be {_COUNTS[least]}, got {value!r}.")
+    return int(value)
+
+
+def _positive(value: Any, name: str) -> float:
+    """Return the option `value` as a float, or raise unless it is a positive, finite number."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be a number, got {value!r}.") from None
+    if not (math.isfinite(number) and number > 0):
+        raise ValueError(f"{name} must be positive and finite, got {number}.")
+    return number

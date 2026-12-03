@@ -34,10 +34,10 @@ from scipy.linalg import solve
 from scipy.special import chdtrc, ndtr, ndtri  # chi-squared sf, normal CDF, inverse
 
 from fips._draws import _diagnostics, _equal_chains, _warn_if_tails_thin
-from fips._errors import _quietly, warn
+from fips._errors import _is_count, _quietly, warn
 from fips.covariance import Covariance, CovarianceModel
 from fips.linalg import LinearOperator
-from fips.linalg.forms import _adopt, _solve_psd
+from fips.linalg.forms import _adopt, _read_only, _solve_psd
 from fips.operator import Operator
 from fips.problem import Problem, _covariance, _vector
 from fips.space import Space
@@ -291,6 +291,32 @@ class Solution(Protocol):
         ...
 
 
+class _Pickled:
+    """
+    A method's solution pickles its fields alone, and loads with its arrays read-only again.
+
+    A solution is a frozen dataclass that keeps what it makes when first asked
+    (draws, a sampler, a factorization) beside its fields in ``__dict__``.
+    Those are left out of a pickle or a copy and made again when next needed,
+    the same from the seed, so a new cache needs no list of names. A field
+    that is itself a cache resets it in its class's ``__getstate__``.
+    """
+
+    __dataclass_fields__: ClassVar[dict[str, dataclasses.Field[Any]]]
+    """Set by ``@dataclass`` on each solution class."""
+
+    def __getstate__(self) -> dict:
+        """Return the fields for a pickle or a copy, without what is kept beside them."""
+        return {f.name: getattr(self, f.name) for f in dataclasses.fields(self)}
+
+    def __setstate__(self, state: dict) -> None:
+        """Restore from a pickle or a copy, the arrays read-only again."""
+        self.__dict__.update(state)
+        for value in state.values():
+            if isinstance(value, np.ndarray):
+                _read_only(value)
+
+
 class Options(Protocol):
     """
     What a :class:`Posterior` reads from the options of a method.
@@ -476,13 +502,6 @@ def _aggregated(
     if W is None:
         return draws, space
     return np.asarray(_aggregation(W, space) @ draws, dtype=float), W.rows
-
-
-def _is_count(n: Any, least: int = 1) -> bool:
-    """Return whether `n` is an integer of at least `least` (a bool is not)."""
-    return (
-        isinstance(n, numbers.Integral) and not isinstance(n, bool) and int(n) >= least
-    )
 
 
 def _checked_level(level: float) -> float:

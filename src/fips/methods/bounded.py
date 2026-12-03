@@ -72,13 +72,13 @@ from numpy.linalg import LinAlgError
 from scipy.linalg import cho_factor, cho_solve
 from scipy.stats import norm, truncnorm
 
-from fips._draws import _BLOCK, _warn_if_imprecise
-from fips._errors import ConvergenceError, warn
+from fips._draws import _BLOCK, _covariance, _variances, _warn_if_imprecise
+from fips._errors import ConvergenceError, _count, _positive, warn
 from fips.linalg import DenseOperator, LinearOperator
 from fips.linalg.forms import _read_only
-from fips.methods.analytic import AnalyticOptions, Information, Whitened, _factor
+from fips.methods.analytic import Information, Whitened, _factor
 from fips.operator import Operator
-from fips.posterior import Posterior
+from fips.posterior import Posterior, _Pickled
 from fips.problem import Problem
 from fips.space import Space, _listed
 from fips.vector import Vector
@@ -297,7 +297,7 @@ class BoundedOptions:
     """What the draws are draws of: ``"truncated"`` (the posterior truncated to the bounds) or ``"rectified"`` (the bounded problem solved again for draws of the prior and the data)."""
 
     def __post_init__(self):
-        object.__setattr__(self, "gamma", AnalyticOptions(self.gamma).gamma)
+        object.__setattr__(self, "gamma", _positive(self.gamma, "gamma"))
         lower = _checked_bound(self.lower, "lower")
         upper = _checked_bound(self.upper, "upper")
         if isinstance(lower, float) and isinstance(upper, float) and not lower < upper:
@@ -308,20 +308,7 @@ class BoundedOptions:
         object.__setattr__(self, "lower", lower)
         object.__setattr__(self, "upper", upper)
         for name, least in (("draws", 2), ("burn_in", 0), ("seed", 0)):
-            value = getattr(self, name)
-            if (
-                not isinstance(value, numbers.Integral)
-                or isinstance(value, bool)
-                or value < least
-            ):
-                kind = {2: "an", 0: "a nonnegative"}[least]
-                at_least = (
-                    " of at least 2 (a variance needs two draws)" if least else ""
-                )
-                raise ValueError(
-                    f"{name} must be {kind} integer{at_least}, got {value!r}."
-                )
-            object.__setattr__(self, name, int(value))
+            object.__setattr__(self, name, _count(getattr(self, name), name, least))
         if self.distribution not in _DISTRIBUTIONS:
             raise ValueError(
                 'distribution must be "truncated" (the posterior truncated to '
@@ -953,7 +940,7 @@ class _Sampler:
 
 
 @dataclass(frozen=True, eq=False)
-class Bounded:
+class Bounded(_Pickled):
     r"""
     The bounded method's solution: the mode of the posterior in the box, and its draws.
 
@@ -1114,22 +1101,6 @@ class Bounded:
             kept = self.__dict__["_conditioned_"] = (active, S_a, Y)
         return kept
 
-    def __getstate__(self) -> dict:
-        """Return the fields for a pickle or a copy, without the caches (the draws are made again, the same, from the seed)."""
-        return {
-            name: value
-            for name, value in self.__dict__.items()
-            if name
-            not in ("_columns_", "_sampler_", "_draws", "_conditioned_", "_prior_draws")
-        }
-
-    def __setstate__(self, state: dict) -> None:
-        """Restore from a pickle or a copy, the arrays read-only again."""
-        self.__dict__.update(state)
-        for value in state.values():
-            if isinstance(value, np.ndarray):
-                _read_only(value)
-
     # -- the Solution ------------------------------------------------------------
 
     def estimate(self) -> np.ndarray:
@@ -1215,10 +1186,7 @@ class Bounded:
     def cov(self, W: LinearOperator | None = None) -> np.ndarray:
         """Return the covariance of the kept draws, ``n x n``, or of their aggregates ``W x``, ``k x k``."""
         kept = self.kept()
-        Y = kept if W is None else np.asarray(W @ kept, dtype=float)
-        centered = Y - Y.mean(axis=1, keepdims=True)
-        S = centered @ centered.T / (Y.shape[1] - 1)
-        return 0.5 * (S + S.T)
+        return _covariance(kept if W is None else np.asarray(W @ kept, dtype=float))
 
     def used_prior_variances(self, W: LinearOperator | None = None) -> np.ndarray:
         """Return the variances of the prior with the bounds (``n``), or of its aggregates ``W x`` (``k``): those of :meth:`prior_draws`."""
@@ -1390,12 +1358,6 @@ class Bounded:
         if prior_draws is not None:
             other.__dict__["_prior_draws"] = prior_draws
         return other
-
-
-def _variances(draws: np.ndarray) -> np.ndarray:
-    """Return the variance of each row of `draws` (``n x N``), with ``N - 1`` in the denominator."""
-    centered = draws - draws.mean(axis=1, keepdims=True)
-    return np.einsum("ij,ij->i", centered, centered) / (draws.shape[1] - 1)
 
 
 def _rectify(

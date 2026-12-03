@@ -107,7 +107,6 @@ https://doi.org/10.1214/20-BA1221
 
 import logging
 import math
-import numbers
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
 from typing import ClassVar
@@ -119,18 +118,20 @@ from fips._draws import (
     _BLOCK,
     _DIVERGENT,
     _UNMIXED,
+    _covariance,
     _log_divergent,
     _split_rhat,
+    _variances,
     _warn_if_aggregates_unmixed,
     _warn_if_imprecise,
     _warn_if_unmixed,
 )
-from fips._errors import ConvergenceError, _quietly, warn
+from fips._errors import ConvergenceError, _count, _positive, _quietly, warn
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _read_only
-from fips.methods.analytic import AnalyticOptions, Information, Whitened, _factor
+from fips.methods.analytic import Information, Whitened, _factor
 from fips.operator import Operator
-from fips.posterior import Posterior
+from fips.posterior import Posterior, _Pickled
 from fips.problem import Problem
 from fips.vector import Vector
 
@@ -244,24 +245,11 @@ class GaussNewtonOptions:
     """The number of starts of Gauss-Newton: the prior mean and draws of the prior."""
 
     def __post_init__(self):
-        object.__setattr__(self, "gamma", AnalyticOptions(self.gamma).gamma)
-        value = self.max_iterations
-        if (
-            not isinstance(value, numbers.Integral)
-            or isinstance(value, bool)
-            or value < 1
-        ):
-            raise ValueError(
-                f"max_iterations must be a positive integer, got {value!r}."
-            )
-        object.__setattr__(self, "max_iterations", int(value))
-        try:
-            tol = float(self.tol)
-        except (TypeError, ValueError):
-            raise ValueError(f"tol must be a number, got {self.tol!r}.") from None
-        if not (math.isfinite(tol) and tol > 0):
-            raise ValueError(f"tol must be positive and finite, got {tol}.")
-        object.__setattr__(self, "tol", tol)
+        object.__setattr__(self, "gamma", _positive(self.gamma, "gamma"))
+        object.__setattr__(
+            self, "max_iterations", _count(self.max_iterations, "max_iterations", 1)
+        )
+        object.__setattr__(self, "tol", _positive(self.tol, "tol"))
         for name, least in (
             ("draws", 2),
             ("burn_in", 0),
@@ -269,20 +257,7 @@ class GaussNewtonOptions:
             ("chains", 1),
             ("starts", 1),
         ):
-            value = getattr(self, name)
-            if (
-                not isinstance(value, numbers.Integral)
-                or isinstance(value, bool)
-                or value < least
-            ):
-                kind = {2: "an", 1: "a positive", 0: "a nonnegative"}[least]
-                at_least = (
-                    " of at least 2 (a variance needs two draws)" if least == 2 else ""
-                )
-                raise ValueError(
-                    f"{name} must be {kind} integer{at_least}, got {value!r}."
-                )
-            object.__setattr__(self, name, int(value))
+            object.__setattr__(self, name, _count(getattr(self, name), name, least))
         if self.draws < 2 * self.chains:
             raise ValueError(
                 f"draws must be at least 2 for each of the {self.chains} chains, "
@@ -291,7 +266,7 @@ class GaussNewtonOptions:
 
 
 @dataclass(frozen=True, eq=False)
-class GaussNewton:
+class GaussNewton(_Pickled):
     r"""
     The Gauss-Newton method's solution: the mode, the Gaussian of the problem linearized at the last iterate, and draws of the posterior.
 
@@ -366,10 +341,8 @@ class GaussNewton:
         """Return each chain's step, tuned over its burn-in from its start (each chain's generator a child of the seed's, apart from the kept draws')."""
         sampler, options = self._sampler(), self.options
         tunings = []
-        for k, child in enumerate(
-            np.random.SeedSequence(options.seed).spawn(options.chains)
-        ):
-            rng = np.random.default_rng(child)
+        for k in range(options.chains):
+            rng = _stream(options, "chain", k)
             tuning = sampler.tune(options.burn_in, rng, sampler.start(rng))
             _log_tuning(k, tuning, options.burn_in)
             tunings.append(tuning)
@@ -443,15 +416,12 @@ class GaussNewton:
         sampler.refit(
             [[sampler.point(x) for x in chain[:, ::every].T] for chain in chains]
         )
-        children = np.random.SeedSequence(options.seed).spawn(2 * options.chains + 1)
         again = []
-        for k, (child, chain, tuning) in enumerate(
-            zip(children[options.chains + 1 :], chains, tunings, strict=True)
-        ):
+        for k, (chain, tuning) in enumerate(zip(chains, tunings, strict=True)):
             burn_in = max(options.burn_in // 2, 1)
             last = sampler.point(chain[:, -1])
             tuning = sampler.tune(
-                burn_in, np.random.default_rng(child), last, tuning.step
+                burn_in, _stream(options, "redraw", k), last, tuning.step
             )
             _log_tuning(k, tuning, burn_in)
             again.append(tuning)
@@ -461,21 +431,6 @@ class GaussNewton:
         """Return the sampler's record of each kept draw, in the order :meth:`kept` holds them (``draws`` values each): :data:`_STATS`."""
         self.kept()
         return self.__dict__["_stats"]
-
-    def __getstate__(self) -> dict:
-        """Return the fields for a pickle or a copy, without the caches (the draws are made again, the same, from the seed)."""
-        return {
-            name: value
-            for name, value in self.__dict__.items()
-            if name not in ("_sampler_", "_tuning_", "_draws", "_stats")
-        }
-
-    def __setstate__(self, state: dict) -> None:
-        """Restore from a pickle or a copy, the arrays read-only again."""
-        self.__dict__.update(state)
-        for value in state.values():
-            if isinstance(value, np.ndarray):
-                _read_only(value)
 
     # -- the Solution ------------------------------------------------------------
 
@@ -515,9 +470,7 @@ class GaussNewton:
 
     def variances(self) -> np.ndarray:
         """Return the variances of the kept draws."""
-        kept = self.kept()
-        centered = kept - kept.mean(axis=1, keepdims=True)
-        return np.einsum("ij,ij->i", centered, centered) / (kept.shape[1] - 1)
+        return _variances(self.kept())
 
     def cov(self, W: LinearOperator | None = None) -> np.ndarray:
         """Return the covariance of the kept draws, ``n x n``, or of their aggregates ``W x``, ``k x k``, with a warning if the chains disagree on an aggregate (the elements' check, at the solve, does not see how they vary together)."""
@@ -527,9 +480,7 @@ class GaussNewton:
         else:
             Y = np.asarray(W @ kept, dtype=float)
             _warn_if_aggregates_unmixed(Y, self.lengths(), logger, _UNMIXED_AGGREGATES)
-        centered = Y - Y.mean(axis=1, keepdims=True)
-        S = centered @ centered.T / (Y.shape[1] - 1)
-        return 0.5 * (S + S.T)
+        return _covariance(Y)
 
     def gain(self, W: LinearOperator | None = None) -> np.ndarray:
         """Return the gain of the problem linearized at the last iterate, or :math:`W` times it."""
@@ -793,11 +744,7 @@ class _Sampler:
         empty = np.empty((len(self.mode), 0))
         self.U, self.B, self.widths = empty, empty, np.empty(0)
         options = solution.options
-        # The probes' stream is the seed's child after the chains', so the chains' own are unchanged
-        probe_rng = np.random.default_rng(
-            np.random.SeedSequence(options.seed).spawn(options.chains + 1)[-1]
-        )
-        spread = self._spread(probe_rng)
+        spread = self._spread(_stream(options, "probes"))
         self.bends = spread >= _FLAT
         if self.bends:
             self.split_gamma = _WIDER * self.gamma
@@ -1075,6 +1022,29 @@ The sampler's record of each draw, by ArviZ's names for them (its ``sample_stats
 - ``n_steps``: the steps of the path, the chain's own after its burn-in;
 - ``step_size``: the length of each, the chain's tuned step jittered.
 """
+
+
+def _stream(options: GaussNewtonOptions, name: str, k: int = 0) -> np.random.Generator:
+    """
+    Return the random stream `name` of a solve with `options`: a child of the seed's, by its place among them.
+
+    The children are, in order, each chain's start and burn-in
+    (``"chain"``, `k` the chain), the sampler's probes (``"probes"``), each
+    chain's tuning after a refit (``"redraw"``, `k` the chain) and the
+    starts of Gauss-Newton (``"starts"``); the kept draws take the seed's
+    own generator. A new stream goes after the last, so the others, and
+    every seeded result, stay the same.
+    """
+    chains = options.chains
+    place = {
+        "chain": k,
+        "probes": chains,
+        "redraw": chains + 1 + k,
+        "starts": 2 * chains + 1,
+    }
+    return np.random.default_rng(
+        np.random.SeedSequence(options.seed, spawn_key=(place[name],))
+    )
 
 
 def _log_tuning(k: int, tuning: _Tuning, burn_in: int) -> None:
@@ -1568,9 +1538,7 @@ def _starts(
     are logged at INFO: they are checks); a start whose mode is taken is
     solved again aloud, so that the answer's warnings are given.
     """
-    rng = np.random.default_rng(
-        np.random.SeedSequence(options.seed).spawn(2 * options.chains + 2)[-1]
-    )
+    rng = _stream(options, "starts")
     x_0 = problem.prior.values
     S_0 = problem.prior_cov.data
     solve_S_z = problem.obs_cov.data._solver()

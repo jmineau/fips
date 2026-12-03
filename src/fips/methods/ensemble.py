@@ -105,6 +105,7 @@ from numpy.linalg import LinAlgError
 from scipy.linalg import eigh, solve_triangular, svd
 from scipy.sparse.linalg import splu
 
+from fips._errors import _count, _positive
 from fips.linalg import (
     BlockDiagonalOperator,
     DiagonalOperator,
@@ -114,13 +115,12 @@ from fips.linalg import (
 from fips.linalg.forms import _read_only
 from fips.linalg.kronecker import _KroneckerDraw
 from fips.methods.analytic import (
-    AnalyticOptions,
     _above_roundoff,
     _eigen_weights,
     _information,
 )
 from fips.operator import Operator
-from fips.posterior import Posterior
+from fips.posterior import Posterior, _Pickled
 from fips.problem import Problem
 from fips.space import Space
 
@@ -198,7 +198,7 @@ class EnsembleOptions:
     """The seed of the members drawn when `members` is a number."""
 
     def __post_init__(self):
-        object.__setattr__(self, "gamma", AnalyticOptions(self.gamma).gamma)
+        object.__setattr__(self, "gamma", _positive(self.gamma, "gamma"))
         members = self.members
         if members is None:
             raise ValueError(
@@ -250,10 +250,7 @@ class EnsembleOptions:
                 "Localization needs both weights: localization= (state x "
                 "observations) and obs_localization= (observations x observations)."
             )
-        seed = self.seed
-        if not isinstance(seed, numbers.Integral) or isinstance(seed, bool) or seed < 0:
-            raise ValueError(f"seed must be a nonnegative integer, got {seed!r}.")
-        object.__setattr__(self, "seed", int(seed))
+        object.__setattr__(self, "seed", _count(self.seed, "seed", 0))
 
     def __repr__(self) -> str:
         """Return the options, with the shapes of the DataFrames and Operators instead of their values."""
@@ -274,7 +271,7 @@ class EnsembleOptions:
 
 
 @dataclass(frozen=True, eq=False)
-class Ensemble:
+class Ensemble(_Pickled):
     r"""
     The ensemble method's solution: the prior ensemble, its modeled observations, and the factors of the update.
 
@@ -529,16 +526,7 @@ class Ensemble:
 
     def __getstate__(self) -> dict:
         """Return the fields for a pickle or a copy, without the shared updated deviations."""
-        state = dict(self.__dict__)
-        state["shared"] = {}
-        return state
-
-    def __setstate__(self, state: dict) -> None:
-        """Restore from a pickle or a copy, the arrays read-only again."""
-        self.__dict__.update(state)
-        for value in state.values():
-            if isinstance(value, np.ndarray):
-                _read_only(value)
+        return super().__getstate__() | {"shared": {}}
 
 
 def _whiten(root: LinearOperator, X: np.ndarray, transpose: bool = False) -> np.ndarray:

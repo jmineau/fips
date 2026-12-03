@@ -46,7 +46,7 @@ from scipy.linalg import cholesky, eigh, solve_triangular
 from scipy.linalg.blas import get_blas_funcs
 from scipy.linalg.lapack import get_lapack_funcs
 
-from fips._errors import warn
+from fips._errors import _positive, warn
 from fips.linalg import (
     BlockDiagonalOperator,
     DenseOperator,
@@ -57,7 +57,7 @@ from fips.linalg import (
 )
 from fips.linalg.forms import _dense_correlation_condition, _read_only
 from fips.operator import Operator
-from fips.posterior import Posterior
+from fips.posterior import Posterior, _Pickled
 from fips.problem import Problem
 
 logger = logging.getLogger(__name__)
@@ -134,13 +134,7 @@ class AnalyticOptions:
     """The regularization factor: the observation covariance is divided by it."""
 
     def __post_init__(self):
-        try:
-            gamma = float(self.gamma)
-        except (TypeError, ValueError):
-            raise ValueError(f"gamma must be a number, got {self.gamma!r}.") from None
-        if not (math.isfinite(gamma) and gamma > 0):
-            raise ValueError(f"gamma must be positive and finite, got {gamma}.")
-        object.__setattr__(self, "gamma", gamma)
+        object.__setattr__(self, "gamma", _positive(self.gamma, "gamma"))
 
 
 def _eigen_weights(eigenvalues: np.ndarray, gamma: np.ndarray | float) -> np.ndarray:
@@ -161,7 +155,7 @@ def _above_roundoff(eigenvalues: np.ndarray) -> np.ndarray:
 
 
 @dataclass(frozen=True, eq=False)
-class _Factors:
+class _Factors(_Pickled):
     r"""
     What both forms share: the weights, DOFS, the information content, and the eigendecomposition :meth:`with_gamma` needs.
 
@@ -470,23 +464,6 @@ class _Factors:
     def _eigendecompose(self) -> "Self":
         """Return the problem factored again with its matrix eigendecomposed, for :meth:`with_gamma`."""
         return type(self).factor(self.problem, self.gamma, eigendecompose=True)
-
-    def __getstate__(self) -> dict:
-        """Return the fields for a pickle or a copy, without the kept eigendecomposition (the first ``with_gamma`` after loading redoes it) or the information form's kept factorization of the observation covariance."""
-        state = dict(self.__dict__)
-        state.pop("_eigendecomposed", None)
-        if "_obs_solver" in state:
-            state["_obs_solver"] = (
-                None  # a closure over the factor: refactored when next needed
-            )
-        return state
-
-    def __setstate__(self, state: dict) -> None:
-        """Restore from a pickle or a copy, the arrays read-only again."""
-        self.__dict__.update(state)
-        for value in state.values():
-            if isinstance(value, np.ndarray):
-                _read_only(value)
 
 
 @dataclass(frozen=True, eq=False)
@@ -860,6 +837,10 @@ class Information(_Factors):
         default=None, kw_only=True, repr=False, compare=False
     )
     """:math:`B \\mapsto S_z^{-1} B` with the factorization made once (``S_z._solver()``), carried to :meth:`with_data` and to the readings at other gammas of one eigendecomposition; not pickled (made again at the first solve after loading)."""
+
+    def __getstate__(self) -> dict:
+        """Return the fields for a pickle or a copy, without the kept factorization of the observation covariance (a closure over it: factored again when next needed)."""
+        return super().__getstate__() | {"_obs_solver": None}
 
     def _kept_solver(self) -> Callable[[np.ndarray], np.ndarray]:
         r"""Return :math:`B \mapsto S_z^{-1} B` with the kept factorization, factoring the observation covariance if none is kept (after a pickle)."""

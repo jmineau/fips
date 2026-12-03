@@ -629,11 +629,12 @@ def test_a_step_that_overshoots_is_halved_and_the_cost_falls(caplog):
     assert_mode(post, arrays)
 
 
-def test_a_slow_solve_warns_that_it_stopped_short_of_the_mode(caplog):
-    """Steps that fall by a constant factor near 1 leave more to go than the last step: the estimate is further from the mode than the rule meant, and the solve says so."""
+@pytest.mark.parametrize("method", ["gauss_newton", "variational"])
+def test_a_slow_solve_warns_that_it_stopped_short_of_the_mode(caplog, method):
+    """Steps that fall by a constant factor near 1 leave more to go than the last step: the estimate is further from the mode than the rule meant, and the solve says so (``"variational"``'s Gauss-Newton steps too)."""
     arrays = strongly_nonlinear(4)
     with caplog.at_level("WARNING", logger="fips.methods.gauss_newton"):
-        post = fips.solve(arrays.problem(), "gauss_newton")
+        post = fips.solve(arrays.problem(), method)
     assert "converged slowly" in caplog.text and "Lower tol" in caplog.text
     with pytest.raises(AssertionError):
         assert_mode(post, arrays, atol=1e-3)
