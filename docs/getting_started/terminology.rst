@@ -234,6 +234,43 @@ The posterior also has these statistics:
        science, a twin experiment in oceanography and a simulation study in
        statistics; :doc:`/user_guide/synthetic` is the guide.
 
+.. _synthetic-terms:
+
+The parts of a synthetic experiment
+-----------------------------------
+
+Every synthetic experiment has the same four parts, and fips uses the names
+statistics gives them (:doc:`/user_guide/synthetic` is the guide):
+
+.. list-table::
+   :header-rows: 1
+   :widths: 16 44 40
+
+   * - Part
+     - What it is
+     - In fips
+   * - **world**
+     - What makes the data: a truth and the observations it gives. Also
+       called the data-generating mechanism or the nature run.
+     - A :class:`~fips.Problem`, through :meth:`~fips.Problem.simulate`; or
+       any function of a generator that returns a truth and observations.
+   * - **aggregates**
+     - What you compare on: a monthly total, a regional mean, a difference
+       between seasons, or each state element. Also called the estimands.
+     - An aggregation ``W`` (:func:`fips.aggregate.sum`,
+       :func:`~fips.aggregate.mean`), one row per aggregate.
+   * - **inversion**
+     - The method under test, with its own assumptions. Also called the
+       estimator.
+     - A :class:`~fips.Posterior`; ``post.with_data(obs)`` runs it on other
+       data.
+   * - **performance**
+     - How the estimate's error behaves over worlds: its bias, its spread,
+       the spread the inversion claims, and how often the claimed interval
+       holds the truth.
+     - The columns of :meth:`~fips.Posterior.recovery`, exactly; or the same
+       columns summarized from the table of :meth:`~fips.Posterior.trials`.
+
 .. _fips-words:
 
 fips's own words

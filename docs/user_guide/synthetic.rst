@@ -14,39 +14,10 @@ exactly: the bias, the spread and the coverage of each aggregate, one row
 each. :meth:`post.trials(world, n, rng, W=W) <fips.Posterior.trials>` gives
 the same by sampling, trial by trial, for what has no exact answer.
 
-Atmospheric science calls this an observing system simulation experiment
-(OSSE), oceanography a twin experiment, and statistics a simulation study.
-fips uses the statistician's parts, because every such experiment has the
-same four:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 16 44 40
-
-   * - Part
-     - What it is
-     - In fips
-   * - **world**
-     - What makes the data: a truth and the observations it gives. Also
-       called the data-generating mechanism or the nature run.
-     - A :class:`~fips.Problem`, through :meth:`~fips.Problem.simulate`; or
-       any function of a generator that returns a truth and observations.
-   * - **aggregates**
-     - What you compare on: a monthly total, a regional mean, a difference
-       between seasons, or each state element. Also called the estimands.
-     - An aggregation ``W`` (:func:`fips.aggregate.sum`,
-       :func:`~fips.aggregate.mean`), one row per aggregate.
-   * - **inversion**
-     - The method under test, with its own assumptions. Also called the
-       estimator.
-     - A :class:`~fips.Posterior`; ``post.with_data(obs)`` runs it on other
-       data.
-   * - **performance**
-     - How the estimate's error behaves over worlds: its bias, its spread,
-       the spread the inversion claims, and how often the claimed interval
-       holds the truth.
-     - The columns of :meth:`~fips.Posterior.recovery`, exactly; or the same
-       columns summarized from the table of :meth:`~fips.Posterior.trials`.
+Every such experiment has the same four parts: a **world** that makes the
+data, the **aggregates** compared, the **inversion** under test, and its
+**performance** over worlds (:ref:`synthetic-terms` defines each, with its
+other names and where it is in fips).
 
 **The design is whether the world's assumptions and the inversion's agree.**
 When the world is the problem itself, the experiment asks whether the
