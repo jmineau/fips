@@ -1,7 +1,7 @@
 r"""
 The posterior of a solved inverse problem.
 
-:func:`fips.solve` returns a :class:`Posterior`: the problem, the options of
+:func:`fips.solve` returns a :class:`~fips.Posterior`: the problem, the options of
 the method, and what the method kept from its solve (a :class:`Solution`).
 The posterior labels the answer; the method keeps its own machinery. It asks
 the solution for unlabeled arrays (the estimate, the variances, the
@@ -9,9 +9,9 @@ covariance of aggregates, the gain, DOFS and its share per state element, the
 information content, chi-squared and its two misfits), puts the problem's labels on them and keeps
 each one once computed. Everything else it gives is
 written from those and the problem, so it holds for every method that gives
-them; a member a method cannot give raises :class:`UnavailableError`. The
+them; a member a method cannot give raises :class:`~fips.UnavailableError`. The
 analytic method's solution is the factorization of its whitened system, or of
-its information system when that is smaller (:mod:`fips.methods._shared`).
+its information system when that is smaller (``fips.methods._shared``).
 
 The :class:`~fips.Problem` is the question and the posterior the answer: the
 posterior holds what depends on the solve or on the ``m x m`` matrix it

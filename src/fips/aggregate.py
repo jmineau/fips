@@ -17,7 +17,7 @@ fluxes per area to a total mass, is the sum times a diagonal of the weights:
 ``fips.aggregate.sum(space, by="time") @ Operator(scipy.sparse.diags(w),
 space, space)``.
 
-:func:`bias_block` uses the same groups for a block of biases in the state:
+:func:`~fips.bias_block` uses the same groups for a block of biases in the state:
 one unknown bias per group of observations (a site's background in a month),
 with the forward block that adds each to its observations.
 

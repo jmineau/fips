@@ -309,6 +309,9 @@ added is in the docstring of :mod:`fips.methods`.
 .. automodule:: fips.methods
    :no-members:
 
+.. automodule:: fips.posterior
+   :no-members:
+
 .. currentmodule:: fips.posterior
 
 .. autosummary::
