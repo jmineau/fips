@@ -255,12 +255,13 @@ the posterior where the model bends, is
 Warnings and checks
 -------------------
 
-:doc:`diagnostics` gathers the checks of every method that draws, with what
-to do about each; this section is ``"gauss_newton"``'s own.
+**The draws are checked as every sampled answer's are**, on :doc:`diagnostics`:
+the warnings when the chains disagree, mix slowly or have too few draws in
+the tails, :meth:`~fips.Posterior.diagnostics`, the chains, ArviZ, and what
+the checks cannot see. This section is the solve's own.
 
 Each warning is a :class:`~fips.FipsWarning` (:ref:`warnings`: showing,
-hiding and logging them). The solve warns
-when:
+hiding and logging them). The solve warns when:
 
 - **it converged slowly**: each step was a large fraction of the last, so the
   estimate may be further from the mode than ``tol`` meant. Lower ``tol``.
@@ -271,16 +272,6 @@ when:
   A wrong Jacobian leaves the draws exact (the sampler's acceptance test
   corrects for it) but makes each draw cost hundreds of steps. Check it with
   ``fips.taylortest(problem.forward, post.estimate)``.
-- **the chains disagree**: the split R-hat, which compares the spread
-  between the chains with the spread within each, is above 1.05 for at
-  least 5% of the elements (for any one, with 20 elements or fewer). One
-  chain stayed out of a part of the posterior that another reached, so the
-  variances are not yet the posterior's. It names the worst element and its
-  standard deviation in two chains; raise ``draws``, or read the aggregates
-  the data constrain, which mix faster. Fewer elements are logged at the
-  INFO level: with hundreds of elements a few mix slowly at the default
-  draws in nearly every solve, while totals of them are right (400
-  elements, 2026-11-12).
 - **the starts ended at different modes** (with ``starts`` above 1): Gauss-Newton
   from some draws of the prior found another mode, more than one posterior
   standard deviation from the first (with a loose ``tol``, starts that end
@@ -289,103 +280,6 @@ when:
   that agree cannot show another mode, since they all start from draws of
   one mode's Gaussian. More observations, or a narrower prior, can rule the
   others out.
-- **the kept draws mix slowly**: a standard deviation from them is uncertain
-  by more than 10%. It says how many draws would do; raise ``draws``, or read
-  the aggregates the data constrain, which mix faster.
-
-A path among the kept draws whose energy rose by more than 1000 (Stan's
-rule), or along which the model failed, *diverged*: it is rejected, so the
-draws stay exact, but the sampler could not follow the posterior there. The
-solve logs how many at the INFO level. Stan warns of any; for this sampler
-they do not mark the solves that are off (over 90 default solves of 23
-problems, 2026-11-16, a fifth had one, none of them off), so they are a
-hint of where the model bends most, not a warning.
-
-Reading an interval (the ``lower`` and ``upper`` of
-:meth:`~fips.Posterior.uncertainty` and :meth:`~fips.Posterior.trials`)
-warns when the draws have fewer than 100 effective draws in the tails for
-each chain (400 for the default four chains), for any aggregate read or for
-at least 5% of the elements: an interval's ends are quantiles of the draws
-out there, which are fewer than the draws overall. That floor holds up to a
-95% interval; a wider one's ends lie further out, so its floor grows until
-each end is as accurate as a 95% interval's (about 3.3 times as many at 99%,
-22 times at 99.9%). Raise ``draws``.
-
-**The checks as a table.** :meth:`~fips.Posterior.diagnostics` gives, for
-each element (or each row of an aggregation ``W``), the numbers a PyMC or
-Stan user reads after a run, as ArviZ computes them: the mean and standard
-deviation of the draws with their Monte Carlo errors, the effective number of
-independent draws in the bulk and in the tails, and the rank-normalized split
-R-hat (Vehtari et al., 2021). Stan asks for an R-hat under 1.01 and 100
-effective draws per chain; the warnings above read the ``split_r_hat``
-column, at the cutoffs measured for fips's sampler.
-
-.. ipython:: python
-   :okwarning:
-
-   post.diagnostics().round(3)
-
-**The chains themselves.** :meth:`~fips.Posterior.chains` gives the kept
-draws, one column each labeled ``(chain, draw)``, and
-:attr:`~fips.Posterior.sample_stats` the sampler's record of the path that
-made each: whether it diverged, its acceptance probability, its energy
-error, its steps and their length, by ArviZ's names.
-
-.. ipython:: python
-   :okwarning:
-
-   post.chains().iloc[:, :3]
-   post.sample_stats.groupby(level="chain").mean()
-
-**ArviZ.** :meth:`~fips.Posterior.to_inference_data` hands the same draws
-and record to ArviZ (1.1 or later, which needs Python 3.12:
-``pip install "fips[arviz]"``) as it reads a PyMC or Stan run: one variable
-per block of the state, over the block's labels, so its trace and rank plots
-(``arviz.plot_trace``, ``arviz.plot_rank``) and its ``summary`` work as they
-do there. ArviZ's ``summary`` gives the numbers
-:meth:`~fips.Posterior.diagnostics` computes, but for ``ess_tail``: ArviZ 1
-reads the tail at the quantiles ``1 - ci_prob`` and ``ci_prob`` of its
-``stats.ci_prob`` setting (0.89, so 11% and 89%), fips at 5% and 95%, as
-Vehtari et al. (2021) and Stan do. Set it to 0.95 for the same numbers.
-
-.. ipython:: python
-   :okwarning:
-
-   import arviz_base
-   import arviz_stats
-
-   data = post.to_inference_data()
-   data.posterior
-   with arviz_base.rc_context({"stats.ci_prob": 0.95}):
-       print(arviz_stats.summary(data, kind="diagnostics"))
-
-**Reading an aggregate checks the chains on it.** A total depends on how the
-elements vary together, so its chains can disagree where few elements' do,
-and agree where many do. :meth:`~fips.Posterior.cov` and
-:meth:`~fips.Posterior.uncertainty` with an aggregation ``W`` warn when a
-row of ``W`` has a split R-hat above 1.1, naming the rows (counted from 0)
-and the worst one's standard deviation in two chains; raise ``draws``. The
-check reads the kept draws and runs no model. In 736 default solves of 23
-problems of 100 to 900 elements (2026-11-14), every aggregate whose standard
-deviation was more than 20% off had a split R-hat above 1.1. One that is 10%
-to 20% off usually has not: at the default 2000 draws an aggregate's
-standard deviation was known to 2% to 8% there, and that scatter is not a
-disagreement of the chains. More draws lower it.
-
-**Chains that agree are not proof.** On a posterior that bends along a curve
-(an observation of a sum of elements, each with a wide prior), the curve's
-far ends lie several widths of the Gaussian at the mode along it, and every
-chain can miss the same one. The sampler is steered by a wider Gaussian there
-(`How it works`_), which carries the paths along the curve: in two
-two-element examples, each element's standard deviation from 20,000 draws
-was within 7% of a grid's in every seed (6 of each, 2026-11-15), where the
-Gaussian at the mode had left it 28% to 40% low, with no warning, in half
-the seeds. At the default 2000 draws it was still up to 27% off in a seed,
-mostly with no warning. The aggregates the observations constrain are
-right sooner. When an element's own spread along such a curve matters,
-raise ``draws``, or compare it with another estimate (a grid, for a few
-elements). Calls to :meth:`~fips.Posterior.sample` continue the chains from
-where their burn-ins ended, so draws from several calls are not a check.
 
 At the INFO level it logs the number of steps it took, and the sampler's
 tuned step and acceptance rate.
@@ -422,9 +316,9 @@ a linear model, more the more it bends), and each step runs the model, a
 product with its Jacobian's transpose and one with the covariance of the
 sampler's Gaussian: thousands to tens of thousands of model runs in all.
 Choosing that Gaussian costs 16 runs and, where the model bends, one more
-factorization of the size of a step's; over 23 problems of 100 to 900
-elements (2026-11-15) the wider Gaussian took 1.2 to 2.8 times the model runs
-the Gaussian at the mode did, 1.6 times in the median.
+factorization of the size of a step's; the wider Gaussian it then takes
+(`How it works`_) costs about one and a half to three times the model runs of
+draws split at the Gaussian at the mode (:ref:`sampler-tested`).
 :meth:`~fips.Posterior.trials` draws in every trial: keep ``draws`` small
 there.
 
@@ -481,7 +375,7 @@ Metropolis test accepts the path's end or keeps the start, which makes the
 posterior, :math:`p(x \mid z) \propto e^{-\chi^2(x)/2}`, the chain's
 distribution exactly, whatever the paths are. Each draw is then exact; how
 well a finite chain covers the posterior depends on how well it mixes
-(`Warnings and checks`_). The Gaussian steers the paths in two ways. The
+(:doc:`diagnostics`). The Gaussian steers the paths in two ways. The
 velocities are its draws less its mean. The part of the cost that it
 accounts for is followed exactly, as a rotation about the mode,
 
@@ -500,17 +394,14 @@ step, always accepted, and the draws are exact and independent. Where the
 model bends, the Gaussian at the mode steers badly: to reach a far end of a
 curve a path has to move far in the directions the data pin down at the
 mode, where that Gaussian is narrowest and its velocities smallest, so the
-chain creeps along the curve (issue #203). There the sampler is split at the
+chain creeps along the curve. There the sampler is split at the
 Gaussian of the same linearized problem with a thirtieth of the data's weight
 (the problem at ``gamma / 30``): as wide as the prior where the data are weak
 and wider than the Gaussian at the mode where they pin the state down. Its
 velocities carry the paths along the curve, and the data's part of the cost,
 followed in steps, keeps them on it. The solve tells the two apart by the
 rest of the cost at 16 draws of the Gaussian at the mode: it varies by less
-than 0.1 only where that Gaussian is the posterior. Over the 23 problems
-above, the share of elements whose standard deviation from a default solve
-was more than 10% off fell from a median of 1.6% to 0.1% with the wider
-Gaussian (2026-11-15).
+than 0.1 only where that Gaussian is the posterior.
 
 **The second pass.** That wider Gaussian is still a guess, and where the
 posterior has arms it does not reach, chains started apart can settle in
@@ -522,12 +413,8 @@ over half a burn-in, from its last draw; and the kept draws are made again.
 The first draws are left out, as the burn-in's are, and the widened
 Gaussian stays fixed, so each kept draw is still exact. A solve whose
 chains agree costs nothing more; one drawn again costs about twice the
-model runs or more. On the reference suite (2026-11-17), no solve of the
-problems of 100 to 900 elements was drawn again; on a softplus problem of
-400 elements with a log-std of 1.5, whose chains settled in different arms,
-the standard deviations' error fell from 83% to 2.8%, at about four times
-the runs; the solve still warns if the chains disagree after the second
-pass.
+model runs or more. The solve still warns if the chains disagree after the
+second pass.
 
 
 References

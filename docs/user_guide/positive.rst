@@ -230,7 +230,7 @@ it claims. An element's own spread is harder for the chains: where the
 observations see only a sum, the solve warns when its chains disagree
 (and reading an aggregate, when they disagree on it), and
 chains that agree can still all miss a far arm of the curve
-(:doc:`nonlinear`, "Warnings and checks"). The Gaussian at the mode can be far from the posterior for a
+(:ref:`diagnostics-cannot-see`). The Gaussian at the mode can be far from the posterior for a
 total of many elements (How it works, below).
 
 
