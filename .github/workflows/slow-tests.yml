@@ -9,8 +9,11 @@ name: Slow tests
 # and the tests are seeded, so a run on an unchanged main repeats the last one.
 on:
   workflow_dispatch:
+  # Every base branch, so a pull request stacked on another is checked too. `edited`
+  # covers a base change (the pull request it was stacked on merged); the job skips other edits
+  # (give a job you add the same `if:`).
   pull_request:
-    branches: [main]
+    types: [opened, synchronize, reopened, edited]
     paths:
       - src/fips/**
       - "!src/fips/visualization.py"
@@ -28,11 +31,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A skipped edit run gets its own group, so it cancels no real run.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edit' || '' }}
   cancel-in-progress: true
 
 jobs:
   slow:
+    if: github.event.action != 'edited' || github.event.changes.base
     name: ubuntu-latest / Python 3.13
     runs-on: ubuntu-latest
     timeout-minutes: 180
