@@ -23,7 +23,7 @@ import pandas as pd
 import pytest
 
 import fips
-import fips.hyperparameters
+import fips._sweep
 from tests.helpers import correlated_problem
 
 PROBLEM = correlated_problem()
@@ -132,17 +132,17 @@ def test_a_problems_scales_are_the_scaled_problem_solved(grid):
 def test_a_grid_over_gamma_solves_once(n, m, monkeypatch):
     problem = correlated_problem(n, m)
     calls = []
-    real = fips.hyperparameters.solve
+    real = fips._sweep.solve
 
     def counted(*args, **kwargs):
         calls.append(kwargs.get("gamma"))
         return real(*args, **kwargs)
 
-    monkeypatch.setattr(fips.hyperparameters, "solve", counted)
+    monkeypatch.setattr(fips._sweep, "solve", counted)
     gammas = [0.1, 1.0, 3.0, 10.0]
     result = fips.sweep(problem, {"gamma": gammas})
     assert calls == [0.1]
-    monkeypatch.setattr(fips.hyperparameters, "solve", real)
+    monkeypatch.setattr(fips._sweep, "solve", real)
     for g in gammas:
         _same_as_solve(result, g, fips.solve(problem, gamma=g))
 

@@ -27,6 +27,8 @@ from importlib.metadata import version as _version
 
 from . import aggregate, distributions
 from ._errors import ConvergenceError, FipsWarning
+from ._hierarchical import Hierarchical, hierarchical
+from ._sweep import Sweep, sweep
 from .aggregate import bias_block
 from .covariance import (
     Constant,
@@ -38,7 +40,6 @@ from .covariance import (
     Matern,
 )
 from .forward import ForwardModel, taylortest
-from .hyperparameters import Hierarchical, Sweep, hierarchical, sweep
 from .methods import available_methods, solve
 from .operator import Operator
 from .posterior import Posterior, UnavailableError

@@ -48,8 +48,9 @@ src/fips/
   aggregate.py      sum, mean (an aggregation W), bias_block
   _draws.py         the checks of a sampler's chains (R-hat, ESS, MCSE: `Posterior.diagnostics`) and their warnings
   distributions.py  LogNormal, HalfNormal, Uniform: the priors of a hyperparameter, on `_Distribution`
-  hyperparameters.py  hierarchical (Metropolis on the exact evidence, the state drawn at each kept step;
-                    `_Built` the caller's function, `_Scales` the fast path); sweep, a grid solved member by member
+  _sweep.py         sweep, Sweep: a grid solved member by member; `_SCALES` and the check of their names
+  _hierarchical.py  hierarchical, Hierarchical: Metropolis on the exact evidence, the state drawn at each kept
+                    step (`_Built` the caller's function, `_Scales` the fast path)
   visualization.py  plot_comparison, the one plot (the `viz` extra: matplotlib)
   covariance/       Covariance and the models that write one down (public)
     covariance.py   Covariance: diagonal, block_diag, variances, solve, logdet, sqrt, sample, aggregate
@@ -71,7 +72,7 @@ docs/               Sphinx: guides, reference/ (by topic), examples/ (notebooks)
 ```
 
 Imports run one way: `space` < `vector`, `linalg` < `operator` < `forward` < `transforms`, `covariance` <
-`problem` < `posterior` < `methods` < `hyperparameters`, with `aggregate` and `visualization` on top; `distributions`
+`problem` < `posterior` < `methods` < `_sweep` < `_hierarchical`, with `aggregate` and `visualization` on top; `distributions`
 and `_errors` import nothing of fips's, `_draws` only `_errors` (so `posterior` and the methods share it). No import of a fips module inside a function to dodge a cycle, none under `TYPE_CHECKING`. An optional third-party package (xarray, ArviZ) is imported inside the function that needs it, and under `TYPE_CHECKING` for its annotation.
 `Covariance` does not import the models: `models.py` sets
 `Covariance._block_diag_models`, so `Covariance.block_diag` takes model parts.

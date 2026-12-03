@@ -40,10 +40,10 @@ from scipy import stats
 from scipy.integrate import trapezoid
 
 import fips
-import fips.hyperparameters
+import fips._hierarchical
 from fips._draws import _diagnostics
+from fips._hierarchical import _Scales
 from fips.distributions import HalfNormal, LogNormal, Uniform
-from fips.hyperparameters import _Scales
 from fips.methods import analytic
 from tests.helpers import correlated_problem
 
@@ -165,7 +165,7 @@ def test_the_setting_and_the_state_match_quadrature(path, exact):
 def test_a_chain_with_no_accept_reject_step_fails_quadrature(exact, monkeypatch):
     """The wrong variant: every proposal accepted (where the posterior has a density), a random walk, not the posterior."""
     monkeypatch.setattr(
-        fips.hyperparameters, "_accept", lambda log_ratio, rng: math.isfinite(log_ratio)
+        fips._hierarchical, "_accept", lambda log_ratio, rng: math.isfinite(log_ratio)
     )
     problem = build_tiny({"std": 1.0})
     result = fips.hierarchical(problem, {"prior_scale": PRIOR_STD}, draws=4000, seed=1)
@@ -581,16 +581,16 @@ def test_chains_that_have_not_forgotten_their_starts_warn(caplog, monkeypatch):
     """
     Starts twenty times wider than Laplace's approximation and no burn-in: the chains disagree on the hyperparameter, the run warns naming it, and reading the total warns too; the same run with the default spread and a burn-in does not.
     """
-    with caplog.at_level("WARNING", logger="fips.hyperparameters"):
+    with caplog.at_level("WARNING", logger="fips._hierarchical"):
         right = fips.hierarchical(build_tiny, {"std": PRIOR_STD}, draws=2000)
         right.cov(TOTAL)
         right.uncertainty(TOTAL)
     assert "disagree" not in caplog.text
     assert float(right.hyperparameter_diagnostics["r_hat"].iloc[0]) < 1.05
-    monkeypatch.setattr(fips.hyperparameters, "_SPREAD", 20.0)
+    monkeypatch.setattr(fips._hierarchical, "_SPREAD", 20.0)
     caplog.clear()
     with (
-        caplog.at_level("WARNING", logger="fips.hyperparameters"),
+        caplog.at_level("WARNING", logger="fips._hierarchical"),
         pytest.warns(fips.FipsWarning, match="hyperparameters' 4 chains disagree"),
     ):
         wrong = fips.hierarchical(build_tiny, {"std": PRIOR_STD}, draws=200, burn_in=0)
@@ -604,7 +604,7 @@ def test_an_interval_from_too_few_draws_in_its_tails_warns(caplog):
     """Forty draws in four chains: an interval's ends are read from fewer than 100 effective draws in the tails for each chain."""
     few = fips.hierarchical(build_tiny, {"std": PRIOR_STD}, draws=40, burn_in=100)
     with (
-        caplog.at_level("WARNING", logger="fips.hyperparameters"),
+        caplog.at_level("WARNING", logger="fips._hierarchical"),
         pytest.warns(fips.FipsWarning, match="effective draws in their tails"),
     ):
         few.uncertainty(TOTAL)
