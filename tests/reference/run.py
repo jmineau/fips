@@ -52,7 +52,7 @@ def _solved(problem: Problem, seed: int, W, **options) -> tuple[np.ndarray, dict
         warnings.simplefilter("always", fips.FipsWarning)
         start = time.perf_counter()
         post = fips.solve(problem, "gauss_newton", seed=seed, **options)
-        kept = np.asarray(post._solution.kept())  # the draws fips reads its answer from
+        kept = post.chains().to_numpy()  # the draws fips reads its answer from
         post.uncertainty()  # the intervals a user reads, which check the tails' draws
         post.uncertainty(W)  # and the aggregates', which read cov(W) first
         seconds = time.perf_counter() - start

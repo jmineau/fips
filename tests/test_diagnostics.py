@@ -221,7 +221,7 @@ def test_the_table_of_an_aggregation_is_of_its_rows():
     W = total(problem)
     table = post.diagnostics(W)
     pd.testing.assert_index_equal(table.index, W.rows.index)
-    summed = np.asarray(post._solution.kept()).sum(axis=0, keepdims=True)
+    summed = post.chains().to_numpy().sum(axis=0, keepdims=True)
     expected = _draws._diagnostics(summed, post._solution.lengths())
     np.testing.assert_allclose(table["r_hat"].to_numpy(), expected["r_hat"])
     np.testing.assert_allclose(table["mean"].to_numpy(), summed.mean(axis=1))

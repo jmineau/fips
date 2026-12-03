@@ -161,11 +161,11 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Tests and the pre-run example notebooks seed numpy's legacy global RNG on
-# purpose; switching them to np.random.default_rng would change their numbers.
-# Tests also need no docstrings, and a fixture's names what it provides ("A small
+# The pre-run example notebooks seed numpy's legacy global RNG on purpose;
+# switching them to np.random.default_rng would change their numbers.
+# Tests need no docstrings, and a fixture's names what it provides ("A small
 # grid."); the other docstring rules still apply to them.
-"tests/**" = ["NPY002", "D100", "D101", "D102", "D103", "D104", "D106", "D107", "D401"]
+"tests/**" = ["D100", "D101", "D102", "D103", "D104", "D106", "D107", "D401"]
 "docs/**/*.ipynb" = ["NPY002"]
 
 [tool.ruff.lint.pydocstyle]

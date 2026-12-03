@@ -842,7 +842,9 @@ def test_the_posterior_refuses_what_its_method_cannot_give():
     """No other gamma without a solve, no closed-form recovery, no data worth; the mean is the draws'."""
     problem = Arrays.random(14, 4, 6).problem()
     post = fips.solve(problem, "gauss_newton")
-    np.testing.assert_array_equal(post.mean.values, post._solution.kept().mean(axis=1))
+    # in the draws' own row order, so the sums match the mean's to the last bit
+    kept = np.ascontiguousarray(post.chains())
+    np.testing.assert_array_equal(post.mean.values, kept.mean(axis=1))
     with pytest.raises(TypeError, match="another gamma"):
         post.with_gamma(2.0)
     with pytest.raises(TypeError, match="trials"):
@@ -1038,7 +1040,7 @@ def test_one_cell_draws_are_the_posterior(kind):
     """
     post = check_one_cell(kind, chains=16, draws=1000)
     # and the kept draws are the variances' and the covariance's
-    kept = post._solution.kept()
+    kept = post.chains().to_numpy()
     np.testing.assert_allclose(
         post.variances.values, kept.var(axis=1, ddof=1), rtol=1e-12
     )
@@ -1362,7 +1364,7 @@ def _calibration(trials: int, draws: int, seed: int) -> tuple[np.ndarray, float]
     ranks = np.empty((trials, n + 2))
     for k in range(trials):
         truth, z = problem.simulate(rng=rng)
-        kept = post.with_data(z)._solution.kept()
+        kept = post.with_data(z).chains().to_numpy()
         flux, true = np.exp(kept), np.exp(truth.values)
         quantities = np.vstack([kept, flux.sum(axis=0), flux[0] - flux[1]])
         values = np.concatenate([truth.values, [true.sum(), true[0] - true[1]]])
@@ -1515,14 +1517,14 @@ def test_with_data_draws_the_posterior_of_the_new_data():
     )
     again = post.with_data(Vector(other.z, problem.obs.space))
     fresh = fips.solve(other.problem(), "gauss_newton", draws=1000, burn_in=100)
-    a, b = again._solution.kept(), fresh._solution.kept()
+    a, b = again.chains().to_numpy(), fresh.chains().to_numpy()
     # each chain's errors, with its own autocorrelation time
     tau_a, tau_b = (_autocorrelation_times(d) for d in (a, b))
     se = np.sqrt((a.var(axis=1) * tau_a + b.var(axis=1) * tau_b) / 1000)
     assert np.all(np.abs(a.mean(axis=1) - b.mean(axis=1)) < 4.5 * se)
     se_log = np.sqrt(2 * (tau_a + tau_b) / 1000)
     assert np.all(np.abs(np.log(a.var(axis=1) / b.var(axis=1))) < 4.5 * se_log)
-    assert not np.array_equal(a.mean(axis=1), post._solution.kept().mean(axis=1))
+    assert not np.array_equal(a.mean(axis=1), post.chains().to_numpy().mean(axis=1))
 
 
 # ---------------------------------------------------------------------------
@@ -1787,7 +1789,7 @@ def test_the_chains_start_apart_and_share_the_draws():
     starts = np.array([t.point.x for t in tunings])
     assert len({tuple(x) for x in starts}) == 4
     assert gauss_newton._split(10, 4) == (3, 3, 2, 2)
-    assert post._solution.kept().shape == (4, 10)
+    assert post.chains().to_numpy().shape == (4, 10)
     assert post.sample(2, rng=0).to_numpy().shape == (4, 2)
 
 
@@ -1905,7 +1907,7 @@ def test_starts_at_one_mode_change_nothing(caplog):
     assert "ended at one mode" in caplog.text
     assert "modes" not in caplog.text.replace("one mode", "")
     np.testing.assert_array_equal(four.estimate.values, one.estimate.values)
-    np.testing.assert_array_equal(four._solution.kept(), one._solution.kept())
+    np.testing.assert_array_equal(four.chains().to_numpy(), one.chains().to_numpy())
 
 
 def test_a_loose_tol_does_not_split_one_mode(caplog):

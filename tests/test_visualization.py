@@ -46,17 +46,6 @@ class TestPlotComparison:
 
         assert fig is not None
 
-    def test_plot_comparison_with_errors(self):
-        """Test comparison plotting with error bounds."""
-        idx = pd.Index([0, 1, 2], name="x")
-        series1 = pd.Series([1.0, 2.0, 3.0], index=idx, name="series1")
-        series2 = pd.Series([1.1, 2.1, 3.1], index=idx, name="series2")
-
-        # Test basic plotting without errors first
-        fig, ax = plot_comparison(series1, series2)
-
-        assert fig is not None
-
     def test_plot_comparison_line_kind(self):
         """Test comparison plotting with line kind."""
         idx = pd.Index([0.0, 1.0, 2.0], name="x")
@@ -76,17 +65,6 @@ class TestPlotComparison:
         series1 = pd.Series([1.0, 2.0, 3.0], index=idx_numeric, name="series1")
 
         fig, ax = plot_comparison(series1, kind="bar")
-
-        assert fig is not None
-
-    def test_plot_comparison_numpy_array(self):
-        """Test comparison plotting with numpy arrays."""
-        # plot_comparison requires Series or Vector objects for proper plotting
-        # Using numpy arrays requires them to be wrapped as Series
-        arr1 = pd.Series([1.0, 2.0, 3.0], index=range(3))
-        arr2 = pd.Series([1.1, 2.1, 3.1], index=range(3))
-
-        fig, ax = plot_comparison(arr1, arr2)
 
         assert fig is not None
 

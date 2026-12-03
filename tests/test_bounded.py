@@ -1065,7 +1065,7 @@ def test_draws_piled_against_a_bound_warn_how_many_would_do(caplog):
         _ = post.variances
     assert "The posterior's draws mix slowly" in caplog.text
     assert "draws would bring it to 10%" in caplog.text
-    error, _ = _draws._std_errors(np.asarray(post._solution.kept()))
+    error, _ = _draws._std_errors(post.chains().to_numpy())
     assert error[1:5].max() > 0.1 and error[[0, 5]].max() < 0.07
     caplog.clear()
     with caplog.at_level("WARNING", logger="fips.methods.bounded"):
@@ -1171,7 +1171,7 @@ def _calibration(trials: int, draws: int, seed: int) -> tuple[np.ndarray, float]
         # the prior truncated to the bounds, element by element (it is diagonal)
         truth = truncnorm.rvs(-x_0 / std, np.inf, loc=x_0, scale=std, random_state=rng)
         z = H @ truth + rng.normal(0.0, sz)
-        kept = post.with_data(Vector(z, obs))._solution.kept()
+        kept = post.with_data(Vector(z, obs)).chains().to_numpy()
         ranks[k] = ((Q @ kept) < (Q @ truth)[:, None]).mean(axis=1)
     return rank_summary(ranks)
 
@@ -1392,7 +1392,7 @@ def test_with_gamma_and_with_data_are_a_fresh_solve():
         np.testing.assert_allclose(reused.chi2, fresh.chi2, rtol=1e-9)
         # the draws: chains of the same posterior from factors equal to roundoff,
         # which part after some bounces: the same moments within their errors
-        a, b = reused._solution.kept(), fresh._solution.kept()
+        a, b = reused.chains().to_numpy(), fresh.chains().to_numpy()
         for i in range(len(a)):
             se = math.hypot(standard_error(a[i]), standard_error(b[i]))
             assert abs(a[i].mean() - b[i].mean()) < 5 * se, i
@@ -1414,7 +1414,8 @@ def test_what_a_bounded_posterior_cannot_give():
     """The mode is neither the mean nor linear in the data: the mean is the draws', and no recovery, no data worth."""
     problem = Arrays.random(0, 6, 8).problem()
     post = fips.solve(problem, "bounded", lower=0.0, draws=50)
-    kept = post._solution.kept()
+    # in the draws' own row order, so the sums match the mean's to the last bit
+    kept = np.ascontiguousarray(post.chains())
     np.testing.assert_array_equal(post.mean.values, kept.mean(axis=1))
     assert post.mean.space == post.estimate.space
     assert not np.allclose(post.mean.values, post.estimate.values)
@@ -1641,7 +1642,9 @@ def test_one_element_rectified_is_the_gaussian_set_to_its_bounds(x_hat, lower, u
     if (lower, upper) == (0.0, None) and x_hat == 1.0:
         assert x_hat + shift == pytest.approx(1.0833, abs=1e-4)
     # the kept draws give the posterior's mean, against its mode on no bound
-    np.testing.assert_array_equal(post.mean.values, post._solution.kept().mean(axis=1))
+    np.testing.assert_array_equal(
+        post.mean.values, post.chains().to_numpy().mean(axis=1)
+    )
     assert post.estimate.values[0] == pytest.approx(
         np.clip(x_hat, low, high), abs=1e-12
     )
@@ -1684,7 +1687,7 @@ def test_rectified_draws_are_reproducible_from_the_seed_and_ignore_burn_in():
             distribution="rectified",
             **options,
         )
-        return post._solution.kept()
+        return post.chains().to_numpy()
 
     first = kept(seed=3)
     np.testing.assert_array_equal(first, kept(seed=3, burn_in=500))
@@ -1709,12 +1712,12 @@ def test_rectified_twins_and_pickle_keep_the_choice_and_redraw_the_same():
         assert reused._solution.distribution == "rectified"
         assert reused.options == fresh.options
         np.testing.assert_allclose(
-            reused._solution.kept(), fresh._solution.kept(), rtol=0, atol=1e-9
+            reused.chains().to_numpy(), fresh.chains().to_numpy(), rtol=0, atol=1e-9
         )
     variances = post.variances.values
     back = pickle.loads(pickle.dumps(post))
     assert back.options.distribution == "rectified"
-    np.testing.assert_array_equal(back._solution.kept(), post._solution.kept())
+    np.testing.assert_array_equal(back.chains().to_numpy(), post.chains().to_numpy())
     np.testing.assert_array_equal(back.variances.values, variances)
 
 
@@ -1732,7 +1735,7 @@ def test_an_element_the_posterior_fixes_stays_put_in_rectified_draws():
     std = np.r_[np.zeros(3), np.ones(5)]
     problem = _wide_problem(np.r_[np.zeros(3), np.full(5, 0.5)], std)
     post = fips.solve(problem, "bounded", lower=0.0, distribution="rectified")
-    kept = post._solution.kept()
+    kept = post.chains().to_numpy()
     np.testing.assert_array_equal(kept[:3], 0.0)
     assert np.mean(kept[3:] == 0.0) > 0.1
 
@@ -1800,7 +1803,7 @@ def test_rectified_draws_too_few_for_a_spread_warn_without_calling_them_a_chain(
         and "for each independent one" not in caplog.text
     )
     assert "The rectified draws are independent" in caplog.text
-    error, tau = _draws._std_errors(np.asarray(post._solution.kept()), independent=True)
+    error, tau = _draws._std_errors(post.chains().to_numpy(), independent=True)
     assert np.all(tau == 1.0) and error[[0, 5]].max() < 0.07
     caplog.clear()
     with caplog.at_level("WARNING", logger="fips.methods.bounded"):

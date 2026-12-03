@@ -169,7 +169,8 @@ def test_an_interval_that_is_not_sampled_is_the_estimate_plus_or_minus_z_sd(
 def test_a_sampled_answer_reads_its_mean_and_interval_from_its_draws(case, posts):
     """A sampled posterior's mean is the kept draws' mean (not the mode), and its interval their quantiles, of the state or of a total."""
     post = posts[case]
-    kept = post._solution.kept()
+    # in the draws' own row order, so the sums match the mean's to the last bit
+    kept = np.ascontiguousarray(post.chains())
     np.testing.assert_array_equal(post.mean.values, kept.mean(axis=1))
     assert post.mean.space == post.estimate.space
     assert post.mean is post.mean  # kept
@@ -197,7 +198,7 @@ SIX = ["estimate", "prior_std", "posterior_std", "reduction", "lower", "upper"]
 def test_a_sampled_answer_has_its_mean_beside_its_mode(case, posts):
     """``uncertainty`` of a sampled posterior has a ``mean`` column after ``estimate``: the kept draws' mean, aggregated through ``W``, and ``estimate`` stays the mode."""
     post = posts[case]
-    kept = post._solution.kept()
+    kept = post.chains().to_numpy()
     total = fips.Operator(np.ones((1, 4)), TOTAL_ROWS, post.problem.prior.space)
     for W, draws, mode in (
         (None, kept, post.estimate.values),
