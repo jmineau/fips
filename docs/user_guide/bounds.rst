@@ -7,8 +7,8 @@ Some quantities cannot leave a range: a rate cannot be negative, a fraction
 stays between 0 and 1. The Gaussian posterior of a linear problem does not
 know this, and where the prior is near a bound and the observations see
 little, its estimate crosses it. ``fips.solve(problem, "bounded",
-lower={"flux": 0.0})`` solves the same problem with the state held to its
-bounds (here, a block named ``flux`` at or above zero). **The estimate is the
+lower={"field": 0.0})`` solves the same problem with the state held to its
+bounds (here, a block named ``field`` at or above zero). **The estimate is the
 mode**: the analytic estimate moved onto the bounds along the posterior's
 correlations. **The spread comes from draws** of the analytic posterior
 truncated to the bounds, which the solve keeps.
@@ -43,9 +43,10 @@ Another method is better when:
 An example
 ----------
 
-As an example, a flux inversion: twenty cells along a line, a prior flux of
-0.2 in each with correlated errors, and two sites that see the cells, each
-with a bias of its own. The bias block must stay free.
+As an example, a quantity that cannot be negative (an amount, a rate) in
+twenty cells along a line, a prior of 0.2 in each with correlated errors, and
+two sites that see the cells, each with a bias of its own. The bias block must
+stay free.
 
 .. ipython:: python
 
@@ -58,7 +59,7 @@ with a bias of its own. The bias block must stay free.
    cells = pd.Index(np.arange(n) + 0.5, name="x")  # km along a line
    sites = pd.Index(["north", "south"], name="site")
    prior = fips.Vector.from_blocks(
-       {"flux": pd.Series(0.2, index=cells), "bias": pd.Series(0.0, index=sites)},
+       {"field": pd.Series(0.2, index=cells), "bias": pd.Series(0.0, index=sites)},
        name="prior",
    )
 
@@ -67,7 +68,7 @@ with a bias of its own. The bias block must stay free.
    obs_labels = pd.MultiIndex.from_arrays(
        [np.repeat(sites, m // 2), np.tile(np.arange(m // 2), 2)], names=["site", "hour"]
    )
-   obs_space = fips.Space({"conc": obs_labels})
+   obs_space = fips.Space({"obs": obs_labels})
    footprint = rng.uniform(0.0, 1.0, (m, n))
    footprint *= rng.uniform(0.0, 1.0, (m, n)) < 0.3
    south = (obs_labels.get_level_values("site") == "south").astype(int)
@@ -78,13 +79,13 @@ The data come from a truth that is mostly near zero:
 
 .. ipython:: python
 
-   flux = np.exp(rng.normal(np.log(0.15), 1.0, n))
-   truth = fips.Vector(np.r_[flux, -0.6, 0.4], prior.space)
+   values = np.exp(rng.normal(np.log(0.15), 1.0, n))
+   truth = fips.Vector(np.r_[values, -0.6, 0.4], prior.space)
    obs = fips.Vector(H @ truth.values + rng.normal(0.0, 0.2, m), obs_space)
    problem = fips.Problem(
        prior=prior,
        prior_cov=fips.Covariance.block_diag(
-           flux=fips.Exponential("x", 3.0).with_std(0.4),
+           field=fips.Exponential("x", 3.0).with_std(0.4),
            bias=fips.Independent().with_std(0.5),
        ),
        obs=obs,
@@ -99,7 +100,7 @@ neighbors:
    :okwarning:
 
    analytic = fips.solve(problem)
-   post = fips.solve(problem, "bounded", lower={"flux": 0.0})
+   post = fips.solve(problem, "bounded", lower={"field": 0.0})
    side = pd.DataFrame(
        {
            "truth": truth.to_series(),
@@ -122,7 +123,7 @@ and keeps its negative north bias:
 
    side.loc["bias"].round(3)
 
-The total of the flux, with its 95% interval. With the bounds, the interval
+The total of the field, with its 95% interval. With the bounds, the interval
 is the quantiles of the draws. It is narrower, since the bounds rule out the
 negative totals the Gaussian allowed, and higher: where the data see little,
 the draws are those of the prior cut at zero, whose mean is above the prior
@@ -132,7 +133,7 @@ mean. Here it misses the true total, which the analytic interval holds.
 
    W = fips.Operator(
        np.r_[np.ones(n), 0.0, 0.0][None, :],
-       fips.Space({"total": pd.Index(["flux"], name="what")}),
+       fips.Space({"total": pd.Index(["field"], name="what")}),
        prior.space,
    )
    (W @ truth).values.round(3)
@@ -222,7 +223,7 @@ of ``lower`` and ``upper`` is one of:
   bounds the bias block too, which is rarely meant, and the solve warns;
 - **a** :class:`~fips.Vector` with exactly the state's labels, one bound per
   element, ``-inf`` (or ``inf`` for ``upper``) where an element has none;
-- **a dict by block**, such as ``{"flux": 0.0}``: each value a number or a
+- **a dict by block**, such as ``{"field": 0.0}``: each value a number or a
   Vector on that block's labels. Blocks it does not name are free.
 
 .. _bounds-rectified:
@@ -250,7 +251,7 @@ the prior mean at a lower bound, and the rectified draws' less far above:
 .. ipython:: python
    :okwarning:
 
-   rectified = fips.solve(problem, "bounded", lower={"flux": 0.0}, distribution="rectified")
+   rectified = fips.solve(problem, "bounded", lower={"field": 0.0}, distribution="rectified")
    first = post.at_bound[post.at_bound].index[0]  # the first cell on its bound
    on_bound = {"truncated": post, "rectified": rectified}
    {name: float((p.sample(2000, rng=1).loc[first] == 0).mean()) for name, p in on_bound.items()}
@@ -272,7 +273,7 @@ hiding and logging them). The solve warns
 when:
 
 - **a number bounds a state of several blocks.** It bounds every block, a
-  bias block too. Give a dict to bound only some: ``lower={"flux": 0.0}``.
+  bias block too. Give a dict to bound only some: ``lower={"field": 0.0}``.
 - **the prior is wide against its bounds**: a prior standard deviation over
   half the distance to a bound, for more than a tenth of a block's bounded
   elements. Where the data see little, the draws' mean, intervals and

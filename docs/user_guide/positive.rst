@@ -50,9 +50,9 @@ on one problem.
 An example
 ----------
 
-As an example, a flux inversion: the value is the flux of each of forty
-cells along a line, and the reference is an emission inventory with three
-empty cells. Thirty observations each see a few neighboring cells:
+As an example, the value is a positive quantity in each of forty cells along
+a line, and the reference is an earlier estimate of it with three empty
+cells. Thirty observations each see a few neighboring cells:
 
 .. ipython:: python
 
@@ -61,8 +61,8 @@ empty cells. Thirty observations each see a few neighboring cells:
    import fips
 
    rng = np.random.default_rng(0)
-   cells = fips.Space({"flux": pd.RangeIndex(40, name="cell")})
-   observed = fips.Space({"conc": pd.RangeIndex(30, name="obs_id")})
+   cells = fips.Space({"field": pd.RangeIndex(40, name="cell")})
+   observed = fips.Space({"obs": pd.RangeIndex(30, name="obs_id")})
    footprint = np.zeros((30, 40))
    for i, start in enumerate(rng.integers(0, 34, 30)):
        footprint[i, start : start + rng.integers(2, 7)] = rng.uniform(0.5, 1.5)
@@ -70,15 +70,15 @@ empty cells. Thirty observations each see a few neighboring cells:
 .. ipython:: python
 
    H = fips.Operator(footprint, observed, cells)
-   inventory = pd.Series(rng.lognormal(0.0, 0.8, 40), index=cells.select("flux"))
-   inventory.iloc[[5, 17, 29]] = 0.0
-   model = fips.LogNormalForward(H, inventory)
+   reference = pd.Series(rng.lognormal(0.0, 0.8, 40), index=cells.select("field"))
+   reference.iloc[[5, 17, 29]] = 0.0
+   model = fips.LogNormalForward(H, reference)
    model
 
-The state on the ``flux`` block is :math:`u`, the logarithm of the factor
-that scales each cell's inventory, and the model is :math:`F(x) = H\, (r\,
+The state on the ``field`` block is :math:`u`, the logarithm of the factor
+that scales each cell's reference, and the model is :math:`F(x) = H\, (r\,
 e^{u})`. :math:`H` is the forward operator on the whole state: with a bias
-block too, name the transformed block with ``block="flux"``, and the bias
+block too, name the transformed block with ``block="field"``, and the bias
 passes through as it is.
 
 The prior on u
@@ -87,19 +87,19 @@ The prior on u
 :meth:`~fips.LogNormalForward.prior_for` takes the prior mean and standard
 deviation of each element's **value** and returns the mean :math:`\mu` and
 standard deviation :math:`\sigma` of :math:`u` that give exactly those. Here
-the inventory is the prior mean, with an uncertainty of 100%:
+the reference is the prior mean, with an uncertainty of 100%:
 
 .. ipython:: python
 
-   mu, sigma = model.prior_for(mean=inventory, std=inventory)
+   mu, sigma = model.prior_for(mean=reference, std=reference)
    pd.DataFrame(
-       {"inventory": inventory, "mu": mu.to_series("flux"), "sigma": sigma.to_series("flux")}
+       {"reference": reference, "mu": mu.to_series("field"), "sigma": sigma.to_series("field")}
    ).iloc[3:7].round(3)
 
 An uncertainty of 100% is :math:`\sigma = \sqrt{\log 2} = 0.83`, a factor of
 2.3 either way. :math:`\mu` is below zero so that the prior **mean** of the
-value is the inventory; a prior of :math:`\mu = 0` would make the inventory
-the prior median instead, and the prior's total higher than the inventory's
+value is the reference; a prior of :math:`\mu = 0` would make the reference
+the prior median instead, and the prior's total higher than the reference's
 (How it works, below). The correlations are those of :math:`u`: write the
 covariance with them as for any state,
 ``fips.Exponential("cell", 3.0).with_std(sigma)``.
@@ -127,18 +127,18 @@ The problem, with data made from a truth drawn from that prior:
    post.iterations
 
 The estimate is the mode of :math:`u`. :meth:`~fips.LogNormalForward.transform`
-maps it to the flux at the mode, which is near each cell's posterior median,
+maps it to the value at the mode, which is near each cell's posterior median,
 not its mean. The same ``transform`` maps draws of :math:`u`
-(:meth:`~fips.Posterior.sample`, one column each) to draws of the flux, and a
+(:meth:`~fips.Posterior.sample`, one column each) to draws of the value, and a
 cell's interval is the quantiles of its draws:
 
 .. ipython:: python
 
-   flux = model.transform(post.estimate).to_series("flux")
+   value = model.transform(post.estimate).to_series("field")
    draws = model.transform(post.sample(4000, rng=2))
    low, high = draws.quantile(0.025, axis=1).to_numpy(), draws.quantile(0.975, axis=1).to_numpy()
-   true_flux = model.transform(truth).to_series("flux")
-   table = pd.DataFrame({"truth": true_flux, "inventory": inventory, "at the mode": flux})
+   true_value = model.transform(truth).to_series("field")
+   table = pd.DataFrame({"truth": true_value, "reference": reference, "at the mode": value})
    table.assign(low=low, high=high).iloc[3:7].round(2)
 
 **An aggregate of the value comes from the draws**: transform each draw,
@@ -149,9 +149,9 @@ then aggregate it. The total of each column is a draw of the total:
    totals = draws.sum()
    pd.Series(
        {
-           "truth": true_flux.sum(),
-           "inventory": inventory.sum(),
-           "sum at the mode": flux.sum(),
+           "truth": true_value.sum(),
+           "reference": reference.sum(),
+           "sum at the mode": value.sum(),
            "mean of draws": totals.mean(),
            "2.5%": totals.quantile(0.025),
            "97.5%": totals.quantile(0.975),
@@ -168,7 +168,7 @@ any prior there gives the other elements the same posterior.
 
 .. ipython:: python
 
-   flux.iloc[[5, 17, 29]]
+   value.iloc[[5, 17, 29]]
 
 To let the data put a value there, give the element a reference (a small one
 stays small, since it grows by the prior's factor), use
@@ -183,15 +183,15 @@ value is :math:`u` where :math:`u` is several ``scale`` above zero, and bends
 to stay positive near zero. ``scale`` is in the value's units and says where
 the bend is, so it has no default: set it near the prior standard deviation
 of the elements that could be near zero. A softplus value is never zero, so
-here the empty cells get a prior mean of a tenth of the smallest inventory:
+here the empty cells get a prior mean of a tenth of the smallest reference:
 
 .. ipython:: python
 
    softplus = fips.SoftplusForward(H, scale=0.5)
-   mean = inventory.where(inventory > 0, 0.1 * inventory[inventory > 0].min())
+   mean = reference.where(reference > 0, 0.1 * reference[reference > 0].min())
    mu_s, sigma_s = softplus.prior_for(mean, 0.5 * mean)
    pd.DataFrame(
-       {"mean": mean, "std": 0.5 * mean, "mu": mu_s.to_series("flux"), "sigma": sigma_s.to_series("flux")}
+       {"mean": mean, "std": 0.5 * mean, "mu": mu_s.to_series("field"), "sigma": sigma_s.to_series("field")}
    ).iloc[[0, 5, 9, 12]].round(3)
 
 Far above the scale, :math:`u`'s prior is the value's own; near zero it is
@@ -201,7 +201,7 @@ lognormal model:
 .. ipython:: python
 
    post_s = fips.solve(build(obs, softplus, mu_s, sigma_s), "gauss_newton")
-   softplus.transform(post_s.estimate).to_series("flux").iloc[3:7].round(2)
+   softplus.transform(post_s.estimate).to_series("field").iloc[3:7].round(2)
 
 
 What the posterior reports
@@ -366,8 +366,8 @@ each with a prior factor of :math:`e` either way, show it:
 
 .. ipython:: python
 
-   two = fips.Space({"flux": pd.Index(["a", "b"], name="cell")})
-   one = fips.Space({"conc": pd.RangeIndex(1, name="obs_id")})
+   two = fips.Space({"field": pd.Index(["a", "b"], name="cell")})
+   one = fips.Space({"obs": pd.RangeIndex(1, name="obs_id")})
    pair = fips.LogNormalForward(fips.Operator(np.ones((1, 2)), one, two), 1.0)
    m, s = pair.prior_for(1.0, np.sqrt(np.e - 1.0))  # sigma = 1
    sums = fips.Problem(m, fips.Independent().with_std(s), fips.Vector([2.0], one), fips.Independent().with_std(0.05), pair)
