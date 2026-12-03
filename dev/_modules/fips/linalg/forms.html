@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=0b439f21"></script>
+    <script src="../../../_static/documentation_options.js?v=feb4a4d9"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -800,7 +800,8 @@
 
     <span class="c1"># SciPy is not annotated, so pyrefly takes the type of each default it</span>
     <span class="c1"># infers (a private SciPy class) as the type an override must return.</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_transpose</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"LinearOperator"</span><span class="p">:</span>  <span class="c1"># pyrefly: ignore[bad-override]</span>
+    <span class="c1"># pyrefly: ignore[bad-override]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_transpose</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"LinearOperator"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the transpose; each form implements it."""</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
@@ -847,7 +848,8 @@
             <span class="n">out</span><span class="p">[:,</span> <span class="n">cols</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
             <span class="k">return</span> <span class="n">DenseOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
         <span class="c1"># SciPy is not annotated, so pyrefly finds no __getitem__ on a sparse array</span>
-        <span class="n">out</span> <span class="o">=</span> <span class="n">csr</span><span class="p">[</span><span class="n">r</span><span class="p">][:,</span> <span class="n">c</span><span class="p">]</span>  <span class="c1"># pyrefly: ignore[bad-index]</span>
+        <span class="c1"># pyrefly: ignore[bad-index]</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">csr</span><span class="p">[</span><span class="n">r</span><span class="p">][:,</span> <span class="n">c</span><span class="p">]</span>
         <span class="k">if</span> <span class="p">(</span><span class="n">rows</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span><span class="n">cols</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
             <span class="n">keep_r</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">diags_array</span><span class="p">((</span><span class="n">rows</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">))</span>
             <span class="n">keep_c</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">diags_array</span><span class="p">((</span><span class="n">cols</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">))</span>
@@ -1101,14 +1103,16 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__rmatmul__</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 
     <span class="c1"># Returns a LinearOperator, not SciPy's private class (see _transpose)</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__truediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>  <span class="c1"># pyrefly: ignore[bad-override]</span>
+    <span class="c1"># pyrefly: ignore[bad-override]</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__truediv__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Return the form divided by a scalar."""</span>
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">other</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># a scalar, or a 0-d array</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Can only divide a form by a scalar."</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_elementwise</span><span class="p">(</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">a</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">other</span><span class="p">))</span>
 
     <span class="c1"># Returns a LinearOperator, not SciPy's private class (see _transpose)</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>  <span class="c1"># pyrefly: ignore[bad-override]</span>
+    <span class="c1"># pyrefly: ignore[bad-override]</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Return ``-self``."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_elementwise</span><span class="p">(</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="o">-</span><span class="n">a</span><span class="p">)</span>
 
@@ -1309,7 +1313,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">matrix</span> <span class="o">=</span> <span class="n">matrix</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_freeze</span><span class="p">()</span>
         <span class="c1"># pyrefly reads SciPy's unannotated `shape` as possibly None (its initial value)</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># pyrefly: ignore[bad-argument-type]</span>
+        <span class="c1"># pyrefly: ignore[bad-argument-type]</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_freeze</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Make the matrix's data, indices and index pointers read-only."""</span>
@@ -1367,7 +1372,8 @@
         <span class="n">ends</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="n">count</span><span class="p">))</span>
         <span class="n">starts</span> <span class="o">=</span> <span class="n">ends</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="n">count</span><span class="p">)</span>
         <span class="c1"># SciPy is not annotated, so pyrefly finds no __getitem__ on a sparse array</span>
-        <span class="k">return</span> <span class="n">order</span><span class="p">,</span> <span class="n">starts</span><span class="p">,</span> <span class="n">ends</span><span class="p">,</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">order</span><span class="p">][:,</span> <span class="n">order</span><span class="p">])</span>  <span class="c1"># pyrefly: ignore[bad-index]</span>
+        <span class="c1"># pyrefly: ignore[bad-index]</span>
+        <span class="k">return</span> <span class="n">order</span><span class="p">,</span> <span class="n">starts</span><span class="p">,</span> <span class="n">ends</span><span class="p">,</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">order</span><span class="p">][:,</span> <span class="n">order</span><span class="p">])</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_correlation_condition</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the largest condition number of its independent groups of rows (see :meth:`LinearOperator._correlation_condition`)."""</span>
@@ -1376,7 +1382,8 @@
         <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">starts</span><span class="p">,</span> <span class="n">ends</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">b</span> <span class="o">-</span> <span class="n">a</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="c1"># pyrefly reads a slice of the array as the bare `sparray` (no toarray)</span>
-                <span class="n">block</span> <span class="o">=</span> <span class="n">ordered</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">]</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>  <span class="c1"># pyrefly: ignore[missing-attribute]</span>
+                <span class="c1"># pyrefly: ignore[missing-attribute]</span>
+                <span class="n">block</span> <span class="o">=</span> <span class="n">ordered</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">]</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
                 <span class="n">largest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">largest</span><span class="p">,</span> <span class="n">_dense_correlation_condition</span><span class="p">(</span><span class="n">block</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">largest</span>
 
@@ -1402,7 +1409,8 @@
         <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">vals</span> <span class="o">=</span> <span class="p">[</span><span class="n">order</span><span class="p">[</span><span class="n">alone</span><span class="p">]],</span> <span class="p">[</span><span class="n">order</span><span class="p">[</span><span class="n">alone</span><span class="p">]],</span> <span class="p">[</span><span class="n">roots</span><span class="p">]</span>
         <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">starts</span><span class="p">[</span><span class="n">sizes</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">],</span> <span class="n">ends</span><span class="p">[</span><span class="n">sizes</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
             <span class="c1"># pyrefly reads a slice of the array as the bare `sparray` (no toarray)</span>
-            <span class="n">block</span> <span class="o">=</span> <span class="n">ordered</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">]</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>  <span class="c1"># pyrefly: ignore[missing-attribute]</span>
+            <span class="c1"># pyrefly: ignore[missing-attribute]</span>
+            <span class="n">block</span> <span class="o">=</span> <span class="n">ordered</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">]</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span>
             <span class="n">R</span><span class="p">,</span> <span class="n">semi</span> <span class="o">=</span> <span class="n">_dense_root</span><span class="p">(</span><span class="n">block</span><span class="p">)</span>
             <span class="n">semidefinite</span> <span class="o">=</span> <span class="n">semidefinite</span> <span class="ow">or</span> <span class="n">semi</span>
             <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">R</span><span class="p">)</span>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=0b439f21"></script>
+    <script src="../../../_static/documentation_options.js?v=feb4a4d9"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -548,6 +548,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinAlgError</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips._draws</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_BLOCK</span><span class="p">,</span>
     <span class="n">_DIVERGENT</span><span class="p">,</span>
     <span class="n">_UNMIXED</span><span class="p">,</span>
     <span class="n">_log_divergent</span><span class="p">,</span>
@@ -1065,11 +1066,8 @@
 <span class="n">_MANY_STEPS</span> <span class="o">=</span> <span class="mi">200</span>
 <span class="sd">"""The steps a draw takes at which a solve warns that the posterior bends very much or the Jacobian is wrong."""</span>
 
-<span class="n">_BLOCK</span> <span class="o">=</span> <span class="mi">512</span>
-<span class="sd">"""The number of velocities the sampler draws in one block."""</span>
-
-<span class="n">_FAILED</span> <span class="o">=</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">FloatingPointError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">,</span> <span class="n">LinAlgError</span><span class="p">)</span>
-<span class="sd">"""What a model (or a transform) raises at a state it cannot model: a path that reaches one is rejected."""</span>
+<span class="n">_FAILED</span> <span class="o">=</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">FloatingPointError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">)</span>
+<span class="sd">"""What a model (or a transform) raises at a state it cannot model: a path that reaches one is rejected, a step is taken shorter."""</span>
 
 <span class="n">_WIDER</span> <span class="o">=</span> <span class="mf">0.03</span>
 <span class="sd">"""The fraction of gamma the sampler's Gaussian is solved at where the posterior is not the Gaussian at the mode: the Gaussian at the mode of the problem linearized there, with a thirtieth of the data's weight (chosen on plan 010's measurements, 2026-11-15)."""</span>
