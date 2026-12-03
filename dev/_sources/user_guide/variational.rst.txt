@@ -280,50 +280,9 @@ every member for every kind of answer; for this method:
 Options
 -------
 
-``fips.solve(problem, "variational", **options)`` takes
-(:class:`~fips.methods.variational.VariationalOptions`):
-
-.. list-table::
-   :header-rows: 1
-   :widths: 22 12 66
-
-   * - Option
-     - Default
-     - What it does
-   * - ``rank``
-     - 100
-     - The number of directions the low-rank posterior keeps (at most the
-       smaller of :math:`m` and the columns of the prior's root).
-   * - ``cg_tol``
-     - 1e-8
-     - The tolerance of the iterative solves, below 1: the conjugate
-       gradients stop when their residual is below ``cg_tol`` times the
-       smaller of the right side's length and the square root of its size
-       ``k``, but not below roundoff (``100 eps`` times the right side's
-       length); each element of the estimate is then within ``cg_tol *
-       sqrt(k)`` posterior standard deviations wherever the floor does not set
-       the target. Lanczos stops when each eigenvalue is good to ``cg_tol``.
-   * - ``max_cg_iterations``
-     - 1000
-     - The most conjugate-gradient iterations of one solve.
-   * - ``max_iterations``
-     - 50
-     - For a forward model, the most Gauss-Newton steps, as for
-       ``"gauss_newton"``.
-   * - ``tol``
-     - 1e-6
-     - For a forward model, the steps stop when one moves the estimate by
-       less than ``tol`` times :math:`n`, measured in the posterior
-       covariance (Rodgers' rule, as for ``"gauss_newton"``).
-   * - ``seed``
-     - 0
-     - The seed of Lanczos's starting vector, so that a solve is
-       reproducible.
-   * - ``gamma``
-     - 1.0
-     - The regularization factor: the observation covariance is divided by
-       it, as for every method (:doc:`posterior`).
-
+Each option is a keyword of ``fips.solve(problem, "variational", ...)``. Its name,
+default and meaning are those of the fields of
+:class:`~fips.methods.variational.VariationalOptions`.
 
 Warnings and checks
 -------------------

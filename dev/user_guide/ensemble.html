@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=feb4a4d9"></script>
+    <script src="../_static/documentation_options.js?v=532c7c73"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -751,59 +751,9 @@ raises <a class="reference external" href="https://docs.python.org/3/builtins/ex
 </section>
 <section id="options">
 <h2><a class="toc-backref" href="#id4" role="doc-backlink">Options</a><a class="headerlink" href="#options" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">fips.solve(problem,</span> <span class="pre">&quot;ensemble&quot;,</span> <span class="pre">**options)</span></code> takes
-(<a class="reference internal" href="../reference/api/fips.methods.ensemble.EnsembleOptions.html#fips.methods.ensemble.EnsembleOptions" title="fips.methods.ensemble.EnsembleOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">EnsembleOptions</span></code></a>):</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 14.0%" />
-<col style="width: 66.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Option</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>What it does</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">members</span></code></p></td>
-<td><p>required</p></td>
-<td><p>The prior members: the DataFrame <a class="reference internal" href="../reference/api/fips.Problem.ensemble.html#fips.Problem.ensemble" title="fips.Problem.ensemble"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ensemble()</span></code></a>
-returns (one row per state element, one column per member, at least
-two), or a number of members to draw. The update uses the members’
-own mean and covariance as the prior, not <code class="docutils literal notranslate"><span class="pre">problem.prior</span></code> and
-<code class="docutils literal notranslate"><span class="pre">problem.prior_cov</span></code>: members from an earlier update carry it
-forward.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">predicted</span></code></p></td>
-<td><p>None</p></td>
-<td><p>The model’s output for each member, without the offset: one row per
-observation, the members’ columns. Given, fips runs no model; it needs
-<code class="docutils literal notranslate"><span class="pre">members</span></code> as a DataFrame. None runs the problem’s forward on each
-member.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">localization</span></code></p></td>
-<td><p>None</p></td>
-<td><p>Weights on the ensemble’s covariance of the state with the modeled
-observations: an <a class="reference internal" href="../reference/api/fips.Operator.html#fips.Operator" title="fips.Operator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operator</span></code></a>, state by observations.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">obs_localization</span></code></p></td>
-<td><p>None</p></td>
-<td><p>Weights on the ensemble’s covariance of the modeled observations: an
-<a class="reference internal" href="../reference/api/fips.Operator.html#fips.Operator" title="fips.Operator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operator</span></code></a>, observations by observations, symmetric.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">seed</span></code></p></td>
-<td><p>0</p></td>
-<td><p>The seed of the members drawn when <code class="docutils literal notranslate"><span class="pre">members</span></code> is a number.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gamma</span></code></p></td>
-<td><p>1.0</p></td>
-<td><p>The regularization factor: the observation covariance is divided by
-it, as for every method (<a class="reference internal" href="posterior.html"><span class="doc">Reading the posterior</span></a>).</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Each option is a keyword of <code class="docutils literal notranslate"><span class="pre">fips.solve(problem,</span> <span class="pre">&quot;ensemble&quot;,</span> <span class="pre">...)</span></code>. Its name,
+default and meaning are those of the fields of
+<a class="reference internal" href="../reference/api/fips.methods.ensemble.EnsembleOptions.html#fips.methods.ensemble.EnsembleOptions" title="fips.methods.ensemble.EnsembleOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">EnsembleOptions</span></code></a>.</p>
 </section>
 <section id="warnings-and-checks">
 <h2><a class="toc-backref" href="#id5" role="doc-backlink">Warnings and checks</a><a class="headerlink" href="#warnings-and-checks" title="Link to this heading">#</a></h2>

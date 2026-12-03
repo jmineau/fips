@@ -62,8 +62,9 @@ time and space, and 15 observations.
 
 ``fips.solve(problem, method, **options)`` takes the method's name and its
 options; :func:`fips.available_methods` lists the names, and an unknown method
-or option raises with the names it knows. The analytic method's one option is
-``gamma``, the regularization factor (below).
+or option raises with the names it knows. The analytic method's options are
+those of :class:`~fips.methods.analytic.AnalyticOptions`; ``gamma`` is the
+regularization factor (below).
 
 
 The estimate and its uncertainty

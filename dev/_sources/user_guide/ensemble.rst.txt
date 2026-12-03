@@ -244,46 +244,9 @@ of answer; for the ensemble:
 Options
 -------
 
-``fips.solve(problem, "ensemble", **options)`` takes
-(:class:`~fips.methods.ensemble.EnsembleOptions`):
-
-.. list-table::
-   :header-rows: 1
-   :widths: 20 14 66
-
-   * - Option
-     - Default
-     - What it does
-   * - ``members``
-     - required
-     - The prior members: the DataFrame :meth:`~fips.Problem.ensemble`
-       returns (one row per state element, one column per member, at least
-       two), or a number of members to draw. The update uses the members'
-       own mean and covariance as the prior, not ``problem.prior`` and
-       ``problem.prior_cov``: members from an earlier update carry it
-       forward.
-   * - ``predicted``
-     - None
-     - The model's output for each member, without the offset: one row per
-       observation, the members' columns. Given, fips runs no model; it needs
-       ``members`` as a DataFrame. None runs the problem's forward on each
-       member.
-   * - ``localization``
-     - None
-     - Weights on the ensemble's covariance of the state with the modeled
-       observations: an :class:`~fips.Operator`, state by observations.
-   * - ``obs_localization``
-     - None
-     - Weights on the ensemble's covariance of the modeled observations: an
-       :class:`~fips.Operator`, observations by observations, symmetric.
-   * - ``seed``
-     - 0
-     - The seed of the members drawn when ``members`` is a number.
-   * - ``gamma``
-     - 1.0
-     - The regularization factor: the observation covariance is divided by
-       it, as for every method (:doc:`posterior`).
-
+Each option is a keyword of ``fips.solve(problem, "ensemble", ...)``. Its name,
+default and meaning are those of the fields of
+:class:`~fips.methods.ensemble.EnsembleOptions`.
 
 Warnings and checks
 -------------------

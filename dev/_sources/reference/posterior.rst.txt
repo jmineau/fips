@@ -284,7 +284,7 @@ posterior has ``estimate``, ``variances``, ``cov``, ``uncertainty``,
 ``summary``; what needs the forward model as an operator (the averaging kernel,
 ``innovation_cov``, ``dofs_per_element``, ``leverage``) raises for the
 ensemble with a model, and ``"gauss_newton"`` reads the Jacobian of its last
-step for them. This table is the one in the :class:`Posterior` docstring.
+step for them.
 
 .. autosummary::
    :toctree: api/

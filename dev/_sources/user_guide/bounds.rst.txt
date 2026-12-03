@@ -207,42 +207,9 @@ Gaussian one.
 Options
 -------
 
-Each is a keyword of ``fips.solve(problem, "bounded", ...)``
-(:class:`~fips.methods.bounded.BoundedOptions`).
-
-.. list-table::
-   :header-rows: 1
-   :widths: 18 16 66
-
-   * - Option
-     - Default
-     - What it does
-   * - ``lower``, ``upper``
-     - ``None``
-     - The bounds: ``lower <= x <= upper``. A number, a
-       :class:`~fips.Vector`, or a dict by block (below). ``None`` is no
-       bound.
-   * - ``distribution``
-     - ``"truncated"``
-     - What the draws are draws of: the posterior truncated to the bounds, or
-       ``"rectified"``, the bounded estimate with the prior mean and the data
-       drawn again (below).
-   * - ``draws``
-     - 2000
-     - The number of draws kept for the variances, the covariances, the mean
-       and the intervals. The Monte Carlo error of a standard deviation falls
-       as one over its square root.
-   * - ``burn_in``
-     - 20
-     - The draws of the truncated chain made and left out before those kept.
-       Rectified draws are not a chain, and leave none out.
-   * - ``seed``
-     - 0
-     - The seed of the kept draws.
-   * - ``gamma``
-     - 1.0
-     - The regularization factor: the observation covariance is divided by
-       it, as for the analytic method.
+Each option is a keyword of ``fips.solve(problem, "bounded", ...)``. Its name,
+default and meaning are those of the fields of
+:class:`~fips.methods.bounded.BoundedOptions`.
 
 Giving the bounds
 ~~~~~~~~~~~~~~~~~

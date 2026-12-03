@@ -237,9 +237,8 @@ total of many elements (How it works, below).
 Options
 -------
 
-The options are the models' arguments. The solve's options (``tol``,
-``max_iterations``, ``draws``, ``burn_in``, ``seed``, ``chains``, ``gamma``, ``starts``) are those of
-``"gauss_newton"`` (:doc:`nonlinear`).
+The options are the models' arguments. The solve's options are those of
+``"gauss_newton"`` (:class:`~fips.methods.gauss_newton.GaussNewtonOptions`).
 
 .. list-table::
    :header-rows: 1

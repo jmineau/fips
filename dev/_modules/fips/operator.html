@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=feb4a4d9"></script>
+    <script src="../../_static/documentation_options.js?v=532c7c73"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -456,6 +456,7 @@
     <span class="n">DiagonalOperator</span><span class="p">,</span>
     <span class="n">LinearOperator</span><span class="p">,</span>
     <span class="n">LinearOperatorLike</span><span class="p">,</span>
+    <span class="n">MatrixFreeOperator</span><span class="p">,</span>
     <span class="n">SparseOperator</span><span class="p">,</span>
     <span class="n">as_linear_operator</span><span class="p">,</span>
 <span class="p">)</span>
@@ -871,7 +872,8 @@
 <span class="sd">        Operator</span>
 <span class="sd">            The assembled matrix: sparse if every block is sparse (or</span>
 <span class="sd">            diagonal), or if its dense blocks leave it at most a quarter full</span>
-<span class="sd">            (a bias column beside a sparse Jacobian); dense otherwise. A</span>
+<span class="sd">            (a bias column beside a sparse Jacobian); products only if a</span>
+<span class="sd">            block is a :class:`~fips.linalg.MatrixFreeOperator`; dense otherwise. A</span>
 <span class="sd">            labeled block keeps its form</span>
 <span class="sd">            when it covers its blocks' labels (a pandas-sparse frame is</span>
 <span class="sd">            sparse); a single block that covers both spaces keeps its form.</span>
@@ -1008,6 +1010,26 @@
 
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">forms</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">row_space</span><span class="o">.</span><span class="n">names</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">col_space</span><span class="o">.</span><span class="n">names</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">forms</span><span class="o">.</span><span class="n">values</span><span class="p">())),</span> <span class="n">row_space</span><span class="p">,</span> <span class="n">col_space</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">MatrixFreeOperator</span><span class="p">)</span> <span class="k">for</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">forms</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+            <span class="c1"># a block of products stays products: it is placed by its selection,</span>
+            <span class="c1"># every other block by its entries, and the placed blocks are added</span>
+            <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">row_space</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">col_space</span><span class="p">))</span>
+            <span class="n">placed</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">forms</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">rs</span><span class="p">,</span> <span class="n">cs</span> <span class="o">=</span> <span class="n">row_space</span><span class="o">.</span><span class="n">slice</span><span class="p">(</span><span class="n">r</span><span class="p">),</span> <span class="n">col_space</span><span class="o">.</span><span class="n">slice</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">MatrixFreeOperator</span><span class="p">):</span>
+                    <span class="n">at_rows</span><span class="p">,</span> <span class="n">at_cols</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+                    <span class="n">at_rows</span><span class="p">[</span><span class="n">rs</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">rs</span><span class="o">.</span><span class="n">stop</span> <span class="o">-</span> <span class="n">rs</span><span class="o">.</span><span class="n">start</span><span class="p">)</span>
+                    <span class="n">at_cols</span><span class="p">[</span><span class="n">cs</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">cs</span><span class="o">.</span><span class="n">stop</span> <span class="o">-</span> <span class="n">cs</span><span class="o">.</span><span class="n">start</span><span class="p">)</span>
+                    <span class="n">placed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">_select</span><span class="p">(</span><span class="n">at_rows</span><span class="p">,</span> <span class="n">at_cols</span><span class="p">))</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">csr</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">_csr</span><span class="p">()</span>
+                    <span class="n">coo</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">coo_array</span><span class="p">(</span>
+                        <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">dense</span><span class="p">())</span> <span class="k">if</span> <span class="n">csr</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">csr</span>
+                    <span class="p">)</span>
+                    <span class="n">entries</span> <span class="o">=</span> <span class="p">(</span><span class="n">coo</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="n">coo</span><span class="o">.</span><span class="n">row</span> <span class="o">+</span> <span class="n">rs</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">coo</span><span class="o">.</span><span class="n">col</span> <span class="o">+</span> <span class="n">cs</span><span class="o">.</span><span class="n">start</span><span class="p">))</span>
+                    <span class="n">placed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_adopt</span><span class="p">(</span><span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">entries</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">)))</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">placed</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">placed</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">row_space</span><span class="p">,</span> <span class="n">col_space</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
         <span class="n">parts</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">form</span><span class="o">.</span><span class="n">_csr</span><span class="p">()</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">forms</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
         <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">part</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
             <span class="c1"># a dense block (a bias column beside a sparse Jacobian) keeps the</span>

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=feb4a4d9"></script>
+    <script src="../../_static/documentation_options.js?v=532c7c73"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -946,6 +946,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="fips.linalg.DenseOperator.html">fips.linalg.DenseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.trace.html">fips.linalg.DenseOperator.trace</a></li>
 </ul>
@@ -1087,7 +1088,7 @@ and the full matrix is formed only by <a class="reference internal" href="fips.l
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>blocks</strong> (<em>sequence</em><em> of </em><a class="reference internal" href="fips.linalg.LinearOperator.html#fips.linalg.LinearOperator" title="fips.linalg.LinearOperator"><em>LinearOperator</em></a><em>, </em><em>SciPy sparse matrix</em><em> or </em><em>2D array</em>) – The diagonal blocks, in order, each square. A form is kept as it is
-(it holds its own copy); an array or a sparse matrix is copied, as
+(it holds its own copy; a block diagonal one is replaced by its blocks); an array or a sparse matrix is copied, as
 <a class="reference internal" href="fips.linalg.as_linear_operator.html#fips.linalg.as_linear_operator" title="fips.linalg.as_linear_operator"><code class="xref py py-func docutils literal notranslate"><span class="pre">as_linear_operator()</span></code></a> does.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=feb4a4d9"></script>
+    <script src="../_static/documentation_options.js?v=532c7c73"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -948,6 +948,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.linalg.DenseOperator.html">fips.linalg.DenseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.trace.html">fips.linalg.DenseOperator.trace</a></li>
 </ul>
@@ -1483,7 +1484,7 @@ posterior has <code class="docutils literal notranslate"><span class="pre">estim
 <code class="docutils literal notranslate"><span class="pre">summary</span></code>; what needs the forward model as an operator (the averaging kernel,
 <code class="docutils literal notranslate"><span class="pre">innovation_cov</span></code>, <code class="docutils literal notranslate"><span class="pre">dofs_per_element</span></code>, <code class="docutils literal notranslate"><span class="pre">leverage</span></code>) raises for the
 ensemble with a model, and <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code> reads the Jacobian of its last
-step for them. This table is the one in the <a class="reference internal" href="api/fips.Posterior.html#fips.Posterior" title="fips.Posterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a> docstring.</p>
+step for them.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="api/fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UnavailableError</span></code></a></p></td>
@@ -1509,48 +1510,17 @@ added is in the docstring of <a class="reference internal" href="#module-fips.me
 <p>Each method is registered under a name with the dataclass of its options,
 declared once: <code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code> checks the options a caller passes against it
 before anything is computed, and an unknown method or option raises with the
-names it knows. The methods are <code class="docutils literal notranslate"><span class="pre">&quot;analytic&quot;</span></code> (<code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.methods.analytic</span></code>),
-the closed-form Gaussian posterior; <code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code>
-(<code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.methods.bounded</span></code>), that posterior with bounds on the state: its
-mode, and draws of the Gaussian truncated to the bounds (or rectified
-draws, the bounded problem solved again for draws of the prior and the
-data); and
-<code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code> (<code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.methods.gauss_newton</span></code>), the mode of the
-posterior of a problem with a forward model, and draws of that posterior; and
-<code class="docutils literal notranslate"><span class="pre">&quot;ensemble&quot;</span></code> (<code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.methods.ensemble</span></code>), a square-root ensemble Kalman
-update of members drawn from the prior, for a model that can only be run;
-and <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code> (<code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.methods.variational</span></code>), the estimate by
-conjugate gradients and a low-rank posterior by Lanczos, from products
-alone, for a problem too large to factor.</p>
+names it knows. <code class="xref py py-func docutils literal notranslate"><span class="pre">available_methods()</span></code> lists the names, and the guide
+(<a class="reference internal" href="../user_guide/methods.html#methods"><span class="std std-ref">Choosing a method</span></a>) says what each is for.</p>
 <p>A method is a module here with three things, and a line in <code class="docutils literal notranslate"><span class="pre">_METHODS</span></code>
 below:</p>
 <ul class="simple">
 <li><p>its options, a frozen dataclass with a <code class="docutils literal notranslate"><span class="pre">gamma</span></code> field (the regularization
-factor; <a class="reference internal" href="api/fips.posterior.Options.html#fips.posterior.Options" title="fips.posterior.Options"><code class="xref py py-class docutils literal notranslate"><span class="pre">Options</span></code></a>) and any others it needs;</p></li>
-<li><p>its solution, the object it keeps from a solve, which answers the questions
-of <a class="reference internal" href="api/fips.posterior.Solution.html#fips.posterior.Solution" title="fips.posterior.Solution"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solution</span></code></a> with unlabeled arrays in the order of
-the problem’s spaces: <code class="docutils literal notranslate"><span class="pre">estimate()</span></code>, <code class="docutils literal notranslate"><span class="pre">variances()</span></code>, <code class="docutils literal notranslate"><span class="pre">cov(W)</span></code>,
-<code class="docutils literal notranslate"><span class="pre">gain(W)</span></code>, <code class="docutils literal notranslate"><span class="pre">dofs()</span></code>, <code class="docutils literal notranslate"><span class="pre">dofs_per_element()</span></code>, <code class="docutils literal notranslate"><span class="pre">information()</span></code>,
-<code class="docutils literal notranslate"><span class="pre">chi2()</span></code>, <code class="docutils literal notranslate"><span class="pre">misfits()</span></code> and <code class="docutils literal notranslate"><span class="pre">chi2_tests()</span></code>. It may also have
-<code class="docutils literal notranslate"><span class="pre">with_gamma(gamma)</span></code> and <code class="docutils literal notranslate"><span class="pre">with_data(problem,</span> <span class="pre">seed=None)</span></code>, which give
-another solution without solving again (<cite>seed</cite>, given only when the
-options have one, is for a sampler and ignored by any other solution),
-<code class="docutils literal notranslate"><span class="pre">sample(N,</span> <span class="pre">rng)</span></code>, which draws from the posterior (<code class="docutils literal notranslate"><span class="pre">Posterior.sample</span></code>),
-<code class="docutils literal notranslate"><span class="pre">at_bound()</span></code>, which says which state
-elements sit on a bound (<code class="docutils literal notranslate"><span class="pre">Posterior.at_bound</span></code>), <code class="docutils literal notranslate"><span class="pre">iterations()</span></code> and
-<code class="docutils literal notranslate"><span class="pre">linearized()</span></code> for an iterated method (<code class="docutils literal notranslate"><span class="pre">Posterior.iterations</span></code>, and the
-linear problem its gain is of), <code class="docutils literal notranslate"><span class="pre">spectrum()</span></code> for a low-rank posterior
-(<code class="docutils literal notranslate"><span class="pre">Posterior.eigenvalues</span></code>), <code class="docutils literal notranslate"><span class="pre">estimate_is_mean</span> <span class="pre">=</span> <span class="pre">True</span></code> when its
-estimate is the posterior mean, and <code class="docutils literal notranslate"><span class="pre">estimate_is_linear</span> <span class="pre">=</span> <span class="pre">True</span></code> when its
-estimate is <span class="math notranslate nohighlight">\(x_0 + K (z - H x_0 - c)\)</span> with the gain of <code class="docutils literal notranslate"><span class="pre">gain()</span></code>
-(what <code class="docutils literal notranslate"><span class="pre">Posterior.recovery</span></code> needs), and <code class="docutils literal notranslate"><span class="pre">evidence_is_laplace</span> <span class="pre">=</span> <span class="pre">True</span></code>
-when its posterior is the Gaussian at its estimate, exactly or
-approximately, so that <code class="docutils literal notranslate"><span class="pre">chi2()</span></code> and <code class="docutils literal notranslate"><span class="pre">information()</span></code> give the evidence
-(<code class="docutils literal notranslate"><span class="pre">Posterior.log_evidence</span></code>; <code class="docutils literal notranslate"><span class="pre">no_evidence</span></code>, a sentence, says why when
-it is False), <code class="docutils literal notranslate"><span class="pre">kept()</span></code> for a sampled posterior (the draws it reads its
-mean, variances and intervals from), and <code class="docutils literal notranslate"><span class="pre">innovation_precision(groups)</span></code>
-with <code class="docutils literal notranslate"><span class="pre">self_sensitivity()</span></code> (for <code class="docutils literal notranslate"><span class="pre">Posterior.data_worth</span></code>); a posterior
-whose solution lacks one of them raises when that feature is asked for;</p></li>
+factor; <a class="reference internal" href="api/fips.posterior.Options.html#fips.posterior.Options" title="fips.posterior.Options"><code class="xref py py-class docutils literal notranslate"><span class="pre">Options</span></code></a>) and any others it needs, each
+documented in its class;</p></li>
+<li><p>its solution, the object it keeps from a solve, which answers
+<a class="reference internal" href="api/fips.posterior.Solution.html#fips.posterior.Solution" title="fips.posterior.Solution"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solution</span></code></a>: the questions every solution answers and
+the optional members it may add (each documented there);</p></li>
 <li><p>a function from a <a class="reference internal" href="api/fips.Problem.html#fips.Problem" title="fips.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a> and the options to
 <code class="docutils literal notranslate"><span class="pre">Posterior(problem,</span> <span class="pre">solution,</span> <span class="pre">options)</span></code>.</p></li>
 </ul>
@@ -1565,31 +1535,7 @@ the tolerance the oracle holds it to (<code class="docutils literal notranslate"
 <p>The <a class="reference internal" href="api/fips.Posterior.html#fips.Posterior" title="fips.Posterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a> puts the labels on, keeps each output, and
 writes everything else (the averaging kernel, the innovation covariance,
 Desroziers, leverage, the scalars, the summary) from those answers and the
-problem, so a new method gets them all. The analytic method’s solution is
-<code class="docutils literal notranslate"><span class="pre">Whitened</span></code> or <code class="docutils literal notranslate"><span class="pre">Information</span></code>, the factorization of its whitened
-(<code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">x</span> <span class="pre">m</span></code>) or information (<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">x</span> <span class="pre">n</span></code>) system, whichever its size calls for.
-The bounded method’s solution (<code class="docutils literal notranslate"><span class="pre">fips.methods.bounded.Bounded</span></code>) holds the
-analytic one and the mode, and answers the variances from its draws (of its
-truncated posterior, or rectified) and the gain from the Gaussian at the mode; it has no
-<code class="docutils literal notranslate"><span class="pre">estimate_is_mean</span></code> and no <code class="docutils literal notranslate"><span class="pre">estimate_is_linear</span></code> (the mode is not linear in
-the data), and its <code class="docutils literal notranslate"><span class="pre">kept</span></code> draws give the posterior’s mean and intervals, and its <code class="docutils literal notranslate"><span class="pre">with_gamma</span></code> and <code class="docutils literal notranslate"><span class="pre">with_data</span></code> find the mode again on the
-analytic factors. The Gauss-Newton method’s solution
-(<code class="docutils literal notranslate"><span class="pre">fips.methods.gauss_newton.GaussNewton</span></code>) keeps its mode and the analytic
-solution of the problem linearized at its last iterate (a lognormal transform
-is such a forward model), answers the gain from it and the variances, the mean
-and the intervals from its <code class="docutils literal notranslate"><span class="pre">kept</span></code> draws of the posterior, which it
-preconditions, and its evidence is Laplace’s from
-the Gaussian at the mode; it has no <code class="docutils literal notranslate"><span class="pre">with_gamma</span></code>, since its
-linearization depends on gamma. The ensemble method’s solution
-(<code class="docutils literal notranslate"><span class="pre">fips.methods.ensemble.Ensemble</span></code>) keeps the prior members, their modeled
-observations and the factors of the update, and answers from the updated
-members (<code class="docutils literal notranslate"><span class="pre">estimate_is_mean</span> <span class="pre">=</span> <span class="pre">True</span></code>); its <code class="docutils literal notranslate"><span class="pre">with_gamma</span></code> and <code class="docutils literal notranslate"><span class="pre">with_data</span></code>
-reuse the modeled members. The variational method’s solution
-(<code class="docutils literal notranslate"><span class="pre">fips.methods.variational.Variational</span></code>) keeps the whitened estimate and
-the leading eigenpairs of the prior-preconditioned Hessian, and answers from
-the low-rank posterior they make (<code class="docutils literal notranslate"><span class="pre">estimate_is_mean</span></code> for a linear
-problem); its <code class="docutils literal notranslate"><span class="pre">with_gamma</span></code> and <code class="docutils literal notranslate"><span class="pre">with_data</span></code> take one CG solve each, the
-eigenpairs kept, for a linear problem. A method imports
+problem, so a new method gets them all. A method imports
 <code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.posterior</span></code>; <code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.posterior</span></code> never imports a method.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>

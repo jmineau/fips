@@ -4,7 +4,7 @@ Choosing a method
 =================
 
 ``fips.solve(problem, method, **options)`` solves one :class:`~fips.Problem`
-by one of five methods. The problem is the same for all of them: a prior and
+by one of the methods below. The problem is the same for all of them: a prior and
 its covariance, observations and theirs, and a forward map. The methods
 differ in what they allow (bounds, a forward model that is not linear, a
 model that can only be run, a problem too large to factor) and so in what
