@@ -67,10 +67,15 @@ def analytic_form(request, monkeypatch):
     The method chooses the form by size (``fips.methods.analytic._choose``);
     this replaces that choice, so a test holds both forms to the same
     outputs whatever the size of its problem. The other form's ``factor``
-    raises, so a test cannot pass by falling back to it.
+    raises, so a test cannot pass by falling back to it. A test of the
+    ``"variational"`` method, which factors in neither form, runs once.
     """
     from fips.methods import analytic
 
+    callspec = getattr(request.node, "callspec", None)
+    method = callspec.params.get("method") if callspec else None
+    if method == "variational" and request.param == "information":
+        pytest.skip("variational factors in neither form: one run covers it")
     forms = {"whitened": analytic.Whitened, "information": analytic.Information}
     form = forms[request.param]
     (other,) = (cls for cls in forms.values() if cls is not form)

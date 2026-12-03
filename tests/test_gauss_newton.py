@@ -93,12 +93,14 @@ class ExpModel(ForwardModel):
         self.sign = sign
         self.scale = scale
 
+    # Dense arrays, not ``H @ diag``: the calibration tests call these millions of
+    # times, and the products of labeled operators took half of their time.
     def __call__(self, x):
-        return self.H @ np.exp(x)
+        return Vector(self.H.dense() @ np.exp(x.align(self.cols).values), self.rows)
 
     def jacobian(self, x):
-        factor = self.sign * self.scale * np.exp(x.values)
-        return self.H @ Operator(DiagonalOperator(factor), x.space, x.space)
+        factor = self.sign * self.scale * np.exp(x.align(self.cols).values)
+        return Operator(self.H.dense() * factor, self.rows, self.cols)
 
 
 class SumModel(ForwardModel):
@@ -1384,7 +1386,7 @@ def test_draws_are_calibrated_in_their_own_world():
 
 @pytest.mark.slow
 def test_draws_are_calibrated_in_their_own_world_many_trials():
-    """The calibration test with six times the trials and five times the draws."""
+    """The calibration test with 600 trials of 1000 draws."""
     p_values, coverage = _calibration(trials=600, draws=1000, seed=1)
     assert p_values.min() > 1e-4, p_values
     assert abs(coverage - 0.9) < 0.02, coverage
