@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=79955cb6"></script>
+    <script src="../../_static/documentation_options.js?v=60b0bf17"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -3659,9 +3659,12 @@
 <span class="sd">            One row: ``gamma`` (the regularization factor), ``n_state`` and</span>
 <span class="sd">            ``n_obs`` (the sizes of the state and of the observations), then</span>
 <span class="sd">            :attr:`dofs`, :attr:`information_content`, :attr:`chi2`,</span>
-<span class="sd">            :attr:`reduced_chi2`, :attr:`r2`, :attr:`rmse` and</span>
+<span class="sd">            :attr:`reduced_chi2`, :attr:`data_misfit`, :attr:`state_misfit`,</span>
+<span class="sd">            :attr:`log_evidence`, :attr:`r2`, :attr:`rmse` and</span>
 <span class="sd">            :attr:`uncertainty_reduction`. Those last three pool every</span>
 <span class="sd">            block, so they mean something only when the blocks share units.</span>
+<span class="sd">            A scalar the method cannot give is NaN (the log evidence of an</span>
+<span class="sd">            ensemble solve).</span>
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
@@ -3703,18 +3706,27 @@
 <span class="sd">        2   10.0  1.987         1.660</span>
 <span class="sd">        """</span>
         <span class="n">problem</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span>
-        <span class="n">row</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"gamma"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gamma</span><span class="p">,</span>
+        <span class="n">row</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"gamma"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_gamma</span><span class="p">),</span>
             <span class="s2">"n_state"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="p">),</span>
             <span class="s2">"n_obs"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="p">),</span>
-            <span class="s2">"dofs"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">dofs</span><span class="p">,</span>
-            <span class="s2">"information_content"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">information_content</span><span class="p">,</span>
-            <span class="s2">"chi2"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">chi2</span><span class="p">,</span>
-            <span class="s2">"reduced_chi2"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">reduced_chi2</span><span class="p">,</span>
-            <span class="s2">"r2"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">r2</span><span class="p">,</span>
-            <span class="s2">"rmse"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">rmse</span><span class="p">,</span>
-            <span class="s2">"uncertainty_reduction"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">uncertainty_reduction</span><span class="p">,</span>
         <span class="p">}</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="s2">"dofs"</span><span class="p">,</span>
+            <span class="s2">"information_content"</span><span class="p">,</span>
+            <span class="s2">"chi2"</span><span class="p">,</span>
+            <span class="s2">"reduced_chi2"</span><span class="p">,</span>
+            <span class="s2">"data_misfit"</span><span class="p">,</span>
+            <span class="s2">"state_misfit"</span><span class="p">,</span>
+            <span class="s2">"log_evidence"</span><span class="p">,</span>
+            <span class="s2">"r2"</span><span class="p">,</span>
+            <span class="s2">"rmse"</span><span class="p">,</span>
+            <span class="s2">"uncertainty_reduction"</span><span class="p">,</span>
+        <span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">row</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
+            <span class="k">except</span> <span class="n">UnavailableError</span><span class="p">:</span>
+                <span class="n">row</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">row</span><span class="p">])</span></div>
 
 

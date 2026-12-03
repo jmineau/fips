@@ -205,15 +205,13 @@ r`, on :math:`S_z` as given (so it compares across gammas).
 prior, :math:`(\hat{x} - x_0)^T S_0^{-1} (\hat{x} - x_0)`. As gamma grows the
 first falls and the second rises; the corner of the curve (Hansen, 1992) is
 the gamma past which fitting the observations more closely costs much more
-departure from the prior:
+departure from the prior. Both are columns of
+:meth:`~fips.Posterior.summary`, with :attr:`~fips.Posterior.log_evidence`:
 
 .. ipython:: python
 
-   sweep = [post.with_gamma(g) for g in np.logspace(-2, 2, 9)]
-   pd.DataFrame(
-       [(p.options.gamma, p.data_misfit, p.state_misfit) for p in sweep],
-       columns=["gamma", "data_misfit", "state_misfit"],
-   ).round(3)
+   rows = [post.with_gamma(g).summary() for g in np.logspace(-2, 2, 9)]
+   pd.concat(rows, ignore_index=True)[["gamma", "data_misfit", "state_misfit"]].round(3)
 
 To choose gamma, or any other covariance hyperparameter, from the data instead, see
 :doc:`hyperparameters`.

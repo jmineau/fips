@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=79955cb6"></script>
+    <script src="../../_static/documentation_options.js?v=60b0bf17"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1079,7 +1079,7 @@
 <dt class="sig sig-object py" id="fips.Sweep.table">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Sweep.</span></span><span class="sig-name descname"><span class="pre">table</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span><a class="headerlink" href="#fips.Sweep.table" title="Link to this definition">#</a></dt>
 <dd><p>one row a member, labeled by its hyperparameters.</p>
-<p>The columns are the scalars of its <a class="reference internal" href="fips.Posterior.html#fips.Posterior" title="fips.Posterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a>:
+<p>Each row is the member’s <a class="reference internal" href="fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Posterior.summary</span></code></a> without <code class="docutils literal notranslate"><span class="pre">n_state</span></code> and <code class="docutils literal notranslate"><span class="pre">n_obs</span></code>:
 <code class="docutils literal notranslate"><span class="pre">gamma</span></code>, <code class="docutils literal notranslate"><span class="pre">dofs</span></code>, <code class="docutils literal notranslate"><span class="pre">information_content</span></code>, <code class="docutils literal notranslate"><span class="pre">chi2</span></code>,
 <code class="docutils literal notranslate"><span class="pre">reduced_chi2</span></code>, <code class="docutils literal notranslate"><span class="pre">data_misfit</span></code>, <code class="docutils literal notranslate"><span class="pre">state_misfit</span></code>,
 <code class="docutils literal notranslate"><span class="pre">log_evidence</span></code>, <code class="docutils literal notranslate"><span class="pre">r2</span></code>, <code class="docutils literal notranslate"><span class="pre">rmse</span></code> and <code class="docutils literal notranslate"><span class="pre">uncertainty_reduction</span></code>. A

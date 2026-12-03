@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=79955cb6"></script>
+    <script src="../_static/documentation_options.js?v=60b0bf17"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -588,11 +588,11 @@ in one row (DOFS, chi-squared, <span class="math notranslate nohighlight">\(R^2\
 
 <span class="gp">In [13]: </span><span class="n">post</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 <span class="gh">Out[13]: </span>
-<span class="go">   gamma  n_state  n_obs     dofs  information_content       chi2  reduced_chi2        r2      rmse  \</span>
-<span class="go">0    1.0       16     15  4.35011             4.772422  26.420686      1.761379  0.522039  0.703456   </span>
+<span class="go">   gamma  n_state  n_obs     dofs  information_content       chi2  reduced_chi2  data_misfit  state_misfit  \</span>
+<span class="go">0    1.0       16     15  4.35011             4.772422  26.420686      1.761379    15.148483     11.272203   </span>
 
-<span class="go">   uncertainty_reduction  </span>
-<span class="go">0               0.314634  </span>
+<span class="go">   log_evidence        r2      rmse  uncertainty_reduction  </span>
+<span class="go">0    -26.416718  0.522039  0.703456               0.314634  </span>
 </pre></div>
 </div>
 </section>
@@ -740,15 +740,15 @@ few products, and <code class="docutils literal notranslate"><span class="pre">p
 observations at the same labels (a bootstrap, or <a class="reference internal" href="synthetic.html"><span class="doc">synthetic data</span></a>). The rows of <a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a> stack:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [27]: </span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="gh">Out[27]: </span>
-<span class="go">   gamma  n_state  n_obs      dofs  information_content       chi2  reduced_chi2        r2      rmse  \</span>
-<span class="go">0   0.25       16     15  2.256343             2.553364  12.424450      0.828297  0.082316  0.888671   </span>
-<span class="go">1   1.00       16     15  4.350110             4.772422  26.420686      1.761379  0.522039  0.703456   </span>
-<span class="go">2   4.00       16     15  7.290068             8.784718  58.434926      3.895662  0.727697  0.522095   </span>
+<span class="go">   gamma  n_state  n_obs      dofs  information_content       chi2  reduced_chi2  data_misfit  state_misfit  \</span>
+<span class="go">0   0.25       16     15  2.256343             2.553364  12.424450      0.828297    24.175599      6.380550   </span>
+<span class="go">1   1.00       16     15  4.350110             4.772422  26.420686      1.761379    15.148483     11.272203   </span>
+<span class="go">2   4.00       16     15  7.290068             8.784718  58.434926      3.895662     8.344380     25.057407   </span>
 
-<span class="go">   uncertainty_reduction  </span>
-<span class="go">0               0.217130  </span>
-<span class="go">1               0.314634  </span>
-<span class="go">2               0.446752  </span>
+<span class="go">   log_evidence        r2      rmse  uncertainty_reduction  </span>
+<span class="go">0    -27.596750  0.082316  0.888671               0.217130  </span>
+<span class="go">1    -26.416718  0.522039  0.703456               0.314634  </span>
+<span class="go">2    -36.038927  0.727697  0.522095               0.446752  </span>
 </pre></div>
 </div>
 <p><strong>An L-curve</strong> plots the two terms of <a class="reference internal" href="../reference/api/fips.Posterior.chi2.html#fips.Posterior.chi2" title="fips.Posterior.chi2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">chi2</span></code></a> against
@@ -759,14 +759,11 @@ r\)</span>, on <span class="math notranslate nohighlight">\(S_z\)</span> as give
 prior, <span class="math notranslate nohighlight">\((\hat{x} - x_0)^T S_0^{-1} (\hat{x} - x_0)\)</span>. As gamma grows the
 first falls and the second rises; the corner of the curve (Hansen, 1992) is
 the gamma past which fitting the observations more closely costs much more
-departure from the prior:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [28]: </span><span class="n">sweep</span> <span class="o">=</span> <span class="p">[</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]</span>
+departure from the prior. Both are columns of
+<a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a>, with <a class="reference internal" href="../reference/api/fips.Posterior.log_evidence.html#fips.Posterior.log_evidence" title="fips.Posterior.log_evidence"><code class="xref py py-attr docutils literal notranslate"><span class="pre">log_evidence</span></code></a>:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [28]: </span><span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]</span>
 
-<span class="gp">In [29]: </span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="p">[(</span><span class="n">p</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">gamma</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">data_misfit</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">state_misfit</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">sweep</span><span class="p">],</span>
-<span class="gp">   ....: </span>    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">,</span> <span class="s2">"data_misfit"</span><span class="p">,</span> <span class="s2">"state_misfit"</span><span class="p">],</span>
-<span class="gp">   ....: </span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="gp">   ....: </span>
+<span class="gp">In [29]: </span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)[[</span><span class="s2">"gamma"</span><span class="p">,</span> <span class="s2">"data_misfit"</span><span class="p">,</span> <span class="s2">"state_misfit"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[29]: </span>
 <span class="go">     gamma  data_misfit  state_misfit</span>
 <span class="go">0    0.010      170.712         2.169</span>
