@@ -26,7 +26,7 @@ from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _version
 
 from . import aggregate, distributions
-from ._errors import ConvergenceError, FipsWarning
+from ._errors import ConvergenceError, FipsWarning, UnavailableError
 from ._hierarchical import Hierarchical, hierarchical
 from ._sweep import Sweep, sweep
 from .aggregate import bias_block
@@ -42,7 +42,7 @@ from .covariance import (
 from .forward import ForwardModel, taylortest
 from .methods import available_methods, solve
 from .operator import Operator
-from .posterior import Posterior, UnavailableError
+from .posterior import Posterior
 from .problem import Problem
 from .space import Space
 from .transforms import LogNormalForward, SoftplusForward

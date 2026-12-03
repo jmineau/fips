@@ -34,7 +34,7 @@ from scipy.linalg import solve
 from scipy.special import chdtrc, ndtr, ndtri  # chi-squared sf, normal CDF, inverse
 
 from fips._draws import _diagnostics, _equal_chains, _warn_if_tails_thin
-from fips._errors import _is_count, _quietly, warn
+from fips._errors import UnavailableError, _is_count, _quietly, warn
 from fips.covariance import Covariance, CovarianceModel
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _adopt, _read_only, _solve_psd
@@ -53,48 +53,6 @@ _SAMPLED = (
     'or with "gauss_newton" and a forward model.'
 )
 _LINEAR = 'a problem with a linear operator, solved by the default method, "analytic"'
-
-
-class UnavailableError(AttributeError, TypeError):
-    """
-    Raised when a posterior is asked for a member the method that solved it cannot give.
-
-    A :class:`Posterior` has every member for every method except those that
-    need more of the method than a :class:`Solution` gives (its docstring
-    lists them, and which method has which): :attr:`~Posterior.mean` of a
-    method whose estimate is a mode it keeps no draws of,
-    :attr:`~Posterior.at_bound` of one with
-    no bounds, :attr:`~Posterior.log_evidence` of one whose posterior is not
-    the Gaussian at its estimate, and so on. It is an :class:`AttributeError`,
-    so ``hasattr(post, "at_bound")`` is False and generic code can ask a
-    posterior what it gives, and a :class:`TypeError`, so code that catches
-    a TypeError catches it too.
-
-    See Also
-    --------
-    Posterior : The members, and which method gives which.
-
-    Examples
-    --------
-    >>> import numpy as np
-    >>> import pandas as pd
-    >>> import fips
-    >>> state = fips.Space({"flux": pd.Index(["a", "b"], name="cell")})
-    >>> observed = fips.Space({"co2": pd.RangeIndex(1, name="obs_id")})
-    >>> problem = fips.Problem(
-    ...     prior=fips.Vector([0.5, 0.5], state),
-    ...     prior_cov=fips.Independent().with_std(0.5),
-    ...     obs=fips.Vector([-0.4], observed),
-    ...     obs_cov=fips.Independent().with_std(0.1),
-    ...     forward=fips.Operator(np.ones((1, 2)), observed, state),
-    ... )
-    >>> analytic = fips.solve(problem)
-    >>> bounded = fips.solve(problem, "bounded", lower=0.0)
-    >>> hasattr(analytic, "at_bound"), hasattr(bounded, "at_bound")
-    (False, True)
-    >>> hasattr(bounded, "log_evidence")  # no exact evidence with bounds
-    False
-    """
 
 
 class Solution(Protocol):

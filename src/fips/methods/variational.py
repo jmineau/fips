@@ -113,7 +113,7 @@ import numpy as np
 from scipy.linalg import eigh
 from scipy.sparse.linalg import ArpackNoConvergence, eigsh
 
-from fips._errors import ConvergenceError, _count, _positive, warn
+from fips._errors import ConvergenceError, UnavailableError, _count, _positive, warn
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _read_only
 from fips.methods.gauss_newton import (
@@ -124,7 +124,7 @@ from fips.methods.gauss_newton import (
     _warn_if_slow,
 )
 from fips.operator import Operator
-from fips.posterior import Posterior, UnavailableError, _Pickled
+from fips.posterior import Posterior, _Pickled
 from fips.problem import Problem
 
 logger = logging.getLogger(__name__)
