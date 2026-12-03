@@ -418,7 +418,7 @@ def _on(space: Space, v: Vector, what: str, where: str) -> np.ndarray:
     ]
 
 
-def _returned(model: ForwardModel, v: Vector, space: Space, method: str) -> np.ndarray:
+def _returned(model: Forward, v: Vector, space: Space, method: str) -> np.ndarray:
     """Return what the model's `method` returned, a Vector on `space`, in the order of `space`."""
     if not isinstance(v, Vector):
         raise TypeError(
@@ -439,20 +439,7 @@ def _evaluated(model: Forward, values: np.ndarray) -> np.ndarray:
     ValueError
         If the vector it returns does not have exactly the labels of its rows.
     """
-    modeled = model(Vector(values, model.cols))
-    if not isinstance(modeled, Vector):
-        raise TypeError(
-            f"{type(model).__name__}.__call__ must return a Vector on its rows, "
-            f"got {type(modeled).__name__}."
-        )
-    if modeled.space is model.rows:
-        return modeled.values
-    positions = model.rows._align(
-        modeled.space,
-        "what the model returns",
-        f"What {type(model).__name__}.__call__ returns and its rows",
-    )
-    return modeled.values[positions]
+    return _returned(model, model(Vector(values, model.cols)), model.rows, "__call__")
 
 
 def _differentiated(model: ForwardModel, values: np.ndarray) -> Operator:
@@ -608,24 +595,14 @@ def taylortest(
             f"model must be a ForwardModel, got {type(model).__name__}; an "
             "Operator's transpose is checked with fips.linalg.dottest."
         )
-    cols = model.cols
-
-    def on_cols(v: Vector, what: str) -> np.ndarray:
-        """Return the values of `v` in the order of the model's columns."""
-        if not isinstance(v, Vector):
-            raise TypeError(f"{what} must be a Vector, got {type(v).__name__}.")
-        if v.space is cols:
-            return v.values
-        return v.values[cols._align(v.space, what, f"{what} and the model's columns")]
-
-    point = on_cols(x, "x")
+    point = _on(model.cols, x, "x", "the model's columns")
     draw = np.random.default_rng(rng)
     if dx is None:
         size = np.abs(point)
         size[size == 0] = size.mean() if size.any() else 1.0
         direction = draw.standard_normal(len(point)) * size
     else:
-        direction = on_cols(dx, "dx")
+        direction = _on(model.cols, dx, "dx", "the model's columns")
         if not np.isfinite(direction).all() or not direction.any():
             raise ValueError(
                 "dx must be finite and not zero everywhere: it is the direction "

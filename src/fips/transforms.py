@@ -36,7 +36,7 @@ from numpy.linalg import LinAlgError
 from numpy.polynomial.legendre import leggauss
 from scipy.special import expit
 
-from fips.forward import ForwardModel
+from fips.forward import ForwardModel, _on
 from fips.linalg import DiagonalOperator, LinearOperator
 from fips.operator import Operator
 from fips.space import Space, _listed
@@ -168,15 +168,6 @@ class _Transformed(ForwardModel):
     def _second_derivatives(self, u: np.ndarray) -> np.ndarray:
         """Return the second derivative of the transform at the block's values `u`."""
 
-    def _on_cols(self, x: Vector) -> np.ndarray:
-        """Return the values of the state `x` in the order of the model's columns."""
-        if not isinstance(x, Vector):
-            raise TypeError(f"x must be a Vector, got {type(x).__name__}.")
-        cols = self.cols
-        if x.space is cols:
-            return x.values
-        return x.values[cols._align(x.space, "x", "x and the model's columns")]
-
     def _finite(self, u: np.ndarray, transformed: np.ndarray) -> np.ndarray:
         """
         Return `transformed`, the transform (or its slope) of the block's values `u`, if it is finite.
@@ -215,12 +206,12 @@ class _Transformed(ForwardModel):
 
     def _forward(self, x: Vector) -> Vector:
         """Return :math:`F(x)`."""
-        values = self._mapped(self._on_cols(x))
+        values = self._mapped(_on(self.cols, x, "x", "the model's columns"))
         return Vector._adopt(np.asarray(self._H.data @ values, dtype=float), self.rows)
 
     def _jacobian(self, x: Vector) -> Operator:
         """Return :math:`H` times the diagonal of the slopes (1 off the block), in the form of :math:`H`."""
-        values = self._on_cols(x)
+        values = _on(self.cols, x, "x", "the model's columns")
         u = values[self._slice]
         slopes = np.ones(len(values))
         slopes[self._slice] = self._finite(u, self._slopes(u))

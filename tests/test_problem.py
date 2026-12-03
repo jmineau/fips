@@ -747,7 +747,7 @@ class TestForwardModel:
 
         problem = Problem(**_inputs(forward=Wrong(H)))
         with pytest.raises(
-            ValueError, match=r"What Wrong.__call__ returns and its rows do not"
+            ValueError, match=r"What Wrong.__call__ returns and its labels do not"
         ):
             problem.predict(self.X)
 
