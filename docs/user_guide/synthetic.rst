@@ -229,7 +229,8 @@ When you need trials
 or whose error is not additive, and a method whose estimate is not linear in
 the observations. For those, sample. :meth:`post.trials <fips.Posterior.trials>`
 is the loop ``recovery`` answers exactly, kept trial by trial. It takes the
-same world, ``W`` and ``W_world``, plus the number of trials and a seed. In
+same world, ``W`` and ``W_world``, plus the number of trials and an ``rng``
+(:ref:`randomness`). In
 each trial the world makes the data, the inversion solves them with
 ``with_data``, and the aggregates of the two go into one row per aggregate:
 
@@ -443,20 +444,6 @@ pandas.
 
 With two inversions paired on the same worlds, the same regression on both
 estimates reads the truth off the pair.
-
-
-Randomness
-----------
-
-Every draw takes ``rng``: a seed, a :class:`numpy.random.Generator`, or None
-for fresh entropy, through :func:`numpy.random.default_rng`, as SciPy's
-``rng`` argument does. One generator passed to every call of a loop gives
-independent trials. A seed gives the same draws again for the same covariance
-forms; a Kronecker covariance on part of its grid draws on the whole grid, so
-changing a model's form changes the draws. For trials in parallel, spawn one
-generator per worker, ``np.random.SeedSequence(seed).spawn(k)``, and keep each
-worker's trials in the table with a ``worker`` key, so the run is reproducible
-whatever the scheduling.
 
 
 How it works

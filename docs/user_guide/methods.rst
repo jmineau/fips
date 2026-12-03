@@ -175,6 +175,30 @@ for :meth:`~fips.Posterior.trials`, which aggregates the state: write the loop
 over draws yourself, as :doc:`examples/comparison` does.
 
 
+.. _randomness:
+
+Randomness
+----------
+
+**A solve takes a** ``seed``, **a draw takes** ``rng``. A method that draws
+or starts from something random (``"bounded"``'s and ``"gauss_newton"``'s
+kept draws, ``"ensemble"``'s members, ``"variational"``'s starting vector)
+has a ``seed`` option, an integer, 0 by default, so the same solve gives the
+same posterior. A call that draws afterwards (:meth:`~fips.Posterior.sample`,
+:meth:`~fips.Posterior.trials`, :meth:`~fips.Problem.simulate`) takes
+``rng``: a seed, a :class:`numpy.random.Generator`, or None for fresh
+entropy, through :func:`numpy.random.default_rng`, as SciPy's ``rng``
+argument does.
+
+One generator passed to every call of a loop gives independent trials. A seed
+gives the same draws again for the same covariance forms; a Kronecker
+covariance on part of its grid draws on the whole grid, so changing a model's
+form changes the draws. For trials in parallel, spawn one generator per
+worker, ``np.random.SeedSequence(seed).spawn(k)``, and keep each worker's
+trials in the table with a ``worker`` key, so the run is reproducible
+whatever the scheduling.
+
+
 Warnings
 --------
 
