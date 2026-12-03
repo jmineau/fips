@@ -26,12 +26,10 @@ the current code produces.
    ``to_xarray``, and the posterior of monthly totals.
 
 :doc:`synthetic_truth`
-   Does the inversion recover a known flux? A world makes the data and the
-   inversion solves them, exactly with ``recovery`` and sampled with ``trials``:
-   coverage of the monthly totals, an observation error assumed too small or too large, a
-   bias on one site, a truth of 1.5 times the prior, a seasonal truth aliased by
-   an annual inversion, and a lognormal world with a transport error the
-   inversion cannot see.
+   Does the inversion recover a known flux? The two synthetic experiments
+   that belong to a flux inversion (:doc:`../synthetic` has the rest): a bias
+   on one site's observations and where it lands in the map, and a lognormal
+   world with a transport error the inversion cannot see.
 
 :doc:`data_worth`
    Which observations constrain a regional total? The prior and posterior
