@@ -145,8 +145,10 @@ nb_execution_show_tb = True  # print the traceback of a failing cell in the log
 # Intersphinx settings
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
-    "matplotlib": ("https://matplotlib.org/stable/", None),
     "numpy": ("https://numpy.org/doc/stable/", None),
+    # The rest come from the `docs_intersphinx` Copier answer (name: docs URL);
+    # change them with `copier update --data docs_intersphinx=...`, not here.
+    "matplotlib": ("https://matplotlib.org/stable/", None),
     "pandas": ("https://pandas.pydata.org/docs/", None),
     "scipy": ("https://docs.scipy.org/doc/scipy/", None),
     "xarray": ("https://docs.xarray.dev/en/stable/", None),
