@@ -1766,8 +1766,8 @@ def test_the_chains_disagree_on_a_closely_pinned_curve_and_the_solve_warns(
     assert len(post._solution._tunings()) == 4
 
 
-def test_one_chain_starts_from_the_mode_and_is_not_checked(caplog):
-    """With ``chains=1`` the chain starts at the mode (the sampler of 0.2.0b2) and the solve cannot check it against another: no warning that chains disagree, whatever the draws."""
+def test_one_chain_starts_as_any_chain_and_is_not_checked(caplog):
+    """With ``chains=1`` the chain starts, as each of several does, from a draw of the Gaussian at the mode on its own child of the seed, and the solve cannot check it against another: no warning that chains disagree, whatever the draws."""
     with caplog.at_level("WARNING", logger="fips.methods.gauss_newton"):
         post = fips.solve(two_cells(), "gauss_newton", draws=400, burn_in=100, chains=1)
         post.variances  # noqa: B018
@@ -1775,7 +1775,8 @@ def test_one_chain_starts_from_the_mode_and_is_not_checked(caplog):
     (tuning,) = post._solution._tunings()
     sampler = post._solution._sampler()
     (child,) = np.random.SeedSequence(0).spawn(1)
-    again = sampler.tune(100, np.random.default_rng(child), None)
+    rng = np.random.default_rng(child)
+    again = sampler.tune(100, rng, sampler.start(rng))
     np.testing.assert_array_equal(again.point.x, tuning.point.x)
 
 

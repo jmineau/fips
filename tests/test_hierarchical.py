@@ -527,7 +527,7 @@ TOTAL = fips.aggregate.sum(
 
 
 def test_the_chains_start_apart():
-    """Four chains from spread starts; one chain starts at the mode, alone."""
+    """Four chains from spread starts; one chain alone has no R-hat."""
     result = fips.hierarchical(build_tiny, {"std": PRIOR_STD}, draws=400, burn_in=0)
     first = result.hyperparameters.xs(0, level="draw")["std"]
     assert first.index.tolist() == [0, 1, 2, 3]

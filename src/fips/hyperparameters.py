@@ -76,7 +76,7 @@ _ACCEPTANCE = 0.3
 """The acceptance the burn-in steers the proposal's scale towards."""
 
 _SPREAD = 2.0
-"""How much wider than Laplace's approximation the draws a chain starts from are (each chain but with one chain, which starts at the mode)."""
+"""How much wider than Laplace's approximation the draws a chain starts from are."""
 
 _HALVINGS = 10
 """The times a start where the hyperparameters' posterior has no density is moved halfway to the mode, before the chain starts at the mode."""
@@ -475,7 +475,7 @@ def hierarchical(
     run as `chains` chains: it finds the posterior mode of the hyperparameters
     (L-BFGS-B from the priors' medians) and Laplace's approximation there (the
     inverse of a numerical Hessian), starts each chain from a draw of that
-    approximation twice as wide (one chain starts at the mode), proposes from
+    approximation twice as wide, proposes from
     it, and during each chain's `burn_in` scales the proposal towards an
     acceptance of 0.3 (a Robbins-Monro step on the log of its scale; fixed
     after, so the kept steps are a Markov chain of the exact posterior). Each
@@ -525,8 +525,7 @@ def hierarchical(
         proposal and are not kept.
     chains : int, default 4
         The number of chains, each from its own start and with its own
-        proposal's scale. One chain starts at the mode and cannot check
-        itself; with one, a run is that of fips 0.2.
+        proposal's scale. One chain cannot check itself.
     seed : int, default 0
         The seed of the chains and of the state's draws, so that a run is
         reproducible. The chains and the state's draws have their own
@@ -690,11 +689,7 @@ def hierarchical(
 
     chain_seed, state_seed = np.random.SeedSequence(seed).spawn(2)
     state_rng = np.random.default_rng(state_seed)
-    rngs = (
-        [np.random.default_rng(chain_seed)]  # one chain: fips 0.2's
-        if chains == 1
-        else [np.random.default_rng(child) for child in chain_seed.spawn(chains)]
-    )
+    rngs = [np.random.default_rng(child) for child in chain_seed.spawn(chains)]
     start = np.array([p._to_unbounded(p.median) for p in distributions])
 
     def log_density(u: np.ndarray) -> float:
@@ -706,10 +701,9 @@ def hierarchical(
     lengths = _split(draws, chains)
     steps, kept, accepted = [], [], 0
     for rng, length in zip(rngs, lengths, strict=True):
-        begin = mode if chains == 1 else _start(log_density, mode, root, rng)
         chain, chain_kept, chain_accepted = _chain(
             evaluate,
-            begin,
+            _start(log_density, mode, root, rng),
             root,
             burn_in,
             length,

@@ -196,8 +196,7 @@ class GaussNewtonOptions:
         above 1.05 on at least 5% of the elements (any one, at 20 or fewer;
         fewer are logged at INFO), are a warning that one chain cannot give: a chain that
         never enters a tail of a curved posterior reports a small spread and
-        a small error together. Each chain costs a burn-in more; one chain is
-        the sampler of fips 0.2.0b2, from the mode.
+        a small error together. Each chain costs a burn-in more.
     starts : int, default 4
         The number of starts Gauss-Newton runs from: the prior mean and
         ``starts - 1`` draws of the prior. Where they end at modes more
@@ -364,15 +363,14 @@ class GaussNewton:
         return sampler
 
     def _burned_in(self) -> "tuple[_Tuning, ...]":
-        """Return each chain's step, tuned over its burn-in from its start (each chain's generator a child of the seed's, apart from the kept draws'); with one chain, from the mode."""
+        """Return each chain's step, tuned over its burn-in from its start (each chain's generator a child of the seed's, apart from the kept draws')."""
         sampler, options = self._sampler(), self.options
         tunings = []
         for k, child in enumerate(
             np.random.SeedSequence(options.seed).spawn(options.chains)
         ):
             rng = np.random.default_rng(child)
-            start = sampler.start(rng) if options.chains > 1 else None
-            tuning = sampler.tune(options.burn_in, rng, start)
+            tuning = sampler.tune(options.burn_in, rng, sampler.start(rng))
             _log_tuning(k, tuning, options.burn_in)
             tunings.append(tuning)
         return tuple(tunings)
@@ -768,7 +766,7 @@ class _Sampler:
     Each draw starts from the last with a new velocity and travels a quarter
     period, :data:`_QUARTER`, in steps of the tuned :math:`h` (jittered by
     :data:`_JITTER`). Each chain starts from a draw of the Gaussian at the
-    mode (:meth:`start`; one chain alone, from the mode), and its burn-in tunes its own :math:`h` to an
+    mode (:meth:`start`), and its burn-in tunes its own :math:`h` to an
     acceptance rate of :data:`_TARGET` by dual averaging (Hoffman and
     Gelman, 2014), starting from one step a draw; its draws are left out.
     A path the model cannot follow (it overflows) is rejected. A path whose

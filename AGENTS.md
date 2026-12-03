@@ -358,6 +358,6 @@ dependency needs a reason, proposed first.
   is `gamma q - gamma sum w b^2`, `q = d^T S_z^-1 d`). Its draws take each draw's normals in turn, as
   `sample(1)` would, so one seed gives the fast and the general path the same chain and draws
   (`tests/test_hierarchical.py`). The chains and the state's draws have their own streams (`spawn(2)`; the
-  chains' stream spawns one per chain, except one chain, which keeps fips 0.2's stream and start), the chains
+  chains' stream spawns one per chain), the chains
   run one after another and draw the state in their order, and `_accept` takes one uniform a step, so the
   chains do not depend on how the state is drawn.
