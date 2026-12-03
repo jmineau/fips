@@ -282,6 +282,8 @@ def test_with_data_is_a_fresh_solve(form, gamma, analytic_form):
         name="bootstrap",
     )
     swept = post.with_data(new)
+    # The factors are of the new problem, not the one they were made from
+    assert swept._solution.problem is swept.problem
     held = "whitener" if analytic_form is Whitened else "G"
     assert getattr(swept._solution, held) is getattr(post._solution, held)
     assert swept.problem.obs.space == post.problem.obs.space

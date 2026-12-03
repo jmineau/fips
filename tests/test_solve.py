@@ -81,8 +81,11 @@ class TestSolve:
         with pytest.raises(ValueError, match="gamma must be"):
             fips.solve(_problem(), gamma=gamma)
 
-    def test_a_zero_dimensional_array_is_a_gamma(self):
-        assert fips.solve(_problem(), gamma=np.array(2.0)).options.gamma == 2.0
+    @pytest.mark.parametrize("gamma", [2, np.float32(2.0), np.array(2.0)])
+    def test_gamma_is_stored_as_a_float(self, gamma):
+        stored = fips.solve(_problem(), gamma=gamma).options.gamma
+        assert type(stored) is float
+        assert stored == 2.0
 
     def test_takes_only_a_problem(self):
         with pytest.raises(TypeError, match="solve takes a Problem"):
