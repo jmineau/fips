@@ -448,24 +448,10 @@ have a ``concentration`` block (any names will do), solved like any other:
    problem.predict(problem.prior)  # H x₀ + c
    post.summary()  # DOFS, chi-squared, R², RMSE, ... as one row
 
-For a STILT Jacobian, `PYSTILT <https://jmineau.github.io/PYSTILT>`_ sums the
-footprints onto your grid and time bins, as a sparse matrix with its row and
-column labels. It has columns only for the cells a footprint touched, while a
-problem needs the forward operator on exactly the prior's labels.
-:meth:`Operator.from_blocks <fips.Operator.from_blocks>` places it on the
-whole state by its labels, and keeps it sparse:
-
-.. code-block:: python
-
-   import stilt
-
-   project = stilt.Project("my_project")
-   J = project.jacobian(project.simulations, grid, time_bins)
-   jacobian = fips.Operator.from_blocks(
-       {("concentration", "flux"): (J.data, J.releases.rename("receptor"), J.columns)},
-       rows=obs.space,
-       cols=prior.space,
-   )
-
-Label the observations and the prior to match the Jacobian's rows (receptor
-ids) and columns (``(time, lon, lat)``).
+A transport model's Jacobian often has columns only for the cells its
+footprints touched, while a problem needs the forward operator on exactly the
+prior's labels. :meth:`Operator.from_blocks <fips.Operator.from_blocks>`
+places it on the whole state by its labels, and keeps it sparse. For a STILT
+Jacobian, PYSTILT's guide `Many footprints: the Jacobian
+<https://jmineau.github.io/PYSTILT/stable/guides/aggregation.html#many-footprints-the-jacobian>`_
+says how to build it and how its rows and columns are labeled.
