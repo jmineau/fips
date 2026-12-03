@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e3a079c0"></script>
+    <script src="../../_static/documentation_options.js?v=2b89bb36"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -949,8 +949,6 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.trace.html">fips.linalg.DenseOperator.trace</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="fips.linalg.SparseOperator.html">fips.linalg.SparseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -967,7 +965,6 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DiagonalOperator.diagonal.html">fips.linalg.DiagonalOperator.diagonal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DiagonalOperator.logdet.html">fips.linalg.DiagonalOperator.logdet</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DiagonalOperator.solve.html">fips.linalg.DiagonalOperator.solve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fips.linalg.DiagonalOperator.sqrt.html">fips.linalg.DiagonalOperator.sqrt</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="fips.linalg.BlockDiagonalOperator.html">fips.linalg.BlockDiagonalOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1001,7 +998,6 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.KroneckerOperator.diagonal.html">fips.linalg.KroneckerOperator.diagonal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.KroneckerOperator.logdet.html">fips.linalg.KroneckerOperator.logdet</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.KroneckerOperator.solve.html">fips.linalg.KroneckerOperator.solve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fips.linalg.KroneckerOperator.sqrt.html">fips.linalg.KroneckerOperator.sqrt</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2"><a class="reference internal" href="fips.linalg.KroneckerOperator.solve.html">fips.linalg.KroneckerOperator.solve</a></li>
@@ -1085,11 +1081,13 @@
 <dt class="sig sig-object py" id="fips.Covariance.sqrt">
 <span class="sig-prename descclassname"><span class="pre">Covariance.</span></span><span class="sig-name descname"><span class="pre">sqrt</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fips/covariance/covariance.html#Covariance.sqrt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.Covariance.sqrt" title="Link to this definition">#</a></dt>
 <dd><p>Return a square root <span class="math notranslate nohighlight">\(L\)</span>, with <span class="math notranslate nohighlight">\(L L^T = S\)</span>.</p>
-<p>A diagonal covariance gives the diagonal of standard deviations, a
-block diagonal one the root of each block, and a Kronecker one whose
-rows are its whole grid a root applied through its factors. Any
-other form, a Kronecker one on a subset of its grid among them, gives
-the lower Cholesky factor of its dense matrix.
+<p>The root <a class="reference internal" href="fips.Covariance.sample.html#fips.Covariance.sample" title="fips.Covariance.sample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sample()</span></code></a> draws with, when it is square: a diagonal
+covariance gives the diagonal of standard deviations, a sparse one the
+Cholesky factor of each group of correlated rows (sparse), a block
+diagonal one the root of each block, and a Kronecker one whose rows
+are its whole grid a root applied through its factors. A dense one,
+and a Kronecker one on a subset of its grid, give the lower Cholesky
+factor of the dense matrix.
 <span class="math notranslate nohighlight">\(L\)</span> maps independent unit variables, one per label, to the
 covariance’s space: <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">&#64;</span> <span class="pre">w</span></code> with <code class="docutils literal notranslate"><span class="pre">w</span></code> standard normal is a draw
 from <span class="math notranslate nohighlight">\(N(0, S)\)</span>.</p>

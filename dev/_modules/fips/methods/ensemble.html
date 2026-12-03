@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=e3a079c0"></script>
+    <script src="../../../_static/documentation_options.js?v=2b89bb36"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -534,19 +534,17 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinAlgError</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">cholesky</span><span class="p">,</span> <span class="n">eigh</span><span class="p">,</span> <span class="n">solve_triangular</span><span class="p">,</span> <span class="n">svd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">eigh</span><span class="p">,</span> <span class="n">solve_triangular</span><span class="p">,</span> <span class="n">svd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">splu</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">BlockDiagonalOperator</span><span class="p">,</span>
-    <span class="n">DenseOperator</span><span class="p">,</span>
     <span class="n">DiagonalOperator</span><span class="p">,</span>
-    <span class="n">KroneckerOperator</span><span class="p">,</span>
     <span class="n">LinearOperator</span><span class="p">,</span>
     <span class="n">SparseOperator</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_read_only</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.kronecker</span><span class="w"> </span><span class="kn">import</span> <span class="n">_KroneckerRoot</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.kronecker</span><span class="w"> </span><span class="kn">import</span> <span class="n">_KroneckerDraw</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods.analytic</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">AnalyticOptions</span><span class="p">,</span>
     <span class="n">_above_roundoff</span><span class="p">,</span>
@@ -987,8 +985,8 @@
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span>
             <span class="p">[</span><span class="n">_whiten</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">X</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">transpose</span><span class="p">)</span> <span class="k">for</span> <span class="n">form</span><span class="p">,</span> <span class="n">rows</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">_parts</span><span class="p">()]</span>
         <span class="p">)</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">_KroneckerRoot</span><span class="p">):</span>
-        <span class="c1"># L = D P (L_1 kron ... kron L_K) P^T on the whole grid, inverted factor by factor</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">_KroneckerDraw</span><span class="p">):</span>
+        <span class="c1"># L = D P (L_1 kron ... kron L_K) on the whole grid, inverted factor by factor</span>
         <span class="n">of</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">_of</span><span class="p">,</span> <span class="n">root</span><span class="o">.</span><span class="n">_of</span><span class="o">.</span><span class="n">std</span>
         <span class="n">inverses</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
             <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">solve_triangular</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">L</span><span class="p">)),</span> <span class="n">lower</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
@@ -996,10 +994,10 @@
         <span class="p">)</span>
         <span class="n">Y</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">transpose</span><span class="p">:</span>
-            <span class="n">Y</span> <span class="o">=</span> <span class="n">of</span><span class="o">.</span><span class="n">_gather</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">_through</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">_scatter</span><span class="p">(</span><span class="n">Y</span><span class="p">),</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">T</span> <span class="k">for</span> <span class="n">M</span> <span class="ow">in</span> <span class="n">inverses</span><span class="p">)))</span>
+            <span class="n">Y</span> <span class="o">=</span> <span class="n">of</span><span class="o">.</span><span class="n">_gather</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">_through</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">T</span> <span class="k">for</span> <span class="n">M</span> <span class="ow">in</span> <span class="n">inverses</span><span class="p">)))</span>
             <span class="n">Y</span> <span class="o">=</span> <span class="n">Y</span> <span class="o">/</span> <span class="n">s</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">Y</span> <span class="o">=</span> <span class="n">of</span><span class="o">.</span><span class="n">_gather</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">_through</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">_scatter</span><span class="p">(</span><span class="n">Y</span> <span class="o">/</span> <span class="n">s</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]),</span> <span class="n">inverses</span><span class="p">))</span>
+            <span class="n">Y</span> <span class="o">=</span> <span class="n">of</span><span class="o">.</span><span class="n">_through</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">_scatter</span><span class="p">(</span><span class="n">Y</span> <span class="o">/</span> <span class="n">s</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]),</span> <span class="n">inverses</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">Y</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">SparseOperator</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
@@ -1013,13 +1011,7 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_obs_root</span><span class="p">(</span><span class="n">S_z</span><span class="p">:</span> <span class="n">LinearOperator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LinearOperator</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return a square root of the observation covariance, in a form that keeps its structure.</span>
-
-<span class="sd">    A diagonal one gives its square roots, a block diagonal one the root of</span>
-<span class="sd">    each block, a Kronecker one on its whole grid the Cholesky factors of its</span>
-<span class="sd">    factors, and a sparse one the Cholesky factor of each group of rows that</span>
-<span class="sd">    are correlated (its draws' root). Any other is the Cholesky factor of its</span>
-<span class="sd">    dense matrix. Nothing ``m x m`` is formed but for a dense covariance.</span>
+<span class="sd">    Return a square root of the observation covariance, in a form that keeps its structure (:meth:`~fips.linalg.LinearOperator.sqrt`).</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1036,18 +1028,8 @@
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">S_z</span><span class="p">,</span> <span class="n">BlockDiagonalOperator</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">BlockDiagonalOperator</span><span class="p">([</span><span class="n">_obs_root</span><span class="p">(</span><span class="n">form</span><span class="p">)</span> <span class="k">for</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">S_z</span><span class="o">.</span><span class="n">blocks</span><span class="p">])</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">S_z</span><span class="p">,</span> <span class="n">KroneckerOperator</span><span class="p">)</span> <span class="ow">and</span> <span class="n">S_z</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">S_z</span><span class="o">.</span><span class="n">_size</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">S_z</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">S_z</span><span class="p">,</span> <span class="n">SparseOperator</span><span class="p">):</span>
-            <span class="n">root</span> <span class="o">=</span> <span class="n">S_z</span><span class="o">.</span><span class="n">_root</span>  <span class="c1"># SparseOperator._make_root's</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">SparseOperator</span><span class="p">):</span>
-                <span class="c1"># a group with no Cholesky factor makes the root singular</span>
-                <span class="n">splu</span><span class="p">(</span><span class="n">sp</span><span class="o">.</span><span class="n">csc_matrix</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">matrix</span><span class="p">))</span>
-                <span class="k">return</span> <span class="n">root</span>
-        <span class="c1"># np.asarray: SciPy is not annotated, and gives no array type</span>
-        <span class="k">return</span> <span class="n">DenseOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cholesky</span><span class="p">(</span><span class="n">S_z</span><span class="o">.</span><span class="n">dense</span><span class="p">(),</span> <span class="n">lower</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
-    <span class="c1"># RuntimeError: SuperLU's singular factor</span>
-    <span class="k">except</span> <span class="p">(</span><span class="n">LinAlgError</span><span class="p">,</span> <span class="ne">RuntimeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">S_z</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span>
+    <span class="k">except</span> <span class="n">LinAlgError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span>
             <span class="s2">"The observation covariance is not positive-definite, so it cannot "</span>
             <span class="s2">"whiten the observations."</span>

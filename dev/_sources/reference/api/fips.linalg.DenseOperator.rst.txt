@@ -29,8 +29,6 @@
 
    ~DenseOperator.dense
    ~DenseOperator.logdet
-   ~DenseOperator.solve
-   ~DenseOperator.trace
 
 
 
@@ -38,6 +36,6 @@
 .. rubric:: Inherited
 
 
-From :class:`~.LinearOperator`: :py:obj:`~.LinearOperator.diagonal`, :py:obj:`~.LinearOperator.dot`, :py:obj:`~.LinearOperator.sqrt`
+From :class:`~.LinearOperator`: :py:obj:`~.LinearOperator.diagonal`, :py:obj:`~.LinearOperator.dot`, :py:obj:`~.LinearOperator.solve`, :py:obj:`~.LinearOperator.sqrt`, :py:obj:`~.LinearOperator.trace`
 
 

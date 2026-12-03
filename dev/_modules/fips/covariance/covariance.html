@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=e3a079c0"></script>
+    <script src="../../../_static/documentation_options.js?v=2b89bb36"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1023,11 +1023,13 @@
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Return a square root :math:`L`, with :math:`L L^T = S`.</span>
 
-<span class="sd">        A diagonal covariance gives the diagonal of standard deviations, a</span>
-<span class="sd">        block diagonal one the root of each block, and a Kronecker one whose</span>
-<span class="sd">        rows are its whole grid a root applied through its factors. Any</span>
-<span class="sd">        other form, a Kronecker one on a subset of its grid among them, gives</span>
-<span class="sd">        the lower Cholesky factor of its dense matrix.</span>
+<span class="sd">        The root :meth:`sample` draws with, when it is square: a diagonal</span>
+<span class="sd">        covariance gives the diagonal of standard deviations, a sparse one the</span>
+<span class="sd">        Cholesky factor of each group of correlated rows (sparse), a block</span>
+<span class="sd">        diagonal one the root of each block, and a Kronecker one whose rows</span>
+<span class="sd">        are its whole grid a root applied through its factors. A dense one,</span>
+<span class="sd">        and a Kronecker one on a subset of its grid, give the lower Cholesky</span>
+<span class="sd">        factor of the dense matrix.</span>
 <span class="sd">        :math:`L` maps independent unit variables, one per label, to the</span>
 <span class="sd">        covariance's space: ``L @ w`` with ``w`` standard normal is a draw</span>
 <span class="sd">        from :math:`N(0, S)`.</span>
@@ -1188,7 +1190,9 @@
 <span class="sd">        &gt;&gt;&gt; S.sample(rng=0).values.tolist() == S.sample(rng=0).values.tolist()</span>
 <span class="sd">        True</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">Vector</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">_sample</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">)),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">)</span></div>
+        <span class="n">R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">_root</span>
+        <span class="n">draw</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">matvec</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+        <span class="k">return</span> <span class="n">Vector</span><span class="p">(</span><span class="n">draw</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">)</span></div>
 </div>
 
 </pre></div>

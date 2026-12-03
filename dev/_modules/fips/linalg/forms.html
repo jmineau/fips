@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=e3a079c0"></script>
+    <script src="../../../_static/documentation_options.js?v=2b89bb36"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -455,7 +455,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.csgraph</span><span class="w"> </span><span class="kn">import</span> <span class="n">connected_components</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearOperator</span> <span class="k">as</span> <span class="n">_SciPyLinearOperator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">splu</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.linalg._interface</span><span class="w"> </span><span class="kn">import</span> <span class="n">_CustomLinearOperator</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn</span>
 
@@ -758,7 +757,7 @@
 <span class="sd">    form that is neither dense nor sparse also gets a SciPy sparse matrix in</span>
 <span class="sd">    ``_matmat``, from a product with a :class:`SparseOperator`. A covariance</span>
 <span class="sd">    form with a root cheaper than the Cholesky factor of its dense matrix</span>
-<span class="sd">    (the one a draw is made with) overrides ``_make_root``. A form that</span>
+<span class="sd">    (the one a draw is made with, and :meth:`sqrt`) overrides ``_make_root``. A form that</span>
 <span class="sd">    keeps something out of its pickle (a cache) overrides ``__getstate__``</span>
 <span class="sd">    starting from this class's, which leaves out SciPy's own attributes and</span>
 <span class="sd">    the root a draw is made with.</span>
@@ -790,6 +789,7 @@
         <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
         <span class="n">state</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_xp"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">state</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_root"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># a cache, built again by the next draw</span>
+        <span class="n">state</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_root_singular"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set with it</span>
         <span class="n">state</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_upper_factor"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># a cache, built again by the next solve</span>
         <span class="k">return</span> <span class="n">state</span>
 
@@ -991,11 +991,13 @@
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Return a square root :math:`L` with :math:`L L^T` equal to this symmetric positive-definite form.</span>
 
-<span class="sd">        A diagonal form gives the diagonal of square roots, a block diagonal</span>
-<span class="sd">        one the root of each block, and a Kronecker one whose rows are the</span>
-<span class="sd">        whole product a root through its factors' Cholesky factors; every</span>
-<span class="sd">        other form the lower Cholesky factor of its dense matrix, as a</span>
-<span class="sd">        :class:`DenseOperator`.</span>
+<span class="sd">        The root a draw is made with, when it is square: the lower Cholesky</span>
+<span class="sd">        factor of a dense form, the diagonal of square roots of a diagonal one,</span>
+<span class="sd">        the Cholesky factor of each group of correlated rows of a sparse one,</span>
+<span class="sd">        the root of each block of a block diagonal one, and a Kronecker one</span>
+<span class="sd">        whose rows are the whole product a root through its factors' Cholesky</span>
+<span class="sd">        factors. A Kronecker form on part of its product gives the lower</span>
+<span class="sd">        Cholesky factor of its dense matrix, as a :class:`DenseOperator`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1007,6 +1009,13 @@
 <span class="sd">        numpy.linalg.LinAlgError</span>
 <span class="sd">            If the form is not positive-definite.</span>
 <span class="sd">        """</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_root</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_root_singular</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span>
+                <span class="s2">"The matrix is not positive-definite, so it has no Cholesky factor."</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">root</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">root</span>
         <span class="k">return</span> <span class="n">DenseOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">_cholesky</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dense</span><span class="p">()))</span></div>
 
 
@@ -1019,12 +1028,14 @@
 <span class="sd">        ``r``. Built once and kept (as ``KroneckerOperator._inverses`` is), by</span>
 <span class="sd">        the first draw or by ``Covariance(...)``, whose positive semidefinite</span>
 <span class="sd">        check it is, so a loop of draws factors once; ``__getstate__`` leaves it out.</span>
+<span class="sd">        Building it sets ``_root_singular``, whether the root is singular.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_root</span><span class="p">()</span>
+        <span class="n">root</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_root_singular</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_root</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">root</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_make_root</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"LinearOperator"</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_root</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="s2">"LinearOperator"</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the root of the form: the Cholesky factor of its dense matrix, or its eigenvalue root when it is semi-definite.</span>
+<span class="sd">        Return the root of the form, the Cholesky factor of its dense matrix or its eigenvalue root when it is semi-definite, and whether it is singular.</span>
 
 <span class="sd">        A form that is cheaper in another way overrides this. Raises</span>
 <span class="sd">        :class:`~numpy.linalg.LinAlgError` if the form has a clearly negative eigenvalue.</span>
@@ -1037,12 +1048,7 @@
                 <span class="s2">"eigendecomposition, with the eigenvalues below roundoff set to zero."</span><span class="p">,</span>
                 <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="n">DenseOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">R</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_sample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return one draw from ``N(0, S)``: the root times ``r`` standard normals from `rng`."""</span>
-        <span class="n">R</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_root</span>
-        <span class="k">return</span> <span class="n">R</span><span class="o">.</span><span class="n">matvec</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+        <span class="k">return</span> <span class="n">DenseOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">R</span><span class="p">),</span> <span class="n">semidefinite</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__array__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1219,20 +1225,6 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">dense</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the read-only array the form holds, not a copy."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">array</span></div>
-
-
-<div class="viewcode-block" id="DenseOperator.trace">
-<a class="viewcode-back" href="../../../reference/api/fips.linalg.DenseOperator.trace.html#fips.linalg.DenseOperator.trace">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">trace</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the sum of the main diagonal."""</span>
-        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">array</span><span class="p">))</span></div>
-
-
-<div class="viewcode-block" id="DenseOperator.solve">
-<a class="viewcode-back" href="../../../reference/api/fips.linalg.DenseOperator.solve.html#fips.linalg.DenseOperator.solve">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Solve ``self @ X = B`` by Cholesky, falling back to ``LDL^T`` (see :meth:`LinearOperator.solve`)."""</span>
-        <span class="k">return</span> <span class="n">_solve_psd</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">array</span><span class="p">,</span> <span class="n">_as_array</span><span class="p">(</span><span class="n">B</span><span class="p">))</span></div>
 
 
     <span class="nd">@cached_property</span>
@@ -1421,7 +1413,7 @@
                 <span class="n">largest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">largest</span><span class="p">,</span> <span class="n">_dense_correlation_condition</span><span class="p">(</span><span class="n">block</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">largest</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_make_root</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SparseOperator"</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_root</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="s2">"SparseOperator"</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return the root of each independent group of rows, as one sparse matrix.</span>
 
@@ -1439,6 +1431,7 @@
         <span class="c1"># the groups of one row, all at once: the root is the square root of the entry</span>
         <span class="n">alone</span> <span class="o">=</span> <span class="n">starts</span><span class="p">[</span><span class="n">sizes</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span>
         <span class="n">variances</span><span class="p">,</span> <span class="n">semidefinite</span> <span class="o">=</span> <span class="n">_clip_eigenvalues</span><span class="p">(</span><span class="n">ordered</span><span class="o">.</span><span class="n">diagonal</span><span class="p">()[</span><span class="n">alone</span><span class="p">])</span>
+        <span class="n">singular</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">variances</span><span class="p">)</span>
         <span class="n">roots</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variances</span><span class="p">)</span>
         <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">vals</span> <span class="o">=</span> <span class="p">[</span><span class="n">order</span><span class="p">[</span><span class="n">alone</span><span class="p">]],</span> <span class="p">[</span><span class="n">order</span><span class="p">[</span><span class="n">alone</span><span class="p">]],</span> <span class="p">[</span><span class="n">roots</span><span class="p">]</span>
         <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">starts</span><span class="p">[</span><span class="n">sizes</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">],</span> <span class="n">ends</span><span class="p">[</span><span class="n">sizes</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
@@ -1465,7 +1458,7 @@
             <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span>
         <span class="p">)</span>
         <span class="n">root</span><span class="o">.</span><span class="n">eliminate_zeros</span><span class="p">()</span>
-        <span class="k">return</span> <span class="n">SparseOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">SparseOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="n">singular</span> <span class="ow">or</span> <span class="n">semidefinite</span>
 
 <div class="viewcode-block" id="SparseOperator.dense">
 <a class="viewcode-back" href="../../../reference/api/fips.linalg.SparseOperator.dense.html#fips.linalg.SparseOperator.dense">[docs]</a>
@@ -1653,34 +1646,28 @@
 <span class="w">        </span><span class="sd">"""Return 1: a diagonal scaled to ones on its diagonal is the identity."""</span>
         <span class="k">return</span> <span class="mf">1.0</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_make_root</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"DiagonalOperator"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the diagonal of square roots; an entry negative by roundoff is zero (a draw from it is 0)."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_root</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="s2">"DiagonalOperator"</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the diagonal of square roots, an entry negative by roundoff zero (a draw from it is 0), and whether one was; a zero variance alone keeps :meth:`sqrt` (its root has a zero)."""</span>
         <span class="n">values</span><span class="p">,</span> <span class="n">clipped</span> <span class="o">=</span> <span class="n">_clip_eigenvalues</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">clipped</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
                 <span class="s2">"The diagonal covariance has an entry below zero by roundoff; "</span>
                 <span class="s2">"a draw gives it zero."</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="n">DiagonalOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
-
-<div class="viewcode-block" id="DiagonalOperator.sqrt">
-<a class="viewcode-back" href="../../../reference/api/fips.linalg.DiagonalOperator.sqrt.html#fips.linalg.DiagonalOperator.sqrt">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"DiagonalOperator"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the diagonal of square roots."""</span>
-        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-            <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span><span class="s2">"The diagonal has a negative entry."</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">DiagonalOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">))</span></div>
-</div>
+        <span class="k">return</span> <span class="n">DiagonalOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">values</span><span class="p">)),</span> <span class="n">clipped</span></div>
 
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_has_adjoint</span><span class="p">(</span><span class="n">op</span><span class="p">:</span> <span class="n">_SciPyLinearOperator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return whether a SciPy linear operator can apply its transpose: one made with ``rmatvec`` or ``rmatmat``, or a subclass that writes either or its adjoint."""</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">_CustomLinearOperator</span><span class="p">):</span>
-        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span>
-            <span class="nb">getattr</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"_CustomLinearOperator__</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_impl"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"rmatvec"</span><span class="p">,</span> <span class="s2">"rmatmat"</span><span class="p">)</span>
-        <span class="p">)</span>
+    <span class="c1"># SciPy keeps the functions of LinearOperator(shape, matvec=..., rmatvec=...) in</span>
+    <span class="c1"># private attributes; were they renamed, the class check below passes it</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"_CustomLinearOperator__rmatvec_impl"</span><span class="p">,</span>
+        <span class="s2">"_CustomLinearOperator__rmatmat_impl"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">)</span>
     <span class="n">base</span> <span class="o">=</span> <span class="n">_SciPyLinearOperator</span>
     <span class="k">return</span> <span class="nb">any</span><span class="p">(</span>
         <span class="nb">getattr</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">op</span><span class="p">),</span> <span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>

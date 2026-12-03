@@ -31,7 +31,6 @@
    ~DiagonalOperator.diagonal
    ~DiagonalOperator.logdet
    ~DiagonalOperator.solve
-   ~DiagonalOperator.sqrt
 
 
 
@@ -39,6 +38,6 @@
 .. rubric:: Inherited
 
 
-From :class:`~.LinearOperator`: :py:obj:`~.LinearOperator.dot`, :py:obj:`~.LinearOperator.trace`
+From :class:`~.LinearOperator`: :py:obj:`~.LinearOperator.dot`, :py:obj:`~.LinearOperator.sqrt`, :py:obj:`~.LinearOperator.trace`
 
 

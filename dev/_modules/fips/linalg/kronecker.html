@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=e3a079c0"></script>
+    <script src="../../../_static/documentation_options.js?v=2b89bb36"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -455,7 +455,6 @@
     <span class="n">LinearOperator</span><span class="p">,</span>
     <span class="n">_as_array</span><span class="p">,</span>
     <span class="n">_asymmetry</span><span class="p">,</span>
-    <span class="n">_cholesky</span><span class="p">,</span>
     <span class="n">_dense_correlation_condition</span><span class="p">,</span>
     <span class="n">_dense_root</span><span class="p">,</span>
     <span class="n">_read_only</span><span class="p">,</span>
@@ -825,46 +824,13 @@
         <span class="k">return</span> <span class="n">total</span></div>
 
 
-<div class="viewcode-block" id="KroneckerOperator.sqrt">
-<a class="viewcode-back" href="../../../reference/api/fips.linalg.KroneckerOperator.sqrt.html#fips.linalg.KroneckerOperator.sqrt">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LinearOperator</span><span class="p">:</span>
-<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">        Return a square root :math:`R` with :math:`R R^T` equal to the operator, through the factors.</span>
-
-<span class="sd">        When the rows are the whole product, in any order,</span>
-<span class="sd">        :math:`R = D P (L_1 \otimes \dots \otimes L_K) P^T`, where</span>
-<span class="sd">        :math:`L_k` is the lower Cholesky factor of :math:`C_k`: since</span>
-<span class="sd">        :math:`P` is then a permutation, :math:`R R^T = S`. It is applied</span>
-<span class="sd">        through the factors, as the operator is, and never formed. For a</span>
-<span class="sd">        strict subset of the product, :math:`P^T P` is not the identity, so</span>
-<span class="sd">        the dense matrix is factored (:meth:`LinearOperator.sqrt`).</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        LinearOperator</span>
-<span class="sd">            :math:`R`, square.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        numpy.linalg.LinAlgError</span>
-<span class="sd">            If a factor is not positive-definite or a standard deviation is zero.</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_size</span><span class="p">:</span>
-            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">std</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span>
-                <span class="s2">"A standard deviation is zero, so the operator is singular."</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="n">_KroneckerRoot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_cholesky</span><span class="p">(</span><span class="n">C</span><span class="p">)</span> <span class="k">for</span> <span class="n">C</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">factors</span><span class="p">))</span></div>
-
-
     <span class="k">def</span><span class="w"> </span><span class="nf">_correlation_condition</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the product of its factors' condition numbers, which bounds that of any rows of the product (see :meth:`LinearOperator._correlation_condition`)."""</span>
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">([</span><span class="n">_dense_correlation_condition</span><span class="p">(</span><span class="n">C</span><span class="p">)</span> <span class="k">for</span> <span class="n">C</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">factors</span><span class="p">]))</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_make_root</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"_KroneckerDraw"</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_root</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="s2">"_KroneckerDraw"</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">        Return the root :math:`D P (L_1 \otimes \dots \otimes L_K)`, ``n x N``, through the factors.</span>
+<span class="sd">        Return the root :math:`D P (L_1 \otimes \dots \otimes L_K)`, ``n x N``, through the factors, and whether it is singular.</span>
 
 <span class="sd">        :math:`L_k L_k^T = C_k` (the Cholesky factor, or the eigenvalue root of</span>
 <span class="sd">        a factor that is only semi-definite), so the root times its transpose</span>
@@ -872,7 +838,8 @@
 <span class="sd">        rows :math:`P` picks, the whole grid or a subset. The draw is made on</span>
 <span class="sd">        the whole grid, ``N`` normals, and the operator's rows kept: a part of</span>
 <span class="sd">        a Gaussian vector has the part of its covariance. The ``n x n`` matrix</span>
-<span class="sd">        is never formed.</span>
+<span class="sd">        is never formed. When the rows are the whole product it is square, and</span>
+<span class="sd">        it is :meth:`sqrt`.</span>
 <span class="sd">        """</span>
         <span class="n">roots</span><span class="p">,</span> <span class="n">semidefinite</span> <span class="o">=</span> <span class="p">[],</span> <span class="kc">False</span>
         <span class="k">for</span> <span class="n">C</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">factors</span><span class="p">:</span>
@@ -885,7 +852,7 @@
                 <span class="s2">"is only positive semi-definite); a draw uses its "</span>
                 <span class="s2">"eigendecomposition, with the eigenvalues below roundoff set to zero."</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="n">_KroneckerDraw</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">roots</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">_KroneckerDraw</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">roots</span><span class="p">)),</span> <span class="n">semidefinite</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">std</span><span class="p">)</span>
 
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_inverses</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
@@ -1016,53 +983,9 @@
 
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">_KroneckerRoot</span><span class="p">(</span><span class="n">LinearOperator</span><span class="p">):</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">    The square root :math:`R = D P (L_1 \otimes \dots \otimes L_K) P^T` of a :class:`KroneckerOperator` (:meth:`KroneckerOperator.sqrt`).</span>
-
-<span class="sd">    It is applied through the Cholesky factors :math:`L_k` with the</span>
-<span class="sd">    operator's own grid (its rows are the whole product, in any order). Its</span>
-<span class="sd">    transpose, :math:`P (L_1^T \otimes \dots \otimes L_K^T) P^T D`, is the</span>
-<span class="sd">    same root applied the other way.</span>
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">of</span><span class="p">:</span> <span class="n">KroneckerOperator</span><span class="p">,</span>
-        <span class="n">roots</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
-        <span class="n">transposed</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_of</span> <span class="o">=</span> <span class="n">of</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_roots</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_read_only</span><span class="p">(</span><span class="n">L</span><span class="p">)</span> <span class="k">for</span> <span class="n">L</span> <span class="ow">in</span> <span class="n">roots</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_transposed</span> <span class="o">=</span> <span class="n">transposed</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_matmat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return ``R @ X``, or ``R^T @ X`` for the transpose, through the factors."""</span>
-        <span class="n">of</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_of</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_of</span><span class="o">.</span><span class="n">std</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_transposed</span><span class="p">:</span>
-            <span class="n">roots</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">L</span><span class="o">.</span><span class="n">T</span> <span class="k">for</span> <span class="n">L</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_roots</span><span class="p">)</span>
-
-            <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="n">Y</span><span class="p">):</span>
-<span class="w">                </span><span class="sd">"""Return ``R^T Y`` for a block of columns."""</span>
-                <span class="k">return</span> <span class="n">of</span><span class="o">.</span><span class="n">_gather</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">_through</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">_scatter</span><span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="n">Y</span><span class="p">),</span> <span class="n">roots</span><span class="p">))</span>
-
-        <span class="k">else</span><span class="p">:</span>
-
-            <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="n">Y</span><span class="p">):</span>
-<span class="w">                </span><span class="sd">"""Return ``R Y`` for a block of columns."""</span>
-                <span class="k">return</span> <span class="n">s</span> <span class="o">*</span> <span class="n">of</span><span class="o">.</span><span class="n">_gather</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">_through</span><span class="p">(</span><span class="n">of</span><span class="o">.</span><span class="n">_scatter</span><span class="p">(</span><span class="n">Y</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_roots</span><span class="p">))</span>
-
-        <span class="k">return</span> <span class="n">of</span><span class="o">.</span><span class="n">_by_columns</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">apply</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_transpose</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the transpose, the same factors applied the other way."""</span>
-        <span class="k">return</span> <span class="n">_KroneckerRoot</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_of</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_roots</span><span class="p">,</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_transposed</span><span class="p">)</span>
-
-
 <span class="k">class</span><span class="w"> </span><span class="nc">_KroneckerDraw</span><span class="p">(</span><span class="n">LinearOperator</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">    The root :math:`R = D P (L_1 \otimes \dots \otimes L_K)` of a :class:`KroneckerOperator` that draws are made with.</span>
+<span class="sd">    The root :math:`R = D P (L_1 \otimes \dots \otimes L_K)` of a :class:`KroneckerOperator` that draws are made with, and its square root when its rows are the whole product.</span>
 
 <span class="sd">    It is ``n x N``, from the standard normals on the whole product grid to</span>
 <span class="sd">    the operator's rows (:meth:`KroneckerOperator._make_root`), and is applied</span>
