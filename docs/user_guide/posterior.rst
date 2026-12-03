@@ -277,10 +277,13 @@ the group's own block of the observation covariance, so they leave out its
 correlation with other groups' errors. Each is a rank update of
 :math:`\hat{S}` or :math:`S_0`, exact, with no problem solved again.
 
-A problem with two sites, and the worth of each to the total:
+Take the hourly problem of :doc:`problem` (two sites observed every hour for
+two days, three cells), ``hourly``, and the worth of each site to the total:
 
 .. ipython:: python
+   :suppress:
 
+   rng = np.random.default_rng(0)  # the same problem as on the problem page
    hours = pd.date_range("2024-01-01", periods=48, freq="h")
    labels = pd.MultiIndex.from_product([["A", "B"], hours], names=["site", "obs_time"])
    ch4 = fips.Vector.from_series(pd.Series(rng.normal(2.0, 0.1, 96), index=labels), block="ch4")
