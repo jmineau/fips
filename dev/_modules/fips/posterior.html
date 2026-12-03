@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=4e4f1afd"></script>
+    <script src="../../_static/documentation_options.js?v=e3a079c0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -918,6 +918,41 @@
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">absolute</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">sigma</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">:</span> <span class="n">Operator</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="n">Space</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LinearOperator</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return an aggregation's matrix with its columns in the order of the state's `space`.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If `W` is not an Operator.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If its columns do not have exactly the state's labels.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"An aggregation is an Operator, not </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">W</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: build one "</span>
+            <span class="s2">"with Operator.from_frame or Operator.from_blocks."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">W</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span><span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">space</span><span class="p">,</span> <span class="s2">"the aggregation"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"its rows"</span><span class="p">,</span> <span class="s2">"the state"</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_aggregated</span><span class="p">(</span>
+    <span class="n">draws</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="n">Space</span><span class="p">,</span> <span class="n">W</span><span class="p">:</span> <span class="n">Operator</span> <span class="o">|</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">Space</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return `draws` of the state on `space` (one column each) and their space, or with `W` the draws of :math:`W x` and its rows."""</span>
+    <span class="k">if</span> <span class="n">W</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">draws</span><span class="p">,</span> <span class="n">space</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">space</span><span class="p">)</span> <span class="o">@</span> <span class="n">draws</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_count</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">least</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return whether `n` is an integer of at least `least` (a bool is not)."""</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">numbers</span><span class="o">.</span><span class="n">Integral</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">least</span>
+    <span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_checked_level</span><span class="p">(</span><span class="n">level</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return `level`, the probability of an interval, as a float.</span>
@@ -1571,29 +1606,6 @@
         <span class="p">)</span></div>
 
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_aggregation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">W</span><span class="p">:</span> <span class="n">Operator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LinearOperator</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return an aggregation's matrix with its columns in the state's order.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        TypeError</span>
-<span class="sd">            If `W` is not an Operator.</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If its columns do not have exactly the state's labels.</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"An aggregation is an Operator, not </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">W</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: build one "</span>
-                <span class="s2">"with Operator.from_frame or Operator.from_blocks."</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="n">W</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span>
-            <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
-            <span class="s2">"the aggregation"</span><span class="p">,</span>
-            <span class="p">(</span><span class="s2">"its rows"</span><span class="p">,</span> <span class="s2">"the state"</span><span class="p">),</span>
-        <span class="p">)</span>
-
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_cov</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Covariance</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The full posterior covariance, formed once."""</span>
@@ -1672,7 +1684,7 @@
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">W</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cov</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solution</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">))</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solution</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">Covariance</span><span class="o">.</span><span class="n">_computed</span><span class="p">(</span><span class="n">_adopt</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"posterior_cov"</span><span class="p">)</span></div>
 
 
@@ -1837,7 +1849,7 @@
             <span class="n">index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">index</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">posterior</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">W</span><span class="p">)</span><span class="o">.</span><span class="n">variances</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># checks W against the state</span>
-            <span class="n">W_form</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>
+            <span class="n">W_form</span> <span class="o">=</span> <span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">)</span>
             <span class="n">index</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span>
         <span class="n">prior</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior_variances</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="n">W_form</span><span class="p">)</span>
         <span class="n">scale</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior_scale</span><span class="p">(</span><span class="n">W_form</span><span class="p">)</span>
@@ -1948,12 +1960,10 @@
 <span class="sd">        Analysis*, 16(2), 667-718. https://doi.org/10.1214/20-BA1221</span>
 <span class="sd">        """</span>
         <span class="n">kept</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_optional</span><span class="p">(</span><span class="s2">"kept"</span><span class="p">,</span> <span class="s2">"the checks of its draws"</span><span class="p">,</span> <span class="n">_SAMPLED</span><span class="p">)</span>
-        <span class="n">draws</span> <span class="o">=</span> <span class="n">kept</span><span class="p">()</span>
-        <span class="n">index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">index</span>
-        <span class="k">if</span> <span class="n">W</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">draws</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">)</span> <span class="o">@</span> <span class="n">draws</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-            <span class="n">index</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span>
-        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">_diagnostics</span><span class="p">(</span><span class="n">draws</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lengths</span><span class="p">(</span><span class="n">draws</span><span class="p">)),</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">)</span></div>
+        <span class="n">draws</span><span class="p">,</span> <span class="n">space</span> <span class="o">=</span> <span class="n">_aggregated</span><span class="p">(</span><span class="n">kept</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">W</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="n">_diagnostics</span><span class="p">(</span><span class="n">draws</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lengths</span><span class="p">(</span><span class="n">draws</span><span class="p">)),</span> <span class="n">index</span><span class="o">=</span><span class="n">space</span><span class="o">.</span><span class="n">index</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Posterior.chains">
@@ -1998,12 +2008,9 @@
 <span class="sd">        diagnostics : The checks of these draws.</span>
 <span class="sd">        """</span>
         <span class="n">kept</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_optional</span><span class="p">(</span><span class="s2">"kept"</span><span class="p">,</span> <span class="s2">"chains of draws"</span><span class="p">,</span> <span class="n">_SAMPLED</span><span class="p">)</span>
-        <span class="n">draws</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="n">kept</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">index</span>
-        <span class="k">if</span> <span class="n">W</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">draws</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">)</span> <span class="o">@</span> <span class="n">draws</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-            <span class="n">index</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span>
+        <span class="n">draws</span><span class="p">,</span> <span class="n">space</span> <span class="o">=</span> <span class="n">_aggregated</span><span class="p">(</span><span class="n">kept</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">W</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-            <span class="n">draws</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">_chain_draw_index</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_lengths</span><span class="p">(</span><span class="n">draws</span><span class="p">))</span>
+            <span class="n">draws</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">space</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">_chain_draw_index</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_lengths</span><span class="p">(</span><span class="n">draws</span><span class="p">))</span>
         <span class="p">)</span></div>
 
 
@@ -2107,10 +2114,7 @@
 <span class="sd">        """</span>
         <span class="n">from_dict</span> <span class="o">=</span> <span class="n">_require_arviz</span><span class="p">()</span>
         <span class="n">kept</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_optional</span><span class="p">(</span><span class="s2">"kept"</span><span class="p">,</span> <span class="s2">"chains of draws"</span><span class="p">,</span> <span class="n">_SAMPLED</span><span class="p">)</span>
-        <span class="n">draws</span><span class="p">,</span> <span class="n">space</span> <span class="o">=</span> <span class="n">kept</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span>
-        <span class="k">if</span> <span class="n">W</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">draws</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">)</span> <span class="o">@</span> <span class="n">draws</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-            <span class="n">space</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span>
+        <span class="n">draws</span><span class="p">,</span> <span class="n">space</span> <span class="o">=</span> <span class="n">_aggregated</span><span class="p">(</span><span class="n">kept</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">W</span><span class="p">)</span>
         <span class="n">lengths</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lengths</span><span class="p">(</span><span class="n">draws</span><span class="p">)</span>
         <span class="n">chains</span> <span class="o">=</span> <span class="n">_equal_chains</span><span class="p">(</span><span class="n">draws</span><span class="p">,</span> <span class="n">lengths</span><span class="p">)</span>  <span class="c1"># rows x chains x draws</span>
         <span class="n">posterior</span><span class="p">,</span> <span class="n">dims</span><span class="p">,</span> <span class="n">coords</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{},</span> <span class="p">{}</span>
@@ -2285,11 +2289,11 @@
             <span class="s2">"draws from the posterior"</span><span class="p">,</span>
             <span class="s1">'Solve with a method that draws, such as "analytic".'</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">numbers</span><span class="o">.</span><span class="n">Integral</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_count</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"n is the number of draws, a positive integer, got </span><span class="si">{</span><span class="n">n</span><span class="si">!r}</span><span class="s2">."</span>
             <span class="p">)</span>
-        <span class="n">form</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">W</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>
+        <span class="n">form</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">W</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">)</span>
         <span class="n">draws</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">form</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">values</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="n">draws</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">index</span>
@@ -2459,7 +2463,7 @@
         <span class="p">)</span>
         <span class="n">sensitivity</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_optional</span><span class="p">(</span><span class="s2">"self_sensitivity"</span><span class="p">,</span> <span class="n">worth</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Use </span><span class="si">{</span><span class="n">_LINEAR</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
         <span class="n">groups</span><span class="p">,</span> <span class="n">positions</span> <span class="o">=</span> <span class="n">_obs_groups</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">by</span><span class="p">)</span>
-        <span class="n">W_form</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>
+        <span class="n">W_form</span> <span class="o">=</span> <span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">)</span>
         <span class="n">WK</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solution</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span><span class="n">W_form</span><span class="p">)</span>  <span class="c1"># k x m</span>
         <span class="n">var_with</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">W</span><span class="p">)</span><span class="o">.</span><span class="n">variances</span><span class="o">.</span><span class="n">values</span>
         <span class="n">shares</span> <span class="o">=</span> <span class="n">sensitivity</span><span class="p">()</span>
@@ -2645,7 +2649,7 @@
         <span class="n">H_c</span> <span class="o">=</span> <span class="n">forward</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span><span class="n">candidates</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="s2">"forward"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"the candidates"</span><span class="p">,</span> <span class="s2">"the state"</span><span class="p">))</span>
         <span class="n">R_c</span> <span class="o">=</span> <span class="n">_covariance</span><span class="p">(</span><span class="n">obs_cov</span><span class="p">,</span> <span class="n">candidates</span><span class="p">,</span> <span class="s2">"obs_cov"</span><span class="p">,</span> <span class="s2">"the candidates"</span><span class="p">)</span><span class="o">.</span><span class="n">data</span>
         <span class="n">groups</span><span class="p">,</span> <span class="n">positions</span> <span class="o">=</span> <span class="n">_obs_groups</span><span class="p">(</span><span class="n">candidates</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">by</span><span class="p">)</span>
-        <span class="n">W_form</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>
+        <span class="n">W_form</span> <span class="o">=</span> <span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">)</span>
         <span class="n">k</span> <span class="o">=</span> <span class="n">W_form</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="n">columns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">))</span>
         <span class="n">var_without</span><span class="p">,</span> <span class="n">var_with</span><span class="p">,</span> <span class="n">dofs</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
@@ -2734,7 +2738,7 @@
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">W</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_averaging_kernel</span>
-        <span class="n">W_form</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>
+        <span class="n">W_form</span> <span class="o">=</span> <span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">)</span>
         <span class="n">WK</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solution</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span><span class="n">W_form</span><span class="p">)</span>  <span class="c1"># k x m</span>
         <span class="n">HWt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_linear</span><span class="o">.</span><span class="n">_operator</span><span class="o">.</span><span class="n">data</span> <span class="o">@</span> <span class="n">W_form</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>  <span class="c1"># m x k</span>
         <span class="n">values</span> <span class="o">=</span> <span class="n">_times_pseudo_inverse</span><span class="p">(</span><span class="n">WK</span> <span class="o">@</span> <span class="n">HWt</span><span class="p">,</span> <span class="n">W_form</span><span class="p">)</span>
@@ -4109,7 +4113,7 @@
             <span class="n">W_form</span> <span class="o">=</span> <span class="n">Ww_form</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># the per-element case: W = I</span>
             <span class="n">index</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">index</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">W_form</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>
+            <span class="n">W_form</span> <span class="o">=</span> <span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">)</span>
             <span class="n">WK</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solution</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span><span class="n">W_form</span><span class="p">)</span>  <span class="c1"># k x m</span>
             <span class="n">Wx0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">W_form</span> <span class="o">@</span> <span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
             <span class="n">posterior_var</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">W</span><span class="p">)</span><span class="o">.</span><span class="n">variances</span><span class="o">.</span><span class="n">values</span>
@@ -4309,7 +4313,7 @@
             <span class="s2">"the posterior of other observations"</span><span class="p">,</span>
             <span class="s2">"Solve again on a problem with the new observations."</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">numbers</span><span class="o">.</span><span class="n">Integral</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_count</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"n is the number of trials, a positive integer, got </span><span class="si">{</span><span class="n">n</span><span class="si">!r}</span><span class="s2">."</span>
             <span class="p">)</span>
@@ -4338,7 +4342,11 @@
         <span class="k">if</span> <span class="n">W</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">W_form</span><span class="p">,</span> <span class="n">rows_of_W</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">state</span><span class="o">.</span><span class="n">index</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">W_form</span><span class="p">,</span> <span class="n">rows_of_W</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">),</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span>
+            <span class="n">W_form</span><span class="p">,</span> <span class="n">rows_of_W</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">),</span>
+                <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span>
+                <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+            <span class="p">)</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">claims</span><span class="p">(</span><span class="n">post</span><span class="p">:</span> <span class="s2">"Posterior"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">            </span><span class="sd">"""Return the spread `post` claims for each row: the root of its variances."""</span>
