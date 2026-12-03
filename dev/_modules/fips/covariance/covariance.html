@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=60b0bf17"></script>
+    <script src="../../../_static/documentation_options.js?v=4a4c13a1"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -450,9 +450,9 @@
     <span class="n">BlockDiagonalOperator</span><span class="p">,</span>
     <span class="n">DenseOperator</span><span class="p">,</span>
     <span class="n">DiagonalOperator</span><span class="p">,</span>
-    <span class="n">KroneckerOperator</span><span class="p">,</span>
     <span class="n">LinearOperator</span><span class="p">,</span>
     <span class="n">LinearOperatorLike</span><span class="p">,</span>
+    <span class="n">MatrixFreeOperator</span><span class="p">,</span>
     <span class="n">SparseOperator</span><span class="p">,</span>
     <span class="n">as_linear_operator</span><span class="p">,</span>
 <span class="p">)</span>
@@ -535,19 +535,10 @@
 <span class="sd">    Where there is no Cholesky factor (a singular matrix) it is the</span>
 <span class="sd">    eigendecomposition, which refuses an eigenvalue below zero by more than</span>
 <span class="sd">    roundoff, ``n * eps * max|lambda|``. The root is kept, so a draw from the</span>
-<span class="sd">    covariance factors nothing again. A form of another class (a SciPy</span>
-<span class="sd">    operator) is not checked: its root would need its dense matrix.</span>
+<span class="sd">    covariance factors nothing again. A matrix-free form is not checked: its</span>
+<span class="sd">    root would need its dense matrix.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span>
-        <span class="n">form</span><span class="p">,</span>
-        <span class="p">(</span>
-            <span class="n">DenseOperator</span><span class="p">,</span>
-            <span class="n">SparseOperator</span><span class="p">,</span>
-            <span class="n">DiagonalOperator</span><span class="p">,</span>
-            <span class="n">BlockDiagonalOperator</span><span class="p">,</span>
-            <span class="n">KroneckerOperator</span><span class="p">,</span>
-        <span class="p">),</span>
-    <span class="p">):</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">MatrixFreeOperator</span><span class="p">):</span>
         <span class="k">return</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">_</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">_root</span>  <span class="c1"># built, and kept for sample</span>
