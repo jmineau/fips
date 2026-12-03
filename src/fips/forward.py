@@ -473,6 +473,8 @@ def _differentiated(model: ForwardModel, values: np.ndarray) -> Operator:
             f"{type(model).__name__}.jacobian must return an Operator, got "
             f"{type(J).__name__}."
         )
+    if J.rows is model.rows and J.cols is model.cols:  # already checked when built
+        return J
     form = J._on(
         model.rows,
         model.cols,

@@ -134,6 +134,11 @@ class TestEachForm:
         ]:
             assert type(result) is np.ndarray
             np.testing.assert_allclose(result, expected, rtol=RTOL)
+        # ``@`` skips SciPy's checks for an array, and gives its products exactly
+        np.testing.assert_array_equal(op @ x, op.matvec(x))
+        np.testing.assert_array_equal(op @ X, op.matmat(X))
+        with pytest.raises(ValueError):  # SciPy's message, which differs by version
+            op @ rng.standard_normal(5)
 
     def test_products_with_a_column(self, form):
         """

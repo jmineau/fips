@@ -490,6 +490,8 @@ class Space:
         ValueError
             As :meth:`align` does, naming the spaces as given.
         """
+        if other is self:  # a model's ``x.align(self.cols)``, at every evaluation
+            return np.arange(len(self))
         problems = []
         missing = [b for b in self.names if b not in other]
         extra = [b for b in other.names if b not in self]

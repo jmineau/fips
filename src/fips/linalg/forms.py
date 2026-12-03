@@ -638,6 +638,9 @@ class LinearOperator(_SciPyLinearOperator):
             scalar; an array for an array, as :meth:`matvec` and
             :meth:`matmat` give.
         """
+        if type(x) is np.ndarray and x.ndim in (1, 2) and len(x) == self.shape[1]:
+            # SciPy's checks cost more than a small product, and a sampler makes millions
+            return self._matvec(x).reshape(-1) if x.ndim == 1 else self._matmat(x)
         if isinstance(x, LinearOperator) or sp.issparse(x):
             return _product(self, as_linear_operator(x))
         if np.ndim(x) == 0:  # a scalar, or a 0-d array
