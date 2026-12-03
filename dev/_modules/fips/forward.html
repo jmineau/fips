@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=f9f48c12"></script>
+    <script src="../../_static/documentation_options.js?v=350d92d6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -871,7 +871,7 @@
     <span class="p">]</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_returned</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">ForwardModel</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="n">Space</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_returned</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">Forward</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="n">Space</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return what the model's `method` returned, a Vector on `space`, in the order of `space`."""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">Vector</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
@@ -892,20 +892,7 @@
 <span class="sd">    ValueError</span>
 <span class="sd">        If the vector it returns does not have exactly the labels of its rows.</span>
 <span class="sd">    """</span>
-    <span class="n">modeled</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">Vector</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">))</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">modeled</span><span class="p">,</span> <span class="n">Vector</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">.__call__ must return a Vector on its rows, "</span>
-            <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">modeled</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span>
-        <span class="p">)</span>
-    <span class="k">if</span> <span class="n">modeled</span><span class="o">.</span><span class="n">space</span> <span class="ow">is</span> <span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">modeled</span><span class="o">.</span><span class="n">values</span>
-    <span class="n">positions</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span>
-        <span class="n">modeled</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
-        <span class="s2">"what the model returns"</span><span class="p">,</span>
-        <span class="sa">f</span><span class="s2">"What </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">.__call__ returns and its rows"</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="k">return</span> <span class="n">modeled</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">positions</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">_returned</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">model</span><span class="p">(</span><span class="n">Vector</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">)),</span> <span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"__call__"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_differentiated</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">ForwardModel</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
@@ -1063,24 +1050,14 @@
             <span class="sa">f</span><span class="s2">"model must be a ForwardModel, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">; an "</span>
             <span class="s2">"Operator's transpose is checked with fips.linalg.dottest."</span>
         <span class="p">)</span>
-    <span class="n">cols</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">on_cols</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the values of `v` in the order of the model's columns."""</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">Vector</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> must be a Vector, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">space</span> <span class="ow">is</span> <span class="n">cols</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">v</span><span class="o">.</span><span class="n">values</span>
-        <span class="k">return</span> <span class="n">v</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">cols</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">what</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> and the model's columns"</span><span class="p">)]</span>
-
-    <span class="n">point</span> <span class="o">=</span> <span class="n">on_cols</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)</span>
+    <span class="n">point</span> <span class="o">=</span> <span class="n">_on</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">)</span>
     <span class="n">draw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">dx</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">size</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">point</span><span class="p">)</span>
         <span class="n">size</span><span class="p">[</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">size</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">if</span> <span class="n">size</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="k">else</span> <span class="mf">1.0</span>
         <span class="n">direction</span> <span class="o">=</span> <span class="n">draw</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">point</span><span class="p">))</span> <span class="o">*</span> <span class="n">size</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">direction</span> <span class="o">=</span> <span class="n">on_cols</span><span class="p">(</span><span class="n">dx</span><span class="p">,</span> <span class="s2">"dx"</span><span class="p">)</span>
+        <span class="n">direction</span> <span class="o">=</span> <span class="n">_on</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">dx</span><span class="p">,</span> <span class="s2">"dx"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">direction</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">direction</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"dx must be finite and not zero everywhere: it is the direction "</span>
