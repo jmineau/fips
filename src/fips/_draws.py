@@ -98,6 +98,9 @@ _BLOCK = 512
 """The number of draws a sampler makes in one block, so that its working arrays stay small."""
 
 
+# -- the draws' Monte Carlo error, and the warnings that read it ---------------
+
+
 def _autocorrelation_times(draws: np.ndarray) -> np.ndarray:
     r"""
     Return the integrated autocorrelation time :math:`\tau` of each row of `draws` (a chain, one column per draw), by Sokal's adaptive window.
@@ -334,6 +337,9 @@ def _warn_if_aggregates_unmixed(
         why,
     )
 
+
+# -- the checks diagnostics() reports, as ArviZ computes them ------------------
+# (_split_rhat, which the warnings read, is _rhat without the rank-normalization)
 
 _THIN_TAILS = 100
 """
