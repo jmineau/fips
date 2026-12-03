@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=2b89bb36"></script>
+    <script src="../../../_static/documentation_options.js?v=c9d0dfbb"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -630,8 +630,7 @@
 <span class="sd">        above 1.05 on at least 5% of the elements (any one, at 20 or fewer;</span>
 <span class="sd">        fewer are logged at INFO), are a warning that one chain cannot give: a chain that</span>
 <span class="sd">        never enters a tail of a curved posterior reports a small spread and</span>
-<span class="sd">        a small error together. Each chain costs a burn-in more; one chain is</span>
-<span class="sd">        the sampler of fips 0.2.0b2, from the mode.</span>
+<span class="sd">        a small error together. Each chain costs a burn-in more.</span>
 <span class="sd">    starts : int, default 4</span>
 <span class="sd">        The number of starts Gauss-Newton runs from: the prior mean and</span>
 <span class="sd">        ``starts - 1`` draws of the prior. Where they end at modes more</span>
@@ -799,15 +798,14 @@
         <span class="k">return</span> <span class="n">sampler</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_burned_in</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"tuple[_Tuning, ...]"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return each chain's step, tuned over its burn-in from its start (each chain's generator a child of the seed's, apart from the kept draws'); with one chain, from the mode."""</span>
+<span class="w">        </span><span class="sd">"""Return each chain's step, tuned over its burn-in from its start (each chain's generator a child of the seed's, apart from the kept draws')."""</span>
         <span class="n">sampler</span><span class="p">,</span> <span class="n">options</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampler</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span>
         <span class="n">tunings</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">child</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
             <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">SeedSequence</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">chains</span><span class="p">)</span>
         <span class="p">):</span>
             <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
-            <span class="n">start</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">chains</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
-            <span class="n">tuning</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">tune</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">burn_in</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+            <span class="n">tuning</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">tune</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">burn_in</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">sampler</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">rng</span><span class="p">))</span>
             <span class="n">_log_tuning</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">tuning</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">burn_in</span><span class="p">)</span>
             <span class="n">tunings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tuning</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">tunings</span><span class="p">)</span>
@@ -1203,7 +1201,7 @@
 <span class="sd">    Each draw starts from the last with a new velocity and travels a quarter</span>
 <span class="sd">    period, :data:`_QUARTER`, in steps of the tuned :math:`h` (jittered by</span>
 <span class="sd">    :data:`_JITTER`). Each chain starts from a draw of the Gaussian at the</span>
-<span class="sd">    mode (:meth:`start`; one chain alone, from the mode), and its burn-in tunes its own :math:`h` to an</span>
+<span class="sd">    mode (:meth:`start`), and its burn-in tunes its own :math:`h` to an</span>
 <span class="sd">    acceptance rate of :data:`_TARGET` by dual averaging (Hoffman and</span>
 <span class="sd">    Gelman, 2014), starting from one step a draw; its draws are left out.</span>
 <span class="sd">    A path the model cannot follow (it overflows) is rejected. A path whose</span>

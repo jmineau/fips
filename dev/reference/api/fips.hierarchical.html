@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=2b89bb36"></script>
+    <script src="../../_static/documentation_options.js?v=c9d0dfbb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1087,7 +1087,7 @@ coordinates (the log of a positive hyperparameter, the logit of a bounded one),
 run as <cite>chains</cite> chains: it finds the posterior mode of the hyperparameters
 (L-BFGS-B from the priors’ medians) and Laplace’s approximation there (the
 inverse of a numerical Hessian), starts each chain from a draw of that
-approximation twice as wide (one chain starts at the mode), proposes from
+approximation twice as wide, proposes from
 it, and during each chain’s <cite>burn_in</cite> scales the proposal towards an
 acceptance of 0.3 (a Robbins-Monro step on the log of its scale; fixed
 after, so the kept steps are a Markov chain of the exact posterior). Each
@@ -1130,8 +1130,7 @@ among the chains as evenly as they go (the first ones a step more).</p></li>
 <li><p><strong>burn_in</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The steps each chain makes before its kept ones, which tune its
 proposal and are not kept.</p></li>
 <li><p><strong>chains</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The number of chains, each from its own start and with its own
-proposal’s scale. One chain starts at the mode and cannot check
-itself; with one, a run is that of fips 0.2.</p></li>
+proposal’s scale. One chain cannot check itself.</p></li>
 <li><p><strong>seed</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The seed of the chains and of the state’s draws, so that a run is
 reproducible. The chains and the state’s draws have their own
 streams: the chains are the same whatever the state’s draws are.</p></li>

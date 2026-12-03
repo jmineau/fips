@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=2b89bb36"></script>
+    <script src="../../_static/documentation_options.js?v=c9d0dfbb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -512,7 +512,7 @@
 <span class="sd">"""The acceptance the burn-in steers the proposal's scale towards."""</span>
 
 <span class="n">_SPREAD</span> <span class="o">=</span> <span class="mf">2.0</span>
-<span class="sd">"""How much wider than Laplace's approximation the draws a chain starts from are (each chain but with one chain, which starts at the mode)."""</span>
+<span class="sd">"""How much wider than Laplace's approximation the draws a chain starts from are."""</span>
 
 <span class="n">_HALVINGS</span> <span class="o">=</span> <span class="mi">10</span>
 <span class="sd">"""The times a start where the hyperparameters' posterior has no density is moved halfway to the mode, before the chain starts at the mode."""</span>
@@ -925,7 +925,7 @@
 <span class="sd">    run as `chains` chains: it finds the posterior mode of the hyperparameters</span>
 <span class="sd">    (L-BFGS-B from the priors' medians) and Laplace's approximation there (the</span>
 <span class="sd">    inverse of a numerical Hessian), starts each chain from a draw of that</span>
-<span class="sd">    approximation twice as wide (one chain starts at the mode), proposes from</span>
+<span class="sd">    approximation twice as wide, proposes from</span>
 <span class="sd">    it, and during each chain's `burn_in` scales the proposal towards an</span>
 <span class="sd">    acceptance of 0.3 (a Robbins-Monro step on the log of its scale; fixed</span>
 <span class="sd">    after, so the kept steps are a Markov chain of the exact posterior). Each</span>
@@ -975,8 +975,7 @@
 <span class="sd">        proposal and are not kept.</span>
 <span class="sd">    chains : int, default 4</span>
 <span class="sd">        The number of chains, each from its own start and with its own</span>
-<span class="sd">        proposal's scale. One chain starts at the mode and cannot check</span>
-<span class="sd">        itself; with one, a run is that of fips 0.2.</span>
+<span class="sd">        proposal's scale. One chain cannot check itself.</span>
 <span class="sd">    seed : int, default 0</span>
 <span class="sd">        The seed of the chains and of the state's draws, so that a run is</span>
 <span class="sd">        reproducible. The chains and the state's draws have their own</span>
@@ -1129,11 +1128,7 @@
 
     <span class="n">chain_seed</span><span class="p">,</span> <span class="n">state_seed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">SeedSequence</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
     <span class="n">state_rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">state_seed</span><span class="p">)</span>
-    <span class="n">rngs</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">chain_seed</span><span class="p">)]</span>  <span class="c1"># one chain: fips 0.2's</span>
-        <span class="k">if</span> <span class="n">chains</span> <span class="o">==</span> <span class="mi">1</span>
-        <span class="k">else</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">child</span><span class="p">)</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">chain_seed</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="n">chains</span><span class="p">)]</span>
-    <span class="p">)</span>
+    <span class="n">rngs</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">child</span><span class="p">)</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">chain_seed</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="n">chains</span><span class="p">)]</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">p</span><span class="o">.</span><span class="n">_to_unbounded</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">median</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">distributions</span><span class="p">])</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">log_density</span><span class="p">(</span><span class="n">u</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
@@ -1145,10 +1140,9 @@
     <span class="n">lengths</span> <span class="o">=</span> <span class="n">_split</span><span class="p">(</span><span class="n">draws</span><span class="p">,</span> <span class="n">chains</span><span class="p">)</span>
     <span class="n">steps</span><span class="p">,</span> <span class="n">kept</span><span class="p">,</span> <span class="n">accepted</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">rng</span><span class="p">,</span> <span class="n">length</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">rngs</span><span class="p">,</span> <span class="n">lengths</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">begin</span> <span class="o">=</span> <span class="n">mode</span> <span class="k">if</span> <span class="n">chains</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">_start</span><span class="p">(</span><span class="n">log_density</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
         <span class="n">chain</span><span class="p">,</span> <span class="n">chain_kept</span><span class="p">,</span> <span class="n">chain_accepted</span> <span class="o">=</span> <span class="n">_chain</span><span class="p">(</span>
             <span class="n">evaluate</span><span class="p">,</span>
-            <span class="n">begin</span><span class="p">,</span>
+            <span class="n">_start</span><span class="p">(</span><span class="n">log_density</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">rng</span><span class="p">),</span>
             <span class="n">root</span><span class="p">,</span>
             <span class="n">burn_in</span><span class="p">,</span>
             <span class="n">length</span><span class="p">,</span>
