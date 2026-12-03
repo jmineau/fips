@@ -28,7 +28,7 @@ from fips.linalg import (
     dottest,
     forms,
 )
-from fips.linalg.kronecker import _KroneckerRoot
+from fips.linalg.kronecker import _KroneckerDraw
 from tests.helpers import close
 
 RTOL = 1e-12
@@ -194,14 +194,16 @@ class TestEachForm:
         assert make(form, A).logdet() == pytest.approx(expected, rel=1e-12)
 
     def test_sqrt(self, form):
-        """``sqrt`` gives ``L`` with ``L L^T = A``: a diagonal stays diagonal, blocks stay blocks."""
+        """``sqrt`` gives ``L`` with ``L L^T = A`` in the form's own kind: the root a draw is made with."""
         A = square(form, np.random.default_rng(14))
-        L = make(form, A).sqrt()
-        kinds = {"diagonal": DiagonalOperator, "block": BlockDiagonalOperator}
-        assert type(L) is kinds.get(form, DenseOperator)
+        op = make(form, A)
+        L = op.sqrt()
+        assert type(L) is (DenseOperator if form == "matrix_free" else KIND[form])
+        # a block diagonal form gives its blocks' roots
+        assert L is op._root or form == "block"
         np.testing.assert_allclose(L.dense() @ L.dense().T, A, rtol=1e-12)
-        # The lower Cholesky factor (of each block)
-        np.testing.assert_allclose(L.dense(), np.linalg.cholesky(A), rtol=1e-12)
+        if form != "sparse":  # the lower Cholesky factor (of each block)
+            np.testing.assert_allclose(L.dense(), np.linalg.cholesky(A), rtol=1e-12)
 
     def test_scalar_arithmetic_keeps_form(self, form):
         """``*``, ``/`` and negation by a scalar keep the form."""
@@ -721,7 +723,7 @@ class TestBlockDiagonal:
         assert B.logdet() == pytest.approx(np.linalg.slogdet(A)[1], rel=1e-12)
         L = B.sqrt()
         assert isinstance(L, BlockDiagonalOperator)
-        kinds = [_KroneckerRoot, DenseOperator, DiagonalOperator]  # the factors' roots
+        kinds = [_KroneckerDraw, DenseOperator, DiagonalOperator]  # the factors' roots
         assert [type(b) for b in L.blocks] == kinds
         np.testing.assert_allclose(L.dense() @ L.dense().T, A, rtol=1e-12, atol=1e-14)
 

@@ -26,7 +26,6 @@ from scipy.linalg.lapack import get_lapack_funcs
 from scipy.sparse.csgraph import connected_components
 from scipy.sparse.linalg import LinearOperator as _SciPyLinearOperator
 from scipy.sparse.linalg import splu
-from scipy.sparse.linalg._interface import _CustomLinearOperator
 
 from fips._errors import warn
 
@@ -327,7 +326,7 @@ class LinearOperator(_SciPyLinearOperator):
     form that is neither dense nor sparse also gets a SciPy sparse matrix in
     ``_matmat``, from a product with a :class:`SparseOperator`. A covariance
     form with a root cheaper than the Cholesky factor of its dense matrix
-    (the one a draw is made with) overrides ``_make_root``. A form that
+    (the one a draw is made with, and :meth:`sqrt`) overrides ``_make_root``. A form that
     keeps something out of its pickle (a cache) overrides ``__getstate__``
     starting from this class's, which leaves out SciPy's own attributes and
     the root a draw is made with.
@@ -359,6 +358,7 @@ class LinearOperator(_SciPyLinearOperator):
         state = self.__dict__.copy()
         state.pop("_xp", None)
         state.pop("_root", None)  # a cache, built again by the next draw
+        state.pop("_root_singular", None)  # set with it
         state.pop("_upper_factor", None)  # a cache, built again by the next solve
         return state
 
@@ -543,11 +543,13 @@ class LinearOperator(_SciPyLinearOperator):
         r"""
         Return a square root :math:`L` with :math:`L L^T` equal to this symmetric positive-definite form.
 
-        A diagonal form gives the diagonal of square roots, a block diagonal
-        one the root of each block, and a Kronecker one whose rows are the
-        whole product a root through its factors' Cholesky factors; every
-        other form the lower Cholesky factor of its dense matrix, as a
-        :class:`DenseOperator`.
+        The root a draw is made with, when it is square: the lower Cholesky
+        factor of a dense form, the diagonal of square roots of a diagonal one,
+        the Cholesky factor of each group of correlated rows of a sparse one,
+        the root of each block of a block diagonal one, and a Kronecker one
+        whose rows are the whole product a root through its factors' Cholesky
+        factors. A Kronecker form on part of its product gives the lower
+        Cholesky factor of its dense matrix, as a :class:`DenseOperator`.
 
         Returns
         -------
@@ -559,6 +561,13 @@ class LinearOperator(_SciPyLinearOperator):
         numpy.linalg.LinAlgError
             If the form is not positive-definite.
         """
+        root = self._root
+        if self._root_singular:
+            raise LinAlgError(
+                "The matrix is not positive-definite, so it has no Cholesky factor."
+            )
+        if root.shape == self.shape:
+            return root
         return DenseOperator._adopt(_cholesky(self.dense()))
 
     @cached_property
@@ -570,12 +579,14 @@ class LinearOperator(_SciPyLinearOperator):
         ``r``. Built once and kept (as ``KroneckerOperator._inverses`` is), by
         the first draw or by ``Covariance(...)``, whose positive semidefinite
         check it is, so a loop of draws factors once; ``__getstate__`` leaves it out.
+        Building it sets ``_root_singular``, whether the root is singular.
         """
-        return self._make_root()
+        root, self._root_singular = self._make_root()
+        return root
 
-    def _make_root(self) -> "LinearOperator":
+    def _make_root(self) -> tuple["LinearOperator", bool]:
         """
-        Return the root of the form: the Cholesky factor of its dense matrix, or its eigenvalue root when it is semi-definite.
+        Return the root of the form, the Cholesky factor of its dense matrix or its eigenvalue root when it is semi-definite, and whether it is singular.
 
         A form that is cheaper in another way overrides this. Raises
         :class:`~numpy.linalg.LinAlgError` if the form has a clearly negative eigenvalue.
@@ -588,12 +599,7 @@ class LinearOperator(_SciPyLinearOperator):
                 "eigendecomposition, with the eigenvalues below roundoff set to zero.",
                 *self.shape,
             )
-        return DenseOperator._adopt(R)
-
-    def _sample(self, rng: np.random.Generator) -> np.ndarray:
-        """Return one draw from ``N(0, S)``: the root times ``r`` standard normals from `rng`."""
-        R = self._root
-        return R.matvec(rng.standard_normal(R.shape[1]))
+        return DenseOperator._adopt(R), semidefinite
 
     def __array__(self, dtype=None, copy=None) -> np.ndarray:
         """
@@ -762,14 +768,6 @@ class DenseOperator(LinearOperator):
     def dense(self) -> np.ndarray:
         """Return the read-only array the form holds, not a copy."""
         return self.array
-
-    def trace(self) -> float:
-        """Return the sum of the main diagonal."""
-        return float(np.trace(self.array))
-
-    def solve(self, B) -> np.ndarray:
-        """Solve ``self @ X = B`` by Cholesky, falling back to ``LDL^T`` (see :meth:`LinearOperator.solve`)."""
-        return _solve_psd(self.array, _as_array(B))
 
     @cached_property
     def _upper_factor(self) -> np.ndarray | None:
@@ -951,7 +949,7 @@ class SparseOperator(LinearOperator):
                 largest = max(largest, _dense_correlation_condition(block))
         return largest
 
-    def _make_root(self) -> "SparseOperator":
+    def _make_root(self) -> tuple["SparseOperator", bool]:
         """
         Return the root of each independent group of rows, as one sparse matrix.
 
@@ -969,6 +967,7 @@ class SparseOperator(LinearOperator):
         # the groups of one row, all at once: the root is the square root of the entry
         alone = starts[sizes == 1]
         variances, semidefinite = _clip_eigenvalues(ordered.diagonal()[alone])
+        singular = not np.all(variances)
         roots = np.sqrt(variances)
         rows, cols, vals = [order[alone]], [order[alone]], [roots]
         for a, b in zip(starts[sizes > 1], ends[sizes > 1], strict=True):
@@ -995,7 +994,7 @@ class SparseOperator(LinearOperator):
             shape=(n, n),
         )
         root.eliminate_zeros()
-        return SparseOperator._adopt(root)
+        return SparseOperator._adopt(root), singular or semidefinite
 
     def dense(self) -> np.ndarray:
         """Return the form as a dense NumPy array."""
@@ -1156,30 +1155,27 @@ class DiagonalOperator(LinearOperator):
         """Return 1: a diagonal scaled to ones on its diagonal is the identity."""
         return 1.0
 
-    def _make_root(self) -> "DiagonalOperator":
-        """Return the diagonal of square roots; an entry negative by roundoff is zero (a draw from it is 0)."""
+    def _make_root(self) -> tuple["DiagonalOperator", bool]:
+        """Return the diagonal of square roots, an entry negative by roundoff zero (a draw from it is 0), and whether one was; a zero variance alone keeps :meth:`sqrt` (its root has a zero)."""
         values, clipped = _clip_eigenvalues(self.values)
         if clipped:
             logger.info(
                 "The diagonal covariance has an entry below zero by roundoff; "
                 "a draw gives it zero."
             )
-        return DiagonalOperator._adopt(np.sqrt(values))
-
-    def sqrt(self) -> "DiagonalOperator":
-        """Return the diagonal of square roots."""
-        if (self.values < 0).any():
-            raise LinAlgError("The diagonal has a negative entry.")
-        return DiagonalOperator._adopt(np.sqrt(self.values))
+        return DiagonalOperator._adopt(np.sqrt(values)), clipped
 
 
 def _has_adjoint(op: _SciPyLinearOperator) -> bool:
     """Return whether a SciPy linear operator can apply its transpose: one made with ``rmatvec`` or ``rmatmat``, or a subclass that writes either or its adjoint."""
-    if isinstance(op, _CustomLinearOperator):
-        return any(
-            getattr(op, f"_CustomLinearOperator__{name}_impl", None) is not None
-            for name in ("rmatvec", "rmatmat")
-        )
+    # SciPy keeps the functions of LinearOperator(shape, matvec=..., rmatvec=...) in
+    # private attributes; were they renamed, the class check below passes it
+    names = (
+        "_CustomLinearOperator__rmatvec_impl",
+        "_CustomLinearOperator__rmatmat_impl",
+    )
+    if hasattr(op, names[0]):
+        return any(getattr(op, name, None) is not None for name in names)
     base = _SciPyLinearOperator
     return any(
         getattr(type(op), name) is not getattr(base, name)

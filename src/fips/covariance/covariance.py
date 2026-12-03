@@ -575,11 +575,13 @@ class Covariance(Operator):
         r"""
         Return a square root :math:`L`, with :math:`L L^T = S`.
 
-        A diagonal covariance gives the diagonal of standard deviations, a
-        block diagonal one the root of each block, and a Kronecker one whose
-        rows are its whole grid a root applied through its factors. Any
-        other form, a Kronecker one on a subset of its grid among them, gives
-        the lower Cholesky factor of its dense matrix.
+        The root :meth:`sample` draws with, when it is square: a diagonal
+        covariance gives the diagonal of standard deviations, a sparse one the
+        Cholesky factor of each group of correlated rows (sparse), a block
+        diagonal one the root of each block, and a Kronecker one whose rows
+        are its whole grid a root applied through its factors. A dense one,
+        and a Kronecker one on a subset of its grid, give the lower Cholesky
+        factor of the dense matrix.
         :math:`L` maps independent unit variables, one per label, to the
         covariance's space: ``L @ w`` with ``w`` standard normal is a draw
         from :math:`N(0, S)`.
@@ -734,4 +736,6 @@ class Covariance(Operator):
         >>> S.sample(rng=0).values.tolist() == S.sample(rng=0).values.tolist()
         True
         """
-        return Vector(self._data._sample(np.random.default_rng(rng)), self._rows)
+        R = self._data._root
+        draw = R.matvec(np.random.default_rng(rng).standard_normal(R.shape[1]))
+        return Vector(draw, self._rows)

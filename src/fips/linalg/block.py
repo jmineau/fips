@@ -207,9 +207,10 @@ class BlockDiagonalOperator(LinearOperator):
         """Return the square root of each block."""
         return BlockDiagonalOperator([form.sqrt() for form in self.blocks])
 
-    def _make_root(self) -> "_BlockRoot":
-        """Return the roots of the blocks, each as its own form draws, side by side."""
-        return _BlockRoot([form._root for form in self.blocks])
+    def _make_root(self) -> tuple["_BlockRoot", bool]:
+        """Return the roots of the blocks, each as its own form draws, side by side, and whether one is singular."""
+        roots = [form._root for form in self.blocks]
+        return _BlockRoot(roots), any(form._root_singular for form in self.blocks)
 
 
 class _BlockRoot(LinearOperator):

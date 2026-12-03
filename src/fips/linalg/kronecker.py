@@ -26,7 +26,6 @@ from fips.linalg.forms import (
     LinearOperator,
     _as_array,
     _asymmetry,
-    _cholesky,
     _dense_correlation_condition,
     _dense_root,
     _read_only,
@@ -385,43 +384,13 @@ class KroneckerOperator(LinearOperator):
             total += (self._size // n_k) * DenseOperator._adopt(C).logdet()
         return total
 
-    def sqrt(self) -> LinearOperator:
-        r"""
-        Return a square root :math:`R` with :math:`R R^T` equal to the operator, through the factors.
-
-        When the rows are the whole product, in any order,
-        :math:`R = D P (L_1 \otimes \dots \otimes L_K) P^T`, where
-        :math:`L_k` is the lower Cholesky factor of :math:`C_k`: since
-        :math:`P` is then a permutation, :math:`R R^T = S`. It is applied
-        through the factors, as the operator is, and never formed. For a
-        strict subset of the product, :math:`P^T P` is not the identity, so
-        the dense matrix is factored (:meth:`LinearOperator.sqrt`).
-
-        Returns
-        -------
-        LinearOperator
-            :math:`R`, square.
-
-        Raises
-        ------
-        numpy.linalg.LinAlgError
-            If a factor is not positive-definite or a standard deviation is zero.
-        """
-        if self.shape[0] < self._size:
-            return super().sqrt()
-        if not np.all(self.std):
-            raise LinAlgError(
-                "A standard deviation is zero, so the operator is singular."
-            )
-        return _KroneckerRoot(self, tuple(_cholesky(C) for C in self.factors))
-
     def _correlation_condition(self) -> float:
         """Return the product of its factors' condition numbers, which bounds that of any rows of the product (see :meth:`LinearOperator._correlation_condition`)."""
         return float(np.prod([_dense_correlation_condition(C) for C in self.factors]))
 
-    def _make_root(self) -> "_KroneckerDraw":
+    def _make_root(self) -> tuple["_KroneckerDraw", bool]:
         r"""
-        Return the root :math:`D P (L_1 \otimes \dots \otimes L_K)`, ``n x N``, through the factors.
+        Return the root :math:`D P (L_1 \otimes \dots \otimes L_K)`, ``n x N``, through the factors, and whether it is singular.
 
         :math:`L_k L_k^T = C_k` (the Cholesky factor, or the eigenvalue root of
         a factor that is only semi-definite), so the root times its transpose
@@ -429,7 +398,8 @@ class KroneckerOperator(LinearOperator):
         rows :math:`P` picks, the whole grid or a subset. The draw is made on
         the whole grid, ``N`` normals, and the operator's rows kept: a part of
         a Gaussian vector has the part of its covariance. The ``n x n`` matrix
-        is never formed.
+        is never formed. When the rows are the whole product it is square, and
+        it is :meth:`sqrt`.
         """
         roots, semidefinite = [], False
         for C in self.factors:
@@ -442,7 +412,7 @@ class KroneckerOperator(LinearOperator):
                 "is only positive semi-definite); a draw uses its "
                 "eigendecomposition, with the eigenvalues below roundoff set to zero."
             )
-        return _KroneckerDraw(self, tuple(roots))
+        return _KroneckerDraw(self, tuple(roots)), semidefinite or not np.all(self.std)
 
     @cached_property
     def _inverses(self) -> tuple[np.ndarray, ...]:
@@ -569,53 +539,9 @@ class KroneckerOperator(LinearOperator):
         return state
 
 
-class _KroneckerRoot(LinearOperator):
-    r"""
-    The square root :math:`R = D P (L_1 \otimes \dots \otimes L_K) P^T` of a :class:`KroneckerOperator` (:meth:`KroneckerOperator.sqrt`).
-
-    It is applied through the Cholesky factors :math:`L_k` with the
-    operator's own grid (its rows are the whole product, in any order). Its
-    transpose, :math:`P (L_1^T \otimes \dots \otimes L_K^T) P^T D`, is the
-    same root applied the other way.
-    """
-
-    def __init__(
-        self,
-        of: KroneckerOperator,
-        roots: tuple[np.ndarray, ...],
-        transposed: bool = False,
-    ):
-        self._of = of
-        self._roots = tuple(_read_only(L) for L in roots)
-        self._transposed = transposed
-        super().__init__(of.shape)
-
-    def _matmat(self, X):
-        """Return ``R @ X``, or ``R^T @ X`` for the transpose, through the factors."""
-        of, s = self._of, self._of.std[:, None]
-        if self._transposed:
-            roots = tuple(L.T for L in self._roots)
-
-            def apply(Y):
-                """Return ``R^T Y`` for a block of columns."""
-                return of._gather(of._through(of._scatter(s * Y), roots))
-
-        else:
-
-            def apply(Y):
-                """Return ``R Y`` for a block of columns."""
-                return s * of._gather(of._through(of._scatter(Y), self._roots))
-
-        return of._by_columns(X, apply)
-
-    def _transpose(self):
-        """Return the transpose, the same factors applied the other way."""
-        return _KroneckerRoot(self._of, self._roots, not self._transposed)
-
-
 class _KroneckerDraw(LinearOperator):
     r"""
-    The root :math:`R = D P (L_1 \otimes \dots \otimes L_K)` of a :class:`KroneckerOperator` that draws are made with.
+    The root :math:`R = D P (L_1 \otimes \dots \otimes L_K)` of a :class:`KroneckerOperator` that draws are made with, and its square root when its rows are the whole product.
 
     It is ``n x N``, from the standard normals on the whole product grid to
     the operator's rows (:meth:`KroneckerOperator._make_root`), and is applied

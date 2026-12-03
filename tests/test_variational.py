@@ -901,6 +901,11 @@ def test_a_matrix_free_operator_without_its_transpose_is_refused():
     np.testing.assert_allclose(by_rmatmat._transpose().dense(), A.T)
     for op in (aslinearoperator(A), aslinearoperator(A).T):
         assert dottest(MatrixFreeOperator(op))
+    # SciPy's private names for the functions gone (a rename): the check passes, not refuses
+    renamed = SciPyOperator(A.shape, matvec=lambda x: A @ x, rmatvec=lambda y: A.T @ y)
+    del renamed._CustomLinearOperator__rmatvec_impl
+    del renamed._CustomLinearOperator__rmatmat_impl
+    MatrixFreeOperator(renamed)
 
 
 def test_kronecker_and_block_roots_have_transposes():

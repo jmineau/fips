@@ -44,7 +44,7 @@ from fips.linalg import (
     as_linear_operator,
     dottest,
 )
-from fips.linalg.kronecker import _KroneckerRoot
+from fips.linalg.kronecker import _KroneckerDraw
 from tests.helpers import close
 
 TIMES = pd.date_range("2024-01-01", periods=4, freq="D")
@@ -650,7 +650,7 @@ class TestSqrt:
         S = op.dense()
         monkeypatch.setattr(KroneckerOperator, "dense", _refuse)
         R = op.sqrt()
-        assert isinstance(R, _KroneckerRoot) and R.shape == op.shape
+        assert isinstance(R, _KroneckerDraw) and R.shape == op.shape
         Rd = R.dense()  # through matmat on the identity, not the operator's dense
         np.testing.assert_allclose(Rd @ Rd.T, S, rtol=1e-12, atol=1e-13)
         rng = np.random.default_rng(8)
@@ -684,10 +684,10 @@ class TestSqrt:
     def test_zero_std_and_indefinite_factor_raise(self):
         """A zero standard deviation or a factor that is not positive-definite has no root."""
         op = KroneckerOperator([np.eye(2), np.eye(2)], std=[1.0, 0.0, 1.0, 1.0])
-        with pytest.raises(np.linalg.LinAlgError, match="zero"):
+        with pytest.raises(np.linalg.LinAlgError, match="not positive-definite"):
             op.sqrt()
         op = KroneckerOperator([np.array([[1.0, 2.0], [2.0, 1.0]]), np.eye(2)])
-        with pytest.raises(np.linalg.LinAlgError, match="not positive-definite"):
+        with pytest.raises(np.linalg.LinAlgError, match="not positive"):
             op.sqrt()
 
 
