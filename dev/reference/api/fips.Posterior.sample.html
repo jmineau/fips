@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=2ebdd074"></script>
+    <script src="../../_static/documentation_options.js?v=d35f19e6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1165,9 +1165,8 @@ totals the draws with pandas
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <cite>W</cite> is not an Operator; or (an <a class="reference internal" href="fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnavailableError</span></code></a>) the
-    method cannot draw from its posterior (its solution has no
-    <code class="docutils literal notranslate"><span class="pre">sample</span></code>).</p></li>
+<li><p><a class="reference internal" href="fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><strong>UnavailableError</strong></a> – If the method cannot draw from its posterior.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <cite>W</cite> is not an Operator.</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <cite>n</cite> is not a positive integer (or, for the ensemble method, is
     above its number of members), or the columns of <cite>W</cite> do not have
     exactly the state’s labels.</p></li>

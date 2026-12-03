@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=2ebdd074"></script>
+    <script src="../../_static/documentation_options.js?v=d35f19e6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1148,10 +1148,9 @@ trials with <code class="docutils literal notranslate"><span class="pre">lower</
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><strong>UnavailableError</strong></a> – If the method cannot take new observations.</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <cite>world</cite> is neither a Problem nor callable, or returns something
-    other than two Vectors; or (an <a class="reference internal" href="fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnavailableError</span></code></a>) the
-    method cannot take new observations (its solution has no
-    <code class="docutils literal notranslate"><span class="pre">with_data</span></code>).</p></li>
+    other than two Vectors.</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <cite>n</cite> is not a positive integer, or <cite>level</cite> not between 0 and 1;
     if the world’s observations do not have exactly this posterior’s
     labels, or its truth not the state’s (without <cite>W_world</cite>); if

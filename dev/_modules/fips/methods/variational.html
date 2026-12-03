@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=2ebdd074"></script>
+    <script src="../../../_static/documentation_options.js?v=d35f19e6"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1129,8 +1129,8 @@
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimate_is_mean</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">UnavailableError</span><span class="p">(</span>
-                <span class="s2">"The variational solution of a problem with a forward model has no "</span>
-                <span class="s2">"with_gamma: its linearization depends on gamma. Solve again with "</span>
+                <span class="s2">"With a forward model, the variational posterior cannot give another "</span>
+                <span class="s2">"gamma's: its linearization depends on gamma. Solve again with "</span>
                 <span class="s1">'fips.solve(problem, "variational", gamma=...).'</span>
             <span class="p">)</span>
         <span class="n">options</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="n">gamma</span><span class="p">)</span>
