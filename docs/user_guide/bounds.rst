@@ -267,8 +267,8 @@ problem.
 Warnings and checks
 -------------------
 
-Each warning is a :class:`~fips.FipsWarning`, which Python shows without any
-setup, and is also logged (:ref:`repeated-inversions`). The solve warns
+Each warning is a :class:`~fips.FipsWarning` (:ref:`warnings`: showing,
+hiding and logging them). The solve warns
 when:
 
 - **a number bounds a state of several blocks.** It bounds every block, a

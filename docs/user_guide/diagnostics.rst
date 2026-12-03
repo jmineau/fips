@@ -165,8 +165,8 @@ until it is zero.
 The warnings
 ------------
 
-Each warning is a :class:`~fips.FipsWarning`, which Python shows without any
-setup, and is also logged (:ref:`repeated-inversions`). A warning names the
+Each warning is a :class:`~fips.FipsWarning` (:ref:`warnings`: showing,
+hiding and logging them). A warning names the
 worst element or row, and says how many draws would do where it can tell.
 
 .. list-table::

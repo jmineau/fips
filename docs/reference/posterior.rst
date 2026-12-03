@@ -73,8 +73,8 @@ Warnings and errors
 ~~~~~~~~~~~~~~~~~~~
 A solve that finds something that changes how far its answer can be trusted
 (a covariance close to singular, draws that mix slowly, iterations that
-converge slowly) says so with a :class:`FipsWarning`, which Python shows
-without any setup, and logs the same line under the ``fips`` logger. An
+converge slowly) says so with a :class:`FipsWarning` and logs the same line
+under the ``fips`` logger (:ref:`warnings`). An
 iterative method that stops at its limit before it converges raises
 :class:`ConvergenceError`, a :class:`RuntimeError`.
 
@@ -295,7 +295,9 @@ Serialization
 ~~~~~~~~~~~~~
 A posterior pickles with the standard library (``pickle.dump(post, file)``):
 it keeps the problem, the options and the method's solution (for the analytic
-method, the factorization), and rebuilds every output when it is read.
+method, the factorization), and rebuilds every output when it is read. A
+pickle is for the same version of fips; :ref:`saving` says how to keep a
+result past an upgrade.
 
 Writing a method
 ~~~~~~~~~~~~~~~~

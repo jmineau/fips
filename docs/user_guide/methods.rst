@@ -181,10 +181,8 @@ Warnings
 Each method warns when something it found changes how far its answer
 can be trusted (a prior wide against its bounds, draws that mix slowly, steps
 that converge slowly, rank too small to hold what the data inform). Each
-warning is a :class:`~fips.FipsWarning`, which **Python shows without any
-setup**, once for each line of your code that leads to it; make them errors
-or hide them with :func:`warnings.filterwarnings`. fips also logs each one
-under the ``fips`` logger (:ref:`repeated-inversions`).
+warning is a :class:`~fips.FipsWarning`; :ref:`warnings` says how to show,
+hide or log them, and each method's page lists its own.
 
 
 Cost
