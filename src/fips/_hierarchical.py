@@ -48,7 +48,7 @@ from fips._draws import (
     _warn_if_aggregates_unmixed,
     _warn_if_tails_thin,
 )
-from fips._errors import _is_count, warn
+from fips._errors import _count, _is_count, warn
 from fips._sweep import _check_scale_names, _member_posterior
 from fips.covariance import Covariance
 from fips.distributions import _LOG_2PI, _Distribution
@@ -423,15 +423,6 @@ def _warn_if_unmixed(u: np.ndarray, lengths: tuple[int, ...], names: list[str]) 
         max(medians),
         _UNMIXED_CHAINS,
     )
-
-
-def _count(value: Any, what: str, least: int) -> int:
-    """Return `value` as an int, or raise unless it is an integer of at least `least`."""
-    if not _is_count(value, least):
-        raise ValueError(
-            f"{what} must be an integer of at least {least}, got {value!r}."
-        )
-    return int(value)
 
 
 def hierarchical(

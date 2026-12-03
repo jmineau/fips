@@ -1320,7 +1320,7 @@ def _along(
         with np.errstate(over="ignore", invalid="ignore"):
             try:
                 modeled = problem._apply(x_new)
-            except (ValueError, FloatingPointError, OverflowError) as error:
+            except _FAILED as error:
                 failure, modeled = error, None
         if modeled is not None and np.isfinite(modeled).all():
             data, state, weighted = cost(modeled, y_new)
@@ -1420,12 +1420,7 @@ def _iterate(
             elif taken is None or along.cost(gamma) < taken.cost(gamma):
                 taken, d2, newton = along, d2_i, newton_i
         if taken is None:
-            raise RuntimeError(
-                f"The cost rises along Gauss-Newton's step {i} however short the "
-                "step: the Jacobian is not the derivative of the model at the last "
-                "estimate (check it with fips.taylortest(problem.forward, x)), or "
-                "the model does not give finite observations near it."
-            ) from failure
+            raise RuntimeError(_rises(i)) from failure
         kind = "Newton" if newton else "Gauss-Newton"
         newton_steps += newton
         if taken.fraction < 1.0:
@@ -1479,6 +1474,16 @@ def _shown(values: list[float]) -> str:
     if len(shown) > 8:
         shown = [*shown[:3], "...", *shown[-4:]]
     return ", ".join(shown)
+
+
+def _rises(step: int) -> str:
+    """Return the message of a step along which the cost rises however short it is taken."""
+    return (
+        f"The cost rises along Gauss-Newton's step {step} however short the step: "
+        "the Jacobian is not the derivative of the model at the last estimate "
+        "(check it with fips.taylortest(problem.forward, x)), or the model does "
+        "not give finite observations near it."
+    )
 
 
 def _unconverged(

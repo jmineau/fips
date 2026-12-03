@@ -120,6 +120,7 @@ from fips.methods.gauss_newton import (
     _FAILED,
     _HALVINGS,
     _RISE,
+    _rises,
     _unconverged,
     _warn_if_slow,
 )
@@ -800,12 +801,7 @@ def _iterate(
                 break
             fraction /= 2
         if taken is None:
-            raise RuntimeError(
-                f"The cost rises along Gauss-Newton step {i} however short the step: "
-                "the Jacobian is not the derivative of the model (check it with "
-                "fips.taylortest(problem.forward, x)), or the model does not give "
-                "finite observations near the last estimate."
-            )
+            raise RuntimeError(_rises(i))
         d2s.append(d2 * fraction**2)
         cgs.append(iterations)
         current = gamma * taken[0] + taken[1]
