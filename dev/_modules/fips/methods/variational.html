@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=350d92d6"></script>
+    <script src="../../../_static/documentation_options.js?v=5097f73f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -552,6 +552,7 @@
     <span class="n">_FAILED</span><span class="p">,</span>
     <span class="n">_HALVINGS</span><span class="p">,</span>
     <span class="n">_RISE</span><span class="p">,</span>
+    <span class="n">_rises</span><span class="p">,</span>
     <span class="n">_unconverged</span><span class="p">,</span>
     <span class="n">_warn_if_slow</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1235,12 +1236,7 @@
                 <span class="k">break</span>
             <span class="n">fraction</span> <span class="o">/=</span> <span class="mi">2</span>
         <span class="k">if</span> <span class="n">taken</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"The cost rises along Gauss-Newton step </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> however short the step: "</span>
-                <span class="s2">"the Jacobian is not the derivative of the model (check it with "</span>
-                <span class="s2">"fips.taylortest(problem.forward, x)), or the model does not give "</span>
-                <span class="s2">"finite observations near the last estimate."</span>
-            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">_rises</span><span class="p">(</span><span class="n">i</span><span class="p">))</span>
         <span class="n">d2s</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">d2</span> <span class="o">*</span> <span class="n">fraction</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
         <span class="n">cgs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">iterations</span><span class="p">)</span>
         <span class="n">current</span> <span class="o">=</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">taken</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">taken</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
