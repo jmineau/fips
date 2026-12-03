@@ -19,6 +19,8 @@ words.
      - :doc:`problem`
    * - read the estimate, its uncertainty, aggregates, and the diagnostics
      - :doc:`posterior`
+   * - understand an error fips raised, and what to do next
+     - :doc:`errors`
    * - pick a method for a problem that is not linear, has bounds, or is too
        large to factor
      - :doc:`methods`
@@ -49,6 +51,7 @@ words.
 
    problem
    posterior
+   errors
 
 .. toctree::
    :maxdepth: 1
