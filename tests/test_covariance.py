@@ -16,6 +16,7 @@ import pandas as pd
 import pytest
 import scipy.linalg
 import scipy.sparse as sp
+import scipy.sparse.linalg
 
 from fips import (
     Constant,
@@ -34,6 +35,8 @@ from fips.linalg import (
     DenseOperator,
     DiagonalOperator,
     KroneckerOperator,
+    LinearOperator,
+    MatrixFreeOperator,
     SparseOperator,
 )
 from tests.helpers import spd
@@ -1072,6 +1075,26 @@ class TestPositiveSemidefinite:
 
         monkeypatch.setattr(forms, "_dense_root", refuse)
         assert np.isfinite(cov.sample(rng=0).values).all()
+
+    def test_a_new_form_is_checked_and_a_matrix_free_one_is_not(self):
+        """A form fips does not know is checked through its dense root; only a matrix-free one is taken as given."""
+        A = self._indefinite()
+
+        class Written(LinearOperator):
+            def __init__(self):
+                super().__init__(A.shape)
+
+            def _matmat(self, X):
+                return A @ X
+
+            def _transpose(self):
+                return self
+
+        with pytest.raises(ValueError, match="not positive semi-definite"):
+            Covariance(Written(), self._space(len(A)))
+        free = Covariance(scipy.sparse.linalg.aslinearoperator(A), self._space(len(A)))
+        assert isinstance(free.data, MatrixFreeOperator)
+        assert "_root" not in free.data.__dict__
 
     def test_models_and_what_fips_computes_are_not_checked(self, monkeypatch):
         """A covariance a model builds, or fips computes, skips the check: it is positive semidefinite by construction."""

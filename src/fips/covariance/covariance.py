@@ -21,9 +21,9 @@ from fips.linalg import (
     BlockDiagonalOperator,
     DenseOperator,
     DiagonalOperator,
-    KroneckerOperator,
     LinearOperator,
     LinearOperatorLike,
+    MatrixFreeOperator,
     SparseOperator,
     as_linear_operator,
 )
@@ -106,19 +106,10 @@ def _check_positive_semidefinite(form: LinearOperator) -> None:
     Where there is no Cholesky factor (a singular matrix) it is the
     eigendecomposition, which refuses an eigenvalue below zero by more than
     roundoff, ``n * eps * max|lambda|``. The root is kept, so a draw from the
-    covariance factors nothing again. A form of another class (a SciPy
-    operator) is not checked: its root would need its dense matrix.
+    covariance factors nothing again. A matrix-free form is not checked: its
+    root would need its dense matrix.
     """
-    if not isinstance(
-        form,
-        (
-            DenseOperator,
-            SparseOperator,
-            DiagonalOperator,
-            BlockDiagonalOperator,
-            KroneckerOperator,
-        ),
-    ):
+    if isinstance(form, MatrixFreeOperator):
         return
     try:
         _ = form._root  # built, and kept for sample
