@@ -129,7 +129,7 @@ from fips._draws import (
 from fips._errors import ConvergenceError, _count, _positive, _quietly, warn
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _read_only
-from fips.methods.analytic import Information, Whitened, _factor
+from fips.methods._shared import Information, Whitened, _factor
 from fips.operator import Operator
 from fips.posterior import Posterior, _Pickled
 from fips.problem import Problem

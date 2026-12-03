@@ -18,7 +18,7 @@ import scipy.sparse as sp
 import fips
 from fips import Covariance, Operator, Problem, Space, Vector
 from fips.linalg import DiagonalOperator, KroneckerOperator, forms
-from fips.methods import analytic
+from fips.methods import _shared
 from fips.posterior import _VARIANCE_RTOL
 from tests.helpers import fips_warnings
 
@@ -430,7 +430,7 @@ def _semidefinite_problem(analytic_form) -> tuple[Problem, Operator]:
     singular[:6, :6] = np.kron(np.eye(3), np.full((2, 2), 0.49))
     singular[6:, 6:] = np.diag([0.0, 1.0])  # bias A known exactly
     rng = np.random.default_rng(3)
-    if analytic_form is analytic.Whitened:
+    if analytic_form is _shared.Whitened:
         prior_cov = Covariance(singular, state)
     else:
         prior_cov = Covariance(np.eye(n) * 0.5 + singular, state)
@@ -459,7 +459,7 @@ def test_uncertainty_of_a_semidefinite_problem_warns_nothing(analytic_form, capl
     assert not fips_warnings(caplog)
     for table in tables:
         assert table[["prior_std", "posterior_std"]].notna().all(axis=None)
-    if analytic_form is analytic.Whitened:
+    if analytic_form is _shared.Whitened:
         # the differences and the bias have no spread
         np.testing.assert_array_equal(tables[0]["prior_std"].to_numpy(), 0.0)
         assert tables[0]["reduction"].isna().all()
@@ -906,7 +906,7 @@ def test_data_worth_of_a_semidefinite_problem_warns_nothing(analytic_form, caplo
         table = post.data_worth(by=np.array([0, 0, 1, 1, 1]), W=W)
     assert not fips_warnings(caplog)
     assert table[["std_without", "std_with"]].notna().all(axis=None)
-    if analytic_form is analytic.Whitened:
+    if analytic_form is _shared.Whitened:
         # the differences and the bias have no spread: nothing for a group to reduce
         assert table["reduction"].isna().all()
 

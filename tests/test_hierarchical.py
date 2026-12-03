@@ -44,7 +44,7 @@ import fips._hierarchical
 from fips._draws import _diagnostics
 from fips._hierarchical import _Scales
 from fips.distributions import HalfNormal, LogNormal, Uniform
-from fips.methods import analytic
+from fips.methods import _shared
 from tests.helpers import correlated_problem
 
 
@@ -207,7 +207,7 @@ def test_the_state_drawn_at_the_mode_fails_the_law_of_total_variance(exact):
 def test_the_fast_evidence_is_the_scaled_problems(n, m, values):
     problem = correlated_problem(n, m)
     target = _Scales(problem)
-    expected_form = analytic.Information if n < m else analytic.Whitened
+    expected_form = _shared.Information if n < m else _shared.Whitened
     assert isinstance(target.factors, expected_form)
     log_evidence, _ = target.evaluate(values)
     scaled = target.posterior(values)

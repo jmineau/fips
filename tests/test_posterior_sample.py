@@ -34,8 +34,9 @@ from fips import (
     Vector,
 )
 from fips.linalg import DiagonalOperator, KroneckerOperator, SparseOperator
-from fips.methods import analytic
-from fips.methods.analytic import AnalyticOptions, Information, Whitened
+from fips.methods import _shared
+from fips.methods._shared import Information, Whitened
+from fips.methods.analytic import AnalyticOptions
 from fips.posterior import Posterior
 from tests.helpers import spd
 
@@ -202,7 +203,7 @@ def test_a_semidefinite_prior_draws_its_mean_and_covariance(monkeypatch):
         forward=Operator(rng.standard_normal((m, n)), obs, state),
     )
     monkeypatch.setattr(
-        analytic, "_choose", lambda problem: (Whitened, "forced by a test")
+        _shared, "_choose", lambda problem: (Whitened, "forced by a test")
     )
     post = fips.solve(problem, gamma=1.5)
     assert isinstance(post._solution, Whitened)

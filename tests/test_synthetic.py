@@ -47,7 +47,7 @@ from scipy.stats import norm
 import fips
 from fips import Covariance, Operator, Posterior, Problem, Space, Vector
 from fips.linalg import DenseOperator, KroneckerOperator
-from fips.methods import analytic
+from fips.methods import _shared
 from fips.posterior import _VARIANCE_RTOL, _largest_variance, _std
 from tests.helpers import fips_warnings
 
@@ -742,7 +742,7 @@ def test_recovery_of_a_semidefinite_problem_warns_nothing(analytic_form, caplog)
     obs_cov = np.block(
         [[by_site, np.zeros((8, 4))], [np.zeros((4, 8)), 0.5 * np.eye(4)]]
     )
-    if analytic_form is analytic.Whitened:
+    if analytic_form is _shared.Whitened:
         problem = arrays.problem(prior_cov=Covariance(singular, STATE))
     else:
         problem = arrays.problem()
@@ -811,7 +811,7 @@ def test_recovery_allocates_nothing_n_by_n_or_m_by_m(form):
 
     H = sp.random(m, n, density=0.05, random_state=1, format="csr")
     post = fips.solve(problem(H, 0.1))
-    expected = analytic.Whitened if form == "whitened" else analytic.Information
+    expected = _shared.Whitened if form == "whitened" else _shared.Information
     assert isinstance(post._solution, expected)
     if form == "whitened":
         assert isinstance(post.problem.prior_cov.data, KroneckerOperator)

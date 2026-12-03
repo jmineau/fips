@@ -76,7 +76,7 @@ from fips._draws import _BLOCK, _covariance, _variances, _warn_if_imprecise
 from fips._errors import ConvergenceError, _count, _positive, warn
 from fips.linalg import DenseOperator, LinearOperator
 from fips.linalg.forms import _read_only
-from fips.methods.analytic import Information, Whitened, _factor
+from fips.methods._shared import Information, Whitened, _factor
 from fips.operator import Operator
 from fips.posterior import Posterior, _Pickled
 from fips.problem import Problem

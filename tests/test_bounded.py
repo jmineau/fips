@@ -50,7 +50,7 @@ import fips
 from fips import Covariance, Operator, Problem, Space, Vector, _draws
 from fips.linalg import KroneckerOperator
 from fips.methods import bounded
-from fips.methods.analytic import Information, Whitened
+from fips.methods._shared import Information, Whitened
 from fips.methods.bounded import Bounded, BoundedOptions
 from tests.helpers import rank_summary
 

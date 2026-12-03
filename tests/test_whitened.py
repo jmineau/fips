@@ -47,7 +47,8 @@ from fips.linalg import (
     as_linear_operator,
 )
 from fips.linalg.forms import _dense_correlation_condition
-from fips.methods.analytic import AnalyticOptions, Information, Whitened
+from fips.methods._shared import Information, Whitened
+from fips.methods.analytic import AnalyticOptions
 from fips.posterior import Posterior
 from tests.helpers import spd
 
@@ -784,7 +785,7 @@ def test_negative_eigenvalues_are_clipped_and_logged(caplog):
     """A prior error that is not positive semidefinite gives eigenvalues below zero: clipped, logged."""
     z, x_0, H, _, S_z, c = _arrays("dense", 0, n_time=1, n_cell=3, m=3)
     S_0 = np.diag([1.0, 1.0, -0.5])
-    with caplog.at_level(logging.WARNING, logger="fips.methods.analytic"):
+    with caplog.at_level(logging.WARNING, logger="fips.methods._shared"):
         post = fips.solve(_problem(z, x_0, np.eye(3), S_0, S_z, c, check=False))
     assert any("negative eigenvalue" in r.message for r in caplog.records)
     assert post._solution.eigenvalues is not None  # eigendecomposed, not a Cholesky
@@ -798,7 +799,7 @@ def test_roundoff_is_clipped_quietly(caplog):
     T = np.exp(-((t[:, None] - t[None, :]) ** 2) / 200.0)  # near rank-deficient
     S_0 = np.kron(T, np.eye(3))
     H = rng.uniform(0, 1, (40, 30))
-    with caplog.at_level(logging.WARNING, logger="fips.methods.analytic"):
+    with caplog.at_level(logging.WARNING, logger="fips.methods._shared"):
         post = fips.solve(
             _problem(
                 rng.normal(size=40), np.zeros(30), H, S_0, np.eye(40), np.zeros(40)
@@ -816,7 +817,7 @@ def _spy_eigh(monkeypatch, *, force=None, no_memory_for=None):
     `no_memory_for` raises ``MemoryError``, as SciPy does when LAPACK's
     workspace cannot be allocated, before it touches the matrix.
     """
-    from fips.methods import analytic
+    from fips.methods import _shared
 
     drivers = []
 
@@ -828,19 +829,19 @@ def _spy_eigh(monkeypatch, *, force=None, no_memory_for=None):
             raise MemoryError
         return scipy_eigh(a, **kwargs)
 
-    monkeypatch.setattr(analytic, "eigh", eigh)
+    monkeypatch.setattr(_shared, "eigh", eigh)
     return drivers
 
 
 def _logged(caplog):
     """The records the analytic method logged (``fips.solve`` logs its own start)."""
-    return [r for r in caplog.records if r.name == "fips.methods.analytic"]
+    return [r for r in caplog.records if r.name == "fips.methods._shared"]
 
 
 def test_only_the_first_with_gamma_eigendecomposes(analytic_form, monkeypatch, caplog):
     """A solve and every output at its gamma never eigendecompose; the first ``with_gamma`` does, once, with ``evd``, and logs nothing about memory."""
     drivers = _spy_eigh(monkeypatch)
-    with caplog.at_level(logging.INFO, logger="fips.methods.analytic"):
+    with caplog.at_level(logging.INFO, logger="fips.methods._shared"):
         post = fips.solve(_problem(*_arrays("dense", 0)))
         _outputs(post)
         _outputs(post.with_data(post.problem.obs))
@@ -861,7 +862,7 @@ def test_no_memory_for_evd_redoes_the_eigendecomposition_with_evr(
     _spy_eigh(monkeypatch, force="evr")
     expected = _outputs(fips.solve(_problem(*args)).with_gamma(2.0))
     drivers = _spy_eigh(monkeypatch, no_memory_for="evd")
-    with caplog.at_level(logging.INFO, logger="fips.methods.analytic"):
+    with caplog.at_level(logging.INFO, logger="fips.methods._shared"):
         post = fips.solve(_problem(*args)).with_gamma(2.0)
     assert drivers == ["evd", "evr"]
     (record,) = _logged(caplog)
@@ -984,7 +985,7 @@ def test_a_prior_that_is_not_positive_semidefinite_warns_as_before(smallest, cap
 
     def warned(factor):
         caplog.clear()
-        with caplog.at_level(logging.WARNING, logger="fips.methods.analytic"):
+        with caplog.at_level(logging.WARNING, logger="fips.methods._shared"):
             result = factor()
         return result, any("negative eigenvalue" in r.message for r in caplog.records)
 
@@ -1083,7 +1084,7 @@ def test_the_form_is_chosen_by_size(n_time, n_cell, m, mismatch, chosen, caplog)
     """The information form when ``n < m`` and ``S_z`` is dense, diagonal, sparse, block diagonal or Kronecker; else the whitened form. Logged at DEBUG."""
     z, x_0, H, S_0, _, c = _arrays("dense", 0, n_time=n_time, n_cell=n_cell, m=m)
     S_z = _mismatch(mismatch, m, np.random.default_rng(1))
-    with caplog.at_level(logging.DEBUG, logger="fips.methods.analytic"):
+    with caplog.at_level(logging.DEBUG, logger="fips.methods._shared"):
         post = fips.solve(_problem(z, x_0, H, S_0, S_z, c), gamma=0.7)
     assert type(post._solution) is chosen
     name = "information" if chosen is Information else "whitened"
@@ -1170,7 +1171,7 @@ def test_a_prior_without_a_square_root_takes_the_whitened_form(caplog):
     z, x_0, H, _, _, c = _arrays("dense", 0, n_time=1, n_cell=3, m=8)
     S_0 = np.diag([1.0, 2.0, 0.0])  # the third element is known exactly
     S_z = sp.diags(np.linspace(0.5, 1.5, 8)).tocsr()
-    with caplog.at_level(logging.DEBUG, logger="fips.methods.analytic"):
+    with caplog.at_level(logging.DEBUG, logger="fips.methods._shared"):
         post = fips.solve(_problem(z, x_0, H, S_0, S_z, c))
     assert type(post._solution) is Whitened
     assert any("has no square root" in r.message for r in caplog.records)
@@ -1205,11 +1206,11 @@ def test_the_misfits_of_a_semidefinite_prior(gamma, analytic_form):
 
 def test_a_large_whitened_solve_warns(caplog, monkeypatch):
     """Only a whitened solve above ``_LARGE_M`` observations and more than twice ``n`` warns, saying why the information form was not used."""
-    monkeypatch.setattr("fips.methods.analytic._LARGE_M", 5)
+    monkeypatch.setattr("fips.methods._shared._LARGE_M", 5)
     rng = np.random.default_rng(2)
     z, x_0, H, _, S_z, c = _arrays("dense", 0, n_time=1, n_cell=3, m=8)
     S_0 = np.diag([1.0, 2.0, 0.0])  # no square root: the one reason left
-    with caplog.at_level(logging.WARNING, logger="fips.methods.analytic"):
+    with caplog.at_level(logging.WARNING, logger="fips.methods._shared"):
         fips.solve(_problem(z, x_0, H, S_0, S_z, c))
     (record,) = caplog.records
     assert "m = 8 observations, more than twice the n = 3 state elements" in (
@@ -1229,19 +1230,19 @@ def test_a_large_whitened_solve_warns(caplog, monkeypatch):
     }
     for what, ((z, x_0, H, S_0, S_z, c), other) in quiet.items():
         caplog.clear()
-        with caplog.at_level(logging.WARNING, logger="fips.methods.analytic"):
+        with caplog.at_level(logging.WARNING, logger="fips.methods._shared"):
             fips.solve(_problem(z, x_0, H, S_0, S_z if other is None else other, c))
         assert not caplog.records, what
     # the whitened form, but m = 2 n
     z, x_0, H, _, S_z, c = _arrays("dense", 0, n_time=1, n_cell=4, m=8)
     caplog.clear()
-    with caplog.at_level(logging.WARNING, logger="fips.methods.analytic"):
+    with caplog.at_level(logging.WARNING, logger="fips.methods._shared"):
         fips.solve(_problem(z, x_0, H, np.diag([1.0, 2.0, 3.0, 0.0]), S_z, c))
     assert not caplog.records, "m = 2 n"
     monkeypatch.undo()
     caplog.clear()
     z, x_0, H, _, S_z, c = _arrays("dense", 0, n_time=1, n_cell=3, m=8)
-    with caplog.at_level(logging.WARNING, logger="fips.methods.analytic"):
+    with caplog.at_level(logging.WARNING, logger="fips.methods._shared"):
         fips.solve(_problem(z, x_0, H, np.diag([1.0, 2.0, 0.0]), S_z, c))
     assert not caplog.records, "below the default _LARGE_M"
 

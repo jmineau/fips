@@ -64,19 +64,19 @@ def analytic_form(request, monkeypatch):
     """
     Force the analytic method to factor in one form, and return its class.
 
-    The method chooses the form by size (``fips.methods.analytic._choose``);
+    The method chooses the form by size (``fips.methods._shared._choose``);
     this replaces that choice, so a test holds both forms to the same
     outputs whatever the size of its problem. The other form's ``factor``
     raises, so a test cannot pass by falling back to it. A test of the
     ``"variational"`` method, which factors in neither form, runs once.
     """
-    from fips.methods import analytic
+    from fips.methods import _shared
 
     callspec = getattr(request.node, "callspec", None)
     method = callspec.params.get("method") if callspec else None
     if method == "variational" and request.param == "information":
         pytest.skip("variational factors in neither form: one run covers it")
-    forms = {"whitened": analytic.Whitened, "information": analytic.Information}
+    forms = {"whitened": _shared.Whitened, "information": _shared.Information}
     form = forms[request.param]
     (other,) = (cls for cls in forms.values() if cls is not form)
 
@@ -85,6 +85,6 @@ def analytic_form(request, monkeypatch):
             f"{other.__name__} factored a problem forced to {form.__name__}"
         )
 
-    monkeypatch.setattr(analytic, "_choose", lambda problem: (form, "forced by a test"))
+    monkeypatch.setattr(_shared, "_choose", lambda problem: (form, "forced by a test"))
     monkeypatch.setattr(other, "factor", staticmethod(refuse))
     return form

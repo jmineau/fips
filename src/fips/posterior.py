@@ -11,7 +11,7 @@ each one once computed. Everything else it gives is
 written from those and the problem, so it holds for every method that gives
 them; a member a method cannot give raises :class:`UnavailableError`. The
 analytic method's solution is the factorization of its whitened system, or of
-its information system when that is smaller (:mod:`fips.methods.analytic`).
+its information system when that is smaller (:mod:`fips.methods._shared`).
 
 The :class:`~fips.Problem` is the question and the posterior the answer: the
 posterior holds what depends on the solve or on the ``m x m`` matrix it
@@ -611,7 +611,7 @@ class Posterior:
     solution : Solution
         What the method kept from the solve, which gives the unlabeled
         arrays (for the analytic method, a factorization:
-        ``fips.methods.analytic.Whitened`` or ``Information``).
+        ``fips.methods._shared.Whitened`` or ``Information``).
     options : Options
         The options of the method, such as
         :class:`fips.methods.analytic.AnalyticOptions`.

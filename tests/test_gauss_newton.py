@@ -74,7 +74,7 @@ from fips._draws import (
 )
 from fips.linalg import DiagonalOperator, KroneckerOperator
 from fips.methods import gauss_newton
-from fips.methods.analytic import Information, Whitened
+from fips.methods._shared import Information, Whitened
 from fips.methods.gauss_newton import GaussNewton, GaussNewtonOptions
 from fips.problem import Problem as _Problem
 from tests.helpers import LinearModel, cycled, rank_summary, two_cells

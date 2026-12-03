@@ -114,7 +114,7 @@ from fips.linalg import (
 )
 from fips.linalg.forms import _read_only
 from fips.linalg.kronecker import _KroneckerDraw
-from fips.methods.analytic import (
+from fips.methods._shared import (
     _above_roundoff,
     _eigen_weights,
     _information,

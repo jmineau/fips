@@ -54,7 +54,8 @@ from fips.covariance import Covariance
 from fips.distributions import _LOG_2PI, _Distribution
 from fips.linalg.forms import _adopt
 from fips.methods import solve
-from fips.methods.analytic import AnalyticOptions, Information, Whitened
+from fips.methods._shared import Information, Whitened
+from fips.methods.analytic import AnalyticOptions
 from fips.methods.gauss_newton import _split
 from fips.operator import Operator
 from fips.posterior import (

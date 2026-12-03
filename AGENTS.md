@@ -58,7 +58,8 @@ src/fips/
     kernels.py      Exponential, Gaussian, Matern, Constant; within= groups
     distances.py    haversine_matrix, chordal_matrix
   methods/          solve, the method table (_METHODS), one module per method
-    analytic.py     AnalyticOptions; Whitened (m x m) and Information (n x n); `_choose` picks by size
+    _shared.py      what the methods share: Whitened (m x m) and Information (n x n); `_choose` picks by size
+    analytic.py     AnalyticOptions; `_analytic`, the posterior of the factors
     bounded.py      BoundedOptions; Bounded: the mode by an active set, draws by exact HMC (_Sampler) or rectified
     gauss_newton.py GaussNewtonOptions; GaussNewton: the mode by linearizations (Newton for a transform), draws by HMC
     ensemble.py     EnsembleOptions; Ensemble: batch EnSRF of the members and their runs (no Jacobian)
