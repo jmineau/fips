@@ -20,7 +20,7 @@ Spaces and vectors
 **Every number in fips has a label.** A :class:`~fips.Space` is the labels of
 a state, of the observations, or of one axis of a matrix: an ordered set of
 named **blocks**, each labeled by its own pandas index. A state can have a
-``flux`` block labeled by ``(time, lat, lon)`` and a ``bias`` block labeled by
+``field`` block labeled by ``(time, x, y)`` and a ``bias`` block labeled by
 ``site``; the observations a ``station`` block and a ``satellite`` block.
 
 A :class:`~fips.Vector` is values on a space: a prior, the observations, an
@@ -35,11 +35,11 @@ estimate. Build one from a Series (one block) or from several (one per block):
    cells = pd.Index([1, 2, 3], name="cell")
    sites = pd.Index(["north", "south"], name="site")
    prior = fips.Vector.from_blocks(
-       {"flux": pd.Series([1.0, 2.0, 0.5], index=cells), "bias": pd.Series(0.0, index=sites)},
+       {"field": pd.Series([1.0, 2.0, 0.5], index=cells), "bias": pd.Series(0.0, index=sites)},
        name="prior",
    )
    prior.to_series()
-   prior["flux"].to_series()
+   prior["field"].to_series()
 
 .. ipython:: python
    :suppress:
@@ -50,8 +50,8 @@ estimate. Build one from a Series (one block) or from several (one per block):
 The blocks together are one :class:`pandas.MultiIndex` whose first level is
 ``block`` (``prior.space.index``). A level that one block has and another
 lacks is NaN on the other's rows. :class:`~fips.Space` adds and removes those
-levels, so a block comes back labeled as it was given: ``prior["flux"]`` has
-its integer cells. ``prior.space.select("flux")`` gives a block's labels, and
+levels, so a block comes back labeled as it was given: ``prior["field"]`` has
+its integer cells. ``prior.space.select("field")`` gives a block's labels, and
 :meth:`~fips.Vector.to_xarray` a DataArray on one block's levels (a Dataset
 for several).
 
@@ -96,11 +96,11 @@ it. There are three ways to build one:
 .. ipython:: python
 
    obs_id = pd.Index(["o1", "o2", "o3"], name="obs_id")
-   obs = fips.Vector.from_series(pd.Series([2.0, 3.5, 1.0], index=obs_id), block="co2")
+   obs = fips.Vector.from_series(pd.Series([2.0, 3.5, 1.0], index=obs_id), block="obs")
    H = fips.Operator.from_blocks(
        {
-           ("co2", "flux"): pd.DataFrame(np.eye(3), index=obs_id, columns=cells),
-           ("co2", "bias"): pd.DataFrame([[1.0, 0.0], [1.0, 0.0], [0.0, 1.0]], index=obs_id, columns=sites),
+           ("obs", "field"): pd.DataFrame(np.eye(3), index=obs_id, columns=cells),
+           ("obs", "bias"): pd.DataFrame([[1.0, 0.0], [1.0, 0.0], [0.0, 1.0]], index=obs_id, columns=sites),
        },
        rows=obs.space,
        cols=prior.space,
@@ -110,7 +110,7 @@ it. There are three ways to build one:
 
 ``H @ vector`` is a vector and ``H @ other`` an operator; ``+`` and ``-`` add
 operators. Each first matches the labels the two sides meet on, in any order,
-and a label on one side only raises. ``H["co2", "flux"]`` is one block,
+and a label on one side only raises. ``H["obs", "field"]`` is one block,
 ``H.T`` the transpose, and :meth:`~fips.Operator.to_frame` the dense
 DataFrame.
 
@@ -126,7 +126,7 @@ both covariances can each be dense or sparse:
    import scipy.sparse as sp
 
    J = sp.random(3, 3, density=0.4, random_state=0, format="csr")
-   sparse_H = fips.Operator(J, obs.space, fips.Space({"flux": cells}))
+   sparse_H = fips.Operator(J, obs.space, fips.Space({"field": cells}))
    sparse_H.data
 
 A large product of a sparse matrix and a dense one (:math:`H S_0 H^T` with a
@@ -162,7 +162,7 @@ keeping its form:
 .. ipython:: python
 
    S_0 = fips.Covariance.block_diag(
-       fips.Covariance.diagonal(0.25, fips.Space({"flux": cells})),
+       fips.Covariance.diagonal(0.25, fips.Space({"field": cells})),
        fips.Covariance.diagonal(0.01, fips.Space({"bias": sites})),
    )
    S_0.variances.to_series()
@@ -210,7 +210,7 @@ within a site's day:
        "obs_time", "2h", within=["site", "obs_time.date"]
    ).with_std(0.5)
    obs_cov
-   obs_cov.build(fips.Space({"co2": labels})).dense().round(3)
+   obs_cov.build(fips.Space({"obs": labels})).dense().round(3)
 
 A :class:`~fips.Kronecker` model never forms the :math:`n \times n` matrix:
 its covariance holds a :class:`~fips.linalg.KroneckerOperator`. Each factor is
@@ -220,14 +220,14 @@ subset of the product, in any order:
 .. ipython:: python
 
    state = pd.MultiIndex.from_product(
-       [pd.date_range("2024-01-01", periods=4, freq="7D"), [40.5, 40.6], [-112.0, -111.9]],
-       names=["time", "lat", "lon"],
+       [pd.date_range("2024-01-01", periods=4, freq="7D"), [0.5, 1.5], [0.5, 1.5]],
+       names=["time", "x", "y"],
    )
    prior_cov = fips.Kronecker(
        fips.Exponential("time", "14D"),
-       fips.Exponential(["lat", "lon"], 10.0, metric="haversine"),
+       fips.Exponential(["x", "y"], 1.0),
    ).with_std(0.5)
-   S = prior_cov.build(fips.Space({"flux": state}))
+   S = prior_cov.build(fips.Space({"field": state}))
    [factor.shape for factor in S.data.factors]
 
 A new kind of correlation is a subclass of
@@ -295,17 +295,17 @@ means:
    rng = np.random.default_rng(0)
    hours = pd.date_range("2024-01-01", periods=48, freq="h")
    labels = pd.MultiIndex.from_product([["A", "B"], hours], names=["site", "obs_time"])
-   ch4 = fips.Vector.from_series(pd.Series(rng.normal(2.0, 0.1, 96), index=labels), block="ch4")
-   flux = fips.Vector.from_series(pd.Series(1.0, index=pd.Index(["c0", "c1", "c2"], name="cell")), block="flux")
+   readings = fips.Vector.from_series(pd.Series(rng.normal(2.0, 0.1, 96), index=labels), block="obs")
+   field = fips.Vector.from_series(pd.Series(1.0, index=pd.Index(["c0", "c1", "c2"], name="cell")), block="field")
    hourly = fips.Problem(
-       prior=flux,
+       prior=field,
        prior_cov=fips.Independent().with_std(0.5),
-       obs=ch4,
+       obs=readings,
        obs_cov=fips.Independent().with_std(0.05),
-       forward=fips.Operator(rng.uniform(0, 0.1, (96, 3)), ch4.space, flux.space),
+       forward=fips.Operator(rng.uniform(0, 0.1, (96, 3)), readings.space, field.space),
    )
    daily = hourly.aggregate(
-       fips.aggregate.mean(ch4.space, by=["site", pd.Grouper(level="obs_time", freq="1D")])
+       fips.aggregate.mean(readings.space, by=["site", pd.Grouper(level="obs_time", freq="1D")])
    )
    daily.obs.to_series()
 
@@ -318,17 +318,17 @@ on their labels; here a site's days are correlated:
 .. ipython:: python
 
    days = pd.interval_range(hours[0], periods=2, freq="1D", closed="left", name="obs_time")
-   biases, H_biases = fips.bias_block(ch4.space, by=[days, "site"])
+   biases, H_biases = fips.bias_block(readings.space, by=[days, "site"])
    with_biases = fips.Problem(
-       prior=fips.Vector.from_blocks({"flux": flux, "bias": biases}),
+       prior=fips.Vector.from_blocks({"field": field, "bias": biases}),
        prior_cov=fips.Covariance.block_diag(
-           flux=fips.Independent().with_std(0.5),
+           field=fips.Independent().with_std(0.5),
            bias=fips.Exponential("obs_time", "2D", within="site").with_std(0.1),
        ),
-       obs=ch4,
+       obs=readings,
        obs_cov=fips.Independent().with_std(0.05),
        forward=fips.Operator.from_blocks(
-           {("ch4", "flux"): hourly.forward, ("ch4", "bias"): H_biases["ch4", "bias"]}
+           {("obs", "field"): hourly.forward, ("obs", "bias"): H_biases["obs", "bias"]}
        ),
    )
    fips.solve(with_biases).estimate["bias"].to_series().round(3)
@@ -341,7 +341,7 @@ the estimate back on the whole state:
 
 .. ipython:: python
 
-   small = hourly.restrict(fips.Space({"flux": pd.Index(["c0", "c1"], name="cell")}))
+   small = hourly.restrict(fips.Space({"field": pd.Index(["c0", "c1"], name="cell")}))
    fips.solve(small).estimate.combine_first(hourly.prior).to_series().round(3)
 
 **Looking at each observation before the solve.** An observation that the
@@ -359,12 +359,12 @@ deviations, and the check finds it:
 .. ipython:: python
 
    _, simulated = hourly.simulate(rng=1)
-   values = simulated.to_series("ch4")
+   values = simulated.to_series("obs")
    values.iloc[10] += 0.4
    spiked = fips.Problem(
        prior=hourly.prior,
        prior_cov=hourly.prior_cov,
-       obs=fips.Vector.from_series(values, block="ch4"),
+       obs=fips.Vector.from_series(values, block="obs"),
        obs_cov=hourly.obs_cov,
        forward=hourly.forward,
    )
