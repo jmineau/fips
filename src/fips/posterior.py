@@ -3118,9 +3118,12 @@ class Posterior:
             One row: ``gamma`` (the regularization factor), ``n_state`` and
             ``n_obs`` (the sizes of the state and of the observations), then
             :attr:`dofs`, :attr:`information_content`, :attr:`chi2`,
-            :attr:`reduced_chi2`, :attr:`r2`, :attr:`rmse` and
+            :attr:`reduced_chi2`, :attr:`data_misfit`, :attr:`state_misfit`,
+            :attr:`log_evidence`, :attr:`r2`, :attr:`rmse` and
             :attr:`uncertainty_reduction`. Those last three pool every
             block, so they mean something only when the blocks share units.
+            A scalar the method cannot give is NaN (the log evidence of an
+            ensemble solve).
 
         See Also
         --------
@@ -3162,18 +3165,27 @@ class Posterior:
         2   10.0  1.987         1.660
         """
         problem = self._problem
-        row = {
-            "gamma": self._gamma,
+        row: dict[str, float] = {
+            "gamma": float(self._gamma),
             "n_state": len(problem.prior),
             "n_obs": len(problem.obs),
-            "dofs": self.dofs,
-            "information_content": self.information_content,
-            "chi2": self.chi2,
-            "reduced_chi2": self.reduced_chi2,
-            "r2": self.r2,
-            "rmse": self.rmse,
-            "uncertainty_reduction": self.uncertainty_reduction,
         }
+        for name in (
+            "dofs",
+            "information_content",
+            "chi2",
+            "reduced_chi2",
+            "data_misfit",
+            "state_misfit",
+            "log_evidence",
+            "r2",
+            "rmse",
+            "uncertainty_reduction",
+        ):
+            try:
+                row[name] = float(getattr(self, name))
+            except UnavailableError:
+                row[name] = np.nan
         return pd.DataFrame([row])
 
     # -- reusing the factorization --------------------------------------------

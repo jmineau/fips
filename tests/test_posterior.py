@@ -303,6 +303,9 @@ class TestSummary:
         "information_content",
         "chi2",
         "reduced_chi2",
+        "data_misfit",
+        "state_misfit",
+        "log_evidence",
         "r2",
         "rmse",
         "uncertainty_reduction",
@@ -613,6 +616,7 @@ class _DenseSolution:
         S_0 = problem.prior_cov.dense()
         H = problem.forward.dense()
         self.S_z = problem.obs_cov.dense() / gamma
+        self.gamma = gamma
         G = H @ S_0 @ H.T + self.S_z
         d = problem.obs.values - problem.predict(problem.prior).values
         self.K = S_0 @ H.T @ np.linalg.inv(G)
@@ -675,6 +679,15 @@ class _DenseSolution:
     def chi2(self):
         return self.chi
 
+    def misfits(self):
+        # r^T S_z^{-1} r on S_z as given (not divided by gamma), dx^T S_0^{-1} dx
+        dx = self.x - self.x0
+        r = self.d - self.H @ dx
+        S_z = self.S_z * self.gamma
+        return float(r @ np.linalg.solve(S_z, r)), float(
+            dx @ np.linalg.solve(self.S0, dx)
+        )
+
 
 class TestAnotherMethod:
     """A posterior on a solution that is not the analytic one: the general members work, the analytic ones say they cannot."""
@@ -725,7 +738,14 @@ class TestAnotherMethod:
         pd.testing.assert_frame_equal(
             other.desroziers(by="site"), post.desroziers(by="site"), rtol=1e-10
         )
-        pd.testing.assert_frame_equal(other.summary(), post.summary(), rtol=1e-10)
+        # without evidence_is_laplace the stand-in has no log evidence
+        summary = other.summary()
+        assert summary["log_evidence"].isna().all()
+        pd.testing.assert_frame_equal(
+            summary.drop(columns="log_evidence"),
+            post.summary().drop(columns="log_evidence"),
+            rtol=1e-10,
+        )
         pd.testing.assert_frame_equal(other.chi2_tests(), post.chi2_tests(), rtol=1e-8)
         assert other.options == _Options() and other.problem is problem
 

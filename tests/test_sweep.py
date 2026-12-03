@@ -41,6 +41,19 @@ def build(s):
 
 
 GRID = {"std": [0.5, 1.0, 2.0], "length": [1.0, 3.0]}
+COLUMNS = [
+    "gamma",
+    "dofs",
+    "information_content",
+    "chi2",
+    "reduced_chi2",
+    "data_misfit",
+    "state_misfit",
+    "log_evidence",
+    "r2",
+    "rmse",
+    "uncertainty_reduction",
+]
 
 
 @pytest.fixture(scope="module")
@@ -70,7 +83,7 @@ def test_each_member_is_the_problem_built_there_solved(result):
     assert list(result.table.index) == [
         (s, length) for s in GRID["std"] for length in GRID["length"]
     ]
-    assert result.table.columns.tolist() == list(fips.hyperparameters._COLUMNS)
+    assert result.table.columns.tolist() == COLUMNS
     assert result.member_estimates.columns.equals(result.table.index)
     assert result.member_estimates.index.equals(PROBLEM.prior.space.index)
     for label in result.table.index:
@@ -245,6 +258,38 @@ def test_a_column_the_method_cannot_give_is_nan():
     result = fips.sweep(bounded, {"std": [1.0], "length": [3.0]})
     assert np.isnan(result.table["log_evidence"]).all()
     assert np.isfinite(result.table["reduced_chi2"]).all()
+
+
+def _scalar(post, name):
+    """The posterior's scalar `name`, or NaN where its method cannot give it."""
+    try:
+        return float(post._gamma if name == "gamma" else getattr(post, name))
+    except fips.UnavailableError:
+        return np.nan
+
+
+@pytest.mark.parametrize("method", ["analytic", "bounded"])
+def test_the_table_is_each_members_scalars_exactly(method):
+    def solved(s):
+        options = {"lower": 0.0} if method == "bounded" else {}
+        return fips.solve(build(s), method=method, **options)
+
+    result = fips.sweep(solved, GRID)
+    posts = [
+        solved(dict(zip(GRID, label, strict=True))) for label in result.table.index
+    ]
+    expected = pd.DataFrame(
+        [[_scalar(post, name) for name in COLUMNS] for post in posts],
+        index=result.table.index,
+        columns=COLUMNS,
+    )
+    pd.testing.assert_frame_equal(result.table, expected, check_exact=True)
+    assert posts[0].summary().columns.tolist() == [
+        "gamma",
+        "n_state",
+        "n_obs",
+        *COLUMNS[1:],
+    ]
 
 
 def test_the_result_pickles(result):

@@ -64,7 +64,6 @@ from fips.methods.gauss_newton import _split
 from fips.operator import Operator
 from fips.posterior import (
     Posterior,
-    UnavailableError,
     _aggregated,
     _chain_draw_index,
     _checked_level,
@@ -1162,29 +1161,6 @@ class Hierarchical:
 
 # -- a grid of hyperparameters -----------------------------------------------------
 
-_COLUMNS = (
-    "gamma",
-    "dofs",
-    "information_content",
-    "chi2",
-    "reduced_chi2",
-    "data_misfit",
-    "state_misfit",
-    "log_evidence",
-    "r2",
-    "rmse",
-    "uncertainty_reduction",
-)
-"""The columns of :attr:`Sweep.table`: each a scalar of the member's :class:`~fips.Posterior`."""
-
-
-def _diagnostic(post: Posterior, name: str) -> float:
-    """Return the posterior's scalar `name`, or NaN where its method cannot give it."""
-    try:
-        return float(post._gamma if name == "gamma" else getattr(post, name))
-    except UnavailableError:
-        return math.nan
-
 
 def _grid(grid: Any) -> pd.Index:
     """Return the members of `grid`, every combination of its values, as an index named by the hyperparameters (plain for one)."""
@@ -1428,12 +1404,12 @@ def sweep(
             "build is a function from the hyperparameters to a Problem, or a Problem "
             f"(a grid of its scales), got {type(build).__name__}."
         )
-    rows: dict[Any, list[float]] = {}
+    rows: dict[Any, pd.DataFrame] = {}
     estimates: dict[Any, np.ndarray] = {}
     variances: dict[Any, np.ndarray] = {}
     space: Space | None = None
     for label, post in _posteriors(build, members):
-        rows[label] = [_diagnostic(post, name) for name in _COLUMNS]
+        rows[label] = post.summary()
         own = post.problem.prior.space
         if space is None:
             space = own
@@ -1452,9 +1428,9 @@ def sweep(
     labels = list(members)
     result = Sweep._create(
         build=build,
-        table=pd.DataFrame(
-            [rows[label] for label in labels], index=members, columns=list(_COLUMNS)
-        ),
+        table=pd.concat([rows[label] for label in labels], ignore_index=True)
+        .drop(columns=["n_state", "n_obs"])
+        .set_axis(members),
         estimates=pd.DataFrame(
             np.column_stack([estimates[label] for label in labels]),
             index=space.index,
@@ -1516,7 +1492,8 @@ class Sweep:
         """
         The diagnostics of each member: one row a member, labeled by its hyperparameters.
 
-        The columns are the scalars of its :class:`~fips.Posterior`:
+        Each row is the member's :meth:`Posterior.summary
+        <fips.Posterior.summary>` without ``n_state`` and ``n_obs``:
         ``gamma``, ``dofs``, ``information_content``, ``chi2``,
         ``reduced_chi2``, ``data_misfit``, ``state_misfit``,
         ``log_evidence``, ``r2``, ``rmse`` and ``uncertainty_reduction``. A
