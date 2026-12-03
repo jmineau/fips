@@ -294,8 +294,8 @@ prior). Raise ``rank``. The warning is a floor, not a target: read the last
 pairs' ``dofs`` in :attr:`~fips.Posterior.eigenvalues`. Each solve also logs,
 at INFO, the pairs kept, DOFS and the share of it in the last tenth of the pairs,
 and the conjugate-gradient iterations. The warning is a
-:class:`~fips.FipsWarning`, which Python shows without any setup; the INFO
-lines are silent until you configure logging (:ref:`repeated-inversions`).
+:class:`~fips.FipsWarning`; the INFO lines are silent until you configure
+logging (:ref:`warnings`).
 
 It raises :class:`~fips.ConvergenceError` (a :class:`RuntimeError`) when:
 

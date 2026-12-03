@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=04f38501"></script>
+    <script src="../_static/documentation_options.js?v=f9f48c12"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1147,8 +1147,8 @@ below says which each kind of answer can give.</p>
 <h2>Warnings and errors<a class="headerlink" href="#warnings-and-errors" title="Link to this heading">#</a></h2>
 <p>A solve that finds something that changes how far its answer can be trusted
 (a covariance close to singular, draws that mix slowly, iterations that
-converge slowly) says so with a <a class="reference internal" href="api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a>, which Python shows
-without any setup, and logs the same line under the <code class="docutils literal notranslate"><span class="pre">fips</span></code> logger. An
+converge slowly) says so with a <a class="reference internal" href="api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a> and logs the same line
+under the <code class="docutils literal notranslate"><span class="pre">fips</span></code> logger (<a class="reference internal" href="../user_guide/posterior.html#warnings"><span class="std std-ref">Warnings and logging</span></a>). An
 iterative method that stops at its limit before it converges raises
 <a class="reference internal" href="api/fips.ConvergenceError.html#fips.ConvergenceError" title="fips.ConvergenceError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceError</span></code></a>, a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1494,7 +1494,9 @@ step for them.</p>
 <h2>Serialization<a class="headerlink" href="#serialization" title="Link to this heading">#</a></h2>
 <p>A posterior pickles with the standard library (<code class="docutils literal notranslate"><span class="pre">pickle.dump(post,</span> <span class="pre">file)</span></code>):
 it keeps the problem, the options and the method’s solution (for the analytic
-method, the factorization), and rebuilds every output when it is read.</p>
+method, the factorization), and rebuilds every output when it is read. A
+pickle is for the same version of fips; <a class="reference internal" href="../user_guide/posterior.html#saving"><span class="std std-ref">Saving a result</span></a> says how to keep a
+result past an upgrade.</p>
 </section>
 <section id="writing-a-method">
 <h2>Writing a method<a class="headerlink" href="#writing-a-method" title="Link to this heading">#</a></h2>

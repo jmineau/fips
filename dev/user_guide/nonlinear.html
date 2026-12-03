@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=04f38501"></script>
+    <script src="../_static/documentation_options.js?v=f9f48c12"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -757,11 +757,12 @@ the posterior where the model bends, is
 </section>
 <section id="warnings-and-checks">
 <h2><a class="toc-backref" href="#id5" role="doc-backlink">Warnings and checks</a><a class="headerlink" href="#warnings-and-checks" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="diagnostics.html"><span class="doc">Can I trust the draws?</span></a> gathers the checks of every method that draws, with what
-to do about each; this section is <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code>’s own.</p>
-<p>Each warning is a <a class="reference internal" href="../reference/api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a>, which Python shows without any
-setup, and is also logged (<a class="reference internal" href="posterior.html#repeated-inversions"><span class="std std-ref">Repeated inversions, logging and saving</span></a>). The solve warns
-when:</p>
+<p><strong>The draws are checked as every sampled answer’s are</strong>, on <a class="reference internal" href="diagnostics.html"><span class="doc">Can I trust the draws?</span></a>:
+the warnings when the chains disagree, mix slowly or have too few draws in
+the tails, <a class="reference internal" href="../reference/api/fips.Posterior.diagnostics.html#fips.Posterior.diagnostics" title="fips.Posterior.diagnostics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">diagnostics()</span></code></a>, the chains, ArviZ, and what
+the checks cannot see. This section is the solve’s own.</p>
+<p>Each warning is a <a class="reference internal" href="../reference/api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a> (<a class="reference internal" href="posterior.html#warnings"><span class="std std-ref">Warnings and logging</span></a>: showing,
+hiding and logging them). The solve warns when:</p>
 <ul class="simple">
 <li><p><strong>it converged slowly</strong>: each step was a large fraction of the last, so the
 estimate may be further from the mode than <code class="docutils literal notranslate"><span class="pre">tol</span></code> meant. Lower <code class="docutils literal notranslate"><span class="pre">tol</span></code>.
@@ -772,16 +773,6 @@ much over its spread, or the Jacobian is not the derivative of the model.
 A wrong Jacobian leaves the draws exact (the sampler’s acceptance test
 corrects for it) but makes each draw cost hundreds of steps. Check it with
 <code class="docutils literal notranslate"><span class="pre">fips.taylortest(problem.forward,</span> <span class="pre">post.estimate)</span></code>.</p></li>
-<li><p><strong>the chains disagree</strong>: the split R-hat, which compares the spread
-between the chains with the spread within each, is above 1.05 for at
-least 5% of the elements (for any one, with 20 elements or fewer). One
-chain stayed out of a part of the posterior that another reached, so the
-variances are not yet the posterior’s. It names the worst element and its
-standard deviation in two chains; raise <code class="docutils literal notranslate"><span class="pre">draws</span></code>, or read the aggregates
-the data constrain, which mix faster. Fewer elements are logged at the
-INFO level: with hundreds of elements a few mix slowly at the default
-draws in nearly every solve, while totals of them are right (400
-elements, 2026-11-12).</p></li>
 <li><p><strong>the starts ended at different modes</strong> (with <code class="docutils literal notranslate"><span class="pre">starts</span></code> above 1): Gauss-Newton
 from some draws of the prior found another mode, more than one posterior
 standard deviation from the first (with a loose <code class="docutils literal notranslate"><span class="pre">tol</span></code>, starts that end
@@ -790,157 +781,7 @@ cost, and the draws, split at the Gaussian there, stay near it: chains
 that agree cannot show another mode, since they all start from draws of
 one mode’s Gaussian. More observations, or a narrower prior, can rule the
 others out.</p></li>
-<li><p><strong>the kept draws mix slowly</strong>: a standard deviation from them is uncertain
-by more than 10%. It says how many draws would do; raise <code class="docutils literal notranslate"><span class="pre">draws</span></code>, or read
-the aggregates the data constrain, which mix faster.</p></li>
 </ul>
-<p>A path among the kept draws whose energy rose by more than 1000 (Stan’s
-rule), or along which the model failed, <em>diverged</em>: it is rejected, so the
-draws stay exact, but the sampler could not follow the posterior there. The
-solve logs how many at the INFO level. Stan warns of any; for this sampler
-they do not mark the solves that are off (over 90 default solves of 23
-problems, 2026-11-16, a fifth had one, none of them off), so they are a
-hint of where the model bends most, not a warning.</p>
-<p>Reading an interval (the <code class="docutils literal notranslate"><span class="pre">lower</span></code> and <code class="docutils literal notranslate"><span class="pre">upper</span></code> of
-<a class="reference internal" href="../reference/api/fips.Posterior.uncertainty.html#fips.Posterior.uncertainty" title="fips.Posterior.uncertainty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">uncertainty()</span></code></a> and <a class="reference internal" href="../reference/api/fips.Posterior.trials.html#fips.Posterior.trials" title="fips.Posterior.trials"><code class="xref py py-meth docutils literal notranslate"><span class="pre">trials()</span></code></a>)
-warns when the draws have fewer than 100 effective draws in the tails for
-each chain (400 for the default four chains), for any aggregate read or for
-at least 5% of the elements: an interval’s ends are quantiles of the draws
-out there, which are fewer than the draws overall. That floor holds up to a
-95% interval; a wider one’s ends lie further out, so its floor grows until
-each end is as accurate as a 95% interval’s (about 3.3 times as many at 99%,
-22 times at 99.9%). Raise <code class="docutils literal notranslate"><span class="pre">draws</span></code>.</p>
-<p><strong>The checks as a table.</strong> <a class="reference internal" href="../reference/api/fips.Posterior.diagnostics.html#fips.Posterior.diagnostics" title="fips.Posterior.diagnostics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">diagnostics()</span></code></a> gives, for
-each element (or each row of an aggregation <code class="docutils literal notranslate"><span class="pre">W</span></code>), the numbers a PyMC or
-Stan user reads after a run, as ArviZ computes them: the mean and standard
-deviation of the draws with their Monte Carlo errors, the effective number of
-independent draws in the bulk and in the tails, and the rank-normalized split
-R-hat (Vehtari et al., 2021). Stan asks for an R-hat under 1.01 and 100
-effective draws per chain; the warnings above read the <code class="docutils literal notranslate"><span class="pre">split_r_hat</span></code>
-column, at the cutoffs measured for fips’s sampler.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [30]: </span><span class="n">post</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="gh">Out[30]: </span>
-<span class="go">             mean     sd  mcse_mean  mcse_sd  ess_bulk  ess_tail  r_hat  split_r_hat</span>
-<span class="go">block cell                                                                          </span>
-<span class="go">flux  0     0.337  0.147      0.002    0.004  5344.606  1316.371  1.001        1.001</span>
-<span class="go">      1     0.444  0.044      0.001    0.001   987.185  1445.267  1.004        1.004</span>
-<span class="go">      2     0.432  0.052      0.002    0.001   907.798   969.584  1.003        1.003</span>
-<span class="go">      3    -0.104  0.157      0.003    0.005  3985.749   986.083  1.004        1.005</span>
-<span class="go">      4     0.005  0.215      0.003    0.006  4254.047  1427.116  1.007        1.006</span>
-<span class="go">      5     0.172  0.092      0.004    0.002   565.859   922.933  1.004        1.003</span>
-<span class="go">      6    -0.193  0.166      0.002    0.007  6602.060   904.195  1.007        1.006</span>
-<span class="go">      7     0.210  0.048      0.002    0.001   840.577  1250.435  1.007        1.007</span>
-<span class="go">      8     0.251  0.045      0.002    0.001   529.922   762.861  1.006        1.006</span>
-<span class="go">      9     0.248  0.063      0.003    0.001   554.479  1124.039  1.005        1.005</span>
-</pre></div>
-</div>
-<p><strong>The chains themselves.</strong> <a class="reference internal" href="../reference/api/fips.Posterior.chains.html#fips.Posterior.chains" title="fips.Posterior.chains"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chains()</span></code></a> gives the kept
-draws, one column each labeled <code class="docutils literal notranslate"><span class="pre">(chain,</span> <span class="pre">draw)</span></code>, and
-<a class="reference internal" href="../reference/api/fips.Posterior.sample_stats.html#fips.Posterior.sample_stats" title="fips.Posterior.sample_stats"><code class="xref py py-attr docutils literal notranslate"><span class="pre">sample_stats</span></code></a> the sampler’s record of the path that
-made each: whether it diverged, its acceptance probability, its energy
-error, its steps and their length, by ArviZ’s names.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [31]: </span><span class="n">post</span><span class="o">.</span><span class="n">chains</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span>
-<span class="gh">Out[31]: </span>
-<span class="go">chain              0                    </span>
-<span class="go">draw               0         1         2</span>
-<span class="go">block cell                              </span>
-<span class="go">flux  0     0.542480  0.542480  0.026024</span>
-<span class="go">      1     0.366831  0.366831  0.441083</span>
-<span class="go">      2     0.416906  0.416906  0.477351</span>
-<span class="go">      3    -0.288121 -0.288121  0.124741</span>
-<span class="go">      4    -0.124085 -0.124085  0.175432</span>
-<span class="go">      5     0.192491  0.192491  0.217286</span>
-<span class="go">      6    -0.125835 -0.125835 -0.193976</span>
-<span class="go">      7     0.182399  0.182399  0.185678</span>
-<span class="go">      8     0.278094  0.278094  0.257202</span>
-<span class="go">      9     0.275519  0.275519  0.197235</span>
-
-<span class="gp">In [32]: </span><span class="n">post</span><span class="o">.</span><span class="n">sample_stats</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"chain"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-<span class="gh">Out[32]: </span>
-<span class="go">       diverging  acceptance_rate  energy_error  n_steps  step_size</span>
-<span class="go">chain                                                              </span>
-<span class="go">0            0.0         0.906253      0.038125     11.0   0.143969</span>
-<span class="go">1            0.0         0.917167      0.019042     11.0   0.143177</span>
-<span class="go">2            0.0         0.921378      0.015701     11.0   0.143394</span>
-<span class="go">3            0.0         0.906218      0.025602     11.0   0.143409</span>
-</pre></div>
-</div>
-<p><strong>ArviZ.</strong> <a class="reference internal" href="../reference/api/fips.Posterior.to_inference_data.html#fips.Posterior.to_inference_data" title="fips.Posterior.to_inference_data"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_inference_data()</span></code></a> hands the same draws
-and record to ArviZ (1.1 or later, which needs Python 3.12:
-<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;fips[arviz]&quot;</span></code>) as it reads a PyMC or Stan run: one variable
-per block of the state, over the block’s labels, so its trace and rank plots
-(<code class="docutils literal notranslate"><span class="pre">arviz.plot_trace</span></code>, <code class="docutils literal notranslate"><span class="pre">arviz.plot_rank</span></code>) and its <code class="docutils literal notranslate"><span class="pre">summary</span></code> work as they
-do there. ArviZ’s <code class="docutils literal notranslate"><span class="pre">summary</span></code> gives the numbers
-<a class="reference internal" href="../reference/api/fips.Posterior.diagnostics.html#fips.Posterior.diagnostics" title="fips.Posterior.diagnostics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">diagnostics()</span></code></a> computes, but for <code class="docutils literal notranslate"><span class="pre">ess_tail</span></code>: ArviZ 1
-reads the tail at the quantiles <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">ci_prob</span></code> and <code class="docutils literal notranslate"><span class="pre">ci_prob</span></code> of its
-<code class="docutils literal notranslate"><span class="pre">stats.ci_prob</span></code> setting (0.89, so 11% and 89%), fips at 5% and 95%, as
-Vehtari et al. (2021) and Stan do. Set it to 0.95 for the same numbers.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [33]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">arviz_base</span>
-
-<span class="gp">In [34]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">arviz_stats</span>
-
-<span class="gp">In [35]: </span><span class="n">data</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">to_inference_data</span><span class="p">()</span>
-
-<span class="gp">In [36]: </span><span class="n">data</span><span class="o">.</span><span class="n">posterior</span>
-<span class="gh">Out[36]: </span>
-<span class="go">&lt;xarray.DataTree 'posterior'&gt;</span>
-<span class="go">Group: /posterior</span>
-<span class="go">    Dimensions:  (chain: 4, draw: 500, cell: 10)</span>
-<span class="go">    Coordinates:</span>
-<span class="go">      * chain    (chain) int64 32B 0 1 2 3</span>
-<span class="go">      * draw     (draw) int64 4kB 0 1 2 3 4 5 6 7 ... 493 494 495 496 497 498 499</span>
-<span class="go">      * cell     (cell) int64 80B 0 1 2 3 4 5 6 7 8 9</span>
-<span class="go">    Data variables:</span>
-<span class="go">        flux     (chain, draw, cell) float64 160kB 0.5425 0.3668 ... 0.2786 0.1602</span>
-<span class="go">    Attributes:</span>
-<span class="go">        created_at:                 2026-12-03T18:39:36.818663+00:00</span>
-<span class="go">        creation_library:           ArviZ</span>
-<span class="go">        creation_library_version:   1.3.1</span>
-<span class="go">        creation_library_language:  Python</span>
-<span class="go">        sample_dims:                ['chain', 'draw']</span>
-
-<span class="gp">In [37]: </span><span class="k">with</span> <span class="n">arviz_base</span><span class="o">.</span><span class="n">rc_context</span><span class="p">({</span><span class="s2">"stats.ci_prob"</span><span class="p">:</span> <span class="mf">0.95</span><span class="p">}):</span>
-<span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="n">arviz_stats</span><span class="o">.</span><span class="n">summary</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"diagnostics"</span><span class="p">))</span>
-<span class="gp">   ....: </span>
-<span class="go">        ess_bulk ess_tail r_hat mcse_mean  mcse_sd</span>
-<span class="go">flux[0]     5344     1316  1.00    0.0021   0.0041</span>
-<span class="go">flux[1]      987     1445  1.00    0.0014  0.00088</span>
-<span class="go">flux[2]      907      969  1.00    0.0017   0.0013</span>
-<span class="go">flux[3]     3985      986  1.00    0.0026   0.0049</span>
-<span class="go">flux[4]     4254     1427  1.01    0.0033   0.0058</span>
-<span class="go">flux[5]      565      922  1.00    0.0038   0.0022</span>
-<span class="go">flux[6]     6602      904  1.01     0.002   0.0069</span>
-<span class="go">flux[7]      840     1250  1.01    0.0017   0.0011</span>
-<span class="go">flux[8]      529      762  1.01    0.0019    0.001</span>
-<span class="go">flux[9]      554     1124  1.00    0.0027   0.0014</span>
-</pre></div>
-</div>
-<p><strong>Reading an aggregate checks the chains on it.</strong> A total depends on how the
-elements vary together, so its chains can disagree where few elements’ do,
-and agree where many do. <a class="reference internal" href="../reference/api/fips.Posterior.cov.html#fips.Posterior.cov" title="fips.Posterior.cov"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cov()</span></code></a> and
-<a class="reference internal" href="../reference/api/fips.Posterior.uncertainty.html#fips.Posterior.uncertainty" title="fips.Posterior.uncertainty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">uncertainty()</span></code></a> with an aggregation <code class="docutils literal notranslate"><span class="pre">W</span></code> warn when a
-row of <code class="docutils literal notranslate"><span class="pre">W</span></code> has a split R-hat above 1.1, naming the rows (counted from 0)
-and the worst one’s standard deviation in two chains; raise <code class="docutils literal notranslate"><span class="pre">draws</span></code>. The
-check reads the kept draws and runs no model. In 736 default solves of 23
-problems of 100 to 900 elements (2026-11-14), every aggregate whose standard
-deviation was more than 20% off had a split R-hat above 1.1. One that is 10%
-to 20% off usually has not: at the default 2000 draws an aggregate’s
-standard deviation was known to 2% to 8% there, and that scatter is not a
-disagreement of the chains. More draws lower it.</p>
-<p><strong>Chains that agree are not proof.</strong> On a posterior that bends along a curve
-(an observation of a sum of elements, each with a wide prior), the curve’s
-far ends lie several widths of the Gaussian at the mode along it, and every
-chain can miss the same one. The sampler is steered by a wider Gaussian there
-(<a class="reference internal" href="#how-it-works">How it works</a>), which carries the paths along the curve: in two
-two-element examples, each element’s standard deviation from 20,000 draws
-was within 7% of a grid’s in every seed (6 of each, 2026-11-15), where the
-Gaussian at the mode had left it 28% to 40% low, with no warning, in half
-the seeds. At the default 2000 draws it was still up to 27% off in a seed,
-mostly with no warning. The aggregates the observations constrain are
-right sooner. When an element’s own spread along such a curve matters,
-raise <code class="docutils literal notranslate"><span class="pre">draws</span></code>, or compare it with another estimate (a grid, for a few
-elements). Calls to <a class="reference internal" href="../reference/api/fips.Posterior.sample.html#fips.Posterior.sample" title="fips.Posterior.sample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sample()</span></code></a> continue the chains from
-where their burn-ins ended, so draws from several calls are not a check.</p>
 <p>At the INFO level it logs the number of steps it took, and the sampler’s
 tuned step and acceptance rate.</p>
 <p>It raises:</p>
@@ -972,9 +813,9 @@ a linear model, more the more it bends), and each step runs the model, a
 product with its Jacobian’s transpose and one with the covariance of the
 sampler’s Gaussian: thousands to tens of thousands of model runs in all.
 Choosing that Gaussian costs 16 runs and, where the model bends, one more
-factorization of the size of a step’s; over 23 problems of 100 to 900
-elements (2026-11-15) the wider Gaussian took 1.2 to 2.8 times the model runs
-the Gaussian at the mode did, 1.6 times in the median.
+factorization of the size of a step’s; the wider Gaussian it then takes
+(<a class="reference internal" href="#how-it-works">How it works</a>) costs about one and a half to three times the model runs of
+draws split at the Gaussian at the mode (<a class="reference internal" href="diagnostics.html#sampler-tested"><span class="std std-ref">How fips’s sampler is tested</span></a>).
 <a class="reference internal" href="../reference/api/fips.Posterior.trials.html#fips.Posterior.trials" title="fips.Posterior.trials"><code class="xref py py-meth docutils literal notranslate"><span class="pre">trials()</span></code></a> draws in every trial: keep <code class="docutils literal notranslate"><span class="pre">draws</span></code> small
 there.</p>
 </section>
@@ -1018,7 +859,7 @@ Metropolis test accepts the path’s end or keeps the start, which makes the
 posterior, <span class="math notranslate nohighlight">\(p(x \mid z) \propto e^{-\chi^2(x)/2}\)</span>, the chain’s
 distribution exactly, whatever the paths are. Each draw is then exact; how
 well a finite chain covers the posterior depends on how well it mixes
-(<a class="reference internal" href="#warnings-and-checks">Warnings and checks</a>). The Gaussian steers the paths in two ways. The
+(<a class="reference internal" href="diagnostics.html"><span class="doc">Can I trust the draws?</span></a>). The Gaussian steers the paths in two ways. The
 velocities are its draws less its mean. The part of the cost that it
 accounts for is followed exactly, as a rotation about the mode,</p>
 <div class="math notranslate nohighlight">
@@ -1033,17 +874,14 @@ step, always accepted, and the draws are exact and independent. Where the
 model bends, the Gaussian at the mode steers badly: to reach a far end of a
 curve a path has to move far in the directions the data pin down at the
 mode, where that Gaussian is narrowest and its velocities smallest, so the
-chain creeps along the curve (issue #203). There the sampler is split at the
+chain creeps along the curve. There the sampler is split at the
 Gaussian of the same linearized problem with a thirtieth of the data’s weight
 (the problem at <code class="docutils literal notranslate"><span class="pre">gamma</span> <span class="pre">/</span> <span class="pre">30</span></code>): as wide as the prior where the data are weak
 and wider than the Gaussian at the mode where they pin the state down. Its
 velocities carry the paths along the curve, and the data’s part of the cost,
 followed in steps, keeps them on it. The solve tells the two apart by the
 rest of the cost at 16 draws of the Gaussian at the mode: it varies by less
-than 0.1 only where that Gaussian is the posterior. Over the 23 problems
-above, the share of elements whose standard deviation from a default solve
-was more than 10% off fell from a median of 1.6% to 0.1% with the wider
-Gaussian (2026-11-15).</p>
+than 0.1 only where that Gaussian is the posterior.</p>
 <p><strong>The second pass.</strong> That wider Gaussian is still a guess, and where the
 posterior has arms it does not reach, chains started apart can settle in
 different ones. So when the kept draws’ chains disagree on any element (a
@@ -1054,12 +892,8 @@ over half a burn-in, from its last draw; and the kept draws are made again.
 The first draws are left out, as the burn-in’s are, and the widened
 Gaussian stays fixed, so each kept draw is still exact. A solve whose
 chains agree costs nothing more; one drawn again costs about twice the
-model runs or more. On the reference suite (2026-11-17), no solve of the
-problems of 100 to 900 elements was drawn again; on a softplus problem of
-400 elements with a log-std of 1.5, whose chains settled in different arms,
-the standard deviations’ error fell from 83% to 2.8%, at about four times
-the runs; the solve still warns if the chains disagree after the second
-pass.</p>
+model runs or more. The solve still warns if the chains disagree after the
+second pass.</p>
 </section>
 <section id="references">
 <h2><a class="toc-backref" href="#id8" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading">#</a></h2>

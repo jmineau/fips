@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=04f38501"></script>
+    <script src="../_static/documentation_options.js?v=f9f48c12"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -839,8 +839,8 @@ prior). Raise <code class="docutils literal notranslate"><span class="pre">rank<
 pairs’ <code class="docutils literal notranslate"><span class="pre">dofs</span></code> in <a class="reference internal" href="../reference/api/fips.Posterior.eigenvalues.html#fips.Posterior.eigenvalues" title="fips.Posterior.eigenvalues"><code class="xref py py-attr docutils literal notranslate"><span class="pre">eigenvalues</span></code></a>. Each solve also logs,
 at INFO, the pairs kept, DOFS and the share of it in the last tenth of the pairs,
 and the conjugate-gradient iterations. The warning is a
-<a class="reference internal" href="../reference/api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a>, which Python shows without any setup; the INFO
-lines are silent until you configure logging (<a class="reference internal" href="posterior.html#repeated-inversions"><span class="std std-ref">Repeated inversions, logging and saving</span></a>).</p>
+<a class="reference internal" href="../reference/api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a>; the INFO lines are silent until you configure
+logging (<a class="reference internal" href="posterior.html#warnings"><span class="std std-ref">Warnings and logging</span></a>).</p>
 <p>It raises <a class="reference internal" href="../reference/api/fips.ConvergenceError.html#fips.ConvergenceError" title="fips.ConvergenceError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceError</span></code></a> (a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>) when:</p>
 <ul class="simple">
 <li><p>the conjugate gradients have not reached <code class="docutils literal notranslate"><span class="pre">cg_tol</span></code> after

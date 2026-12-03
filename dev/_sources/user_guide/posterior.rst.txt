@@ -340,8 +340,8 @@ with pandas, xarray or matplotlib:
 
 .. _repeated-inversions:
 
-Repeated inversions, logging and saving
----------------------------------------
+Repeated inversions
+-------------------
 
 **An inversion run many times** (one a month, a sweep over hyperparameters) is a
 function in your own code that builds the :class:`~fips.Problem` from your
@@ -359,6 +359,11 @@ hyperparameters, then :func:`fips.solve`:
 
    rows = [fips.solve(build_problem(config)).summary() for config in configs]
    table = pd.concat(rows, ignore_index=True)
+
+.. _warnings:
+
+Warnings and logging
+--------------------
 
 **fips's warnings show as Python warnings; the rest of its log is silent
 until you configure logging.** Several methods warn about things that change
@@ -387,10 +392,31 @@ Configure logging to keep them with the rest of your program's log:
 
    logging.basicConfig(level=logging.WARNING)  # logging.INFO shows each solve's steps too
 
+.. _saving:
+
+Saving a result
+---------------
+
 **A problem and a posterior pickle** with the standard library
 (``pickle.dump(post, file)``). A posterior keeps its problem, its options and
 what the method kept from the solve, and rebuilds every output when it is
-read.
+read. **A pickle is for the same version of fips**: it holds fips's own
+classes and their fields, which change between releases, so one written by
+one version may not load under another.
+
+To keep a result past an upgrade, save the numbers, not the objects:
+:meth:`~fips.Posterior.summary` and :meth:`~fips.Posterior.uncertainty` are
+:class:`~pandas.DataFrame`\ s, and a :class:`~fips.Vector` (``post.estimate``,
+``problem.prior``) becomes a :class:`pandas.Series` with :meth:`~fips.Vector.to_series`,
+or an xarray object with :meth:`~fips.Vector.to_xarray` (the ``xarray``
+extra), which any format pandas or xarray writes can hold:
+
+.. code-block:: python
+
+   post.summary().to_csv("summary.csv")
+   post.uncertainty().to_csv("uncertainty.csv")
+   post.estimate.to_series().to_csv("estimate.csv")
+   post.estimate.to_xarray().to_netcdf("estimate.nc")
 
 
 How the analytic solve works

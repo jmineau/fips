@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=04f38501"></script>
+    <script src="../../_static/documentation_options.js?v=f9f48c12"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -440,7 +440,7 @@
 <span class="sd">written from those and the problem, so it holds for every method that gives</span>
 <span class="sd">them; a member a method cannot give raises :class:`UnavailableError`. The</span>
 <span class="sd">analytic method's solution is the factorization of its whitened system, or of</span>
-<span class="sd">its information system when that is smaller (:mod:`fips.methods.analytic`).</span>
+<span class="sd">its information system when that is smaller (:mod:`fips.methods._shared`).</span>
 
 <span class="sd">The :class:`~fips.Problem` is the question and the posterior the answer: the</span>
 <span class="sd">posterior holds what depends on the solve or on the ``m x m`` matrix it</span>
@@ -463,7 +463,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">chdtrc</span><span class="p">,</span> <span class="n">ndtr</span><span class="p">,</span> <span class="n">ndtri</span>  <span class="c1"># chi-squared sf, normal CDF, inverse</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips._draws</span><span class="w"> </span><span class="kn">import</span> <span class="n">_diagnostics</span><span class="p">,</span> <span class="n">_equal_chains</span><span class="p">,</span> <span class="n">_warn_if_tails_thin</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">_is_count</span><span class="p">,</span> <span class="n">_quietly</span><span class="p">,</span> <span class="n">warn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnavailableError</span><span class="p">,</span> <span class="n">_is_count</span><span class="p">,</span> <span class="n">_quietly</span><span class="p">,</span> <span class="n">warn</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.covariance</span><span class="w"> </span><span class="kn">import</span> <span class="n">Covariance</span><span class="p">,</span> <span class="n">CovarianceModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearOperator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_adopt</span><span class="p">,</span> <span class="n">_read_only</span><span class="p">,</span> <span class="n">_solve_psd</span>
@@ -482,51 +482,6 @@
     <span class="s1">'or with "gauss_newton" and a forward model.'</span>
 <span class="p">)</span>
 <span class="n">_LINEAR</span> <span class="o">=</span> <span class="s1">'a problem with a linear operator, solved by the default method, "analytic"'</span>
-
-
-<div class="viewcode-block" id="UnavailableError">
-<a class="viewcode-back" href="../../reference/api/fips.UnavailableError.html#fips.UnavailableError">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">UnavailableError</span><span class="p">(</span><span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Raised when a posterior is asked for a member the method that solved it cannot give.</span>
-
-<span class="sd">    A :class:`Posterior` has every member for every method except those that</span>
-<span class="sd">    need more of the method than a :class:`Solution` gives (its docstring</span>
-<span class="sd">    lists them, and which method has which): :attr:`~Posterior.mean` of a</span>
-<span class="sd">    method whose estimate is a mode it keeps no draws of,</span>
-<span class="sd">    :attr:`~Posterior.at_bound` of one with</span>
-<span class="sd">    no bounds, :attr:`~Posterior.log_evidence` of one whose posterior is not</span>
-<span class="sd">    the Gaussian at its estimate, and so on. It is an :class:`AttributeError`,</span>
-<span class="sd">    so ``hasattr(post, "at_bound")`` is False and generic code can ask a</span>
-<span class="sd">    posterior what it gives, and a :class:`TypeError`, so code that catches</span>
-<span class="sd">    a TypeError catches it too.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    Posterior : The members, and which method gives which.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
-<span class="sd">    &gt;&gt;&gt; import fips</span>
-<span class="sd">    &gt;&gt;&gt; state = fips.Space({"flux": pd.Index(["a", "b"], name="cell")})</span>
-<span class="sd">    &gt;&gt;&gt; observed = fips.Space({"co2": pd.RangeIndex(1, name="obs_id")})</span>
-<span class="sd">    &gt;&gt;&gt; problem = fips.Problem(</span>
-<span class="sd">    ...     prior=fips.Vector([0.5, 0.5], state),</span>
-<span class="sd">    ...     prior_cov=fips.Independent().with_std(0.5),</span>
-<span class="sd">    ...     obs=fips.Vector([-0.4], observed),</span>
-<span class="sd">    ...     obs_cov=fips.Independent().with_std(0.1),</span>
-<span class="sd">    ...     forward=fips.Operator(np.ones((1, 2)), observed, state),</span>
-<span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; analytic = fips.solve(problem)</span>
-<span class="sd">    &gt;&gt;&gt; bounded = fips.solve(problem, "bounded", lower=0.0)</span>
-<span class="sd">    &gt;&gt;&gt; hasattr(analytic, "at_bound"), hasattr(bounded, "at_bound")</span>
-<span class="sd">    (False, True)</span>
-<span class="sd">    &gt;&gt;&gt; hasattr(bounded, "log_evidence")  # no exact evidence with bounds</span>
-<span class="sd">    False</span>
-<span class="sd">    """</span></div>
-
 
 
 <div class="viewcode-block" id="Solution">
@@ -1123,7 +1078,7 @@
 <span class="sd">    solution : Solution</span>
 <span class="sd">        What the method kept from the solve, which gives the unlabeled</span>
 <span class="sd">        arrays (for the analytic method, a factorization:</span>
-<span class="sd">        ``fips.methods.analytic.Whitened`` or ``Information``).</span>
+<span class="sd">        ``fips.methods._shared.Whitened`` or ``Information``).</span>
 <span class="sd">    options : Options</span>
 <span class="sd">        The options of the method, such as</span>
 <span class="sd">        :class:`fips.methods.analytic.AnalyticOptions`.</span>

@@ -14,39 +14,10 @@ exactly: the bias, the spread and the coverage of each aggregate, one row
 each. :meth:`post.trials(world, n, rng, W=W) <fips.Posterior.trials>` gives
 the same by sampling, trial by trial, for what has no exact answer.
 
-Atmospheric science calls this an observing system simulation experiment
-(OSSE), oceanography a twin experiment, and statistics a simulation study.
-fips uses the statistician's parts, because every such experiment has the
-same four:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 16 44 40
-
-   * - Part
-     - What it is
-     - In fips
-   * - **world**
-     - What makes the data: a truth and the observations it gives. Also
-       called the data-generating mechanism or the nature run.
-     - A :class:`~fips.Problem`, through :meth:`~fips.Problem.simulate`; or
-       any function of a generator that returns a truth and observations.
-   * - **aggregates**
-     - What you compare on: a monthly total, a regional mean, a difference
-       between seasons, or each state element. Also called the estimands.
-     - An aggregation ``W`` (:func:`fips.aggregate.sum`,
-       :func:`~fips.aggregate.mean`), one row per aggregate.
-   * - **inversion**
-     - The method under test, with its own assumptions. Also called the
-       estimator.
-     - A :class:`~fips.Posterior`; ``post.with_data(obs)`` runs it on other
-       data.
-   * - **performance**
-     - How the estimate's error behaves over worlds: its bias, its spread,
-       the spread the inversion claims, and how often the claimed interval
-       holds the truth.
-     - The columns of :meth:`~fips.Posterior.recovery`, exactly; or the same
-       columns summarized from the table of :meth:`~fips.Posterior.trials`.
+Every such experiment has the same four parts: a **world** that makes the
+data, the **aggregates** compared, the **inversion** under test, and its
+**performance** over worlds (:ref:`synthetic-terms` defines each, with its
+other names and where it is in fips).
 
 **The design is whether the world's assumptions and the inversion's agree.**
 When the world is the problem itself, the experiment asks whether the
@@ -229,7 +200,8 @@ When you need trials
 or whose error is not additive, and a method whose estimate is not linear in
 the observations. For those, sample. :meth:`post.trials <fips.Posterior.trials>`
 is the loop ``recovery`` answers exactly, kept trial by trial. It takes the
-same world, ``W`` and ``W_world``, plus the number of trials and a seed. In
+same world, ``W`` and ``W_world``, plus the number of trials and an ``rng``
+(:ref:`randomness`). In
 each trial the world makes the data, the inversion solves them with
 ``with_data``, and the aggregates of the two go into one row per aggregate:
 
@@ -443,20 +415,6 @@ pandas.
 
 With two inversions paired on the same worlds, the same regression on both
 estimates reads the truth off the pair.
-
-
-Randomness
-----------
-
-Every draw takes ``rng``: a seed, a :class:`numpy.random.Generator`, or None
-for fresh entropy, through :func:`numpy.random.default_rng`, as SciPy's
-``rng`` argument does. One generator passed to every call of a loop gives
-independent trials. A seed gives the same draws again for the same covariance
-forms; a Kronecker covariance on part of its grid draws on the whole grid, so
-changing a model's form changes the draws. For trials in parallel, spawn one
-generator per worker, ``np.random.SeedSequence(seed).spawn(k)``, and keep each
-worker's trials in the table with a ``worker`` key, so the run is reproducible
-whatever the scheduling.
 
 
 How it works

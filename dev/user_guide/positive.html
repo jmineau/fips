@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=04f38501"></script>
+    <script src="../_static/documentation_options.js?v=f9f48c12"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -773,7 +773,7 @@ it claims. An element’s own spread is harder for the chains: where the
 observations see only a sum, the solve warns when its chains disagree
 (and reading an aggregate, when they disagree on it), and
 chains that agree can still all miss a far arm of the curve
-(<a class="reference internal" href="nonlinear.html"><span class="doc">A nonlinear forward model</span></a>, “Warnings and checks”). The Gaussian at the mode can be far from the posterior for a
+(<a class="reference internal" href="diagnostics.html#diagnostics-cannot-see"><span class="std std-ref">What the checks cannot see</span></a>). The Gaussian at the mode can be far from the posterior for a
 total of many elements (How it works, below).</p>
 </section>
 <section id="options">
@@ -848,8 +848,7 @@ prior’s units.</p>
 wide prior makes the problem more nonlinear, and a solve that has not
 stopped after <code class="docutils literal notranslate"><span class="pre">max_iterations</span></code> raises <a class="reference internal" href="../reference/api/fips.ConvergenceError.html#fips.ConvergenceError" title="fips.ConvergenceError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceError</span></code></a>:
 raise <code class="docutils literal notranslate"><span class="pre">max_iterations</span></code>, or narrow the prior. Each warning is a
-<a class="reference internal" href="../reference/api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a>, which Python shows without any setup
-(<a class="reference internal" href="posterior.html#repeated-inversions"><span class="std std-ref">Repeated inversions, logging and saving</span></a>).</p>
+<a class="reference internal" href="../reference/api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a> (<a class="reference internal" href="posterior.html#warnings"><span class="std std-ref">Warnings and logging</span></a>).</p>
 </section>
 <section id="cost">
 <h2><a class="toc-backref" href="#id6" role="doc-backlink">Cost</a><a class="headerlink" href="#cost" title="Link to this heading">#</a></h2>

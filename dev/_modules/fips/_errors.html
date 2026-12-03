@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=04f38501"></script>
+    <script src="../../_static/documentation_options.js?v=f9f48c12"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -428,7 +428,7 @@
                   
   <h1>Source code for fips._errors</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
-<span class="sd">fips's warning class, its error for an iteration that did not converge, the one helper that logs a warning and issues it, and the checks of a method's options.</span>
+<span class="sd">fips's warning class, its error for an iteration that did not converge, its error for a member a posterior cannot give, the one helper that logs a warning and issues it, and the checks of a method's options.</span>
 
 <span class="sd">A warning that changes how far an answer can be trusted goes to both places:</span>
 <span class="sd">the ``fips`` logger, for a program that configures logging, and Python's</span>
@@ -553,6 +553,51 @@
 <span class="sd">    &gt;&gt;&gt; import fips</span>
 <span class="sd">    &gt;&gt;&gt; issubclass(fips.ConvergenceError, RuntimeError)</span>
 <span class="sd">    True</span>
+<span class="sd">    """</span></div>
+
+
+
+<div class="viewcode-block" id="UnavailableError">
+<a class="viewcode-back" href="../../reference/api/fips.UnavailableError.html#fips.UnavailableError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">UnavailableError</span><span class="p">(</span><span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Raised when a posterior is asked for a member the method that solved it cannot give.</span>
+
+<span class="sd">    A :class:`~fips.Posterior` has every member for every method except those that</span>
+<span class="sd">    need more of the method than a :class:`~fips.posterior.Solution` gives (its docstring</span>
+<span class="sd">    lists them, and which method has which): :attr:`~fips.Posterior.mean` of a</span>
+<span class="sd">    method whose estimate is a mode it keeps no draws of,</span>
+<span class="sd">    :attr:`~fips.Posterior.at_bound` of one with</span>
+<span class="sd">    no bounds, :attr:`~fips.Posterior.log_evidence` of one whose posterior is not</span>
+<span class="sd">    the Gaussian at its estimate, and so on. It is an :class:`AttributeError`,</span>
+<span class="sd">    so ``hasattr(post, "at_bound")`` is False and generic code can ask a</span>
+<span class="sd">    posterior what it gives, and a :class:`TypeError`, so code that catches</span>
+<span class="sd">    a TypeError catches it too.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    fips.Posterior : The members, and which method gives which.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">    &gt;&gt;&gt; import fips</span>
+<span class="sd">    &gt;&gt;&gt; state = fips.Space({"flux": pd.Index(["a", "b"], name="cell")})</span>
+<span class="sd">    &gt;&gt;&gt; observed = fips.Space({"co2": pd.RangeIndex(1, name="obs_id")})</span>
+<span class="sd">    &gt;&gt;&gt; problem = fips.Problem(</span>
+<span class="sd">    ...     prior=fips.Vector([0.5, 0.5], state),</span>
+<span class="sd">    ...     prior_cov=fips.Independent().with_std(0.5),</span>
+<span class="sd">    ...     obs=fips.Vector([-0.4], observed),</span>
+<span class="sd">    ...     obs_cov=fips.Independent().with_std(0.1),</span>
+<span class="sd">    ...     forward=fips.Operator(np.ones((1, 2)), observed, state),</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; analytic = fips.solve(problem)</span>
+<span class="sd">    &gt;&gt;&gt; bounded = fips.solve(problem, "bounded", lower=0.0)</span>
+<span class="sd">    &gt;&gt;&gt; hasattr(analytic, "at_bound"), hasattr(bounded, "at_bound")</span>
+<span class="sd">    (False, True)</span>
+<span class="sd">    &gt;&gt;&gt; hasattr(bounded, "log_evidence")  # no exact evidence with bounds</span>
+<span class="sd">    False</span>
 <span class="sd">    """</span></div>
 
 

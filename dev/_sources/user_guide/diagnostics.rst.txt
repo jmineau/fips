@@ -134,9 +134,7 @@ The two R-hats are above Stan's 1.01, and the effective draws in the bulk
 are near a hundred of the 2000. The solve did not warn: fips warns of an
 element's ``split_r_hat`` above 1.05, a cutoff measured on its own sampler (`The
 warnings`_). This is the usual case for these two values at the default
-draws: over eight seeds (2026-11-24) the R-hats were 1.006 to 1.036, the
-effective draws 110 to 500, and the standard deviations 9% below to 14%
-above the grid's, with no warning from the solve. **An R-hat between 1.01 and 1.05 says the
+draws, whatever the seed (`How fips's sampler is tested`_). **An R-hat between 1.01 and 1.05 says the
 chains have not yet agreed to within their own scatter; the standard
 deviations are good to about a tenth.** The tails are thinner still:
 ``ess_tail`` is under 100 a chain, so reading an interval warns, in your
@@ -155,8 +153,7 @@ If that is not good enough, raise ``draws``:
    more = fips.solve(problem, "gauss_newton", seed=2, draws=10_000)
    more.diagnostics().round(3)
 
-Over the same eight seeds, 10,000 draws gave R-hats of 1.003 to 1.02 and
-standard deviations within 7% of the grid's. The Monte Carlo errors fall as
+The Monte Carlo errors fall as
 one over the root of the draws, so a fifth of the error costs 25 times the
 draws: raise ``draws`` until the error is small against what you need, not
 until it is zero.
@@ -165,8 +162,8 @@ until it is zero.
 The warnings
 ------------
 
-Each warning is a :class:`~fips.FipsWarning`, which Python shows without any
-setup, and is also logged (:ref:`repeated-inversions`). A warning names the
+Each warning is a :class:`~fips.FipsWarning` (:ref:`warnings`: showing,
+hiding and logging them). A warning names the
 worst element or row, and says how many draws would do where it can tell.
 
 .. list-table::
@@ -222,10 +219,10 @@ worst element or row, and says how many draws would do where it can tell.
 of under 100 effective draws a chain, for every parameter. With hundreds of
 elements, a few mix slowly at the default draws in nearly every solve, while
 their totals are right, so an element warns at 1.05 and only when 5% of them
-do (400 elements, 2026-11-12); a total, which is what a user reports, warns
-at 1.1, a cutoff that caught every total more than 20% off in 736 solves of
-23 problems (2026-11-14). Fewer elements above 1.05 are logged at the INFO
-level, as are divergences (below).
+do; a total, which is what a user reports, warns at 1.1, a cutoff that caught
+every total more than 20% off in fips's tests (`How fips's sampler is
+tested`_). Fewer elements above 1.05 are logged at the INFO level, as are
+divergences (below).
 
 
 The table
@@ -284,8 +281,10 @@ elements wander along the curve while their total holds still, so a total's
 chains can agree where its elements' do not. ``post.diagnostics(W)`` checks
 the rows of an aggregation :math:`W` (:doc:`posterior`), and reading a total
 with :meth:`~fips.Posterior.cov`, :meth:`~fips.Posterior.uncertainty` or
-:meth:`~fips.Posterior.trials` checks it and warns. In the 736 solves above,
-every total more than 20% off had an R-hat above 1.1.
+:meth:`~fips.Posterior.trials` checks it and warns. The check reads the kept
+draws and runs no model. A total whose standard deviation is 10% to 20% off
+usually has an R-hat under 1.1: at the default draws that much is the draws'
+scatter, not a disagreement of the chains, and more draws lower it.
 
 For :class:`~fips.LogNormalForward` and :class:`~fips.SoftplusForward`, the
 state is the transformed one, :math:`u`, and :math:`W` sums :math:`u`, not the
@@ -308,10 +307,10 @@ sampler could not follow the posterior:
 
    post.sample_stats.groupby(level="chain")[["diverging", "acceptance_rate", "n_steps"]].mean()
 
-Stan warns of any divergence. For fips's sampler they did not mark the
-solves that were off (over 90 default solves of 23 problems, 2026-11-16, a
-fifth had one, none of them off), so the solve logs them at the INFO level:
-they show where the posterior bends most, not that the answer is wrong.
+Stan warns of any divergence. For fips's sampler they do not mark the
+solves that are off (`How fips's sampler is tested`_), so the solve logs them
+at the INFO level: they show where the posterior bends most, not that the
+answer is wrong.
 
 **ArviZ.** :meth:`~fips.Posterior.to_inference_data` hands the draws and the
 record to ArviZ (1.1 or later, which needs Python 3.12:
@@ -331,10 +330,25 @@ path (right), with the divergent draws marked:
 The chains' densities differ most near the arc's upper end,
 :math:`u_a` near :math:`\log 2` (where :math:`b` is near 0), and the
 divergent draws (the ticks) sit towards both ends, where the arc bends most:
-the parts of the posterior the chains reach least often. ArviZ's
-``summary`` gives the table above (:doc:`nonlinear` shows how to make its
-``ess_tail`` match fips's).
+the parts of the posterior the chains reach least often.
 
+ArviZ's ``summary`` gives the numbers :meth:`~fips.Posterior.diagnostics`
+computes, but for ``ess_tail``: ArviZ 1 reads the tail at the quantiles
+``1 - ci_prob`` and ``ci_prob`` of its ``stats.ci_prob`` setting (0.89, so
+11% and 89%), fips at 5% and 95%, as Vehtari et al. (2021) and Stan do. Set
+it to 0.95 for the same numbers:
+
+.. ipython:: python
+   :okwarning:
+
+   import arviz_base
+   import arviz_stats
+
+   with arviz_base.rc_context({"stats.ci_prob": 0.95}):
+       print(arviz_stats.summary(data, kind="diagnostics"))
+
+
+.. _diagnostics-cannot-see:
 
 What the checks cannot see
 --------------------------
@@ -342,14 +356,14 @@ What the checks cannot see
 Every check compares the draws with each other. None can see a part of the
 posterior that no chain reached:
 
-- **A far, thin arm that every chain misses.** In the ten-element softplus
-  problem of fips's reference suite, element 0's posterior has a thin arm,
-  towards a value near zero, which a run visits rarely. Single default
-  solves gave its standard deviation 25% to 45% below the references' in 9 of
-  16 solves, 6 of them with no warning; its 90% interval was right. When an
-  element's own spread matters, raise ``draws``, and compare with another
-  estimate where you can (a grid, for a few elements; another sampler on the
-  same log density).
+- **A far end of a curve, or a thin arm, that every chain misses.** Where
+  the observations see only a sum, an element's posterior lies along a curve
+  whose far ends, or a thin arm towards a value near zero, a run visits
+  rarely, and every chain can miss the same one: the element's standard
+  deviation then comes out low with no warning, while its totals are right
+  (`How fips's sampler is tested`_). When an element's own spread matters,
+  raise ``draws``, and compare with another estimate where you can (a grid,
+  for a few elements; another sampler on the same log density).
 - **A second mode.** Every chain starts from draws of one Gaussian at the
   mode, so chains that agree cannot show another mode. ``"gauss_newton"``
   runs Gauss-Newton from three draws of the prior as well as its mean
@@ -365,6 +379,8 @@ Calls to :meth:`~fips.Posterior.sample` continue the chains from where their
 burn-ins ended, so draws from two calls are not independent runs. To compare
 runs, solve again with another ``seed``.
 
+
+.. _sampler-tested:
 
 How fips's sampler is tested
 ----------------------------
@@ -419,6 +435,42 @@ fix: at the default draws, in a few of the two-element solves (each of them
 warned, and none at 20,000 draws) and in the strongly nonlinear problems,
 mostly with no warning (the thin arms above). Report totals where you can,
 and raise ``draws`` for an element's spread.
+
+**The measurements behind the rules on this page and on** :doc:`nonlinear`,
+each from default solves of fips's ``main`` branch, dated where the date was
+recorded:
+
+- **The example's two values** (`An example`_), over eight seeds
+  (2026-11-24): at 2000 draws, R-hats 1.006 to 1.036, effective draws 110 to
+  500, and standard deviations 9% below to 14% above the grid's, with no
+  warning; at 10,000 draws, R-hats 1.003 to 1.02 and standard deviations
+  within 7% of the grid's.
+- **The element cutoff** (2026-11-12): with 400 elements, a few mixed slowly
+  at the default draws in nearly every solve while their totals were right,
+  so an element warns at 1.05 and only when 5% of them do.
+- **The total cutoff** (2026-11-14): in 736 solves of 23 problems of 100 to
+  900 elements, every total whose standard deviation was more than 20% off
+  had a split R-hat above 1.1; at 2000 draws a total's standard deviation was
+  known to 2% to 8%.
+- **Divergences** (2026-11-16): over 90 solves of the same 23 problems, a
+  fifth had one, and none of those was off.
+- **The wider Gaussian** (2026-11-15): over the 23 problems, the share of
+  elements whose standard deviation was more than 10% off fell from a median
+  of 1.6% to 0.1%, at 1.2 to 2.8 times the model runs (1.6 in the median).
+  In two two-element examples on a curve, each element's standard deviation
+  from 20,000 draws was within 7% of a grid's in every seed (6 of each),
+  where the Gaussian at the mode had left it 28% to 40% low, with no
+  warning, in half the seeds; at 2000 draws it was still up to 27% off in a
+  seed, mostly with no warning.
+- **The second pass** (2026-11-17): no solve of the problems of 100 to 900
+  elements was drawn again; on a softplus problem of 400 elements with a
+  log-std of 1.5, whose chains settled in different arms, the standard
+  deviations' error fell from 83% to 2.8%, at about four times the model
+  runs.
+- **The thin arm** (the reference suite's ten-element softplus problem):
+  single default solves gave element 0's standard deviation 25%
+  to 45% below the references' in 9 of 16 solves, 6 of them with no warning;
+  its 90% interval was right.
 
 
 References

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=04f38501"></script>
+    <script src="../_static/documentation_options.js?v=f9f48c12"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -492,51 +492,10 @@ solves them for the cost of a product. <a class="reference internal" href="../re
 exactly: the bias, the spread and the coverage of each aggregate, one row
 each. <a class="reference internal" href="../reference/api/fips.Posterior.trials.html#fips.Posterior.trials" title="fips.Posterior.trials"><code class="xref py py-meth docutils literal notranslate"><span class="pre">post.trials(world,</span> <span class="pre">n,</span> <span class="pre">rng,</span> <span class="pre">W=W)</span></code></a> gives
 the same by sampling, trial by trial, for what has no exact answer.</p>
-<p>Atmospheric science calls this an observing system simulation experiment
-(OSSE), oceanography a twin experiment, and statistics a simulation study.
-fips uses the statistician’s parts, because every such experiment has the
-same four:</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<colgroup>
-<col style="width: 16.0%" />
-<col style="width: 44.0%" />
-<col style="width: 40.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Part</p></th>
-<th class="head"><p>What it is</p></th>
-<th class="head"><p>In fips</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><strong>world</strong></p></td>
-<td><p>What makes the data: a truth and the observations it gives. Also
-called the data-generating mechanism or the nature run.</p></td>
-<td><p>A <a class="reference internal" href="../reference/api/fips.Problem.html#fips.Problem" title="fips.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a>, through <a class="reference internal" href="../reference/api/fips.Problem.simulate.html#fips.Problem.simulate" title="fips.Problem.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a>; or
-any function of a generator that returns a truth and observations.</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>aggregates</strong></p></td>
-<td><p>What you compare on: a monthly total, a regional mean, a difference
-between seasons, or each state element. Also called the estimands.</p></td>
-<td><p>An aggregation <code class="docutils literal notranslate"><span class="pre">W</span></code> (<a class="reference internal" href="../reference/api/fips.aggregate.sum.html#fips.aggregate.sum" title="fips.aggregate.sum"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.aggregate.sum()</span></code></a>,
-<a class="reference internal" href="../reference/api/fips.aggregate.mean.html#fips.aggregate.mean" title="fips.aggregate.mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">mean()</span></code></a>), one row per aggregate.</p></td>
-</tr>
-<tr class="row-even"><td><p><strong>inversion</strong></p></td>
-<td><p>The method under test, with its own assumptions. Also called the
-estimator.</p></td>
-<td><p>A <a class="reference internal" href="../reference/api/fips.Posterior.html#fips.Posterior" title="fips.Posterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a>; <code class="docutils literal notranslate"><span class="pre">post.with_data(obs)</span></code> runs it on other
-data.</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>performance</strong></p></td>
-<td><p>How the estimate’s error behaves over worlds: its bias, its spread,
-the spread the inversion claims, and how often the claimed interval
-holds the truth.</p></td>
-<td><p>The columns of <a class="reference internal" href="../reference/api/fips.Posterior.recovery.html#fips.Posterior.recovery" title="fips.Posterior.recovery"><code class="xref py py-meth docutils literal notranslate"><span class="pre">recovery()</span></code></a>, exactly; or the same
-columns summarized from the table of <a class="reference internal" href="../reference/api/fips.Posterior.trials.html#fips.Posterior.trials" title="fips.Posterior.trials"><code class="xref py py-meth docutils literal notranslate"><span class="pre">trials()</span></code></a>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Every such experiment has the same four parts: a <strong>world</strong> that makes the
+data, the <strong>aggregates</strong> compared, the <strong>inversion</strong> under test, and its
+<strong>performance</strong> over worlds (<a class="reference internal" href="../getting_started/terminology.html#synthetic-terms"><span class="std std-ref">The parts of a synthetic experiment</span></a> defines each, with its
+other names and where it is in fips).</p>
 <p><strong>The design is whether the world’s assumptions and the inversion’s agree.</strong>
 When the world is the problem itself, the experiment asks whether the
 inversion is honest. When one input of the world differs from what the
@@ -552,9 +511,8 @@ inversion assumes, it asks what that input costs.</p>
 <li><p><a class="reference internal" href="#two-inversions-on-the-same-data" id="id6">Two inversions on the same data</a></p></li>
 <li><p><a class="reference internal" href="#a-world-on-other-state-labels" id="id7">A world on other state labels</a></p></li>
 <li><p><a class="reference internal" href="#reading-the-table" id="id8">Reading the table</a></p></li>
-<li><p><a class="reference internal" href="#randomness" id="id9">Randomness</a></p></li>
-<li><p><a class="reference internal" href="#how-it-works" id="id10">How it works</a></p></li>
-<li><p><a class="reference internal" href="#references" id="id11">References</a></p></li>
+<li><p><a class="reference internal" href="#how-it-works" id="id9">How it works</a></p></li>
+<li><p><a class="reference internal" href="#references" id="id10">References</a></p></li>
 </ul>
 </nav>
 <section id="an-example-problem">
@@ -590,7 +548,7 @@ over <code class="docutils literal notranslate"><span class="pre">x</span></code
 </pre></div>
 </div>
 <p><strong>A synthetic experiment leans on the function that builds the problem</strong>
-(every repeated inversion has one, <a class="reference internal" href="posterior.html#repeated-inversions"><span class="std std-ref">Repeated inversions, logging and saving</span></a>): a world with
+(every repeated inversion has one, <a class="reference internal" href="posterior.html#repeated-inversions"><span class="std std-ref">Repeated inversions</span></a>): a world with
 one input changed is the same call with one argument changed. The
 observations are zeros, because a world makes the real ones and the
 inversion needs only their labels:</p>
@@ -752,7 +710,8 @@ Everything else is a loop of trials.</p>
 or whose error is not additive, and a method whose estimate is not linear in
 the observations. For those, sample. <a class="reference internal" href="../reference/api/fips.Posterior.trials.html#fips.Posterior.trials" title="fips.Posterior.trials"><code class="xref py py-meth docutils literal notranslate"><span class="pre">post.trials</span></code></a>
 is the loop <code class="docutils literal notranslate"><span class="pre">recovery</span></code> answers exactly, kept trial by trial. It takes the
-same world, <code class="docutils literal notranslate"><span class="pre">W</span></code> and <code class="docutils literal notranslate"><span class="pre">W_world</span></code>, plus the number of trials and a seed. In
+same world, <code class="docutils literal notranslate"><span class="pre">W</span></code> and <code class="docutils literal notranslate"><span class="pre">W_world</span></code>, plus the number of trials and an <code class="docutils literal notranslate"><span class="pre">rng</span></code>
+(<a class="reference internal" href="methods.html#randomness"><span class="std std-ref">Randomness</span></a>). In
 each trial the world makes the data, the inversion solves them with
 <code class="docutils literal notranslate"><span class="pre">with_data</span></code>, and the aggregates of the two go into one row per aggregate:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [30]: </span><span class="n">table</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">trials</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">W</span><span class="o">=</span><span class="n">W</span><span class="p">)</span>
@@ -1017,20 +976,8 @@ undoes that shrinkage:</p></li>
 <p>With two inversions paired on the same worlds, the same regression on both
 estimates reads the truth off the pair.</p>
 </section>
-<section id="randomness">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">Randomness</a><a class="headerlink" href="#randomness" title="Link to this heading">#</a></h2>
-<p>Every draw takes <code class="docutils literal notranslate"><span class="pre">rng</span></code>: a seed, a <a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.random.Generator</span></code></a>, or None
-for fresh entropy, through <a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="(in NumPy v2.5)"><code class="xref py py-func docutils literal notranslate"><span class="pre">numpy.random.default_rng()</span></code></a>, as SciPy’s
-<code class="docutils literal notranslate"><span class="pre">rng</span></code> argument does. One generator passed to every call of a loop gives
-independent trials. A seed gives the same draws again for the same covariance
-forms; a Kronecker covariance on part of its grid draws on the whole grid, so
-changing a model’s form changes the draws. For trials in parallel, spawn one
-generator per worker, <code class="docutils literal notranslate"><span class="pre">np.random.SeedSequence(seed).spawn(k)</span></code>, and keep each
-worker’s trials in the table with a <code class="docutils literal notranslate"><span class="pre">worker</span></code> key, so the run is reproducible
-whatever the scheduling.</p>
-</section>
 <section id="how-it-works">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">How it works</a><a class="headerlink" href="#how-it-works" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">How it works</a><a class="headerlink" href="#how-it-works" title="Link to this heading">#</a></h2>
 <p>The analytic estimate is linear in the observations, <span class="math notranslate nohighlight">\(\hat{x} = x_0 + K
 (z - H x_0 - c)\)</span>, with the gain <span class="math notranslate nohighlight">\(K\)</span> of the posterior (its problem’s
 <span class="math notranslate nohighlight">\(H\)</span>, <span class="math notranslate nohighlight">\(c\)</span>, <span class="math notranslate nohighlight">\(S_0\)</span> and <span class="math notranslate nohighlight">\(S_z / \gamma\)</span>). When a world
@@ -1059,7 +1006,7 @@ is not linear in the observations, each trial’s claimed spread and interval
 are its own posterior’s.</p>
 </section>
 <section id="references">
-<h2><a class="toc-backref" href="#id11" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
 <p>Morris, T. P., White, I. R., and Crowther, M. J. (2019). Using simulation
 studies to evaluate statistical methods. <em>Statistics in Medicine</em>, 38(11),
 2074-2102. <a class="reference external" href="https://doi.org/10.1002/sim.8086">https://doi.org/10.1002/sim.8086</a></p>
@@ -1121,7 +1068,6 @@ studies to evaluate statistical methods. <em>Statistics in Medicine</em>, 38(11)
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#two-inversions-on-the-same-data">Two inversions on the same data</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-world-on-other-state-labels">A world on other state labels</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-the-table">Reading the table</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#randomness">Randomness</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works">How it works</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>

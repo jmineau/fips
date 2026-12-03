@@ -230,7 +230,7 @@ it claims. An element's own spread is harder for the chains: where the
 observations see only a sum, the solve warns when its chains disagree
 (and reading an aggregate, when they disagree on it), and
 chains that agree can still all miss a far arm of the curve
-(:doc:`nonlinear`, "Warnings and checks"). The Gaussian at the mode can be far from the posterior for a
+(:ref:`diagnostics-cannot-see`). The Gaussian at the mode can be far from the posterior for a
 total of many elements (How it works, below).
 
 
@@ -300,8 +300,7 @@ The solve warns and raises as ``"gauss_newton"`` does (:doc:`nonlinear`): a
 wide prior makes the problem more nonlinear, and a solve that has not
 stopped after ``max_iterations`` raises :class:`~fips.ConvergenceError`:
 raise ``max_iterations``, or narrow the prior. Each warning is a
-:class:`~fips.FipsWarning`, which Python shows without any setup
-(:ref:`repeated-inversions`).
+:class:`~fips.FipsWarning` (:ref:`warnings`).
 
 
 Cost

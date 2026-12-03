@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=04f38501"></script>
+    <script src="../_static/documentation_options.js?v=f9f48c12"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -494,17 +494,18 @@ problem is linear and nothing else is asked of it.</p>
 <nav class="contents local" id="on-this-page">
 <p class="topic-title">On this page</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#the-methods" id="id1">The methods</a></p></li>
-<li><p><a class="reference internal" href="#which-one" id="id2">Which one</a></p></li>
-<li><p><a class="reference internal" href="#three-kinds-of-answer" id="id3">Three kinds of answer</a></p></li>
-<li><p><a class="reference internal" href="#keeping-a-quantity-positive" id="id4">Keeping a quantity positive</a></p></li>
-<li><p><a class="reference internal" href="#reading-a-transformed-state" id="id5">Reading a transformed state</a></p></li>
-<li><p><a class="reference internal" href="#warnings" id="id6">Warnings</a></p></li>
-<li><p><a class="reference internal" href="#cost" id="id7">Cost</a></p></li>
+<li><p><a class="reference internal" href="#the-methods" id="id2">The methods</a></p></li>
+<li><p><a class="reference internal" href="#which-one" id="id3">Which one</a></p></li>
+<li><p><a class="reference internal" href="#three-kinds-of-answer" id="id4">Three kinds of answer</a></p></li>
+<li><p><a class="reference internal" href="#keeping-a-quantity-positive" id="id5">Keeping a quantity positive</a></p></li>
+<li><p><a class="reference internal" href="#reading-a-transformed-state" id="id6">Reading a transformed state</a></p></li>
+<li><p><a class="reference internal" href="#randomness" id="id7">Randomness</a></p></li>
+<li><p><a class="reference internal" href="#warnings" id="id8">Warnings</a></p></li>
+<li><p><a class="reference internal" href="#cost" id="id9">Cost</a></p></li>
 </ul>
 </nav>
 <section id="the-methods">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">The methods</a><a class="headerlink" href="#the-methods" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">The methods</a><a class="headerlink" href="#the-methods" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 14.0%" />
@@ -561,7 +562,7 @@ factor</p></td>
 in <a class="reference internal" href="../reference/posterior.html"><span class="doc">Solving and Posterior</span></a>.</p>
 </section>
 <section id="which-one">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">Which one</a><a class="headerlink" href="#which-one" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Which one</a><a class="headerlink" href="#which-one" title="Link to this heading">#</a></h2>
 <p>Ask in this order:</p>
 <ol class="arabic simple">
 <li><p><strong>Can the forward map be written as a matrix, and does the problem fit in
@@ -586,7 +587,7 @@ are right, which <a class="reference internal" href="hyperparameters.html"><span
 uncertainty matters to the answer, which <a class="reference internal" href="hierarchical.html"><span class="doc">The uncertainty of the hyperparameters</span></a> carries into it.</p>
 </section>
 <section id="three-kinds-of-answer">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">Three kinds of answer</a><a class="headerlink" href="#three-kinds-of-answer" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Three kinds of answer</a><a class="headerlink" href="#three-kinds-of-answer" title="Link to this heading">#</a></h2>
 <p><strong>Every method returns a</strong> <a class="reference internal" href="../reference/api/fips.Posterior.html#fips.Posterior" title="fips.Posterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a>, <strong>but not every posterior
 can answer every question.</strong> There are three kinds:</p>
 <ul class="simple">
@@ -615,7 +616,7 @@ The <a class="reference internal" href="../reference/posterior.html#posterior-me
 kind.</p>
 </section>
 <section id="keeping-a-quantity-positive">
-<span id="methods-positive"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Keeping a quantity positive</a><a class="headerlink" href="#keeping-a-quantity-positive" title="Link to this heading">#</a></h2>
+<span id="methods-positive"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">Keeping a quantity positive</a><a class="headerlink" href="#keeping-a-quantity-positive" title="Link to this heading">#</a></h2>
 <p>A quantity that cannot be negative has three answers in fips, and they are
 not the same answer: each puts a different prior on the state.</p>
 <ul class="simple">
@@ -650,7 +651,7 @@ method’s draws put an aggregate well above a truth whose mean is the prior’s
 Run the same comparison on your own problem with <a class="reference internal" href="synthetic.html"><span class="doc">Synthetic experiments</span></a>.</p>
 </section>
 <section id="reading-a-transformed-state">
-<span id="methods-transformed"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">Reading a transformed state</a><a class="headerlink" href="#reading-a-transformed-state" title="Link to this heading">#</a></h2>
+<span id="methods-transformed"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Reading a transformed state</a><a class="headerlink" href="#reading-a-transformed-state" title="Link to this heading">#</a></h2>
 <p>With <a class="reference internal" href="../reference/api/fips.LogNormalForward.html#fips.LogNormalForward" title="fips.LogNormalForward"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogNormalForward</span></code></a> or <a class="reference internal" href="../reference/api/fips.SoftplusForward.html#fips.SoftplusForward" title="fips.SoftplusForward"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoftplusForward</span></code></a>, the
 state is the variable <span class="math notranslate nohighlight">\(u\)</span>, not the value. <code class="docutils literal notranslate"><span class="pre">model.transform</span></code> maps the
 estimate, or each draw, to the value. <strong>An aggregate of the value comes from
@@ -659,18 +660,35 @@ aggregates <span class="math notranslate nohighlight">\(u\)</span>, which is not
 for <a class="reference internal" href="../reference/api/fips.Posterior.trials.html#fips.Posterior.trials" title="fips.Posterior.trials"><code class="xref py py-meth docutils literal notranslate"><span class="pre">trials()</span></code></a>, which aggregates the state: write the loop
 over draws yourself, as <a class="reference internal" href="examples/comparison.html"><span class="doc">Comparing ways to keep a quantity positive</span></a> does.</p>
 </section>
+<section id="randomness">
+<span id="id1"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Randomness</a><a class="headerlink" href="#randomness" title="Link to this heading">#</a></h2>
+<p><strong>A solve takes a</strong> <code class="docutils literal notranslate"><span class="pre">seed</span></code>, <strong>a draw takes</strong> <code class="docutils literal notranslate"><span class="pre">rng</span></code>. A method that draws
+or starts from something random (<code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code>’s and <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code>’s
+kept draws, <code class="docutils literal notranslate"><span class="pre">&quot;ensemble&quot;</span></code>’s members, <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code>’s starting vector)
+has a <code class="docutils literal notranslate"><span class="pre">seed</span></code> option, an integer, 0 by default, so the same solve gives the
+same posterior. A call that draws afterwards (<a class="reference internal" href="../reference/api/fips.Posterior.sample.html#fips.Posterior.sample" title="fips.Posterior.sample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sample()</span></code></a>,
+<a class="reference internal" href="../reference/api/fips.Posterior.trials.html#fips.Posterior.trials" title="fips.Posterior.trials"><code class="xref py py-meth docutils literal notranslate"><span class="pre">trials()</span></code></a>, <a class="reference internal" href="../reference/api/fips.Problem.simulate.html#fips.Problem.simulate" title="fips.Problem.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a>) takes
+<code class="docutils literal notranslate"><span class="pre">rng</span></code>: a seed, a <a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.random.Generator</span></code></a>, or None for fresh
+entropy, through <a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="(in NumPy v2.5)"><code class="xref py py-func docutils literal notranslate"><span class="pre">numpy.random.default_rng()</span></code></a>, as SciPy’s <code class="docutils literal notranslate"><span class="pre">rng</span></code>
+argument does.</p>
+<p>One generator passed to every call of a loop gives independent trials. A seed
+gives the same draws again for the same covariance forms; a Kronecker
+covariance on part of its grid draws on the whole grid, so changing a model’s
+form changes the draws. For trials in parallel, spawn one generator per
+worker, <code class="docutils literal notranslate"><span class="pre">np.random.SeedSequence(seed).spawn(k)</span></code>, and keep each worker’s
+trials in the table with a <code class="docutils literal notranslate"><span class="pre">worker</span></code> key, so the run is reproducible
+whatever the scheduling.</p>
+</section>
 <section id="warnings">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink">Warnings</a><a class="headerlink" href="#warnings" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">Warnings</a><a class="headerlink" href="#warnings" title="Link to this heading">#</a></h2>
 <p>Each method warns when something it found changes how far its answer
 can be trusted (a prior wide against its bounds, draws that mix slowly, steps
 that converge slowly, rank too small to hold what the data inform). Each
-warning is a <a class="reference internal" href="../reference/api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a>, which <strong>Python shows without any
-setup</strong>, once for each line of your code that leads to it; make them errors
-or hide them with <a class="reference external" href="https://docs.python.org/3/library/warnings.html#warnings.filterwarnings" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">warnings.filterwarnings()</span></code></a>. fips also logs each one
-under the <code class="docutils literal notranslate"><span class="pre">fips</span></code> logger (<a class="reference internal" href="posterior.html#repeated-inversions"><span class="std std-ref">Repeated inversions, logging and saving</span></a>).</p>
+warning is a <a class="reference internal" href="../reference/api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a>; <a class="reference internal" href="posterior.html#warnings"><span class="std std-ref">Warnings and logging</span></a> says how to show,
+hide or log them, and each method’s page lists its own.</p>
 </section>
 <section id="cost">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">Cost</a><a class="headerlink" href="#cost" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Cost</a><a class="headerlink" href="#cost" title="Link to this heading">#</a></h2>
 <p>The analytic method factors one matrix once; a few thousand state elements or
 observations take a fraction of a second, and a gamma sweep or new data reuse
 the factors. <code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code> finds its mode for little more, but its draws, made
@@ -736,6 +754,7 @@ method’s page says what it scales with.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#three-kinds-of-answer">Three kinds of answer</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeping-a-quantity-positive">Keeping a quantity positive</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-a-transformed-state">Reading a transformed state</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#randomness">Randomness</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#warnings">Warnings</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cost">Cost</a></li>
 </ul>

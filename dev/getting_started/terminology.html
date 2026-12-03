@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=04f38501"></script>
+    <script src="../_static/documentation_options.js?v=f9f48c12"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -714,6 +714,52 @@ statistics; <a class="reference internal" href="../user_guide/synthetic.html"><s
 </table>
 </div>
 </section>
+<section id="the-parts-of-a-synthetic-experiment">
+<span id="synthetic-terms"></span><h2>The parts of a synthetic experiment<a class="headerlink" href="#the-parts-of-a-synthetic-experiment" title="Link to this heading">#</a></h2>
+<p>Every synthetic experiment has the same four parts, and fips uses the names
+statistics gives them (<a class="reference internal" href="../user_guide/synthetic.html"><span class="doc">Synthetic experiments</span></a> is the guide):</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 16.0%" />
+<col style="width: 44.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Part</p></th>
+<th class="head"><p>What it is</p></th>
+<th class="head"><p>In fips</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>world</strong></p></td>
+<td><p>What makes the data: a truth and the observations it gives. Also
+called the data-generating mechanism or the nature run.</p></td>
+<td><p>A <a class="reference internal" href="../reference/api/fips.Problem.html#fips.Problem" title="fips.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a>, through <a class="reference internal" href="../reference/api/fips.Problem.simulate.html#fips.Problem.simulate" title="fips.Problem.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a>; or
+any function of a generator that returns a truth and observations.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>aggregates</strong></p></td>
+<td><p>What you compare on: a monthly total, a regional mean, a difference
+between seasons, or each state element. Also called the estimands.</p></td>
+<td><p>An aggregation <code class="docutils literal notranslate"><span class="pre">W</span></code> (<a class="reference internal" href="../reference/api/fips.aggregate.sum.html#fips.aggregate.sum" title="fips.aggregate.sum"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.aggregate.sum()</span></code></a>,
+<a class="reference internal" href="../reference/api/fips.aggregate.mean.html#fips.aggregate.mean" title="fips.aggregate.mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">mean()</span></code></a>), one row per aggregate.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>inversion</strong></p></td>
+<td><p>The method under test, with its own assumptions. Also called the
+estimator.</p></td>
+<td><p>A <a class="reference internal" href="../reference/api/fips.Posterior.html#fips.Posterior" title="fips.Posterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">Posterior</span></code></a>; <code class="docutils literal notranslate"><span class="pre">post.with_data(obs)</span></code> runs it on other
+data.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>performance</strong></p></td>
+<td><p>How the estimate’s error behaves over worlds: its bias, its spread,
+the spread the inversion claims, and how often the claimed interval
+holds the truth.</p></td>
+<td><p>The columns of <a class="reference internal" href="../reference/api/fips.Posterior.recovery.html#fips.Posterior.recovery" title="fips.Posterior.recovery"><code class="xref py py-meth docutils literal notranslate"><span class="pre">recovery()</span></code></a>, exactly; or the same
+columns summarized from the table of <a class="reference internal" href="../reference/api/fips.Posterior.trials.html#fips.Posterior.trials" title="fips.Posterior.trials"><code class="xref py py-meth docutils literal notranslate"><span class="pre">trials()</span></code></a>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="fips-s-own-words">
 <span id="fips-words"></span><h2>fips’s own words<a class="headerlink" href="#fips-s-own-words" title="Link to this heading">#</a></h2>
 <dl class="simple">
@@ -821,6 +867,7 @@ kernel and DOFS of a <code class="docutils literal notranslate"><span class="pre
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-model">The model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-words">The words</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-parts-of-a-synthetic-experiment">The parts of a synthetic experiment</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fips-s-own-words">fips’s own words</a></li>
 </ul>
   </nav></div>
