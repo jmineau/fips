@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=a8fb8b80"></script>
+    <script src="../_static/documentation_options.js?v=7c324607"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -523,7 +523,7 @@ method takes none.</p></li>
 </section>
 <section id="an-example">
 <h2><a class="toc-backref" href="#id2" role="doc-backlink">An example</a><a class="headerlink" href="#an-example" title="Link to this heading">#</a></h2>
-<p>Here the state is a flux along a line of 120 elements, one a kilometer, and
+<p>Here the state is a quantity along a line of 120 elements, one a kilometer, and
 40 sensors along the line each see the elements behind them, the nearest most.
 <code class="docutils literal notranslate"><span class="pre">run_model</span></code> stands in for the model: it takes one member and returns the
 observations that member makes. Here it is a line of numpy; a real model is a
@@ -556,7 +556,7 @@ ensemble method needs no Jacobian. Given the runs, the solve never calls the
 model, so a model that cannot run from Python may raise in <code class="docutils literal notranslate"><span class="pre">__call__</span></code>. The
 prior is 1 in every element with a standard deviation of 0.5, correlated over
 2 km; the observations are of a truth drawn from it.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [10]: </span><span class="n">state</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"element"</span><span class="p">)})</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [10]: </span><span class="n">state</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"element"</span><span class="p">)})</span>
 
 <span class="gp">In [11]: </span><span class="n">observed</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"obs"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_id"</span><span class="p">)})</span>
 
@@ -612,7 +612,7 @@ each quarter of the line:</p>
 <span class="gh">Out[22]: </span>
 <span class="go">               estimate  prior_std  posterior_std  reduction  lower  upper</span>
 <span class="go">block quarter                                                             </span>
-<span class="go">flux  0           27.80       4.98           0.80       0.84  26.23  29.37</span>
+<span class="go">field 0           27.80       4.98           0.80       0.84  26.23  29.37</span>
 <span class="go">      1           28.55       5.37           0.70       0.87  27.17  29.92</span>
 <span class="go">      2           26.28       5.25           0.84       0.84  24.63  27.93</span>
 <span class="go">      3           30.02       5.41           0.97       0.82  28.11  31.92</span>
@@ -641,7 +641,7 @@ cannot be run as often as there are elements.)</p>
 <span class="gh">Out[26]: </span>
 <span class="go">               exact  100 members</span>
 <span class="go">block quarter                    </span>
-<span class="go">flux  0         0.86         0.80</span>
+<span class="go">field 0         0.86         0.80</span>
 <span class="go">      1         0.78         0.70</span>
 <span class="go">      2         0.91         0.84</span>
 <span class="go">      3         1.08         0.97</span>

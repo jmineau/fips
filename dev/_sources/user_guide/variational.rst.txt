@@ -43,12 +43,12 @@ Jacobian is never formed.
 An example
 ----------
 
-Here the state is a flux on a 16 by 16 grid for each of 24 hours: 6,144
+Here the state is a field on a 16 by 16 grid for each of 24 hours: 6,144
 elements. Six sensors each measure four times an hour, 576 observations in
-all. Each observation sees a plume upwind of its sensor, in its hour and the
-two before, drifting with that hour's wind. ``plume`` writes one
-observation's row of :math:`H`: a few hundred elements, so :math:`H` is
-sparse.
+all. Each observation sees a blurred patch of the field near its sensor, in
+its hour and the two before, carried in by that hour's drift. ``patch``
+writes one observation's row of :math:`H`: a few hundred elements, so
+:math:`H` is sparse.
 
 .. ipython:: python
 
@@ -61,19 +61,19 @@ sparse.
    n = hours * ny * nx
    rng = np.random.default_rng(0)
    site_y, site_x = rng.integers(4, ny - 4, sites), rng.integers(4, nx - 4, sites)
-   wind = rng.normal(0.0, 1.0, (hours, 2))  # grid cells an hour
+   drift = rng.normal(0.0, 1.0, (hours, 2))  # grid cells an hour
 
 .. ipython:: python
 
    Y, X = np.meshgrid(np.arange(ny), np.arange(nx), indexing="ij")
 
-   def plume(s, t, jitter):
+   def patch(s, t, jitter):
        """One observation's row of H, at sensor s in hour t: the positions it sees and their weights."""
        cells, weights = [], []
        for back in range(min(3, t + 1)):
            h, width = t - back, 1.0 + back
-           cy = site_y[s] - (back + 0.5) * wind[h, 0] + jitter[0]
-           cx = site_x[s] - (back + 0.5) * wind[h, 1] + jitter[1]
+           cy = site_y[s] - (back + 0.5) * drift[h, 0] + jitter[0]
+           cx = site_x[s] - (back + 0.5) * drift[h, 1] + jitter[1]
            w = np.exp(-((Y - cy) ** 2 + (X - cx) ** 2) / (2 * width**2)) / width**2
            keep = w > 1e-3
            cells.append(h * ny * nx + (Y * nx + X)[keep])
@@ -83,7 +83,7 @@ sparse.
 .. ipython:: python
 
    m = sites * hours * 4
-   footprints = [plume(s, t, rng.normal(0.0, 0.3, 2)) for s, t, _ in np.ndindex(sites, hours, 4)]
+   footprints = [patch(s, t, rng.normal(0.0, 0.3, 2)) for s, t, _ in np.ndindex(sites, hours, 4)]
    rows = np.concatenate([np.full(len(c), i) for i, (c, _) in enumerate(footprints)])
    cols = np.concatenate([c for c, _ in footprints])
    H = sp.csr_array((np.concatenate([w for _, w in footprints]), (rows, cols)), shape=(m, n))
@@ -96,7 +96,7 @@ error, 1.5, is about a third of the spread the prior gives the observations.
 
 .. ipython:: python
 
-   state = fips.Space({"flux": pd.MultiIndex.from_product(
+   state = fips.Space({"field": pd.MultiIndex.from_product(
        [range(hours), range(ny), range(nx)], names=["hour", "y", "x"])})
    observed = fips.Space({"obs": pd.RangeIndex(m, name="obs_id")})
 

@@ -37,7 +37,7 @@ you can afford tens or hundreds of them, not one per state element.
 An example
 ----------
 
-Here the state is a flux along a line of 120 elements, one a kilometer, and
+Here the state is a quantity along a line of 120 elements, one a kilometer, and
 40 sensors along the line each see the elements behind them, the nearest most.
 ``run_model`` stands in for the model: it takes one member and returns the
 observations that member makes. Here it is a line of numpy; a real model is a
@@ -68,7 +68,7 @@ prior is 1 in every element with a standard deviation of 0.5, correlated over
 
 .. ipython:: python
 
-   state = fips.Space({"flux": pd.RangeIndex(n, name="element")})
+   state = fips.Space({"field": pd.RangeIndex(n, name="element")})
    observed = fips.Space({"obs": pd.RangeIndex(m, name="obs_id")})
 
    class Model(fips.ForwardModel):

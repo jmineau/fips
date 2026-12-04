@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=a8fb8b80"></script>
+    <script src="../_static/documentation_options.js?v=7c324607"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -488,8 +488,8 @@
 stays between 0 and 1. The Gaussian posterior of a linear problem does not
 know this, and where the prior is near a bound and the observations see
 little, its estimate crosses it. <code class="docutils literal notranslate"><span class="pre">fips.solve(problem,</span> <span class="pre">&quot;bounded&quot;,</span>
-<span class="pre">lower={&quot;flux&quot;:</span> <span class="pre">0.0})</span></code> solves the same problem with the state held to its
-bounds (here, a block named <code class="docutils literal notranslate"><span class="pre">flux</span></code> at or above zero). <strong>The estimate is the
+<span class="pre">lower={&quot;field&quot;:</span> <span class="pre">0.0})</span></code> solves the same problem with the state held to its
+bounds (here, a block named <code class="docutils literal notranslate"><span class="pre">field</span></code> at or above zero). <strong>The estimate is the
 mode</strong>: the analytic estimate moved onto the bounds along the posterior’s
 correlations. <strong>The spread comes from draws</strong> of the analytic posterior
 truncated to the bounds, which the solve keeps.</p>
@@ -528,9 +528,10 @@ positive value) and solve with <code class="docutils literal notranslate"><span 
 </section>
 <section id="an-example">
 <h2><a class="toc-backref" href="#id2" role="doc-backlink">An example</a><a class="headerlink" href="#an-example" title="Link to this heading">#</a></h2>
-<p>As an example, a flux inversion: twenty cells along a line, a prior flux of
-0.2 in each with correlated errors, and two sites that see the cells, each
-with a bias of its own. The bias block must stay free.</p>
+<p>As an example, a quantity that cannot be negative (an amount, a rate) in
+twenty cells along a line, a prior of 0.2 in each with correlated errors, and
+two sites that see the cells, each with a bias of its own. The bias block must
+stay free.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="gp">In [2]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -546,7 +547,7 @@ with a bias of its own. The bias block must stay free.</p>
 <span class="gp">In [7]: </span><span class="n">sites</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"north"</span><span class="p">,</span> <span class="s2">"south"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"site"</span><span class="p">)</span>
 
 <span class="gp">In [8]: </span><span class="n">prior</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">(</span>
-<span class="gp">   ...: </span>    <span class="p">{</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">cells</span><span class="p">),</span> <span class="s2">"bias"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">sites</span><span class="p">)},</span>
+<span class="gp">   ...: </span>    <span class="p">{</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">cells</span><span class="p">),</span> <span class="s2">"bias"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">sites</span><span class="p">)},</span>
 <span class="gp">   ...: </span>    <span class="n">name</span><span class="o">=</span><span class="s2">"prior"</span><span class="p">,</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
@@ -557,7 +558,7 @@ with a bias of its own. The bias block must stay free.</p>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
 
-<span class="gp">In [10]: </span><span class="n">obs_space</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"conc"</span><span class="p">:</span> <span class="n">obs_labels</span><span class="p">})</span>
+<span class="gp">In [10]: </span><span class="n">obs_space</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"obs"</span><span class="p">:</span> <span class="n">obs_labels</span><span class="p">})</span>
 
 <span class="gp">In [11]: </span><span class="n">footprint</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
 
@@ -571,16 +572,16 @@ with a bias of its own. The bias block must stay free.</p>
 </pre></div>
 </div>
 <p>The data come from a truth that is mostly near zero:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [16]: </span><span class="n">flux</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">0.15</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [16]: </span><span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">0.15</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
 
-<span class="gp">In [17]: </span><span class="n">truth</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">flux</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">],</span> <span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">)</span>
+<span class="gp">In [17]: </span><span class="n">truth</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">values</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">],</span> <span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">)</span>
 
 <span class="gp">In [18]: </span><span class="n">obs</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">H</span> <span class="o">@</span> <span class="n">truth</span><span class="o">.</span><span class="n">values</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="n">m</span><span class="p">),</span> <span class="n">obs_space</span><span class="p">)</span>
 
 <span class="gp">In [19]: </span><span class="n">problem</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">prior_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Covariance</span><span class="o">.</span><span class="n">block_diag</span><span class="p">(</span>
-<span class="gp">   ....: </span>        <span class="n">flux</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">)</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.4</span><span class="p">),</span>
+<span class="gp">   ....: </span>        <span class="n">field</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">)</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.4</span><span class="p">),</span>
 <span class="gp">   ....: </span>        <span class="n">bias</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span>
 <span class="gp">   ....: </span>    <span class="p">),</span>
 <span class="gp">   ....: </span>    <span class="n">obs</span><span class="o">=</span><span class="n">obs</span><span class="p">,</span>
@@ -594,7 +595,7 @@ with a bias of its own. The bias block must stay free.</p>
 neighbors:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [20]: </span><span class="n">analytic</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">problem</span><span class="p">)</span>
 
-<span class="gp">In [21]: </span><span class="n">post</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="s2">"bounded"</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="p">{</span><span class="s2">"flux"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">})</span>
+<span class="gp">In [21]: </span><span class="n">post</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="s2">"bounded"</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="p">{</span><span class="s2">"field"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">})</span>
 
 <span class="gp">In [22]: </span><span class="n">side</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="p">{</span>
@@ -614,7 +615,7 @@ neighbors:</p>
 <span class="gh">Out[25]: </span>
 <span class="go">                 truth  analytic  bounded  at_bound</span>
 <span class="go">block x    site                                    </span>
-<span class="go">flux  11.5 nan   0.008     0.008    0.046     False</span>
+<span class="go">field 11.5 nan   0.008     0.008    0.046     False</span>
 <span class="go">      12.5 nan   0.088    -0.058    0.000      True</span>
 <span class="go">      13.5 nan   0.114    -0.012    0.000      True</span>
 <span class="go">      14.5 nan   0.095     0.022    0.025     False</span>
@@ -633,14 +634,14 @@ and keeps its negative north bias:</p>
 <span class="go">    south    0.4     0.410    0.381     False</span>
 </pre></div>
 </div>
-<p>The total of the flux, with its 95% interval. With the bounds, the interval
+<p>The total of the field, with its 95% interval. With the bounds, the interval
 is the quantiles of the draws. It is narrower, since the bounds rule out the
 negative totals the Gaussian allowed, and higher: where the data see little,
 the draws are those of the prior cut at zero, whose mean is above the prior
 mean. Here it misses the true total, which the analytic interval holds.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [27]: </span><span class="n">W</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">][</span><span class="kc">None</span><span class="p">,</span> <span class="p">:],</span>
-<span class="gp">   ....: </span>    <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"total"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"flux"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"what"</span><span class="p">)}),</span>
+<span class="gp">   ....: </span>    <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"total"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"field"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"what"</span><span class="p">)}),</span>
 <span class="gp">   ....: </span>    <span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
@@ -650,10 +651,10 @@ mean. Here it misses the true total, which the analytic interval holds.</p>
 
 <span class="gp">In [29]: </span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span><span class="s2">"analytic"</span><span class="p">:</span> <span class="n">analytic</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">W</span><span class="p">),</span> <span class="s2">"bounded"</span><span class="p">:</span> <span class="n">post</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">W</span><span class="p">)})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[29]: </span>
-<span class="go">                     estimate  prior_std  posterior_std  reduction  lower  upper   mean</span>
-<span class="go">         block what                                                                    </span>
-<span class="go">analytic total flux     3.703      4.065          0.952      0.766  1.838  5.568    NaN</span>
-<span class="go">bounded  total flux     3.863      2.469          0.679      0.725  3.894  6.569  5.156</span>
+<span class="go">                      estimate  prior_std  posterior_std  reduction  lower  upper   mean</span>
+<span class="go">         block what                                                                     </span>
+<span class="go">analytic total field     3.703      4.065          0.952      0.766  1.838  5.568    NaN</span>
+<span class="go">bounded  total field     3.863      2.469          0.679      0.725  3.894  6.569  5.156</span>
 </pre></div>
 </div>
 <p>The two <code class="docutils literal notranslate"><span class="pre">prior_std</span></code> differ too: each method’s is the prior it used. The
@@ -736,7 +737,7 @@ of <code class="docutils literal notranslate"><span class="pre">lower</span></co
 bounds the bias block too, which is rarely meant, and the solve warns;</p></li>
 <li><p><strong>a</strong> <a class="reference internal" href="../reference/api/fips.Vector.html#fips.Vector" title="fips.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a> with exactly the state’s labels, one bound per
 element, <code class="docutils literal notranslate"><span class="pre">-inf</span></code> (or <code class="docutils literal notranslate"><span class="pre">inf</span></code> for <code class="docutils literal notranslate"><span class="pre">upper</span></code>) where an element has none;</p></li>
-<li><p><strong>a dict by block</strong>, such as <code class="docutils literal notranslate"><span class="pre">{&quot;flux&quot;:</span> <span class="pre">0.0}</span></code>: each value a number or a
+<li><p><strong>a dict by block</strong>, such as <code class="docutils literal notranslate"><span class="pre">{&quot;field&quot;:</span> <span class="pre">0.0}</span></code>: each value a number or a
 Vector on that block’s labels. Blocks it does not name are free.</p></li>
 </ul>
 </section>
@@ -756,7 +757,7 @@ posterior, and not the Bayesian posterior of any prior fips writes down.</p>
 draws differ, and with them the variances, the mean, the intervals and the
 aggregates. Where the data see little, the truncated draws’ mean sits above
 the prior mean at a lower bound, and the rectified draws’ less far above:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [33]: </span><span class="n">rectified</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="s2">"bounded"</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="p">{</span><span class="s2">"flux"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span> <span class="n">distribution</span><span class="o">=</span><span class="s2">"rectified"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [33]: </span><span class="n">rectified</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="s2">"bounded"</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="p">{</span><span class="s2">"field"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span> <span class="n">distribution</span><span class="o">=</span><span class="s2">"rectified"</span><span class="p">)</span>
 
 <span class="gp">In [34]: </span><span class="n">first</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">at_bound</span><span class="p">[</span><span class="n">post</span><span class="o">.</span><span class="n">at_bound</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># the first cell on its bound</span>
 
@@ -767,10 +768,10 @@ the prior mean at a lower bound, and the rectified draws’ less far above:</p>
 
 <span class="gp">In [37]: </span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span><span class="s2">"truncated"</span><span class="p">:</span> <span class="n">post</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">W</span><span class="p">),</span> <span class="s2">"rectified"</span><span class="p">:</span> <span class="n">rectified</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">W</span><span class="p">)})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[37]: </span>
-<span class="go">                      estimate   mean  prior_std  posterior_std  reduction  lower  upper</span>
-<span class="go">          block what                                                                    </span>
-<span class="go">truncated total flux     3.863  5.156      2.469          0.679      0.725  3.894  6.569</span>
-<span class="go">rectified total flux     3.863  4.378      2.387          0.660      0.724  3.140  5.737</span>
+<span class="go">                       estimate   mean  prior_std  posterior_std  reduction  lower  upper</span>
+<span class="go">          block what                                                                     </span>
+<span class="go">truncated total field     3.863  5.156      2.469          0.679      0.725  3.894  6.569</span>
+<span class="go">rectified total field     3.863  4.378      2.387          0.660      0.724  3.140  5.737</span>
 </pre></div>
 </div>
 <p>About half the rectified draws hold that cell at exactly zero, and none of
@@ -788,7 +789,7 @@ hiding and logging them). The solve warns
 when:</p>
 <ul class="simple">
 <li><p><strong>a number bounds a state of several blocks.</strong> It bounds every block, a
-bias block too. Give a dict to bound only some: <code class="docutils literal notranslate"><span class="pre">lower={&quot;flux&quot;:</span> <span class="pre">0.0}</span></code>.</p></li>
+bias block too. Give a dict to bound only some: <code class="docutils literal notranslate"><span class="pre">lower={&quot;field&quot;:</span> <span class="pre">0.0}</span></code>.</p></li>
 <li><p><strong>the prior is wide against its bounds</strong>: a prior standard deviation over
 half the distance to a bound, for more than a tenth of a block’s bounded
 elements. Where the data see little, the draws’ mean, intervals and

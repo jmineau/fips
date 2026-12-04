@@ -43,9 +43,9 @@ Another method is better when:
 An example
 ----------
 
-As an example, a flux inversion solved for scale factors: the state
-:math:`x` is the logarithm of a factor that scales each cell's reference flux
-:math:`r` (an inventory), so the flux :math:`r\, e^{x}` cannot be negative.
+As an example, a positive quantity solved for scale factors: the state
+:math:`x` is the logarithm of a factor that scales each cell's reference value
+:math:`r` (an earlier estimate), so the value :math:`r\, e^{x}` cannot be negative.
 The model is :math:`F(x) = H\, (r\, e^{x})` and its Jacobian is :math:`H
 \operatorname{diag}(r\, e^{x})`. (fips has this model ready-made, with the
 prior that goes with it: :class:`~fips.LogNormalForward`. Here it is
@@ -87,8 +87,8 @@ over two cells; the data come from a truth drawn from that prior:
 .. ipython:: python
 
    rng = np.random.default_rng(0)
-   cells = fips.Space({"flux": pd.RangeIndex(10, name="cell")})
-   observed = fips.Space({"conc": pd.RangeIndex(25, name="obs_id")})
+   cells = fips.Space({"field": pd.RangeIndex(10, name="cell")})
+   observed = fips.Space({"obs": pd.RangeIndex(25, name="obs_id")})
    footprint = rng.uniform(0.0, 1.0, (25, 10)) * (rng.uniform(size=(25, 10)) < 0.4)
    H = fips.Operator(footprint, observed, cells)
    reference = fips.Vector(rng.uniform(0.5, 2.0, 10), cells)
@@ -180,8 +180,8 @@ would have missed:
    np.abs(moved).max().round(2)
 
 **A statement about the value, not the state, comes from the draws.** The
-flux at the mode is :math:`r\, e^{\hat{x}}`; the total flux and its spread
-come from mapping each draw of the posterior to the flux, then summing:
+value at the mode is :math:`r\, e^{\hat{x}}`; the total value and its spread
+come from mapping each draw of the posterior to the value, then summing:
 
 .. ipython:: python
 

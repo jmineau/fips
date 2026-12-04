@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=a8fb8b80"></script>
+    <script src="../_static/documentation_options.js?v=7c324607"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -528,9 +528,9 @@ its products (a tangent linear and an adjoint model): <code class="docutils lite
 </section>
 <section id="an-example">
 <h2><a class="toc-backref" href="#id2" role="doc-backlink">An example</a><a class="headerlink" href="#an-example" title="Link to this heading">#</a></h2>
-<p>As an example, a flux inversion solved for scale factors: the state
-<span class="math notranslate nohighlight">\(x\)</span> is the logarithm of a factor that scales each cell’s reference flux
-<span class="math notranslate nohighlight">\(r\)</span> (an inventory), so the flux <span class="math notranslate nohighlight">\(r\, e^{x}\)</span> cannot be negative.
+<p>As an example, a positive quantity solved for scale factors: the state
+<span class="math notranslate nohighlight">\(x\)</span> is the logarithm of a factor that scales each cell’s reference value
+<span class="math notranslate nohighlight">\(r\)</span> (an earlier estimate), so the value <span class="math notranslate nohighlight">\(r\, e^{x}\)</span> cannot be negative.
 The model is <span class="math notranslate nohighlight">\(F(x) = H\, (r\, e^{x})\)</span> and its Jacobian is <span class="math notranslate nohighlight">\(H
 \operatorname{diag}(r\, e^{x})\)</span>. (fips has this model ready-made, with the
 prior that goes with it: <a class="reference internal" href="../reference/api/fips.LogNormalForward.html#fips.LogNormalForward" title="fips.LogNormalForward"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogNormalForward</span></code></a>. Here it is
@@ -570,9 +570,9 @@ a standard deviation of 0.5 (a factor of about 1.6 either way) correlated
 over two cells; the data come from a truth drawn from that prior:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [6]: </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 
-<span class="gp">In [7]: </span><span class="n">cells</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)})</span>
+<span class="gp">In [7]: </span><span class="n">cells</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)})</span>
 
-<span class="gp">In [8]: </span><span class="n">observed</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"conc"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_id"</span><span class="p">)})</span>
+<span class="gp">In [8]: </span><span class="n">observed</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"obs"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_id"</span><span class="p">)})</span>
 
 <span class="gp">In [9]: </span><span class="n">footprint</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.4</span><span class="p">)</span>
 
@@ -682,8 +682,8 @@ would have missed:</p>
 </pre></div>
 </div>
 <p><strong>A statement about the value, not the state, comes from the draws.</strong> The
-flux at the mode is <span class="math notranslate nohighlight">\(r\, e^{\hat{x}}\)</span>; the total flux and its spread
-come from mapping each draw of the posterior to the flux, then summing:</p>
+value at the mode is <span class="math notranslate nohighlight">\(r\, e^{\hat{x}}\)</span>; the total value and its spread
+come from mapping each draw of the posterior to the value, then summing:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [27]: </span><span class="n">draws</span> <span class="o">=</span> <span class="n">post</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 
 <span class="gp">In [28]: </span><span class="n">totals</span> <span class="o">=</span> <span class="p">(</span><span class="n">reference</span><span class="o">.</span><span class="n">values</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">values</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>

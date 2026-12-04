@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=a8fb8b80"></script>
+    <script src="../_static/documentation_options.js?v=7c324607"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -505,7 +505,7 @@ page builds each piece, then the <a class="reference internal" href="../referenc
 <p><strong>Every number in fips has a label.</strong> A <a class="reference internal" href="../reference/api/fips.Space.html#fips.Space" title="fips.Space"><code class="xref py py-class docutils literal notranslate"><span class="pre">Space</span></code></a> is the labels of
 a state, of the observations, or of one axis of a matrix: an ordered set of
 named <strong>blocks</strong>, each labeled by its own pandas index. A state can have a
-<code class="docutils literal notranslate"><span class="pre">flux</span></code> block labeled by <code class="docutils literal notranslate"><span class="pre">(time,</span> <span class="pre">lat,</span> <span class="pre">lon)</span></code> and a <code class="docutils literal notranslate"><span class="pre">bias</span></code> block labeled by
+<code class="docutils literal notranslate"><span class="pre">field</span></code> block labeled by <code class="docutils literal notranslate"><span class="pre">(time,</span> <span class="pre">x,</span> <span class="pre">y)</span></code> and a <code class="docutils literal notranslate"><span class="pre">bias</span></code> block labeled by
 <code class="docutils literal notranslate"><span class="pre">site</span></code>; the observations a <code class="docutils literal notranslate"><span class="pre">station</span></code> block and a <code class="docutils literal notranslate"><span class="pre">satellite</span></code> block.</p>
 <p>A <a class="reference internal" href="../reference/api/fips.Vector.html#fips.Vector" title="fips.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a> is values on a space: a prior, the observations, an
 estimate. Build one from a Series (one block) or from several (one per block):</p>
@@ -520,7 +520,7 @@ estimate. Build one from a Series (one block) or from several (one per block):</
 <span class="gp">In [5]: </span><span class="n">sites</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"north"</span><span class="p">,</span> <span class="s2">"south"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"site"</span><span class="p">)</span>
 
 <span class="gp">In [6]: </span><span class="n">prior</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">(</span>
-<span class="gp">   ...: </span>    <span class="p">{</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">cells</span><span class="p">),</span> <span class="s2">"bias"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">sites</span><span class="p">)},</span>
+<span class="gp">   ...: </span>    <span class="p">{</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">cells</span><span class="p">),</span> <span class="s2">"bias"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">sites</span><span class="p">)},</span>
 <span class="gp">   ...: </span>    <span class="n">name</span><span class="o">=</span><span class="s2">"prior"</span><span class="p">,</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
@@ -528,17 +528,17 @@ estimate. Build one from a Series (one block) or from several (one per block):</
 <span class="gp">In [7]: </span><span class="n">prior</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
 <span class="gh">Out[7]: </span>
 <span class="go">block  cell  site </span>
-<span class="go">flux   1     nan      1.0</span>
+<span class="go">field  1     nan      1.0</span>
 <span class="go">       2     nan      2.0</span>
 <span class="go">       3     nan      0.5</span>
 <span class="go">bias   NaN   north    0.0</span>
 <span class="go">             south    0.0</span>
 <span class="go">Name: prior, dtype: float64</span>
 
-<span class="gp">In [8]: </span><span class="n">prior</span><span class="p">[</span><span class="s2">"flux"</span><span class="p">]</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
+<span class="gp">In [8]: </span><span class="n">prior</span><span class="p">[</span><span class="s2">"field"</span><span class="p">]</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
 <span class="gh">Out[8]: </span>
 <span class="go">block  cell</span>
-<span class="go">flux   1       1.0</span>
+<span class="go">field  1       1.0</span>
 <span class="go">       2       2.0</span>
 <span class="go">       3       0.5</span>
 <span class="go">Name: prior, dtype: float64</span>
@@ -547,8 +547,8 @@ estimate. Build one from a Series (one block) or from several (one per block):</
 <p>The blocks together are one <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.MultiIndex.html#pandas.MultiIndex" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.MultiIndex</span></code></a> whose first level is
 <code class="docutils literal notranslate"><span class="pre">block</span></code> (<code class="docutils literal notranslate"><span class="pre">prior.space.index</span></code>). A level that one block has and another
 lacks is NaN on the other’s rows. <a class="reference internal" href="../reference/api/fips.Space.html#fips.Space" title="fips.Space"><code class="xref py py-class docutils literal notranslate"><span class="pre">Space</span></code></a> adds and removes those
-levels, so a block comes back labeled as it was given: <code class="docutils literal notranslate"><span class="pre">prior[&quot;flux&quot;]</span></code> has
-its integer cells. <code class="docutils literal notranslate"><span class="pre">prior.space.select(&quot;flux&quot;)</span></code> gives a block’s labels, and
+levels, so a block comes back labeled as it was given: <code class="docutils literal notranslate"><span class="pre">prior[&quot;field&quot;]</span></code> has
+its integer cells. <code class="docutils literal notranslate"><span class="pre">prior.space.select(&quot;field&quot;)</span></code> gives a block’s labels, and
 <a class="reference internal" href="../reference/api/fips.Vector.to_xarray.html#fips.Vector.to_xarray" title="fips.Vector.to_xarray"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_xarray()</span></code></a> a DataArray on one block’s levels (a Dataset
 for several).</p>
 <p><strong>Labels are kept as given.</strong> fips does not convert strings to numbers or
@@ -587,12 +587,12 @@ for is zero, as is a pair of blocks left out; a label the space lacks raises.</p
 </ul>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [9]: </span><span class="n">obs_id</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"o1"</span><span class="p">,</span> <span class="s2">"o2"</span><span class="p">,</span> <span class="s2">"o3"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_id"</span><span class="p">)</span>
 
-<span class="gp">In [10]: </span><span class="n">obs</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">obs_id</span><span class="p">),</span> <span class="n">block</span><span class="o">=</span><span class="s2">"co2"</span><span class="p">)</span>
+<span class="gp">In [10]: </span><span class="n">obs</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">obs_id</span><span class="p">),</span> <span class="n">block</span><span class="o">=</span><span class="s2">"obs"</span><span class="p">)</span>
 
 <span class="gp">In [11]: </span><span class="n">H</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="p">{</span>
-<span class="gp">   ....: </span>        <span class="p">(</span><span class="s2">"co2"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">):</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">obs_id</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">cells</span><span class="p">),</span>
-<span class="gp">   ....: </span>        <span class="p">(</span><span class="s2">"co2"</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">):</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]],</span> <span class="n">index</span><span class="o">=</span><span class="n">obs_id</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">sites</span><span class="p">),</span>
+<span class="gp">   ....: </span>        <span class="p">(</span><span class="s2">"obs"</span><span class="p">,</span> <span class="s2">"field"</span><span class="p">):</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">obs_id</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">cells</span><span class="p">),</span>
+<span class="gp">   ....: </span>        <span class="p">(</span><span class="s2">"obs"</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">):</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]],</span> <span class="n">index</span><span class="o">=</span><span class="n">obs_id</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">sites</span><span class="p">),</span>
 <span class="gp">   ....: </span>    <span class="p">},</span>
 <span class="gp">   ....: </span>    <span class="n">rows</span><span class="o">=</span><span class="n">obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">cols</span><span class="o">=</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
@@ -601,18 +601,18 @@ for is zero, as is a pair of blocks left out; a label the space lacks raises.</p
 
 <span class="gp">In [12]: </span><span class="n">H</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
 <span class="gh">Out[12]: </span>
-<span class="go">block        flux            bias      </span>
-<span class="go">cell            1    2    3   NaN      </span>
-<span class="go">site          nan  nan  nan north south</span>
-<span class="go">block obs_id                           </span>
-<span class="go">co2   o1      1.0  0.0  0.0   1.0   0.0</span>
-<span class="go">      o2      0.0  1.0  0.0   1.0   0.0</span>
-<span class="go">      o3      0.0  0.0  1.0   0.0   1.0</span>
+<span class="go">block        field            bias      </span>
+<span class="go">cell             1    2    3   NaN      </span>
+<span class="go">site           nan  nan  nan north south</span>
+<span class="go">block obs_id                            </span>
+<span class="go">obs   o1       1.0  0.0  0.0   1.0   0.0</span>
+<span class="go">      o2       0.0  1.0  0.0   1.0   0.0</span>
+<span class="go">      o3       0.0  0.0  1.0   0.0   1.0</span>
 
 <span class="gp">In [13]: </span><span class="p">(</span><span class="n">H</span> <span class="o">@</span> <span class="n">prior</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
 <span class="gh">Out[13]: </span>
 <span class="go">block  obs_id</span>
-<span class="go">co2    o1        1.0</span>
+<span class="go">obs    o1        1.0</span>
 <span class="go">       o2        2.0</span>
 <span class="go">       o3        0.5</span>
 <span class="go">dtype: float64</span>
@@ -620,7 +620,7 @@ for is zero, as is a pair of blocks left out; a label the space lacks raises.</p
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">H</span> <span class="pre">&#64;</span> <span class="pre">vector</span></code> is a vector and <code class="docutils literal notranslate"><span class="pre">H</span> <span class="pre">&#64;</span> <span class="pre">other</span></code> an operator; <code class="docutils literal notranslate"><span class="pre">+</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code> add
 operators. Each first matches the labels the two sides meet on, in any order,
-and a label on one side only raises. <code class="docutils literal notranslate"><span class="pre">H[&quot;co2&quot;,</span> <span class="pre">&quot;flux&quot;]</span></code> is one block,
+and a label on one side only raises. <code class="docutils literal notranslate"><span class="pre">H[&quot;obs&quot;,</span> <span class="pre">&quot;field&quot;]</span></code> is one block,
 <code class="docutils literal notranslate"><span class="pre">H.T</span></code> the transpose, and <a class="reference internal" href="../reference/api/fips.Operator.to_frame.html#fips.Operator.to_frame" title="fips.Operator.to_frame"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_frame()</span></code></a> the dense
 DataFrame.</p>
 <p><strong>Sparse matrices stay sparse.</strong> A forward operator from a transport model is
@@ -633,7 +633,7 @@ both covariances can each be dense or sparse:</p>
 
 <span class="gp">In [15]: </span><span class="n">J</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"csr"</span><span class="p">)</span>
 
-<span class="gp">In [16]: </span><span class="n">sparse_H</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="n">obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">cells</span><span class="p">}))</span>
+<span class="gp">In [16]: </span><span class="n">sparse_H</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="n">obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">cells</span><span class="p">}))</span>
 
 <span class="gp">In [17]: </span><span class="n">sparse_H</span><span class="o">.</span><span class="n">data</span>
 <span class="gh">Out[17]: </span><span class="go">&lt;3x3 SparseOperator with dtype=float64&gt;</span>
@@ -663,7 +663,7 @@ every element, an array (one each) or a vector. Independent parts go side by
 side with <a class="reference internal" href="../reference/api/fips.Covariance.block_diag.html#fips.Covariance.block_diag" title="fips.Covariance.block_diag"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Covariance.block_diag</span></code></a>, each
 keeping its form:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [18]: </span><span class="n">S_0</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Covariance</span><span class="o">.</span><span class="n">block_diag</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="n">fips</span><span class="o">.</span><span class="n">Covariance</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">cells</span><span class="p">})),</span>
+<span class="gp">   ....: </span>    <span class="n">fips</span><span class="o">.</span><span class="n">Covariance</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">cells</span><span class="p">})),</span>
 <span class="gp">   ....: </span>    <span class="n">fips</span><span class="o">.</span><span class="n">Covariance</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"bias"</span><span class="p">:</span> <span class="n">sites</span><span class="p">})),</span>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
@@ -671,7 +671,7 @@ keeping its form:</p>
 <span class="gp">In [19]: </span><span class="n">S_0</span><span class="o">.</span><span class="n">variances</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
 <span class="gh">Out[19]: </span>
 <span class="go">block  cell  site </span>
-<span class="go">flux   1     nan      0.25</span>
+<span class="go">field  1     nan      0.25</span>
 <span class="go">       2     nan      0.25</span>
 <span class="go">       3     nan      0.25</span>
 <span class="go">bias   NaN   north    0.01</span>
@@ -726,7 +726,7 @@ within a site’s day:</p>
 <span class="gp">In [24]: </span><span class="n">obs_cov</span>
 <span class="gh">Out[24]: </span><span class="go">Independent().with_std(0.1) + Exponential(levels=('obs_time',), within=('site', 'obs_time.date'), rtol=None, scale=Timedelta('0 days 02:00:00'), metric='euclidean').with_std(0.5)</span>
 
-<span class="gp">In [25]: </span><span class="n">obs_cov</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"co2"</span><span class="p">:</span> <span class="n">labels</span><span class="p">}))</span><span class="o">.</span><span class="n">dense</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">In [25]: </span><span class="n">obs_cov</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"obs"</span><span class="p">:</span> <span class="n">labels</span><span class="p">}))</span><span class="o">.</span><span class="n">dense</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[25]: </span>
 <span class="go">array([[0.26 , 0.152, 0.092, 0.   , 0.   , 0.   , 0.   , 0.   ],</span>
 <span class="go">       [0.152, 0.26 , 0.152, 0.   , 0.   , 0.   , 0.   , 0.   ],</span>
@@ -743,18 +743,18 @@ its covariance holds a <a class="reference internal" href="../reference/api/fips
 evaluated once, on the unique values of its levels, and the labels can be any
 subset of the product, in any order:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [26]: </span><span class="n">state</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_product</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"7D"</span><span class="p">),</span> <span class="p">[</span><span class="mf">40.5</span><span class="p">,</span> <span class="mf">40.6</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">112.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.9</span><span class="p">]],</span>
-<span class="gp">   ....: </span>    <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">],</span>
+<span class="gp">   ....: </span>    <span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"7D"</span><span class="p">),</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">]],</span>
+<span class="gp">   ....: </span>    <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
 
 <span class="gp">In [27]: </span><span class="n">prior_cov</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Kronecker</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"14D"</span><span class="p">),</span>
-<span class="gp">   ....: </span>    <span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">([</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">],</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"haversine"</span><span class="p">),</span>
+<span class="gp">   ....: </span>    <span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">([</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="mf">1.0</span><span class="p">),</span>
 <span class="gp">   ....: </span><span class="p">)</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
 <span class="gp">   ....: </span>
 
-<span class="gp">In [28]: </span><span class="n">S</span> <span class="o">=</span> <span class="n">prior_cov</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">state</span><span class="p">}))</span>
+<span class="gp">In [28]: </span><span class="n">S</span> <span class="o">=</span> <span class="n">prior_cov</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">state</span><span class="p">}))</span>
 
 <span class="gp">In [29]: </span><span class="p">[</span><span class="n">factor</span><span class="o">.</span><span class="n">shape</span> <span class="k">for</span> <span class="n">factor</span> <span class="ow">in</span> <span class="n">S</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">factors</span><span class="p">]</span>
 <span class="gh">Out[29]: </span><span class="go">[(4, 4), (4, 4)]</span>
@@ -803,7 +803,7 @@ prior or a truth:</p>
 <span class="gp">In [31]: </span><span class="n">problem</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
 <span class="gh">Out[31]: </span>
 <span class="go">block  obs_id</span>
-<span class="go">co2    o1        1.5</span>
+<span class="go">obs    o1        1.5</span>
 <span class="go">       o2        2.5</span>
 <span class="go">       o3        1.0</span>
 <span class="go">dtype: float64</span>
@@ -824,28 +824,28 @@ means:</p>
 
 <span class="gp">In [34]: </span><span class="n">labels</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_product</span><span class="p">([[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">],</span> <span class="n">hours</span><span class="p">],</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"obs_time"</span><span class="p">])</span>
 
-<span class="gp">In [35]: </span><span class="n">ch4</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">96</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">labels</span><span class="p">),</span> <span class="n">block</span><span class="o">=</span><span class="s2">"ch4"</span><span class="p">)</span>
+<span class="gp">In [35]: </span><span class="n">readings</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">96</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">labels</span><span class="p">),</span> <span class="n">block</span><span class="o">=</span><span class="s2">"obs"</span><span class="p">)</span>
 
-<span class="gp">In [36]: </span><span class="n">flux</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"c0"</span><span class="p">,</span> <span class="s2">"c1"</span><span class="p">,</span> <span class="s2">"c2"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)),</span> <span class="n">block</span><span class="o">=</span><span class="s2">"flux"</span><span class="p">)</span>
+<span class="gp">In [36]: </span><span class="n">field</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"c0"</span><span class="p">,</span> <span class="s2">"c1"</span><span class="p">,</span> <span class="s2">"c2"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)),</span> <span class="n">block</span><span class="o">=</span><span class="s2">"field"</span><span class="p">)</span>
 
 <span class="gp">In [37]: </span><span class="n">hourly</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="n">prior</span><span class="o">=</span><span class="n">flux</span><span class="p">,</span>
+<span class="gp">   ....: </span>    <span class="n">prior</span><span class="o">=</span><span class="n">field</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">prior_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span>
-<span class="gp">   ....: </span>    <span class="n">obs</span><span class="o">=</span><span class="n">ch4</span><span class="p">,</span>
+<span class="gp">   ....: </span>    <span class="n">obs</span><span class="o">=</span><span class="n">readings</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">obs_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.05</span><span class="p">),</span>
-<span class="gp">   ....: </span>    <span class="n">forward</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="mi">96</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span> <span class="n">ch4</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">flux</span><span class="o">.</span><span class="n">space</span><span class="p">),</span>
+<span class="gp">   ....: </span>    <span class="n">forward</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="p">(</span><span class="mi">96</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span> <span class="n">readings</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">space</span><span class="p">),</span>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
 
 <span class="gp">In [38]: </span><span class="n">daily</span> <span class="o">=</span> <span class="n">hourly</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="n">fips</span><span class="o">.</span><span class="n">aggregate</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">ch4</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="s2">"site"</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">)])</span>
+<span class="gp">   ....: </span>    <span class="n">fips</span><span class="o">.</span><span class="n">aggregate</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">readings</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="s2">"site"</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">)])</span>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
 
 <span class="gp">In [39]: </span><span class="n">daily</span><span class="o">.</span><span class="n">obs</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
 <span class="gh">Out[39]: </span>
 <span class="go">block  site  obs_time  </span>
-<span class="go">ch4    A     2024-01-01    1.988586</span>
+<span class="go">obs    A     2024-01-01    1.988586</span>
 <span class="go">             2024-01-02    2.025302</span>
 <span class="go">       B     2024-01-01    2.012840</span>
 <span class="go">             2024-01-02    2.020259</span>
@@ -859,18 +859,18 @@ their prior, and the forward block that adds each bias to its observations. Thei
 on their labels; here a site’s days are correlated:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [40]: </span><span class="n">days</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">interval_range</span><span class="p">(</span><span class="n">hours</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">periods</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1D"</span><span class="p">,</span> <span class="n">closed</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_time"</span><span class="p">)</span>
 
-<span class="gp">In [41]: </span><span class="n">biases</span><span class="p">,</span> <span class="n">H_biases</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">bias_block</span><span class="p">(</span><span class="n">ch4</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="n">days</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">])</span>
+<span class="gp">In [41]: </span><span class="n">biases</span><span class="p">,</span> <span class="n">H_biases</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">bias_block</span><span class="p">(</span><span class="n">readings</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="n">days</span><span class="p">,</span> <span class="s2">"site"</span><span class="p">])</span>
 
 <span class="gp">In [42]: </span><span class="n">with_biases</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="n">prior</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">flux</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">:</span> <span class="n">biases</span><span class="p">}),</span>
+<span class="gp">   ....: </span>    <span class="n">prior</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">({</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">field</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">:</span> <span class="n">biases</span><span class="p">}),</span>
 <span class="gp">   ....: </span>    <span class="n">prior_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Covariance</span><span class="o">.</span><span class="n">block_diag</span><span class="p">(</span>
-<span class="gp">   ....: </span>        <span class="n">flux</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span>
+<span class="gp">   ....: </span>        <span class="n">field</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span>
 <span class="gp">   ....: </span>        <span class="n">bias</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">(</span><span class="s2">"obs_time"</span><span class="p">,</span> <span class="s2">"2D"</span><span class="p">,</span> <span class="n">within</span><span class="o">=</span><span class="s2">"site"</span><span class="p">)</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.1</span><span class="p">),</span>
 <span class="gp">   ....: </span>    <span class="p">),</span>
-<span class="gp">   ....: </span>    <span class="n">obs</span><span class="o">=</span><span class="n">ch4</span><span class="p">,</span>
+<span class="gp">   ....: </span>    <span class="n">obs</span><span class="o">=</span><span class="n">readings</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">obs_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.05</span><span class="p">),</span>
 <span class="gp">   ....: </span>    <span class="n">forward</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">(</span>
-<span class="gp">   ....: </span>        <span class="p">{(</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">):</span> <span class="n">hourly</span><span class="o">.</span><span class="n">forward</span><span class="p">,</span> <span class="p">(</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">):</span> <span class="n">H_biases</span><span class="p">[</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">]}</span>
+<span class="gp">   ....: </span>        <span class="p">{(</span><span class="s2">"obs"</span><span class="p">,</span> <span class="s2">"field"</span><span class="p">):</span> <span class="n">hourly</span><span class="o">.</span><span class="n">forward</span><span class="p">,</span> <span class="p">(</span><span class="s2">"obs"</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">):</span> <span class="n">H_biases</span><span class="p">[</span><span class="s2">"obs"</span><span class="p">,</span> <span class="s2">"bias"</span><span class="p">]}</span>
 <span class="gp">   ....: </span>    <span class="p">),</span>
 <span class="gp">   ....: </span><span class="p">)</span>
 <span class="gp">   ....: </span>
@@ -889,12 +889,12 @@ on their labels; here a site’s days are correlated:</p>
 observation sees well) and holds the rest at its prior: their contribution
 <span class="math notranslate nohighlight">\(H x_0\)</span> moves into the offset. <a class="reference internal" href="../reference/api/fips.Vector.combine_first.html#fips.Vector.combine_first" title="fips.Vector.combine_first"><code class="xref py py-meth docutils literal notranslate"><span class="pre">combine_first()</span></code></a> puts
 the estimate back on the whole state:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [44]: </span><span class="n">small</span> <span class="o">=</span> <span class="n">hourly</span><span class="o">.</span><span class="n">restrict</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"c0"</span><span class="p">,</span> <span class="s2">"c1"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)}))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [44]: </span><span class="n">small</span> <span class="o">=</span> <span class="n">hourly</span><span class="o">.</span><span class="n">restrict</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"c0"</span><span class="p">,</span> <span class="s2">"c1"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)}))</span>
 
 <span class="gp">In [45]: </span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">small</span><span class="p">)</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">combine_first</span><span class="p">(</span><span class="n">hourly</span><span class="o">.</span><span class="n">prior</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[45]: </span>
 <span class="go">block  cell</span>
-<span class="go">flux   c0      14.828</span>
+<span class="go">field  c0      14.828</span>
 <span class="go">       c1      17.424</span>
 <span class="go">       c2       1.000</span>
 <span class="go">Name: estimate, dtype: float64</span>
@@ -912,14 +912,14 @@ observation of a synthetic problem is moved by several of its own standard
 deviations, and the check finds it:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [46]: </span><span class="n">_</span><span class="p">,</span> <span class="n">simulated</span> <span class="o">=</span> <span class="n">hourly</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">rng</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
-<span class="gp">In [47]: </span><span class="n">values</span> <span class="o">=</span> <span class="n">simulated</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"ch4"</span><span class="p">)</span>
+<span class="gp">In [47]: </span><span class="n">values</span> <span class="o">=</span> <span class="n">simulated</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"obs"</span><span class="p">)</span>
 
 <span class="gp">In [48]: </span><span class="n">values</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">10</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">0.4</span>
 
 <span class="gp">In [49]: </span><span class="n">spiked</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="n">prior</span><span class="o">=</span><span class="n">hourly</span><span class="o">.</span><span class="n">prior</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">prior_cov</span><span class="o">=</span><span class="n">hourly</span><span class="o">.</span><span class="n">prior_cov</span><span class="p">,</span>
-<span class="gp">   ....: </span>    <span class="n">obs</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="s2">"ch4"</span><span class="p">),</span>
+<span class="gp">   ....: </span>    <span class="n">obs</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="o">.</span><span class="n">from_series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="s2">"obs"</span><span class="p">),</span>
 <span class="gp">   ....: </span>    <span class="n">obs_cov</span><span class="o">=</span><span class="n">hourly</span><span class="o">.</span><span class="n">obs_cov</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">forward</span><span class="o">=</span><span class="n">hourly</span><span class="o">.</span><span class="n">forward</span><span class="p">,</span>
 <span class="gp">   ....: </span><span class="p">)</span>
@@ -930,7 +930,7 @@ deviations, and the check finds it:</p>
 <span class="gp">In [51]: </span><span class="n">d</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="gh">Out[51]: </span>
 <span class="go">block  site  obs_time           </span>
-<span class="go">ch4    A     2024-01-01 10:00:00    6.9</span>
+<span class="go">obs    A     2024-01-01 10:00:00    6.9</span>
 <span class="go">             2024-01-02 06:00:00    2.1</span>
 <span class="go">             2024-01-02 03:00:00    2.1</span>
 <span class="go">Name: normalized innovation, dtype: float64</span>
@@ -954,7 +954,7 @@ observations, in the same form where it can be), and leaves the prior alone:</p>
 <span class="gp">In [55]: </span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">screened</span><span class="p">)</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[55]: </span>
 <span class="go">block  cell</span>
-<span class="go">flux   c0      1.213</span>
+<span class="go">field  c0      1.213</span>
 <span class="go">       c1      1.416</span>
 <span class="go">       c2      1.015</span>
 <span class="go">Name: estimate, dtype: float64</span>

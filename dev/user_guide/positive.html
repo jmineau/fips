@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=a8fb8b80"></script>
+    <script src="../_static/documentation_options.js?v=7c324607"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -535,9 +535,9 @@ on one problem.</p>
 </section>
 <section id="an-example">
 <h2><a class="toc-backref" href="#id2" role="doc-backlink">An example</a><a class="headerlink" href="#an-example" title="Link to this heading">#</a></h2>
-<p>As an example, a flux inversion: the value is the flux of each of forty
-cells along a line, and the reference is an emission inventory with three
-empty cells. Thirty observations each see a few neighboring cells:</p>
+<p>As an example, the value is a positive quantity in each of forty cells along
+a line, and the reference is an earlier estimate of it with three empty
+cells. Thirty observations each see a few neighboring cells:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="gp">In [2]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -546,9 +546,9 @@ empty cells. Thirty observations each see a few neighboring cells:</p>
 
 <span class="gp">In [4]: </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 
-<span class="gp">In [5]: </span><span class="n">cells</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)})</span>
+<span class="gp">In [5]: </span><span class="n">cells</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)})</span>
 
-<span class="gp">In [6]: </span><span class="n">observed</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"conc"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_id"</span><span class="p">)})</span>
+<span class="gp">In [6]: </span><span class="n">observed</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"obs"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_id"</span><span class="p">)})</span>
 
 <span class="gp">In [7]: </span><span class="n">footprint</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">))</span>
 
@@ -559,35 +559,35 @@ empty cells. Thirty observations each see a few neighboring cells:</p>
 </div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [9]: </span><span class="n">H</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="p">(</span><span class="n">footprint</span><span class="p">,</span> <span class="n">observed</span><span class="p">,</span> <span class="n">cells</span><span class="p">)</span>
 
-<span class="gp">In [10]: </span><span class="n">inventory</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">lognormal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">cells</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">))</span>
+<span class="gp">In [10]: </span><span class="n">reference</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">lognormal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">cells</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"field"</span><span class="p">))</span>
 
-<span class="gp">In [11]: </span><span class="n">inventory</span><span class="o">.</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">29</span><span class="p">]]</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="gp">In [11]: </span><span class="n">reference</span><span class="o">.</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">29</span><span class="p">]]</span> <span class="o">=</span> <span class="mf">0.0</span>
 
-<span class="gp">In [12]: </span><span class="n">model</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">LogNormalForward</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">inventory</span><span class="p">)</span>
+<span class="gp">In [12]: </span><span class="n">model</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">LogNormalForward</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">reference</span><span class="p">)</span>
 
 <span class="gp">In [13]: </span><span class="n">model</span>
-<span class="gh">Out[13]: </span><span class="go">LogNormalForward(block: 'flux', rows: Space(conc: 30 x ['obs_id']), cols: Space(flux: 40 x ['cell']))</span>
+<span class="gh">Out[13]: </span><span class="go">LogNormalForward(block: 'field', rows: Space(obs: 30 x ['obs_id']), cols: Space(field: 40 x ['cell']))</span>
 </pre></div>
 </div>
-<p>The state on the <code class="docutils literal notranslate"><span class="pre">flux</span></code> block is <span class="math notranslate nohighlight">\(u\)</span>, the logarithm of the factor
-that scales each cell’s inventory, and the model is <span class="math notranslate nohighlight">\(F(x) = H\, (r\,
+<p>The state on the <code class="docutils literal notranslate"><span class="pre">field</span></code> block is <span class="math notranslate nohighlight">\(u\)</span>, the logarithm of the factor
+that scales each cell’s reference, and the model is <span class="math notranslate nohighlight">\(F(x) = H\, (r\,
 e^{u})\)</span>. <span class="math notranslate nohighlight">\(H\)</span> is the forward operator on the whole state: with a bias
-block too, name the transformed block with <code class="docutils literal notranslate"><span class="pre">block=&quot;flux&quot;</span></code>, and the bias
+block too, name the transformed block with <code class="docutils literal notranslate"><span class="pre">block=&quot;field&quot;</span></code>, and the bias
 passes through as it is.</p>
 <section id="the-prior-on-u">
 <h3>The prior on u<a class="headerlink" href="#the-prior-on-u" title="Link to this heading">#</a></h3>
 <p><a class="reference internal" href="../reference/api/fips.LogNormalForward.prior_for.html#fips.LogNormalForward.prior_for" title="fips.LogNormalForward.prior_for"><code class="xref py py-meth docutils literal notranslate"><span class="pre">prior_for()</span></code></a> takes the prior mean and standard
 deviation of each element’s <strong>value</strong> and returns the mean <span class="math notranslate nohighlight">\(\mu\)</span> and
 standard deviation <span class="math notranslate nohighlight">\(\sigma\)</span> of <span class="math notranslate nohighlight">\(u\)</span> that give exactly those. Here
-the inventory is the prior mean, with an uncertainty of 100%:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [14]: </span><span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">prior_for</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">inventory</span><span class="p">,</span> <span class="n">std</span><span class="o">=</span><span class="n">inventory</span><span class="p">)</span>
+the reference is the prior mean, with an uncertainty of 100%:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [14]: </span><span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">prior_for</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">reference</span><span class="p">,</span> <span class="n">std</span><span class="o">=</span><span class="n">reference</span><span class="p">)</span>
 
 <span class="gp">In [15]: </span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="p">{</span><span class="s2">"inventory"</span><span class="p">:</span> <span class="n">inventory</span><span class="p">,</span> <span class="s2">"mu"</span><span class="p">:</span> <span class="n">mu</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">),</span> <span class="s2">"sigma"</span><span class="p">:</span> <span class="n">sigma</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)}</span>
+<span class="gp">   ....: </span>    <span class="p">{</span><span class="s2">"reference"</span><span class="p">:</span> <span class="n">reference</span><span class="p">,</span> <span class="s2">"mu"</span><span class="p">:</span> <span class="n">mu</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"field"</span><span class="p">),</span> <span class="s2">"sigma"</span><span class="p">:</span> <span class="n">sigma</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"field"</span><span class="p">)}</span>
 <span class="gp">   ....: </span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gp">   ....: </span>
 <span class="gh">Out[15]: </span>
-<span class="go">      inventory     mu  sigma</span>
+<span class="go">      reference     mu  sigma</span>
 <span class="go">cell                         </span>
 <span class="go">3         0.673 -0.347  0.833</span>
 <span class="go">4         1.301 -0.347  0.833</span>
@@ -597,8 +597,8 @@ the inventory is the prior mean, with an uncertainty of 100%:</p>
 </div>
 <p>An uncertainty of 100% is <span class="math notranslate nohighlight">\(\sigma = \sqrt{\log 2} = 0.83\)</span>, a factor of
 2.3 either way. <span class="math notranslate nohighlight">\(\mu\)</span> is below zero so that the prior <strong>mean</strong> of the
-value is the inventory; a prior of <span class="math notranslate nohighlight">\(\mu = 0\)</span> would make the inventory
-the prior median instead, and the prior’s total higher than the inventory’s
+value is the reference; a prior of <span class="math notranslate nohighlight">\(\mu = 0\)</span> would make the reference
+the prior median instead, and the prior’s total higher than the reference’s
 (How it works, below). The correlations are those of <span class="math notranslate nohighlight">\(u\)</span>: write the
 covariance with them as for any state,
 <code class="docutils literal notranslate"><span class="pre">fips.Exponential(&quot;cell&quot;,</span> <span class="pre">3.0).with_std(sigma)</span></code>.</p>
@@ -624,39 +624,38 @@ covariance with them as for any state,
 
 <span class="gp">In [19]: </span><span class="n">post</span><span class="o">.</span><span class="n">iterations</span>
 <span class="gh">Out[19]: </span>
-<span class="go">                     d2        cost</span>
+<span class="go">                    d2         cost</span>
 <span class="go">iteration                          </span>
-<span class="go">1          3.066015e+03  818.566837</span>
-<span class="go">2          7.974951e+02   49.641153</span>
-<span class="go">3          2.668130e+01   23.134858</span>
-<span class="go">4          5.709707e-02   23.077933</span>
-<span class="go">5          3.053486e-05   23.077897</span>
-<span class="go">6          7.371810e-11   23.077897</span>
+<span class="go">1          4004.321539  2876.439399</span>
+<span class="go">2          2853.324654   111.305673</span>
+<span class="go">3            87.274652    24.219660</span>
+<span class="go">4             0.135020    24.084725</span>
+<span class="go">5             0.000025    24.084705</span>
 </pre></div>
 </div>
 <p>The estimate is the mode of <span class="math notranslate nohighlight">\(u\)</span>. <a class="reference internal" href="../reference/api/fips.LogNormalForward.transform.html#fips.LogNormalForward.transform" title="fips.LogNormalForward.transform"><code class="xref py py-meth docutils literal notranslate"><span class="pre">transform()</span></code></a>
-maps it to the flux at the mode, which is near each cell’s posterior median,
+maps it to the value at the mode, which is near each cell’s posterior median,
 not its mean. The same <code class="docutils literal notranslate"><span class="pre">transform</span></code> maps draws of <span class="math notranslate nohighlight">\(u\)</span>
-(<a class="reference internal" href="../reference/api/fips.Posterior.sample.html#fips.Posterior.sample" title="fips.Posterior.sample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sample()</span></code></a>, one column each) to draws of the flux, and a
+(<a class="reference internal" href="../reference/api/fips.Posterior.sample.html#fips.Posterior.sample" title="fips.Posterior.sample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sample()</span></code></a>, one column each) to draws of the value, and a
 cell’s interval is the quantiles of its draws:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [20]: </span><span class="n">flux</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [20]: </span><span class="n">value</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"field"</span><span class="p">)</span>
 
 <span class="gp">In [21]: </span><span class="n">draws</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">4000</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
 
 <span class="gp">In [22]: </span><span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">draws</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.025</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">draws</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.975</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
 
-<span class="gp">In [23]: </span><span class="n">true_flux</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">truth</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span>
+<span class="gp">In [23]: </span><span class="n">true_value</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">truth</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"field"</span><span class="p">)</span>
 
-<span class="gp">In [24]: </span><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"truth"</span><span class="p">:</span> <span class="n">true_flux</span><span class="p">,</span> <span class="s2">"inventory"</span><span class="p">:</span> <span class="n">inventory</span><span class="p">,</span> <span class="s2">"at the mode"</span><span class="p">:</span> <span class="n">flux</span><span class="p">})</span>
+<span class="gp">In [24]: </span><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"truth"</span><span class="p">:</span> <span class="n">true_value</span><span class="p">,</span> <span class="s2">"reference"</span><span class="p">:</span> <span class="n">reference</span><span class="p">,</span> <span class="s2">"at the mode"</span><span class="p">:</span> <span class="n">value</span><span class="p">})</span>
 
 <span class="gp">In [25]: </span><span class="n">table</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="n">high</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="gh">Out[25]: </span>
-<span class="go">      truth  inventory  at the mode   low  high</span>
+<span class="go">      truth  reference  at the mode   low  high</span>
 <span class="go">cell                                           </span>
-<span class="go">3      0.53       0.67         0.55  0.23  1.12</span>
-<span class="go">4      1.49       1.30         1.32  0.73  1.75</span>
+<span class="go">3      0.52       0.67         0.58  0.25  1.18</span>
+<span class="go">4      1.59       1.30         1.39  0.76  1.83</span>
 <span class="go">5      0.00       0.00         0.00  0.00  0.00</span>
-<span class="go">6      1.32       3.55         1.21  0.85  1.55</span>
+<span class="go">6      1.32       3.55         1.24  0.86  1.62</span>
 </pre></div>
 </div>
 <p><strong>An aggregate of the value comes from the draws</strong>: transform each draw,
@@ -665,9 +664,9 @@ then aggregate it. The total of each column is a draw of the total:</p>
 
 <span class="gp">In [27]: </span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="p">{</span>
-<span class="gp">   ....: </span>        <span class="s2">"truth"</span><span class="p">:</span> <span class="n">true_flux</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-<span class="gp">   ....: </span>        <span class="s2">"inventory"</span><span class="p">:</span> <span class="n">inventory</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-<span class="gp">   ....: </span>        <span class="s2">"sum at the mode"</span><span class="p">:</span> <span class="n">flux</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+<span class="gp">   ....: </span>        <span class="s2">"truth"</span><span class="p">:</span> <span class="n">true_value</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+<span class="gp">   ....: </span>        <span class="s2">"reference"</span><span class="p">:</span> <span class="n">reference</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+<span class="gp">   ....: </span>        <span class="s2">"sum at the mode"</span><span class="p">:</span> <span class="n">value</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
 <span class="gp">   ....: </span>        <span class="s2">"mean of draws"</span><span class="p">:</span> <span class="n">totals</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
 <span class="gp">   ....: </span>        <span class="s2">"2.5%"</span><span class="p">:</span> <span class="n">totals</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.025</span><span class="p">),</span>
 <span class="gp">   ....: </span>        <span class="s2">"97.5%"</span><span class="p">:</span> <span class="n">totals</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.975</span><span class="p">),</span>
@@ -675,12 +674,12 @@ then aggregate it. The total of each column is a draw of the total:</p>
 <span class="gp">   ....: </span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="gp">   ....: </span>
 <span class="gh">Out[27]: </span>
-<span class="go">truth              42.5</span>
-<span class="go">inventory          53.6</span>
-<span class="go">sum at the mode    42.6</span>
-<span class="go">mean of draws      42.6</span>
-<span class="go">2.5%               41.3</span>
-<span class="go">97.5%              44.2</span>
+<span class="go">truth              47.2</span>
+<span class="go">reference          53.6</span>
+<span class="go">sum at the mode    47.3</span>
+<span class="go">mean of draws      47.3</span>
+<span class="go">2.5%               46.0</span>
+<span class="go">97.5%              48.9</span>
 <span class="go">dtype: float64</span>
 </pre></div>
 </div>
@@ -691,7 +690,7 @@ then aggregate it. The total of each column is a draw of the total:</p>
 is. Its column of the Jacobian is zero, so no observation moves it.
 <code class="docutils literal notranslate"><span class="pre">prior_for</span></code> gives those elements <span class="math notranslate nohighlight">\(\mu = 0\)</span> and <span class="math notranslate nohighlight">\(\sigma = 0\)</span>;
 any prior there gives the other elements the same posterior.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [28]: </span><span class="n">flux</span><span class="o">.</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">29</span><span class="p">]]</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [28]: </span><span class="n">value</span><span class="o">.</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">29</span><span class="p">]]</span>
 <span class="gh">Out[28]: </span>
 <span class="go">cell</span>
 <span class="go">5     0.0</span>
@@ -712,15 +711,15 @@ value is <span class="math notranslate nohighlight">\(u\)</span> where <span cla
 to stay positive near zero. <code class="docutils literal notranslate"><span class="pre">scale</span></code> is in the value’s units and says where
 the bend is, so it has no default: set it near the prior standard deviation
 of the elements that could be near zero. A softplus value is never zero, so
-here the empty cells get a prior mean of a tenth of the smallest inventory:</p>
+here the empty cells get a prior mean of a tenth of the smallest reference:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [29]: </span><span class="n">softplus</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">SoftplusForward</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
 
-<span class="gp">In [30]: </span><span class="n">mean</span> <span class="o">=</span> <span class="n">inventory</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">inventory</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">inventory</span><span class="p">[</span><span class="n">inventory</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
+<span class="gp">In [30]: </span><span class="n">mean</span> <span class="o">=</span> <span class="n">reference</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">reference</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">reference</span><span class="p">[</span><span class="n">reference</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
 
 <span class="gp">In [31]: </span><span class="n">mu_s</span><span class="p">,</span> <span class="n">sigma_s</span> <span class="o">=</span> <span class="n">softplus</span><span class="o">.</span><span class="n">prior_for</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">mean</span><span class="p">)</span>
 
 <span class="gp">In [32]: </span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-<span class="gp">   ....: </span>    <span class="p">{</span><span class="s2">"mean"</span><span class="p">:</span> <span class="n">mean</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">:</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">mean</span><span class="p">,</span> <span class="s2">"mu"</span><span class="p">:</span> <span class="n">mu_s</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">),</span> <span class="s2">"sigma"</span><span class="p">:</span> <span class="n">sigma_s</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)}</span>
+<span class="gp">   ....: </span>    <span class="p">{</span><span class="s2">"mean"</span><span class="p">:</span> <span class="n">mean</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">:</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">mean</span><span class="p">,</span> <span class="s2">"mu"</span><span class="p">:</span> <span class="n">mu_s</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"field"</span><span class="p">),</span> <span class="s2">"sigma"</span><span class="p">:</span> <span class="n">sigma_s</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"field"</span><span class="p">)}</span>
 <span class="gp">   ....: </span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gp">   ....: </span>
 <span class="gh">Out[32]: </span>
@@ -737,13 +736,13 @@ centered lower and wider. Solving and reading are the same as for the
 lognormal model:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [33]: </span><span class="n">post_s</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">build</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">softplus</span><span class="p">,</span> <span class="n">mu_s</span><span class="p">,</span> <span class="n">sigma_s</span><span class="p">),</span> <span class="s2">"gauss_newton"</span><span class="p">)</span>
 
-<span class="gp">In [34]: </span><span class="n">softplus</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">post_s</span><span class="o">.</span><span class="n">estimate</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"flux"</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">In [34]: </span><span class="n">softplus</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">post_s</span><span class="o">.</span><span class="n">estimate</span><span class="p">)</span><span class="o">.</span><span class="n">to_series</span><span class="p">(</span><span class="s2">"field"</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="gh">Out[34]: </span>
 <span class="go">cell</span>
-<span class="go">3    0.54</span>
-<span class="go">4    1.29</span>
+<span class="go">3    0.57</span>
+<span class="go">4    1.36</span>
 <span class="go">5    0.01</span>
-<span class="go">6    1.28</span>
+<span class="go">6    1.30</span>
 <span class="go">Name: estimate, dtype: float64</span>
 </pre></div>
 </div>
@@ -899,9 +898,9 @@ value’s are the same far above the scale, weaker near zero.</p>
 <span class="math notranslate nohighlight">\(u\)</span> is not Gaussian, and the Gaussian at the mode can be far from it
 for a function of many elements. Two elements whose sum is observed closely,
 each with a prior factor of <span class="math notranslate nohighlight">\(e\)</span> either way, show it:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [35]: </span><span class="n">two</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"flux"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)})</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [35]: </span><span class="n">two</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)})</span>
 
-<span class="gp">In [36]: </span><span class="n">one</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"conc"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_id"</span><span class="p">)})</span>
+<span class="gp">In [36]: </span><span class="n">one</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"obs"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_id"</span><span class="p">)})</span>
 
 <span class="gp">In [37]: </span><span class="n">pair</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">LogNormalForward</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">one</span><span class="p">,</span> <span class="n">two</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">)</span>
 

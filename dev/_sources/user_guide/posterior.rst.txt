@@ -29,12 +29,12 @@ time and space, and 15 observations.
    import fips
 
    state = pd.MultiIndex.from_product(
-       [pd.date_range("2024-01-01", periods=4, freq="7D"), [40.5, 40.6], [-112.0, -111.9]],
-       names=["time", "lat", "lon"],
+       [pd.date_range("2024-01-01", periods=4, freq="7D"), [0.5, 1.5], [0.5, 1.5]],
+       names=["time", "x", "y"],
    )
    prior_cov = fips.Kronecker(
        fips.Exponential("time", "14D"),
-       fips.Exponential(["lat", "lon"], 10.0, metric="haversine"),
+       fips.Exponential(["x", "y"], 1.0),
    ).with_std(0.5)
 
 .. ipython:: python
@@ -46,13 +46,13 @@ time and space, and 15 observations.
 .. ipython:: python
 
    rng = np.random.default_rng(1)
-   obs_labels = pd.MultiIndex.from_product([["conc"], range(15)], names=["block", "obs_id"])
+   obs_labels = pd.MultiIndex.from_product([["obs"], range(15)], names=["block", "obs_id"])
    forward = fips.Operator.from_frame(
        pd.DataFrame(rng.uniform(0, 1, (15, len(state))), index=obs_labels, columns=state),
-       col_block="flux",
+       col_block="field",
    )
    problem = fips.Problem(
-       prior=fips.Vector.from_series(pd.Series(1.0, index=state), block="flux"),
+       prior=fips.Vector.from_series(pd.Series(1.0, index=state), block="field"),
        prior_cov=prior_cov,
        obs=fips.Vector.from_series(pd.Series(rng.normal(3.0, 1.0, 15), index=obs_labels)),
        obs_cov=fips.Independent().with_std(0.7),
@@ -129,7 +129,7 @@ variances summed:
 aggregates part of the state: labels a key cannot place are left out instead
 of raising (a Series that maps only one region's elements gives that region's
 total), and so are the blocks not named in ``blocks`` (a bias block next to
-the fluxes).
+the field).
 
 
 .. _posterior-draws:
@@ -286,20 +286,20 @@ two days, three cells), ``hourly``, and the worth of each site to the total:
    rng = np.random.default_rng(0)  # the same problem as on the problem page
    hours = pd.date_range("2024-01-01", periods=48, freq="h")
    labels = pd.MultiIndex.from_product([["A", "B"], hours], names=["site", "obs_time"])
-   ch4 = fips.Vector.from_series(pd.Series(rng.normal(2.0, 0.1, 96), index=labels), block="ch4")
-   flux = fips.Vector.from_series(pd.Series(1.0, index=pd.Index(["c0", "c1", "c2"], name="cell")), block="flux")
+   readings = fips.Vector.from_series(pd.Series(rng.normal(2.0, 0.1, 96), index=labels), block="obs")
+   field = fips.Vector.from_series(pd.Series(1.0, index=pd.Index(["c0", "c1", "c2"], name="cell")), block="field")
    hourly = fips.Problem(
-       prior=flux,
+       prior=field,
        prior_cov=fips.Independent().with_std(0.5),
-       obs=ch4,
+       obs=readings,
        obs_cov=fips.Independent().with_std(0.05),
-       forward=fips.Operator(rng.uniform(0, 0.1, (96, 3)), ch4.space, flux.space),
+       forward=fips.Operator(rng.uniform(0, 0.1, (96, 3)), readings.space, field.space),
    )
 
 .. ipython:: python
 
    hourly_post = fips.solve(hourly)
-   total = fips.aggregate.sum(hourly.prior.space, by=pd.Series("all", index=hourly.prior.space.select("flux"), name="region"))
+   total = fips.aggregate.sum(hourly.prior.space, by=pd.Series("all", index=hourly.prior.space.select("field"), name="region"))
    hourly_post.data_worth(by="site", W=total).round(3)
 
 **Candidate observations** (a site or platform you might add) are their rows
@@ -310,8 +310,8 @@ most" is one call:
 
 .. ipython:: python
 
-   new_sites = fips.Space({"ch4": pd.MultiIndex.from_product([["C", "D"], hours], names=["site", "obs_time"])})
-   H_new = fips.Operator(rng.uniform(0, 0.1, (96, 3)), new_sites, flux.space)
+   new_sites = fips.Space({"obs": pd.MultiIndex.from_product([["C", "D"], hours], names=["site", "obs_time"])})
+   H_new = fips.Operator(rng.uniform(0, 0.1, (96, 3)), new_sites, field.space)
    hourly_post.candidate_worth(H_new, fips.Independent().with_std(0.05), by="site", W=total).round(3)
 
 The data worth needs an estimate linear in the observations: the analytic
