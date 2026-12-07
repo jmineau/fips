@@ -406,10 +406,14 @@ Time labels
 -----------
 
 Time bins use the clock of the labels, not a separate calendar. UTC-labeled
-observations are cut at 00:00 UTC, which is the middle of the afternoon in the
-Americas: one local afternoon becomes two daily means, and a correlation
-``within="obs_time.date"`` is cut in the middle of it. Localize the labels to
-the clock you mean before building the problem if you want local days.
+observations are cut at 00:00 UTC, which is late afternoon or evening in the
+Americas (17:00 in Mountain Standard Time): one local afternoon becomes two
+daily means, and a correlation ``within="obs_time.date"`` is cut in the middle
+of it. Convert the labels to the clock you mean before building the problem if
+you want local days: for UTC labels stored without a time zone,
+``times.tz_localize("UTC").tz_convert("America/Denver")``. (``tz_localize``
+alone declares the labels to be local and moves every observation by seven
+hours.)
 
 A pandas Grouper takes its bins and their labels from pandas. A daily grouper
 labels a bin by its start, while ``freq="ME"`` and ``freq="W"`` label by the
