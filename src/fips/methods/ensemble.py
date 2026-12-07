@@ -320,8 +320,10 @@ class Ensemble(_Pickled):
       raise for a model.
 
     :meth:`with_gamma` and :meth:`with_data` reuse the factors. The updated
-    deviations at each gamma are computed once and shared by the solutions
-    ``with_data`` returns (not pickled).
+    deviations at the gamma of a solution are computed once and shared by the
+    solutions ``with_data`` returns; ``with_gamma`` starts a cache of its own,
+    so a sweep over gamma holds one gamma's deviations per posterior (not
+    pickled).
     """
 
     estimate_is_mean: ClassVar[bool] = True
@@ -361,7 +363,7 @@ class Ensemble(_Pickled):
     outside: float
     r""":math:`\lVert L^{-1} d - Q e \rVert^2`, the whitened innovation outside the eigenvectors (where :math:`\lambda = 0`)."""
     shared: dict = field(default_factory=dict, kw_only=True, repr=False)
-    """The updated deviations by gamma, computed once and shared with the solutions of other observations (not pickled)."""
+    """The updated deviations at this solution's gamma, computed once and shared with the solutions of other observations (not pickled)."""
 
     # -- the update at gamma -------------------------------------------------------
 
@@ -513,7 +515,7 @@ class Ensemble(_Pickled):
 
     def with_gamma(self, gamma: float) -> "Ensemble":
         """Return the same ensemble's update at `gamma`: the factors do not depend on it."""
-        return dataclasses.replace(self, gamma=gamma)
+        return dataclasses.replace(self, gamma=gamma, shared={})
 
     def with_data(self, problem: Problem, seed: int | None = None) -> "Ensemble":
         """Return the update of `problem`, this one's with other observation values: the same members and modeled observations, the innovation alone computed again (`seed` is ignored: nothing is drawn)."""

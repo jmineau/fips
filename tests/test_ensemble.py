@@ -391,6 +391,18 @@ def test_with_data_and_with_gamma_are_fresh_solves():
         assert_same(post.with_gamma(gamma), fresh)
 
 
+def test_a_sweep_over_gamma_keeps_one_gamma_per_posterior():
+    """``with_gamma`` starts its own cache of updated deviations; ``with_data`` shares it."""
+    post = fips.solve(build(8), "ensemble", members=20)
+    for gamma in np.linspace(0.1, 5, 10):
+        _ = post.with_gamma(float(gamma)).variances
+    assert len(post._solution.shared) == 0
+    other = post.with_gamma(2.0)
+    _ = other.variances
+    assert len(other._solution.shared) == 1
+    assert other.with_data(other.problem.obs)._solution.shared is other._solution.shared
+
+
 def test_localization_of_ones_is_none():
     """Weights of one everywhere give the unlocalized update, its members too."""
     problem = build(9)
