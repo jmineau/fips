@@ -180,3 +180,41 @@ def test_every_method_refuses_an_observation_covariance_that_is_not_positive_def
     options = {"members": 20} if method == "ensemble" else {}
     with pytest.raises(np.linalg.LinAlgError, match="not positive-definite"):
         fips.solve(problem, method, **options)
+
+
+class _NotFiniteAtZero(fips.ForwardModel):
+    """A model that is infinite at x = 0, the prior mean."""
+
+    def __init__(self, rows, cols, H):
+        super().__init__(rows, cols)
+        self.H = H
+
+    def __call__(self, x):
+        with np.errstate(divide="ignore"):
+            return Vector(self.H @ (1.0 / np.abs(x.values)), self.rows)
+
+    def jacobian(self, x):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            slope = -self.H * np.sign(x.values) / x.values**2
+        return Operator(np.nan_to_num(slope), self.rows, self.cols)
+
+
+@pytest.mark.parametrize("method", ["gauss_newton", "variational"])
+def test_a_model_that_is_not_finite_at_the_prior_mean_says_so(method):
+    """Both iterative methods name the prior mean and the observations, not an offset or the starting state."""
+    problem = _problem()
+    model = _NotFiniteAtZero(
+        problem.obs.space, problem.prior.space, np.abs(problem.forward.dense())
+    )
+    problem = Problem(
+        prior=problem.prior,
+        prior_cov=problem.prior_cov,
+        obs=problem.obs,
+        obs_cov=problem.obs_cov,
+        forward=model,
+    )
+    with pytest.raises(
+        ValueError,
+        match=r"not finite \(NaN or infinite\) at the prior mean, at 4 labels of the observations: .*o0",
+    ):
+        fips.solve(problem, method)

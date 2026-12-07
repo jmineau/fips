@@ -1357,6 +1357,9 @@ def _iterate(
         If the iterations have not stopped after ``max_iterations``.
     RuntimeError
         If the cost rises along a step however short.
+    ValueError
+        If the model is not finite at the start (the prior mean), naming the
+        observations.
     """
     gamma = options.gamma
     S_0 = problem.prior_cov.data
@@ -1380,7 +1383,10 @@ def _iterate(
         x, y = start.point, start.point_y
         linear = _with_obs(start.analytic.problem, problem.obs)
         analytic = start.analytic.with_data(linear)
-    modeled = problem._apply(x)
+    modeled = problem._modeled_start(
+        x,
+        "the prior mean" if start is None and origin is None else "the starting state",
+    )
     data, state, weighted = cost(modeled, y)
     here = _Taken(1.0, x, y, modeled, data, state, weighted)
     current = here.cost(gamma)

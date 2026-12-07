@@ -307,7 +307,10 @@ It raises :class:`~fips.ConvergenceError` (a :class:`RuntimeError`) when:
 
 With a forward model it raises :class:`RuntimeError` when the cost rises
 along a step however short it is made: the products are not the derivative
-of the model; check them with :func:`fips.taylortest`.
+of the model; check them with :func:`fips.taylortest`. It raises
+:class:`ValueError` when the model is not finite (NaN or infinite) at the
+prior mean, where the first step starts: the message names the observations;
+move the prior mean or fix the model.
 
 It raises :class:`ValueError` for an option out of range (``cg_tol`` must be
 below 1, ``seed`` a nonnegative integer), and :class:`~fips.UnavailableError` for a member it cannot give

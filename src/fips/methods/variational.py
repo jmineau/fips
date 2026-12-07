@@ -745,6 +745,9 @@ def _iterate(
         If the steps have not stopped after ``max_iterations``.
     RuntimeError
         If the cost rises along a step however short.
+    ValueError
+        If the model is not finite at the start (the prior mean), naming the
+        observations.
     """
     gamma, n = options.gamma, len(problem.prior)
     x_0, z = problem.prior.values, problem.obs.values
@@ -757,11 +760,13 @@ def _iterate(
     def cost(
         xi: np.ndarray, first: bool = False
     ) -> tuple[float, float, np.ndarray, np.ndarray] | None:
-        """Return the data and state misfits at ``x_0 + R xi``, the state and the model there; None where the model fails (at the first state, its own error is raised)."""
+        """Return the data and state misfits at ``x_0 + R xi``, the state and the model there; None where the model fails (at the first state, its own error is raised, or one for a value not finite)."""
         x = x_0 + np.asarray(root @ xi, dtype=float)
         with np.errstate(over="ignore", invalid="ignore"):
             try:
-                modeled = problem._apply(x)
+                modeled = (
+                    problem._modeled_start(x, where) if first else problem._apply(x)
+                )
             except _FAILED:
                 if first:
                     raise
@@ -773,9 +778,9 @@ def _iterate(
         return data, float(xi @ xi), x, modeled
 
     xi = np.zeros(root.shape[1]) if start is None else np.array(start.point_xi)
+    where = "the prior mean" if start is None else "the starting state"
     here = cost(xi, first=True)
-    if here is None:
-        raise RuntimeError("The forward model cannot model the starting state.")
+    assert here is not None  # at the first state, a failure is raised
     current = gamma * here[0] + here[1]
     d2s: list[float] = []
     whole: list[float] = []  # each whole step's d2, the one the stopping rule compares

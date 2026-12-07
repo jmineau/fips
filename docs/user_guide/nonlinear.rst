@@ -295,6 +295,9 @@ It raises:
 - :class:`RuntimeError` if the cost rises along a step however short: the
   Jacobian is not the derivative of the model, or the model does not give
   finite observations near the estimate;
+- :class:`ValueError` if the model is not finite (NaN or infinite) at the
+  prior mean, where the first step starts: the message names the
+  observations; move the prior mean or fix the model;
 - :class:`NotImplementedError` if the model has no ``jacobian``.
 
 ``fips.solve(problem)`` (the analytic method) and ``"bounded"`` raise

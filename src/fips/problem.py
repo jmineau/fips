@@ -1179,6 +1179,27 @@ class Problem:
         rows = self._model_order[1]
         return modeled if rows is None else modeled[rows]
 
+    def _modeled_start(self, values: np.ndarray, at: str) -> np.ndarray:
+        """
+        Return :math:`F(x)` for the state values `x` where an iterative solve starts, `at` the place it names.
+
+        Raises
+        ------
+        TypeError, ValueError
+            If the model does not return a Vector with exactly its rows'
+            labels, or its value is not finite (NaN or infinite) at some
+            observations, which it names.
+        """
+        modeled = self._apply(values)
+        bad = ~np.isfinite(modeled)
+        if bad.any():
+            raise ValueError(
+                f"The forward model is not finite (NaN or infinite) at {at}, at "
+                f"{int(bad.sum())} labels of the observations: "
+                f"{_listed(self._obs.space.index[bad])}. Move the prior mean or fix the model."
+            )
+        return modeled
+
     def _gradient(self, values: np.ndarray, v: np.ndarray) -> np.ndarray:
         """
         Return :math:`J(x)^T v` for the state values `x` (in the prior's order) and `v` on the observations, in the prior's order.
