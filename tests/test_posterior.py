@@ -457,6 +457,25 @@ class TestDesroziers:
         assert by_site.loc["ch4", "specified"].iloc[0] == 900.0
         assert by_site.loc["co2", "specified"].iloc[0] == 1.0
 
+    def test_by_a_series_on_the_observations_labels(self, post):
+        """#454: a Series groups as it did in 0.2.0b2, alone or in a list."""
+        per_obs = post.desroziers()
+        network = pd.Series(
+            np.where(per_obs.index.get_level_values("site") == "S1", "a", "b"),
+            index=per_obs.index,
+            name="network",
+        )
+        expected = per_obs.groupby(["block", network])[
+            ["diagnosed", "specified"]
+        ].mean()
+        for by in (network, [network]):
+            table = post.desroziers(by=by)
+            assert table.index.names == ["block", "network"]
+            np.testing.assert_allclose(table["diagnosed"], expected["diagnosed"])
+            np.testing.assert_allclose(
+                table["ratio"], expected["diagnosed"] / expected["specified"]
+            )
+
     def test_by_a_grouper(self, post):
         monthly = post.desroziers(by=pd.Grouper(level="time", freq="MS"))
         assert monthly.index.names == ["block", "time"] and len(monthly) == 3

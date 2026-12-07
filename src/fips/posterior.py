@@ -2256,11 +2256,12 @@ class Posterior:
 
         Parameters
         ----------
-        by : str, list or pandas.Grouper, optional
+        by : str, list, pandas.Series or pandas.Grouper, optional
             The levels of the observations' labels to group by, as
             :meth:`pandas.DataFrame.groupby` takes them: ``"site"``,
-            ``["site", "month"]``, or ``pd.Grouper(level="obs_time",
-            freq="MS")``. A group never spans two blocks, whose variances may
+            ``["site", "month"]``, ``pd.Grouper(level="obs_time",
+            freq="MS")``, or a Series on the observations' labels (a group
+            for each of its values, named by the Series). A group never spans two blocks, whose variances may
             be in different units, so the result is indexed by ``block`` and
             then by these. Observations whose block lacks a level are left
             out of a grouping by it. By default, one row per observation.
@@ -2316,8 +2317,9 @@ class Posterior:
             index=problem.obs.index,
         )
         if by is not None:
-            keys = [by] if isinstance(by, (str, pd.Grouper)) else list(by)
-            frame = frame.groupby(["block", *(k for k in keys if k != "block")]).mean()
+            keys = [by] if isinstance(by, (str, pd.Series, pd.Grouper)) else list(by)
+            keys = [k for k in keys if not (isinstance(k, str) and k == "block")]
+            frame = frame.groupby(["block", *keys]).mean()
         frame["ratio"] = frame["diagnosed"] / frame["specified"]
         return frame
 
