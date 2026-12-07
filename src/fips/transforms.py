@@ -36,6 +36,7 @@ from numpy.linalg import LinAlgError
 from numpy.polynomial.legendre import leggauss
 from scipy.special import expit
 
+from fips._errors import _positive
 from fips.forward import ForwardModel, _on
 from fips.linalg import DiagonalOperator, LinearOperator
 from fips.operator import Operator
@@ -874,13 +875,7 @@ class SoftplusForward(_Transformed):
 
     def __init__(self, H: Operator, scale: float, block: str | None = None):
         super().__init__(H, block)
-        try:
-            value = float(scale)
-        except (TypeError, ValueError):
-            raise ValueError(f"scale must be a number, got {scale!r}.") from None
-        if not (math.isfinite(value) and value > 0):
-            raise ValueError(f"scale must be positive and finite, got {value}.")
-        self._scale = value
+        self._scale = _positive(scale, "scale")
 
     @property
     def scale(self) -> float:

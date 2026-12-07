@@ -25,6 +25,8 @@ from typing import Any
 import numpy as np
 from scipy.special import log_expit, logit, ndtri
 
+from fips._errors import _positive
+
 __all__ = ["HalfNormal", "LogNormal", "Uniform"]
 
 _LOG_2PI = math.log(2.0 * math.pi)
@@ -66,16 +68,6 @@ class _Distribution(ABC):
     @abstractmethod
     def median(self) -> float:
         """The prior median, where the search for the mode starts."""
-
-
-def _positive(value: Any, what: str) -> float:
-    """Return `value` as a float, or raise unless it is positive and finite."""
-    if isinstance(value, bool) or not isinstance(value, numbers.Real):
-        raise TypeError(f"{what} is a number, got {type(value).__name__}.")
-    value = float(value)
-    if not (math.isfinite(value) and value > 0):
-        raise ValueError(f"{what} must be positive and finite, got {value}.")
-    return value
 
 
 def _finite(value: Any, what: str) -> float:

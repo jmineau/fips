@@ -7,6 +7,7 @@ import pytest
 import fips
 from fips import Covariance, Operator, Posterior, Problem, Space, Vector
 from fips.methods.analytic import AnalyticOptions
+from fips.methods.ensemble import EnsembleOptions
 
 
 def _problem(seed: int = 0, n: int = 3, m: int = 4, obs_var: float = 0.01) -> Problem:
@@ -123,6 +124,23 @@ class TestGamma:
         np.testing.assert_allclose(
             fips.solve(problem, gamma=1e-8).estimate.values, 0.0, atol=1e-4
         )
+
+
+@pytest.mark.parametrize("bad", ["0.5", True, None, np.nan, 0.0])
+def test_a_positive_number_is_a_number_wherever_it_is_asked(bad):
+    """gamma, a softplus scale and a prior's sigma are checked by one rule: a real number (no string, no bool), positive and finite."""
+    problem = _problem()
+    for method in ("analytic", "bounded", "gauss_newton", "variational"):
+        with pytest.raises(ValueError, match="gamma"):
+            fips.solve(problem, method, gamma=bad)
+    with pytest.raises(ValueError, match="gamma"):
+        EnsembleOptions(members=10, gamma=bad)
+    with pytest.raises(ValueError, match="scale"):
+        fips.SoftplusForward(problem.forward, scale=bad)
+    with pytest.raises(ValueError, match="sigma"):
+        fips.distributions.LogNormal(sigma=bad)
+    with pytest.raises(ValueError, match="sigma"):
+        fips.distributions.HalfNormal(sigma=bad)
 
 
 def test_a_roundoff_indefinite_problem_solves():

@@ -209,8 +209,10 @@ def _count(value: Any, name: str, least: int) -> int:
 
 
 def _positive(value: Any, name: str) -> float:
-    """Return the option `value` as a float, or raise unless it is a positive, finite number."""
+    """Return `value` as a float, or raise unless it is a positive, finite number (a string or a bool is not one)."""
     try:
+        if isinstance(value, (bool, str)):
+            raise TypeError
         number = float(value)
     except (TypeError, ValueError):
         raise ValueError(f"{name} must be a number, got {value!r}.") from None
