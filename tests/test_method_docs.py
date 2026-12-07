@@ -23,11 +23,10 @@ DOCS = Path(__file__).parents[1] / "docs"
 
 
 def _doc(name):
-    """Return the text of a docs file, or skip when the tests run without the docs."""
-    path = DOCS / name
-    if not path.exists():
+    """Return the text of a docs file; skip only when the tests run without the docs folder, so a renamed file fails."""
+    if not DOCS.is_dir():
         pytest.skip("the docs are not here")
-    return path.read_text()
+    return (DOCS / name).read_text()
 
 
 def test_available_methods_are_the_registry():

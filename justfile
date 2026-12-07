@@ -32,13 +32,13 @@ type-check:
 docstr:
     uv run docstr-coverage src/fips --skip-magic --skip-init --fail-under 95
 
-# Run the tests in parallel (up to 8 workers, idle ones steal queued tests so a few slow tests do not pile up on one worker; `-n 0` for serial), skipping network, slow and reference ones
+# Run the tests in parallel (up to 8 workers, idle ones steal queued tests so a few slow tests do not pile up on one worker; `-n 0` for serial), skipping slow and reference ones
 test *args:
-    uv run pytest -n auto --maxprocesses=8 --dist worksteal -m "not network and not slow and not reference" "$@"
+    uv run pytest -n auto --maxprocesses=8 --dist worksteal -m "not slow and not reference" "$@"
 
 # Run only the slow tests: the long statistical checks (the Slow tests workflow runs this)
 test-slow *args:
-    uv run pytest -n auto --maxprocesses=8 -m "slow and not reference" "$@"
+    uv run pytest -n auto --maxprocesses=8 --dist worksteal -m "slow and not reference" "$@"
 
 # Run the reference suite (tests/reference): the nonlinear methods against answers fips did not compute; hours of solves spread over every core, so submit it as a job (`sbatch -A <account> -p <partition> tests/reference/run.sbatch`)
 test-reference *args:

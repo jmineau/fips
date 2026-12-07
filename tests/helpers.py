@@ -1,5 +1,6 @@
 """Helpers that several test modules share: each was once copied into every file that used it."""
 
+import inspect
 import logging
 
 import numpy as np
@@ -22,6 +23,34 @@ def close(actual, expected, what):
     np.testing.assert_allclose(
         np.asarray(actual, dtype=float), expected, rtol=1e-10, atol=floor, err_msg=what
     )
+
+
+POSTERIOR_OUTPUTS = [
+    "estimate", "mean", "cov", "variances", "modeled_obs",
+    "innovation_cov", "kalman_gain", "averaging_kernel", "desroziers", "dofs",
+    "dofs_per_element", "information_content", "chi2",
+    "reduced_chi2", "chi2_tests", "r2", "rmse", "uncertainty_reduction",
+]  # fmt: skip
+
+
+def assert_same_posterior(post, ref) -> None:
+    """Every Posterior output of `post` matches `ref`, at 1e-10."""
+    for name in POSTERIOR_OUTPUTS:
+        value, expected = getattr(post, name), getattr(ref, name)
+        # cov, averaging_kernel, desroziers: with no argument (an Operator is callable too)
+        if inspect.ismethod(value):
+            value, expected = value(), expected()
+        if isinstance(value, pd.DataFrame):  # desroziers
+            assert value.index.equals(expected.index), name
+            value, expected = value.to_numpy(), expected.to_numpy()
+        if isinstance(value, fips.Operator):  # a Covariance among them
+            assert type(value) is type(expected), name
+            assert value.rows == expected.rows and value.cols == expected.cols, name
+            value, expected = value.dense(), expected.dense()
+        elif hasattr(value, "index"):
+            assert value.index.equals(expected.index), name
+            value, expected = value.values, expected.values
+        close(value, expected, f"posterior {name}")
 
 
 def fips_warnings(caplog) -> list[str]:

@@ -176,7 +176,7 @@ give the analytic posterior.**
 ## Dev commands
 
 `just` lists the recipes, which CI runs; before a pull request, the checks in
-CONTRIBUTING.md, "Development Workflow". `just test` skips `network`, `slow`, `reference`, and so does a bare `pytest` (`addopts`; a `-m` of its own replaces it):
+CONTRIBUTING.md, "Development Workflow". `just test` skips `slow`, `reference`, and so does a bare `pytest` (`addopts`; a `-m` of its own replaces it):
 
 - `just test-slow`: the long statistical checks, among them
   `tests/test_outside_sampler.py` (the sampled methods against emcee). CI runs

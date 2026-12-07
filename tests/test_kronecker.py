@@ -10,7 +10,6 @@ against the solve from the dense matrix. The operators come from
 """
 
 import copy
-import inspect
 import logging
 import pickle
 from dataclasses import dataclass
@@ -45,7 +44,7 @@ from fips.linalg import (
     dottest,
 )
 from fips.linalg.kronecker import _KroneckerDraw
-from tests.helpers import close
+from tests.helpers import assert_same_posterior, close
 
 TIMES = pd.date_range("2024-01-01", periods=4, freq="D")
 LATS = [40.0, 40.5, 41.0]
@@ -1040,13 +1039,6 @@ class TestCovarianceOnFactors:
 # The solve, from the factors against the dense matrix
 # ---------------------------------------------------------------------------
 
-POSTERIOR_OUTPUTS = [
-    "estimate", "mean", "cov", "variances", "modeled_obs",
-    "innovation_cov", "kalman_gain", "averaging_kernel", "desroziers", "dofs",
-    "dofs_per_element", "information_content", "chi2",
-    "reduced_chi2", "chi2_tests", "r2", "rmse", "uncertainty_reduction",
-]  # fmt: skip
-
 
 def _problem_inputs(state_index, sparse_h: bool, seed: int = 11):
     """The obs, prior, H, S_z and offset of a small problem on `state_index`."""
@@ -1069,25 +1061,6 @@ def _problem_inputs(state_index, sparse_h: bool, seed: int = 11):
         "obs_cov": Covariance.diagonal(rng.uniform(0.1, 0.4, m), obs_space),
         "offset": Vector(rng.normal(0.5, 0.1, m), obs_space),
     }
-
-
-def _compare(post, ref):
-    """Every Posterior output of `post` against `ref`, at 1e-10."""
-    for name in POSTERIOR_OUTPUTS:
-        value, expected = getattr(post, name), getattr(ref, name)
-        # cov, averaging_kernel, desroziers: with no argument (an Operator is callable too)
-        if inspect.ismethod(value):
-            value, expected = value(), expected()
-        if isinstance(value, pd.DataFrame):  # desroziers
-            assert value.index.equals(expected.index), name
-            value, expected = value.to_numpy(), expected.to_numpy()
-        if isinstance(value, Operator):  # a labeled matrix
-            assert value.rows == expected.rows and value.cols == expected.cols, name
-            value, expected = value.dense(), expected.dense()
-        elif hasattr(value, "index"):
-            assert value.index.equals(expected.index), name
-            value, expected = value.values, expected.values
-        close(value, expected, f"posterior {name}")
 
 
 @pytest.mark.parametrize("sparse_h", [False, True], ids=["dense H", "sparse H"])
@@ -1122,7 +1095,7 @@ def test_solve_matches_the_dense_build(sparse_h, shape, kernels):
     assert isinstance(problem.prior_cov.data, KroneckerOperator)
     post = fips.solve(problem, gamma=0.7)
     ref = fips.solve(Problem(prior_cov=S_dense, **inputs), gamma=0.7)
-    _compare(post, ref)
+    assert_same_posterior(post, ref)
 
 
 def _flux_and_bias(seed: int = 3):
@@ -1172,7 +1145,7 @@ def test_block_diagonal_prior_error_solves_as_the_dense_one():
     ref = fips.solve(Problem(prior=prior, prior_cov=S_dense, **inputs), gamma=0.7)
     assert isinstance(problem.prior_cov.data, BlockDiagonalOperator)
     assert isinstance(problem.prior_cov.data.blocks[0], KroneckerOperator)
-    _compare(post, ref)
+    assert_same_posterior(post, ref)
     flux_cov = problem.prior_cov["flux", "flux"]
     assert isinstance(flux_cov, Covariance)
     np.testing.assert_array_equal(flux_cov.dense(), flux.dense())

@@ -271,7 +271,7 @@ def _scalar(post, name):
 @pytest.mark.parametrize("method", ["analytic", "bounded"])
 def test_the_table_is_each_members_scalars_exactly(method):
     def solved(s):
-        options = {"lower": 0.0} if method == "bounded" else {}
+        options = {"lower": 0.0, "draws": 40} if method == "bounded" else {}
         return fips.solve(build(s), method=method, **options)
 
     result = fips.sweep(solved, GRID)

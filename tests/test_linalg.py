@@ -1,7 +1,6 @@
 """Tests for fips.linalg: each form against its dense equivalent, and the solve on every form."""
 
 import copy
-import inspect
 import os
 import pickle
 from concurrent.futures import ThreadPoolExecutor
@@ -29,15 +28,9 @@ from fips.linalg import (
     forms,
 )
 from fips.linalg.kronecker import _KroneckerDraw
-from tests.helpers import close
+from tests.helpers import assert_same_posterior, spd
 
 RTOL = 1e-12
-
-
-def spd_dense(rng, n):
-    """A well-conditioned dense SPD matrix."""
-    B = rng.standard_normal((n, n))
-    return B @ B.T + n * np.eye(n)
 
 
 def spd_banded(rng, n):
@@ -92,8 +85,8 @@ def square(form, rng, n=6):
         return np.diag(rng.uniform(0.5, 2.0, n))
     if form == "block":
         tail = np.diag(rng.uniform(0.5, 2.0, BLOCK_TAIL))
-        return block_diag(spd_dense(rng, n - BLOCK_TAIL), tail)
-    return spd_banded(rng, n) if form == "sparse" else spd_dense(rng, n)
+        return block_diag(spd(rng, n - BLOCK_TAIL), tail)
+    return spd_banded(rng, n) if form == "sparse" else spd(rng, n)
 
 
 def masked(A, rows, cols):
@@ -337,7 +330,7 @@ def test_dense_solver_keeps_ldl_fallback(caplog):
 
 def test_dense_form_factors_once_for_logdet_condition_and_every_solver(monkeypatch):
     """A dense form's log-determinant, condition number and solvers share one Cholesky factorization, and a pickle does not carry it."""
-    A = DenseOperator(spd_dense(np.random.default_rng(0), 6))
+    A = DenseOperator(spd(np.random.default_rng(0), 6))
     calls = []
     real = forms.cholesky
 
@@ -542,16 +535,19 @@ class TestThreadedProducts:
 
 def test_threads_are_the_cpus_the_process_may_use(monkeypatch):
     """A Slurm job's CPUs (not the node's), at most ``OMP_NUM_THREADS`` when that is a number."""
-    cpus = (
-        len(os.sched_getaffinity(0))
-        if hasattr(os, "sched_getaffinity")
-        else os.cpu_count()
+    monkeypatch.setattr(
+        os, "sched_getaffinity", lambda pid: {0, 1, 2, 3}, raising=False
     )
     monkeypatch.delenv("OMP_NUM_THREADS", raising=False)
-    assert forms._threads() == cpus
-    for asked, expected in [("1", 1), ("0", 1), (str(cpus + 5), cpus), ("many", cpus)]:
+    assert forms._threads() == 4
+    for asked, expected in [("1", 1), ("0", 1), ("9", 4), ("many", 4)]:
         monkeypatch.setenv("OMP_NUM_THREADS", asked)
         assert forms._threads() == expected, asked
+    # macOS and Windows have no affinity: the node's CPUs
+    monkeypatch.delattr(os, "sched_getaffinity")
+    monkeypatch.setattr(os, "cpu_count", lambda: 6)
+    monkeypatch.delenv("OMP_NUM_THREADS")
+    assert forms._threads() == 6
 
 
 @pytest.mark.parametrize("left", FORMS)
@@ -574,7 +570,7 @@ def test_sum_between_forms(left, right):
 def test_arithmetic_with_arrays():
     """An array on either side of ``+`` or ``-`` counts as a dense operator."""
     rng = np.random.default_rng(10)
-    A, B = spd_dense(rng, 4), spd_dense(rng, 4)
+    A, B = spd(rng, 4), spd(rng, 4)
     op = DiagonalOperator(np.diag(A))
     D = np.diag(np.diag(A))
     for result, expected in [
@@ -659,7 +655,7 @@ def block_operator():
     rng = np.random.default_rng(20)
     blocks = [
         kronecker_block(),
-        DenseOperator(spd_dense(rng, 3)),
+        DenseOperator(spd(rng, 3)),
         DiagonalOperator([2.0, 3.0]),
     ]
     return BlockDiagonalOperator(blocks), block_diag(*(b.dense() for b in blocks))
@@ -1121,12 +1117,12 @@ def test_a_product_does_not_copy_its_operands_again(constructors):
     """
     rng = np.random.default_rng(5)
     n = 6
-    dense = DenseOperator(spd_dense(rng, n))
+    dense = DenseOperator(spd(rng, n))
     sparse = SparseOperator(sp.csr_array(spd_banded(rng, n)))
     diagonal = DiagonalOperator(rng.uniform(1, 2, n))
-    kron = KroneckerOperator([spd_dense(rng, 2) / 8, spd_dense(rng, 3) / 12], std=1.5)
+    kron = KroneckerOperator([spd(rng, 2) / 8, spd(rng, 3) / 12], std=1.5)
     block = BlockDiagonalOperator(
-        [DenseOperator(spd_dense(rng, 4)), DiagonalOperator(rng.uniform(1, 2, 2))]
+        [DenseOperator(spd(rng, 4)), DiagonalOperator(rng.uniform(1, 2, 2))]
     )
     forms = [dense, sparse, diagonal, kron, block]
     constructors.clear()  # building the inputs copied them, once
@@ -1151,7 +1147,7 @@ def _every_form() -> dict[str, LinearOperator]:
     rng = np.random.default_rng(40)
     kron = kronecker_block()
     return {
-        "dense": DenseOperator(spd_dense(rng, 6)),
+        "dense": DenseOperator(spd(rng, 6)),
         "sparse_csr": SparseOperator(sp.csr_array(spd_banded(rng, 6))),
         "sparse_csc": SparseOperator(sp.csc_array(spd_banded(rng, 6))),
         "diagonal": DiagonalOperator(rng.uniform(0.5, 2.0, 6)),
@@ -1162,7 +1158,7 @@ def _every_form() -> dict[str, LinearOperator]:
             std=[1.0, 2.0, 0.5, 1.5],
             positions=[[0, 0, 1, 1], [0, 2, 1, 2]],
         ),
-        "matrix_free": MatrixFreeOperator(aslinearoperator(spd_dense(rng, 6))),
+        "matrix_free": MatrixFreeOperator(aslinearoperator(spd(rng, 6))),
     }
 
 
@@ -1271,35 +1267,9 @@ def _problem(cov_shape: str, sparse: tuple[bool, bool, bool]) -> Problem:
     return _labeled(z, x_0, H, S_0, S_z, c)
 
 
-POSTERIOR_OUTPUTS = [
-    "estimate", "mean", "cov", "variances", "modeled_obs",
-    "innovation_cov", "kalman_gain", "averaging_kernel", "desroziers", "dofs",
-    "dofs_per_element", "information_content", "chi2",
-    "reduced_chi2", "chi2_tests", "r2", "rmse", "uncertainty_reduction",
-]  # fmt: skip
 COMBINATIONS = [
     (h, s0, sz) for h in (False, True) for s0 in (False, True) for sz in (False, True)
 ]
-
-
-def _assert_same_posterior(post, ref) -> None:
-    """Every Posterior output of `post` matches `ref`."""
-    for name in POSTERIOR_OUTPUTS:
-        value, expected = getattr(post, name), getattr(ref, name)
-        # cov, averaging_kernel, desroziers: with no argument (an Operator is callable too)
-        if inspect.ismethod(value):
-            value, expected = value(), expected()
-        if isinstance(value, pd.DataFrame):  # desroziers
-            assert value.index.equals(expected.index), name
-            value, expected = value.to_numpy(), expected.to_numpy()
-        if isinstance(value, Operator):  # a Covariance among them
-            assert type(value) is type(expected), name
-            assert value.rows == expected.rows and value.cols == expected.cols, name
-            value, expected = value.dense(), expected.dense()
-        elif hasattr(value, "index"):
-            assert value.index.equals(expected.index), name
-            value, expected = value.values, expected.values
-        close(value, expected, f"posterior {name}")
 
 
 @pytest.mark.parametrize("cov_shape", ["banded", "diagonal"])
@@ -1323,7 +1293,7 @@ def test_every_combination_matches_dense(cov_shape, sparse):
         assert type(data) is (kind if is_sparse else DenseOperator)
     ref = fips.solve(reference, gamma=0.5)
     post = fips.solve(problem, gamma=0.5)
-    _assert_same_posterior(post, ref)
+    assert_same_posterior(post, ref)
 
 
 def test_block_diagonal_prior_error_matches_dense():
@@ -1336,7 +1306,7 @@ def test_block_diagonal_prior_error_matches_dense():
     problem = _labeled(z, x_0, sp.csr_array(H), S_0, S_z, c)
     assert problem.prior_cov.data is S_0
     reference = _labeled(z, x_0, H, S_0.dense(), S_z, c)
-    _assert_same_posterior(
+    assert_same_posterior(
         fips.solve(problem, gamma=0.5), fips.solve(reference, gamma=0.5)
     )
 

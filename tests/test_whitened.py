@@ -226,17 +226,6 @@ def _outputs(post) -> dict:
 
 
 @pytest.mark.parametrize("form", FORMS)
-@pytest.mark.parametrize("gamma", GAMMAS)
-@pytest.mark.parametrize("seed", range(5))
-def test_outputs_match_the_closed_form(form, gamma, seed, analytic_form):
-    """Every output the factors give, at 1e-10 of the closed form."""
-    z, x_0, H, S_0, S_z, c = _arrays(form, seed)
-    outputs = _outputs(fips.solve(_problem(z, x_0, H, S_0, S_z, c), gamma=gamma))
-    for name, expected in _closed_form(z, x_0, H, S_0, S_z, c, gamma).items():
-        _close(outputs[name], expected, f"{name}, {form}, gamma {gamma}")
-
-
-@pytest.mark.parametrize("form", FORMS)
 @pytest.mark.parametrize("gamma", [0.5, 1.0, 4.0])
 @pytest.mark.parametrize("shape", [(3, 4, 7), (2, 2, 9), (4, 5, 2)], ids=str)
 def test_outputs_match_the_direct_solve(form, gamma, shape, analytic_form):

@@ -25,6 +25,7 @@ from fips import (
     Vector,
 )
 from fips.linalg import BlockDiagonalOperator, KroneckerOperator, SparseOperator
+from tests.helpers import LinearModel
 
 TIMES = pd.date_range("2020-01-01", periods=4, freq="D", name="obs_time")
 SITES = pd.Index([1.0, 2.5, 4.0], name="x")
@@ -384,24 +385,13 @@ class TestKeepObs:
         )
 
     def test_a_forward_model_follows_the_selection(self):
-        class Linear(fips.ForwardModel):
-            def __init__(self, H: Operator):
-                super().__init__(H.rows, H.cols)
-                self.H = H
-
-            def __call__(self, x):
-                return self.H @ x
-
-            def jacobian(self, x):
-                return self.H
-
         linear = make("block")
         model = Problem(
             prior=linear.prior,
             prior_cov=linear.prior_cov,
             obs=linear.obs,
             obs_cov=linear.obs_cov,
-            forward=Linear(linear.forward),
+            forward=LinearModel(linear.forward),
             offset=linear.offset,
         )
         keep = _keep(model)

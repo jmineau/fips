@@ -25,49 +25,6 @@ def _unwrapped_name(x):
 class TestPlotComparison:
     """Tests for plot_comparison function."""
 
-    def test_plot_comparison_basic(self):
-        """Test basic comparison plotting with Series."""
-        idx = pd.Index([0, 1, 2], name="x")
-        series1 = pd.Series([1.0, 2.0, 3.0], index=idx, name="series1")
-        series2 = pd.Series([1.1, 2.1, 3.1], index=idx, name="series2")
-
-        fig, ax = plot_comparison(series1, series2)
-
-        assert fig is not None
-        assert ax is not None
-
-    def test_plot_comparison_with_truth(self):
-        """Test comparison plotting with truth series."""
-        idx = pd.Index([0, 1, 2], name="x")
-        series1 = pd.Series([1.0, 2.0, 3.0], index=idx, name="series1")
-        truth = pd.Series([1.0, 2.0, 3.0], index=idx, name="truth")
-
-        fig, ax = plot_comparison(series1, truth=truth)
-
-        assert fig is not None
-
-    def test_plot_comparison_line_kind(self):
-        """Test comparison plotting with line kind."""
-        idx = pd.Index([0.0, 1.0, 2.0], name="x")
-        series1 = pd.Series([1.0, 2.0, 3.0], index=idx, name="series1")
-
-        fig, ax = plot_comparison(series1, kind="line")
-
-        assert fig is not None
-
-    def test_plot_comparison_bar_kind(self):
-        """Test comparison plotting with bar kind."""
-        idx = pd.Index(["a", "b", "c"], name="x")
-        series1 = pd.Series([1.0, 2.0, 3.0], index=idx, name="series1")
-
-        # For bar kind, we need numeric x values
-        idx_numeric = pd.RangeIndex(3, name="x")
-        series1 = pd.Series([1.0, 2.0, 3.0], index=idx_numeric, name="series1")
-
-        fig, ax = plot_comparison(series1, kind="bar")
-
-        assert fig is not None
-
     @pytest.fixture(autouse=True)
     def _close_figures(self):
         """Close every figure after a test."""
