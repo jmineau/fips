@@ -131,6 +131,34 @@ def test_a_refusal_names_a_method_that_has_the_member(case, posts):
             assert any(f'"{m}"' in message for m in fips.available_methods()), message
 
 
+SUMMARY = (
+    "dofs",
+    "information_content",
+    "chi2",
+    "reduced_chi2",
+    "data_misfit",
+    "state_misfit",
+    "log_evidence",
+    "r2",
+    "rmse",
+    "uncertainty_reduction",
+)
+
+
+@pytest.mark.parametrize("case", EXPECTED)
+def test_summary_is_nan_exactly_where_a_member_is_unavailable(case, posts):
+    """``summary`` holds each member's value, and NaN only where the member raises UnavailableError (any other error would break it, and a sweep's table)."""
+    post = posts[case]
+    row = post.summary().iloc[0]
+    assert list(row.index[:3]) == ["gamma", "n_state", "n_obs"]
+    for name in SUMMARY:
+        try:
+            expected = float(getattr(post, name))
+        except fips.UnavailableError:
+            expected = np.nan
+        np.testing.assert_equal(row[name], expected, err_msg=name)
+
+
 TOTAL_ROWS = fips.Space({"all": pd.Index(["all"], name="region")})
 
 
