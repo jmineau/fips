@@ -94,7 +94,9 @@ python-version = "3.11"  # as CI checks, against the oldest supported Python
 minversion = "9.0"
 testpaths = ["tests", "src"]  # src: the docstring examples (--doctest-modules below)
 strict = true  # strict markers, config, xfail and parametrize ids
-addopts = ["-ra", "--doctest-modules"]  # run the `>>>` examples in docstrings as tests
+# Run the `>>>` examples in docstrings as tests; a bare `pytest` skips what `just test` skips. The recipes
+# that run the slow and the reference tests pass their own `-m`, which replaces this one.
+addopts = ["-ra", "--doctest-modules", "-m", "not network and not slow and not reference"]
 log_level = "INFO"  # show captured logs for failing tests
 # Warnings are errors, so deprecations surface early. Ignore a specific
 # third-party warning with e.g. "ignore:some message:DeprecationWarning:pkg".
