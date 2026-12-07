@@ -37,6 +37,7 @@ from fips.linalg.forms import _DENSE_FILL, _adopt
 logger = logging.getLogger(__name__)
 
 _METRICS = ("euclidean", "haversine", "chordal")
+"""The distances a kernel can measure: a straight line, and two on the Earth (km)."""
 
 _LATITUDE, _LONGITUDE = {"lat", "latitude"}, {"lon", "longitude"}
 
@@ -62,8 +63,6 @@ def _lat_lon_levels(names: Sequence[str]) -> tuple[str, str]:
     swapped = first == "lon" or second == "lat"
     return (names[1], names[0]) if swapped else (names[0], names[1])
 
-
-"""The distances a kernel can measure: a straight line, and two on the Earth (km)."""
 
 _LARGE_SHRINK = 0.01
 """The fraction by which ``rtol`` may shrink a correlation without a warning."""

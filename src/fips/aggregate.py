@@ -589,9 +589,9 @@ def bias_block(
             for name in chosen
         ]
     )
-    offsets = Space({block: groups})
+    biases = Space({block: groups})
     matrix = sp.csr_array(
         (np.ones(len(rows)), (rows, codes)), shape=(len(obs_space), len(groups))
     )
-    prior = Vector(np.zeros(len(groups)), offsets)
-    return prior, Operator(_adopt(matrix), obs_space, offsets)
+    prior = Vector(np.zeros(len(groups)), biases)
+    return prior, Operator(_adopt(matrix), obs_space, biases)

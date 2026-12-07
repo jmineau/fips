@@ -934,18 +934,18 @@ class _Sampler:
         self,
         burn_in: int,
         rng: np.random.Generator,
-        start: _Point | None = None,
+        start: _Point,
         step: float | None = None,
     ) -> _Tuning:
         """
-        Return the step tuned over `burn_in` draws from `start` (the mode if None), by dual averaging (Hoffman and Gelman, 2014, algorithm 5) of its logarithm, and where they ended.
+        Return the step tuned over `burn_in` draws from `start`, by dual averaging (Hoffman and Gelman, 2014, algorithm 5) of its logarithm, and where they ended.
 
         It starts from one step a draw, and the step stays between
         :data:`_QUARTER` over :data:`_MOST_STEPS` and :data:`_QUARTER`. With
         no burn-in, the step is a whole quarter period. With `step`, it starts
         from that step instead (the tuning after a :meth:`refit`).
         """
-        here = self.point(np.array(self.mode)) if start is None else start
+        here = start
         longest, shortest = math.log(_QUARTER), math.log(_QUARTER / _MOST_STEPS)
         first = longest if step is None else min(math.log(step), longest)
         target = first + math.log(10.0)
