@@ -2332,12 +2332,15 @@ class Posterior:
 
         .. math::
             L = h \left(h^T G^{-1} h\right)^{-1} h^T G^{-1},
-            \qquad h = H x + c, \quad G = H S_0 H^T + S_z / \gamma
+            \qquad h = H x, \quad G = H S_0 H^T + S_z / \gamma
 
         This is the generalized-least-squares hat matrix of the one regressor
-        :math:`h`, the observations that `x` models (:meth:`~fips.Problem.predict`,
-        which includes the offset :math:`c`): the projection onto :math:`h` in
-        the metric :math:`G^{-1}`. It is idempotent and its
+        :math:`h`, the observations that `x` models without the offset
+        :math:`c` (:math:`F(x)` with a forward model): the projection onto
+        :math:`h` in the metric :math:`G^{-1}`. The offset is left out, as
+        :attr:`r2` leaves it out: it does not depend on `x`, so a constant
+        background gives the same leverage in the data or in the offset. It
+        is idempotent and its
         trace is 1, so its diagonal shares one unit of leverage among the
         observations; with correlated errors an entry can be negative.
 
@@ -2357,16 +2360,16 @@ class Posterior:
         ValueError
             If `x` does not have exactly the state's labels, or models no
             observation (:math:`h = 0`, as the zero prior of most examples
-            does with no offset): the projection onto :math:`h` is then
-            undefined. Pass a state with a nonzero :math:`H x + c`.
+            does): the projection onto :math:`h` is then undefined. Pass a
+            state with a nonzero :math:`H x`.
         """
         problem = self._problem
-        Hx = problem.predict(x).values[:, None]
+        Hx = problem._apply(problem._state_values(x, "x"))[:, None]
         if not Hx.any():
             raise ValueError(
                 "`leverage` is undefined for a state whose modeled observations "
-                "H x + c are all zero (the projection is onto nothing); pass a "
-                "state with a nonzero H x + c, such as `estimate`."
+                "H x (without the offset) are all zero (the projection is onto "
+                "nothing); pass a state with a nonzero H x, such as `estimate`."
             )
         G = self.innovation_cov.dense()
         term = _solve_psd(G, Hx)

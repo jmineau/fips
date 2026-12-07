@@ -467,10 +467,10 @@ class TestLeverage:
     """``leverage(x)`` has the formula ``Estimator.leverage`` had, from workshop slides."""
 
     @staticmethod
-    def _closed_form(H, S_0, S_z, x, c=0.0):
+    def _closed_form(H, S_0, S_z, x):
         """The formula, written out with numpy.linalg and no fips code."""
         A = H @ S_0 @ H.T + S_z
-        Hx = (H @ x + c)[:, None]
+        Hx = (H @ x)[:, None]
         return (
             Hx @ np.linalg.inv(Hx.T @ np.linalg.solve(A, Hx)) @ Hx.T @ np.linalg.inv(A)
         )
@@ -516,12 +516,15 @@ class TestLeverage:
         assert np.trace(L) == pytest.approx(1.0, abs=1e-10)
         np.testing.assert_allclose(L @ (H @ x), H @ x, atol=1e-10)
 
-    def test_uses_the_offset(self):
+    def test_leaves_out_the_offset(self):
+        """#400: a constant background moved from the data into the offset leaves the leverage as it was."""
         H, S_0, S_z, z, x_0, x = self._arrays(seed=5)
-        post = self._post(H, S_0, S_z, z, x_0, c=2.5)
-        L = post.leverage(Vector(x, post.problem.prior.space)).dense()
+        post = self._post(H, S_0, S_z, z, x_0)
+        moved = self._post(H, S_0, S_z, z + 400.0, x_0, c=400.0)
+        L = moved.leverage(Vector(x, moved.problem.prior.space)).dense()
+        np.testing.assert_allclose(L, self._closed_form(H, S_0, S_z, x), rtol=1e-10)
         np.testing.assert_allclose(
-            L, self._closed_form(H, S_0, S_z, x, c=2.5), rtol=1e-10
+            L, post.leverage(Vector(x, post.problem.prior.space)).dense(), atol=1e-10
         )
 
     def test_uses_the_mismatch_divided_by_gamma(self):
@@ -544,7 +547,7 @@ class TestLeverage:
 
     def test_a_state_that_models_nothing_raises_value_error(self):
         H, S_0, S_z, z, x_0, _ = self._arrays(seed=11)
-        post = self._post(H, S_0, S_z, z, x_0)
+        post = self._post(H, S_0, S_z, z, x_0, c=2.5)  # the offset is not modeled by x
         zero = Vector(np.zeros(len(x_0)), post.problem.prior.space)
         with pytest.raises(ValueError, match="all zero"):
             post.leverage(zero)
