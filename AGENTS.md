@@ -260,7 +260,7 @@ dependency needs a reason, proposed first.
   (Cholesky, then `LDL^T` with a warning), never `scipy.linalg.solve` directly;
   a sparse form solves with SuperLU. A dense form keeps one Cholesky factor (`_upper_factor`, the transpose of its `Covariance`'s
   `_root`) that its `solve`, `logdet`, condition number and `_solver()` read, and Kronecker keeps its factors; a loop of
-  solves with one `S_z` takes `S_z._solver()`. `fips.solve` warns of an ill-conditioned `S_z` once, after the method returns.
+  solves with one `S_z` takes `S_z._solver()`. `fips.solve` warns of an ill-conditioned `S_z` once, before the method runs.
 - **A constructor refuses a labeled object.** `Operator(op, rows, cols)`,
   `Covariance(cov, space)` and `Vector(v, space)` refuse a pandas object, an
   `Operator` or a `Vector`, whose labels they would ignore: use `from_frame`,

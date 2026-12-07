@@ -36,6 +36,7 @@ problem, so a new method gets them all. A method imports
 """
 
 import logging
+import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, fields
 from types import MappingProxyType
@@ -176,8 +177,13 @@ def solve(problem: Problem, method: str = "analytic", **options: Any) -> Posteri
             f"Method {method!r} has no option {', '.join(map(repr, unknown))}; "
             f"its options are: {', '.join(known)}."
         )
+    chosen = registered.options(**options)
+    # before the solve, so one the conditioning breaks fails with the reason said;
+    # inf: no Cholesky factor, which every method refuses with its own error
+    condition = problem.obs_cov.data._correlation_condition()
+    if math.isfinite(condition):
+        _warn_if_ill_conditioned(condition)
     logger.info("Solving with the %s method...", method)
-    posterior = registered.solve(problem, registered.options(**options))
+    posterior = registered.solve(problem, chosen)
     _ = posterior.estimate  # solve now
-    _warn_if_ill_conditioned(problem.obs_cov.data._correlation_condition())
     return posterior

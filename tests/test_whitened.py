@@ -1429,6 +1429,23 @@ def test_every_method_warns_of_a_nearly_singular_mismatch_once(caplog):
             fips.solve(p, method, **options)
         assert len(_solve_warnings(caplog)) == 1, method
 
+    class Broken(fips.ForwardModel):
+        """A model that fails: the warning comes before the solve, so a failed one says it too."""
+
+        def __call__(self, x):
+            raise RuntimeError("the model failed")
+
+        def jacobian(self, x):
+            raise RuntimeError("the model failed")
+
+    caplog.clear()
+    with (
+        caplog.at_level(logging.WARNING, logger="fips"),
+        pytest.raises(RuntimeError, match="the model failed"),
+    ):
+        fips.solve(problem(Broken(observed, state)), "gauss_newton", **gauss_newton)
+    assert len(_solve_warnings(caplog)) == 1
+
 
 def test_a_singular_prior_says_nothing(caplog):
     """A prior error covariance may be singular (it has no square root, so the whitened form solves it)."""

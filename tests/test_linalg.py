@@ -359,7 +359,7 @@ def test_dense_form_factors_once_for_logdet_condition_and_every_solver(monkeypat
 def test_a_dense_covariance_keeps_one_cholesky_factor(monkeypatch):
     """A covariance's lower factor (made by its check, kept for draws) is the one its solves and log-determinant read: no second copy, and no factoring in ``solve``."""
     space = Space({"x": pd.RangeIndex(6, name="i")})
-    S = Covariance(spd_dense(np.random.default_rng(0), 6), space).data
+    S = Covariance(np.diag(np.arange(1.0, 7.0)) + 0.5, space).data
     assert np.shares_memory(S._upper_factor, S._root.array)
     calls = []
     real, real_solve = forms.cholesky, forms.solve
