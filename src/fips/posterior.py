@@ -509,8 +509,7 @@ def _std(variance: np.ndarray, scale: np.ndarray, what: str) -> np.ndarray:
             "%d of the %d %s are below zero by more than roundoff (the lowest is "
             "%.3g, where roundoff is %.3g); their standard deviation is NaN. A "
             "variance is negative only when a covariance is not positive "
-            "semidefinite: check the prior and observation covariances "
-            "covariances.",
+            "semidefinite: check the prior and observation covariances.",
             int(negative.sum()),
             negative.size,
             what,

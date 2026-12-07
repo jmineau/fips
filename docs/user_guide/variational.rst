@@ -83,10 +83,10 @@ writes one observation's row of :math:`H`: a few hundred elements, so
 .. ipython:: python
 
    m = sites * hours * 4
-   footprints = [patch(s, t, rng.normal(0.0, 0.3, 2)) for s, t, _ in np.ndindex(sites, hours, 4)]
-   rows = np.concatenate([np.full(len(c), i) for i, (c, _) in enumerate(footprints)])
-   cols = np.concatenate([c for c, _ in footprints])
-   H = sp.csr_array((np.concatenate([w for _, w in footprints]), (rows, cols)), shape=(m, n))
+   patches = [patch(s, t, rng.normal(0.0, 0.3, 2)) for s, t, _ in np.ndindex(sites, hours, 4)]
+   rows = np.concatenate([np.full(len(c), i) for i, (c, _) in enumerate(patches)])
+   cols = np.concatenate([c for c, _ in patches])
+   H = sp.csr_array((np.concatenate([w for _, w in patches]), (rows, cols)), shape=(m, n))
    H.nnz / m  # elements each observation sees
 
 The prior is 1 everywhere with a standard deviation of 0.5, correlated over 3

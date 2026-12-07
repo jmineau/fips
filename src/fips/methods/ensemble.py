@@ -517,7 +517,7 @@ class Ensemble(_Pickled):
 
     def with_data(self, problem: Problem, seed: int | None = None) -> "Ensemble":
         """Return the update of `problem`, this one's with other observation values: the same members and modeled observations, the innovation alone computed again (`seed` is ignored: nothing is drawn)."""
-        innovation, outside = _innovation(
+        innovation, outside = _ensemble_innovation(
             problem, self.predicted_mean, self.obs_root, self.eigenvectors
         )
         return dataclasses.replace(
@@ -589,7 +589,7 @@ def _obs_root(S_z: LinearOperator) -> LinearOperator:
         ) from err
 
 
-def _innovation(
+def _ensemble_innovation(
     problem: Problem, predicted_mean: np.ndarray, root: LinearOperator, Q: np.ndarray
 ) -> tuple[np.ndarray, float]:
     r"""Return :math:`e = Q^T L^{-1} d` and :math:`\lVert L^{-1} d - Q e \rVert^2`, for :math:`d = z - c - \bar{y}`."""
@@ -691,7 +691,7 @@ def _weights(
     return np.asarray(rho_xy, dtype=float), np.asarray(rho_yy, dtype=float)
 
 
-def _factor(problem: Problem, options: EnsembleOptions) -> Ensemble:
+def _ensemble_factor(problem: Problem, options: EnsembleOptions) -> Ensemble:
     """Draw or read the members, run or read their modeled observations, and factor the update."""
     X, Y = _members(problem, options)
     N = X.shape[1]
@@ -728,7 +728,7 @@ def _factor(problem: Problem, options: EnsembleOptions) -> Ensemble:
         P_xy = rho_xy * (A @ B.T)  # n x m
         F = _whiten(root, P_xy.T).T @ Q  # P_xy L^{-T} Q
         E = Q.T @ B_white
-    innovation, outside = _innovation(problem, y_bar, root, Q)
+    innovation, outside = _ensemble_innovation(problem, y_bar, root, Q)
     return Ensemble(
         problem=problem,
         gamma=options.gamma,
@@ -747,4 +747,4 @@ def _factor(problem: Problem, options: EnsembleOptions) -> Ensemble:
 
 def _ensemble(problem: Problem, options: EnsembleOptions) -> Posterior:
     """Update the prior ensemble with the observations."""
-    return Posterior(problem, _factor(problem, options), options)
+    return Posterior(problem, _ensemble_factor(problem, options), options)

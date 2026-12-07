@@ -670,7 +670,7 @@ def _block_diagonal(
         if not isinstance(cov, Covariance):
             raise TypeError(
                 "block_diag takes Covariances in order, and covariance models "
-                f"by block name (flux=...); got {type(cov).__name__}."
+                f"by block name (name=model); got {type(cov).__name__}."
             )
         parts.append((cov.space.names, cov))
     for key, part in blocks.items():

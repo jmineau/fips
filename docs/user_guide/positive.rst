@@ -63,13 +63,13 @@ cells. Thirty observations each see a few neighboring cells:
    rng = np.random.default_rng(0)
    cells = fips.Space({"field": pd.RangeIndex(40, name="cell")})
    observed = fips.Space({"obs": pd.RangeIndex(30, name="obs_id")})
-   footprint = np.zeros((30, 40))
+   H_array = np.zeros((30, 40))
    for i, start in enumerate(rng.integers(0, 34, 30)):
-       footprint[i, start : start + rng.integers(2, 7)] = rng.uniform(0.5, 1.5)
+       H_array[i, start : start + rng.integers(2, 7)] = rng.uniform(0.5, 1.5)
 
 .. ipython:: python
 
-   H = fips.Operator(footprint, observed, cells)
+   H = fips.Operator(H_array, observed, cells)
    reference = pd.Series(rng.lognormal(0.0, 0.8, 40), index=cells.select("field"))
    reference.iloc[[5, 17, 29]] = 0.0
    model = fips.LogNormalForward(H, reference)

@@ -261,7 +261,8 @@ class Vector:
             else:
                 labels[key] = part.index
                 values.append(part.to_numpy(dtype=float))
-        return cls(np.concatenate(values), Space(labels), name=name)
+        space = Space(labels)  # refuses no blocks, with its own message
+        return cls(np.concatenate(values), space, name=name)
 
     @property
     def values(self) -> np.ndarray:

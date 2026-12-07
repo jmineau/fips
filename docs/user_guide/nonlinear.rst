@@ -89,8 +89,8 @@ over two cells; the data come from a truth drawn from that prior:
    rng = np.random.default_rng(0)
    cells = fips.Space({"field": pd.RangeIndex(10, name="cell")})
    observed = fips.Space({"obs": pd.RangeIndex(25, name="obs_id")})
-   footprint = rng.uniform(0.0, 1.0, (25, 10)) * (rng.uniform(size=(25, 10)) < 0.4)
-   H = fips.Operator(footprint, observed, cells)
+   H_array = rng.uniform(0.0, 1.0, (25, 10)) * (rng.uniform(size=(25, 10)) < 0.4)
+   H = fips.Operator(H_array, observed, cells)
    reference = fips.Vector(rng.uniform(0.5, 2.0, 10), cells)
    model = ScaledReference(H, reference)
 

@@ -144,6 +144,10 @@ class TestFromBlocks:
         with pytest.raises(ValueError, match="has a 'block' level"):
             Vector.from_blocks({"x": vector.to_series()})
 
+    def test_no_blocks_is_the_spaces_error(self):
+        with pytest.raises(ValueError, match="A space needs at least one block"):
+            Vector.from_blocks({})
+
 
 class TestSelectAndConvert:
     def test_getitem_gives_a_vector_of_one_block(self, vector):
