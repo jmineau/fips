@@ -341,14 +341,14 @@ class _Aggregated(ForwardModel):
 
     def __call__(self, x: Vector) -> Vector:
         r"""Return :math:`W F(x)`."""
-        modeled = self.model(x)
+        modeled = _evaluated(self.model, _on(self.cols, x, "x", "the model's columns"))
         W = self.aggregation
-        form = W._on(W.rows, modeled.space, "the aggregation")
-        return Vector(form @ modeled.values, W.rows)
+        form = W._on(W.rows, self.model.rows, "the aggregation")
+        return Vector(form @ modeled, W.rows)
 
     def jacobian(self, x: Vector) -> Operator:
         r"""Return :math:`W J(x)`."""
-        J = self.model.jacobian(x)
+        J = _differentiated(self.model, _on(self.cols, x, "x", "the model's columns"))
         W = self.aggregation
         form = W._on(W.rows, J.rows, "the aggregation")
         return Operator(form @ J.data, W.rows, J.cols, name=J.name)

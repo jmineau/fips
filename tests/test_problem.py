@@ -762,10 +762,22 @@ class TestForwardModel:
             def jacobian(self, x):
                 return super().jacobian(x).dense()
 
-        with pytest.raises(TypeError, match=r"Array.__call__ must return a Vector"):
-            Problem(**_inputs(forward=Array(H))).predict(self.X)
-        with pytest.raises(TypeError, match=r"Matrix.jacobian must return an Operator"):
-            Problem(**_inputs(forward=Matrix(H))).linearized(self.X)
+        W = Operator(
+            np.array([[0.5, 0.5, 0.0], [0.0, 0.0, 1.0]]),
+            Space({"daily": pd.Index(["d1", "d2"], name="day")}),
+            OBS,
+        )
+        for aggregate in (False, True):
+            array = Problem(**_inputs(forward=Array(H)))
+            matrix = Problem(**_inputs(forward=Matrix(H)))
+            if aggregate:
+                array, matrix = array.aggregate(W), matrix.aggregate(W)
+            with pytest.raises(TypeError, match=r"Array.__call__ must return a Vector"):
+                array.predict(self.X)
+            with pytest.raises(
+                TypeError, match=r"Matrix.jacobian must return an Operator"
+            ):
+                matrix.linearized(self.X)
 
     def test_a_model_without_its_spaces_or_a_wrong_forward_raises(self):
         class NoInit(Quadratic):
