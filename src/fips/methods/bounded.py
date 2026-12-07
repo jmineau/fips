@@ -63,7 +63,7 @@ Prentice-Hall.
 import logging
 import math
 import numbers
-from collections.abc import Iterator, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any, ClassVar
 
@@ -104,35 +104,6 @@ _DISTRIBUTIONS = ("truncated", "rectified")
 """What the draws can be draws of: the posterior truncated to the bounds, or the bounded problem solved again for draws of the prior and the data."""
 
 
-@dataclass(frozen=True)
-class _ByBlock(Mapping):
-    """
-    Bounds given by block, as the options keep them: a read-only mapping of each block's name to its bound.
-
-    A dict is not hashable, and the options are; this is, through its pairs
-    (a Vector hashes as itself).
-    """
-
-    parts: tuple[tuple[str, "float | Vector"], ...]
-    """Each block's name and its bound, a number or a Vector on its labels."""
-
-    def __getitem__(self, block: str) -> "float | Vector":
-        """Return the bound of `block`."""
-        return dict(self.parts)[block]
-
-    def __iter__(self) -> Iterator[str]:
-        """Iterate over the block names."""
-        return (block for block, _ in self.parts)
-
-    def __len__(self) -> int:
-        """Return the number of blocks."""
-        return len(self.parts)
-
-    def __repr__(self) -> str:
-        """Return the bounds as the dict they were given as."""
-        return repr(dict(self.parts))
-
-
 def _checked_value(value: Any, side: str, where: str) -> "float | Vector":
     """
     Return one bound, a number or a Vector, checked.
@@ -171,28 +142,29 @@ def _checked_value(value: Any, side: str, where: str) -> "float | Vector":
     )
 
 
-def _checked_bound(bound: Any, side: str) -> "float | Vector | _ByBlock | None":
+def _checked_bound(
+    bound: Any, side: str
+) -> "float | Vector | dict[str, float | Vector] | None":
     """
-    Return a bound as the options keep it: None, a number, a Vector, or the bounds of each block.
+    Return a bound as the options keep it: None, a number, a Vector, or a dict of the bounds of each block.
 
-    A dict by block is kept as a ``_ByBlock`` (a dict is not hashable, and the
-    options are); copying the options checks it again.
+    Copying the options checks it again.
     """
     if bound is None:
         return None
     if isinstance(bound, Mapping):
-        parts = []
+        checked = {}
         for block, value in bound.items():
             if not isinstance(block, str):
                 raise TypeError(
                     f"The keys of {side} are block names, strings; got {block!r}."
                 )
-            parts.append((block, _checked_value(value, side, f" of block {block!r}")))
-        return _ByBlock(tuple(parts))
+            checked[block] = _checked_value(value, side, f" of block {block!r}")
+        return checked
     return _checked_value(bound, side, "")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class BoundedOptions:
     r"""
     The options of the ``"bounded"`` method.
@@ -284,9 +256,9 @@ class BoundedOptions:
     gamma: float = 1.0
     """The regularization factor: the observation covariance is divided by it."""
     lower: "float | Vector | Mapping[str, float | Vector] | None" = None
-    """The lower bounds on the state, as given (a dict by block is kept as a mapping of its blocks)."""
+    """The lower bounds on the state, as given (a dict by block is kept as a dict of its blocks)."""
     upper: "float | Vector | Mapping[str, float | Vector] | None" = None
-    """The upper bounds on the state, as given (a dict by block is kept as a mapping of its blocks)."""
+    """The upper bounds on the state, as given (a dict by block is kept as a dict of its blocks)."""
     draws: int = 2000
     """The number of draws kept for the variances, covariances, mean and intervals."""
     burn_in: int = 20
