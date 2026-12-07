@@ -478,7 +478,8 @@ own size, say how its methods compare; this page is the code to run them.
 Cost
 ----
 
-At 400 elements (measured with the tables above, on 2026-11-06), a solve takes about ten milliseconds for the analytic and
+At 400 elements (measured with the tables above, on 2026-11-06, with the
+development version of fips after 0.2.0b2), a solve takes about ten milliseconds for the analytic and
 bounded methods, and tens of milliseconds for ``"gauss_newton"``, which takes
 about ten Newton or Gauss-Newton steps to find the mode. The draws are where
 they differ. The default 2000 draws take seconds for ``"bounded"`` and tens

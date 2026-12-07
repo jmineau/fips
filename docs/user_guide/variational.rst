@@ -14,7 +14,7 @@ factors, and solves with :math:`S_z`. It never forms anything
 :math:`n \times n` or :math:`m \times m`. The estimate is the posterior mean,
 found by conjugate gradients to a tolerance (the mode, with a forward model).
 The uncertainty is a low-rank posterior: the prior, less what the data remove
-along the ``k`` directions they inform most.
+along the ``k`` directions they inform most (Spantini et al., 2015).
 
 .. contents:: On this page
    :local:
@@ -376,7 +376,7 @@ standard normal. The pairs depend neither on :math:`\gamma` (it only scales
 :math:`\gamma` or other data cost one conjugate-gradient solve.
 
 With a forward model the same solve is the inner step of Gauss-Newton, which
-is incremental 4D-Var. At each iterate the problem linearized there, with the
+is incremental 4D-Var (Courtier et al., 1994). At each iterate the problem linearized there, with the
 Jacobian known by ``jvp`` and ``vjp``, is solved by conjugate gradients, and
 the steps stop by the rule ``"gauss_newton"`` uses (:doc:`nonlinear`). A step
 that raises the cost is halved until it does not. The pairs are those of the
@@ -386,11 +386,6 @@ approximation.
 
 References
 ----------
-
-Bui-Thanh, T., Ghattas, O., Martin, J., and Stadler, G. (2013). A
-computational framework for infinite-dimensional Bayesian inverse problems.
-Part I. *SIAM Journal on Scientific Computing*, 35(6), A2494-A2523.
-https://doi.org/10.1137/12089586X
 
 Courtier, P., Thépaut, J.-N., and Hollingsworth, A. (1994). A strategy for
 operational implementation of 4D-Var, using an incremental approach.

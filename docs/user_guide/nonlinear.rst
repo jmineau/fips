@@ -267,19 +267,9 @@ hiding and logging them). The solve warns when:
   estimate may be further from the mode than ``tol`` meant. Lower ``tol``.
   The model bends much over the posterior's spread, which is also where the
   Gaussian at the mode is least right.
-- **the sampler takes 200 or more steps a draw**: the posterior bends very
-  much over its spread, or the Jacobian is not the derivative of the model.
-  A wrong Jacobian leaves the draws exact (the sampler's acceptance test
-  corrects for it) but makes each draw cost hundreds of steps. Check it with
-  ``fips.taylortest(problem.forward, post.estimate)``.
-- **the starts ended at different modes** (with ``starts`` above 1): Gauss-Newton
-  from some draws of the prior found another mode, more than one posterior
-  standard deviation from the first (with a loose ``tol``, starts that end
-  too near to tell apart are first solved again to a tighter one). The estimate is the mode of lowest
-  cost, and the draws, split at the Gaussian there, stay near it: chains
-  that agree cannot show another mode, since they all start from draws of
-  one mode's Gaussian. More observations, or a narrower prior, can rule the
-  others out.
+- **the sampler takes 200 or more steps a draw**, or **the starts ended at
+  different modes** (with ``starts`` above 1): both are on :doc:`diagnostics`,
+  with what each means and what to do.
 
 At the INFO level it logs the number of steps it took, and the sampler's
 tuned step and acceptance rate.
@@ -317,8 +307,8 @@ product with its Jacobian's transpose and one with the covariance of the
 sampler's Gaussian: thousands to tens of thousands of model runs in all.
 Choosing that Gaussian costs 16 runs and, where the model bends, one more
 factorization of the size of a step's; the wider Gaussian it then takes
-(`How it works`_) costs about one and a half to three times the model runs of
-draws split at the Gaussian at the mode (:ref:`sampler-tested`).
+(`How it works`_) costs a small multiple of the model runs of draws split at the
+Gaussian at the mode (measured in :ref:`sampler-tested`).
 :meth:`~fips.Posterior.trials` draws in every trial: keep ``draws`` small
 there.
 
@@ -395,8 +385,8 @@ model bends, the Gaussian at the mode steers badly: to reach a far end of a
 curve a path has to move far in the directions the data pin down at the
 mode, where that Gaussian is narrowest and its velocities smallest, so the
 chain creeps along the curve. There the sampler is split at the
-Gaussian of the same linearized problem with a thirtieth of the data's weight
-(the problem at ``gamma / 30``): as wide as the prior where the data are weak
+Gaussian of the same linearized problem with 0.03 of the data's weight
+(the problem at :math:`0.03\gamma`): as wide as the prior where the data are weak
 and wider than the Gaussian at the mode where they pin the state down. Its
 velocities carry the paths along the curve, and the data's part of the cost,
 followed in steps, keeps them on it. The solve tells the two apart by the
@@ -430,8 +420,3 @@ Practice*, chapter 5. World Scientific. https://doi.org/10.1142/3171
 Shahbaba, B., Lan, S., Johnson, W. O., and Neal, R. M. (2014). Split
 Hamiltonian Monte Carlo. *Statistics and Computing*, 24(3), 339-349.
 https://doi.org/10.1007/s11222-012-9373-1
-
-Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., and Bürkner, P.-C.
-(2021). Rank-normalization, folding, and localization: an improved R-hat for
-assessing convergence of MCMC. *Bayesian Analysis*, 16(2), 667-718.
-https://doi.org/10.1214/20-BA1221

@@ -404,11 +404,14 @@ Andersen (2023) call the resulting distribution a regularized Gaussian.
 References
 ----------
 
-Bardsley and Fox (2012). *Inverse Problems in Science and
-Engineering*, 20(4), 477-498.
+Bardsley, J. M., and Fox, C. (2012). An MCMC method for uncertainty
+quantification in nonnegativity constrained inverse problems. *Inverse
+Problems in Science and Engineering*, 20(4), 477-498.
+https://doi.org/10.1080/17415977.2011.637208
 
-Everink, Dong and Andersen (2023). *Inverse Problems*.
-https://doi.org/10.1088/1361-6420/acf9c5
+Everink, J. M., Dong, Y., and Andersen, M. S. (2023). Sparse Bayesian
+inference with regularized Gaussian distributions. *Inverse Problems*,
+39(11), 115004. https://doi.org/10.1088/1361-6420/acf9c5
 
 Lawson, C. L., and Hanson, R. J. (1974). *Solving Least Squares Problems*.
 Prentice-Hall.

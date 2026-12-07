@@ -199,14 +199,20 @@ worst element or row, and says how many draws would do where it can tell.
      - Raise ``draws``, as the warning says.
    * - **The starts ended at different modes** (``"gauss_newton"`` with
        ``starts`` above 1)
-     - Gauss-Newton from draws of the prior found another mode. The draws
-       stay near the lowest one.
+     - Gauss-Newton from some draws of the prior found another mode, more
+       than one posterior standard deviation from the first (with a loose
+       ``tol``, starts that end too near to tell apart are first solved
+       again to a tighter one). The estimate is the mode of lowest cost and
+       the draws stay near it.
      - More observations or a narrower prior can rule the others out
        (`What the checks cannot see`_).
    * - **The sampler takes 200 or more steps a draw** (``"gauss_newton"``)
      - The posterior bends very much over its spread, or the Jacobian is not
-       the model's derivative.
-     - Check the Jacobian with :func:`fips.taylortest` (:doc:`nonlinear`).
+       the model's derivative. A wrong Jacobian leaves the draws exact (the
+       sampler's acceptance test corrects for it) but makes each draw cost
+       hundreds of steps.
+     - Check the Jacobian with ``fips.taylortest(problem.forward,
+       post.estimate)`` (:func:`fips.taylortest`, :doc:`nonlinear`).
    * - **The hyperparameters' chains disagree** (:func:`fips.hierarchical`:
        a hyperparameter's split R-hat above 1.1)
      - The chains have not agreed on the hyperparameters, so neither have

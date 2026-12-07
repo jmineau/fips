@@ -348,20 +348,6 @@ Gaspari, G., and Cohn, S. E. (1999). Construction of correlation functions in
 two and three dimensions. *Quarterly Journal of the Royal Meteorological
 Society*, 125(554), 723-757. https://doi.org/10.1002/qj.49712555417
 
-Houtekamer, P. L., and Mitchell, H. L. (2001). A sequential ensemble Kalman
-filter for atmospheric data assimilation. *Monthly Weather Review*, 129(1),
-123-137. https://doi.org/10.1175/1520-0493(2001)129<0123:ASEKFF>2.0.CO;2
-
-Peters, W., Miller, J. B., Whitaker, J., Denning, A. S., Hirsch, A., Krol,
-M. C., Zupanski, D., Bruhwiler, L., and Tans, P. P. (2005). An ensemble data
-assimilation system to estimate CO2 surface fluxes from atmospheric trace gas
-observations. *Journal of Geophysical Research*, 110, D24304.
-https://doi.org/10.1029/2005JD006157
-
-Tippett, M. K., Anderson, J. L., Bishop, C. H., Hamill, T. M., and Whitaker,
-J. S. (2003). Ensemble square root filters. *Monthly Weather Review*, 131(7),
-1485-1490. https://doi.org/10.1175/1520-0493(2003)131<1485:ESRF>2.0.CO;2
-
 Whitaker, J. S., and Hamill, T. M. (2002). Ensemble data assimilation without
 perturbed observations. *Monthly Weather Review*, 130(7), 1913-1924.
 https://doi.org/10.1175/1520-0493(2002)130<1913:EDAWPO>2.0.CO;2

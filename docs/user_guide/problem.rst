@@ -129,13 +129,6 @@ both covariances can each be dense or sparse:
    sparse_H = fips.Operator(J, obs.space, fips.Space({"field": cells}))
    sparse_H.data
 
-A large product of a sparse matrix and a dense one (:math:`H S_0 H^T` with a
-dense :math:`S_0`) runs on threads and gives the same numbers as one thread,
-bit for bit. It uses the CPUs the process may run on (a Slurm job's
-``--cpus-per-task``, not the whole node's), and no more than
-``OMP_NUM_THREADS`` when that is set; ``OMP_NUM_THREADS=1`` keeps it on one
-thread.
-
 
 .. _covariance-models:
 

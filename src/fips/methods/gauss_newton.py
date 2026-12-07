@@ -70,7 +70,7 @@ Hamiltonian Monte Carlo (``_Sampler``): a Gaussian about the mode is its mass
 and its exactly solved part, the rest of the cost its kicks, and a Metropolis
 test keeps the chain exact. That Gaussian is the Gaussian at the mode where
 the posterior is that Gaussian (a linear model), and otherwise the one of the
-same linearized problem solved at a thirtieth of :math:`\gamma`, wider where
+same linearized problem solved at :math:`0.03\gamma`, wider where
 the data pin the state down, so that the paths reach the far ends of a
 posterior that bends along a curve. Several chains run from spread starts.
 Where they disagree on an element (a split R-hat), the sampler widens its
@@ -584,7 +584,7 @@ _FAILED = (ValueError, FloatingPointError, OverflowError)
 """What a model (or a transform) raises at a state it cannot model: a path that reaches one is rejected, a step is taken shorter."""
 
 _WIDER = 0.03
-"""The fraction of gamma the sampler's Gaussian is solved at where the posterior is not the Gaussian at the mode: the Gaussian at the mode of the problem linearized there, with a thirtieth of the data's weight (chosen on plan 010's measurements, 2026-11-15)."""
+"""The fraction of gamma the sampler's Gaussian is solved at where the posterior is not the Gaussian at the mode: the Gaussian at the mode of the problem linearized there, with 0.03 of the data's weight (chosen on plan 010's measurements, 2026-11-15)."""
 
 _FLAT = 0.1
 """The spread of the remainder (log density) over :data:`_PROBES` draws of the Gaussian at the mode below which the posterior is taken as that Gaussian, and the sampler is split there."""
