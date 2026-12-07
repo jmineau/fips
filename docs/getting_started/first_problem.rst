@@ -157,7 +157,8 @@ The method is ``"analytic"`` by default, and its one option is the
 regularization factor ``gamma``: the solve divides the observation covariance
 by gamma, so a gamma above 1 trusts the observations more.
 :meth:`~fips.Posterior.with_gamma` gives another gamma's posterior from the same
-factorization, without solving again:
+factorization, an eigendecomposition about the cost of one solve on the first
+call and a few products on each after it:
 
 .. ipython:: python
 
