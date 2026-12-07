@@ -180,6 +180,25 @@ def test_dropna_keeps_one_year_of_an_interval_index():
     np.testing.assert_allclose(D[:, kept][D[:, kept] > 0], 1 / 12)
 
 
+def test_time_zone_aware_labels_and_bins_of_different_units():
+    """Aware labels at ns bin into aware intervals at us; a naive/aware mix is refused."""
+    times = pd.DatetimeIndex(
+        pd.to_datetime(["2020-01-10", "2020-02-05"]).as_unit("ns").tz_localize("UTC"),
+        name="t",
+    )
+    bins = pd.interval_range(
+        pd.Timestamp("2020-01-01", tz="UTC").as_unit("us"),
+        periods=2,
+        freq="MS",
+        closed="left",
+        name="t",
+    )
+    W = fips.aggregate.sum(Space({"z": times}), by=bins)
+    np.testing.assert_array_equal(W.dense(), np.eye(2))
+    with pytest.raises(ValueError, match="time-zone aware"):
+        fips.aggregate.sum(Space({"z": times.tz_localize(None)}), by=bins)
+
+
 def test_dropna_leaves_out_a_label_mapped_to_nan():
     """A Series value of NaN is no group with dropna."""
     space = Space({"flux": _CELLS})

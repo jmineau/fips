@@ -170,16 +170,18 @@ def _mapped(
         IntervalIndex), or `to` gives it a missing (NaN) group.
     """
     values = _level(index, lookup.name, block)
-    if isinstance(lookup, pd.IntervalIndex):
-        subtype = getattr(lookup.dtype, "subtype", None)
-        # pandas 2 cannot look up datetimes of one unit in intervals of another
-        if (
-            subtype is not None
-            and values.dtype != subtype
-            and values.dtype.kind == "M"
-            and np.dtype(subtype).kind == "M"
-        ):
-            values = values.astype(subtype)
+    # pandas cannot look up datetimes of one unit in intervals of another
+    if (
+        isinstance(lookup, pd.IntervalIndex)
+        and isinstance(values, pd.DatetimeIndex)
+        and isinstance(lookup.left, pd.DatetimeIndex)
+    ):
+        if (values.tz is None) != (lookup.left.tz is None):
+            raise ValueError(
+                f"Level {lookup.name!r} of block {block!r} and the intervals "
+                "of the IntervalIndex are not both time-zone aware or both naive."
+            )
+        values = values.as_unit(lookup.left.unit)
     positions = lookup.get_indexer(values)
     if dropna:
         groups = to.take(np.maximum(positions, 0))
