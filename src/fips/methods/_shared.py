@@ -880,13 +880,7 @@ class Information(_Factors):
         H = problem._operator.data
         S_z = problem.obs_cov.data
         if solve is None:
-            try:
-                S_z.logdet()  # raises unless positive-definite
-            except LinAlgError as err:
-                raise LinAlgError(
-                    "The observation covariance is not positive-definite, so it "
-                    "cannot weight the observations."
-                ) from err
+            _refuse_indefinite(S_z)
         try:
             R_0 = problem.prior_cov.data.sqrt()
         except LinAlgError as err:
@@ -1120,6 +1114,24 @@ class Information(_Factors):
         """
         innovation = _read_only(_carried(problem, self.G, self._solve_obs))
         return dataclasses.replace(self, problem=problem, innovation=innovation)
+
+
+def _refuse_indefinite(S_z: LinearOperator) -> None:
+    """
+    Raise if the observation covariance `S_z` is not positive-definite, as every method refuses it.
+
+    Raises
+    ------
+    numpy.linalg.LinAlgError
+        If `S_z` is not positive-definite.
+    """
+    try:
+        S_z.logdet()  # raises unless positive-definite
+    except LinAlgError as err:
+        raise LinAlgError(
+            "The observation covariance is not positive-definite, so it "
+            "cannot weight the observations."
+        ) from err
 
 
 class _NoSquareRoot(LinAlgError):

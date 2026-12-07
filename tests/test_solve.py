@@ -158,3 +158,25 @@ def test_a_roundoff_indefinite_problem_solves():
     assert np.isfinite(post.estimate.values).all()
     assert np.isfinite(post.dofs)
     assert np.isfinite(post.cov().dense()).all()
+
+
+@pytest.mark.parametrize(
+    "method", ["analytic", "bounded", "gauss_newton", "ensemble", "variational"]
+)
+def test_every_method_refuses_an_observation_covariance_that_is_not_positive_definite(
+    method,
+):
+    """A dense ``S_z`` of rank 3 for 6 observations is refused, not solved through a fallback factorization."""
+    rng = np.random.default_rng(1)
+    A = rng.standard_normal((6, 3))
+    problem = _problem(m=6)
+    problem = Problem(
+        prior=problem.prior,
+        prior_cov=problem.prior_cov,
+        obs=problem.obs,
+        obs_cov=Covariance(A @ A.T, problem.obs.space),
+        forward=problem.forward,
+    )
+    options = {"members": 20} if method == "ensemble" else {}
+    with pytest.raises(np.linalg.LinAlgError, match="not positive-definite"):
+        fips.solve(problem, method, **options)

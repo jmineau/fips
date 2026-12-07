@@ -116,6 +116,7 @@ from scipy.sparse.linalg import ArpackNoConvergence, eigsh
 from fips._errors import ConvergenceError, UnavailableError, _count, _positive, warn
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _read_only
+from fips.methods._shared import _refuse_indefinite
 from fips.methods.gauss_newton import (
     _FAILED,
     _HALVINGS,
@@ -231,6 +232,7 @@ class _System:
         self.R, self.R_T = R, R._transpose()
         H = linear._operator.data
         self.H, self.H_T = H, H._transpose()
+        _refuse_indefinite(linear.obs_cov.data)
         self.solve_S_z = linear.obs_cov.data._solver()
         self.products = 0
 
@@ -749,6 +751,7 @@ def _iterate(
     c = problem._offset_values()
     limit = options.tol * n
     root = problem.prior_cov.data._root
+    _refuse_indefinite(problem.obs_cov.data)
     solve_S_z = problem.obs_cov.data._solver()
 
     def cost(
