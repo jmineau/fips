@@ -34,13 +34,8 @@ emcee run is longer than 50 of its integrated autocorrelation times (emcee's
 own guidance) and that both sides' errors are small against the posterior's
 spread, so that agreement is not bought with noise.
 
-In the strongly nonlinear lognormal regime, one statistic of fips's
-``"gauss_newton"`` draws is known only to about the precision the test asks,
-so that case passes on some processors and fails on others: it is expected to
-fail (:data:`IMPRECISE`), not strictly.
-
-These tests are ``slow``; ``just test-slow`` runs them, and so does the
-weekly Slow tests workflow.
+These tests are ``slow``; ``just test-slow`` runs them, and so does the Slow
+tests workflow.
 
 References
 ----------
@@ -442,35 +437,21 @@ solves average to the right one. In the mild regimes the errors are under
 1% of the scale.
 """
 
-IMPRECISE = pytest.mark.xfail(
-    strict=False,
-    raises=Disagrees,
-    reason="the standard deviation of element 0 from 16 default solves is known "
-    "to about 2.5% of its scale, the test's limit: it passes on some processors",
-)
+CHECKED = [name for name in REGIMES if name != "lognormal-strong"]
 """
-The strongly nonlinear lognormal regime: fips's draws agree with emcee's, and one statistic of 16 default solves is known to about :data:`PRECISION`, so it passes or fails by processor.
+The regimes this file checks: all but the strongly nonlinear lognormal one, which ``tests/reference/test_outside.py`` holds to emcee and nutpie with its own precision.
 
-A seed fixes a solve per machine, not across processors. The standard
-deviation of element 0 was known to 2.6% of its scale (2026-11-15); with the
-draws made again where the chains disagree (2026-11-17), to 2.0% on a CHPC
-node and 2.6% on GitHub's Ubuntu runner (Python 3.13). Hence not strict: a
-pass here is not a fix. Before
-the sampler was split at a wider Gaussian where the model bends (issue #203),
-both strong regimes failed: errors up to 6% of the scale (lognormal, the std
-of element 0) and 22% (softplus, the mean of element 1), and the standard
-deviations low in 17 of the 19 elements compared, by up to 13%, because a
-chain of the default length missed part of the curved posterior.
+One statistic of 16 default solves there, the standard deviation of element 0,
+is known to about :data:`PRECISION`, the limit here, so that case passed on
+some processors and failed on others (2.0% on a CHPC node, 2.6% on GitHub's
+Ubuntu runner), and a test that cannot fail shows nothing. Before the sampler
+was split at a wider Gaussian where the model bends (issue #203), both strong
+regimes failed: errors up to 6% of the scale (lognormal, the std of element 0)
+and 22% (softplus, the mean of element 1).
 """
 
 
-@pytest.mark.parametrize(
-    "regime",
-    [
-        pytest.param(name, marks=IMPRECISE) if name == "lognormal-strong" else name
-        for name in REGIMES
-    ],
-)
+@pytest.mark.parametrize("regime", CHECKED)
 def test_gauss_newton_draws_are_emcee_draws(regime):
     """
     ``"gauss_newton"`` with each transform, in each regime: the draws' means, standard deviations, a correlation, and the 5% and 95% quantiles of the total value are emcee's.
