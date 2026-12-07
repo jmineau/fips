@@ -641,7 +641,9 @@ def test_a_prior_mean_far_outside_its_bound_makes_no_numerical_warning(caplog):
     problem = _wide_problem(np.full(3, -1000.0), np.ones(3))
     lower, upper = np.zeros(3), np.full(3, np.inf)
     with caplog.at_level("WARNING", logger="fips.methods.bounded"):
-        bounded._warn_if_wide(problem, lower, upper)  # a RuntimeWarning is an error
+        bounded._warn_if_wide(
+            problem, lower, upper, "truncated"
+        )  # a RuntimeWarning is an error
     (message,) = _wide_warnings(caplog)
     assert (
         "'flux': 3 of 3 bounded elements are within two prior standard deviations of a bound"
@@ -1641,7 +1643,7 @@ def test_the_mode_and_the_gaussian_at_it_do_not_depend_on_the_draws():
     )
     assert truncated.dofs == rectified.dofs and truncated.chi2 == rectified.chi2
     assert truncated.options.distribution == "truncated"  # the default
-    assert rectified._solution.distribution == "rectified"
+    assert rectified._solution.options.distribution == "rectified"
 
 
 @pytest.mark.parametrize(
@@ -1746,7 +1748,7 @@ def test_rectified_twins_and_pickle_keep_the_choice_and_redraw_the_same():
         ),
     ]
     for reused, fresh in pairs:
-        assert reused._solution.distribution == "rectified"
+        assert reused._solution.options.distribution == "rectified"
         assert reused.options == fresh.options
         np.testing.assert_allclose(
             reused.chains().to_numpy(), fresh.chains().to_numpy(), rtol=0, atol=1e-9

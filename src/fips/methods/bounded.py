@@ -64,7 +64,7 @@ import logging
 import math
 import numbers
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, ClassVar
 
 import numpy as np
@@ -1003,14 +1003,8 @@ class Bounded(_Pickled):
     """``1`` where an element is held at its lower bound, ``-1`` at its upper bound, ``0`` where it is free."""
     multipliers: np.ndarray
     r""":math:`\lambda`, zero at the free elements: :math:`x = \hat{x} + \hat{S} \lambda`."""
-    draws: int
-    """The number of draws kept."""
-    burn_in: int
-    """The draws left out before those kept."""
-    seed: int
-    """The seed of the kept draws."""
-    distribution: str = "truncated"
-    """What the draws are draws of: ``"truncated"`` (the chain of the truncated posterior) or ``"rectified"`` (the analytic draws moved onto the bounds)."""
+    options: BoundedOptions
+    """The options: the draws kept, the draws left out before them, their seed and what they are draws of (``distribution``)."""
 
     @classmethod
     def solve(
@@ -1018,16 +1012,13 @@ class Bounded(_Pickled):
         analytic: "Whitened | Information",
         lower: np.ndarray,
         upper: np.ndarray,
-        draws: int,
-        burn_in: int,
-        seed: int,
-        distribution: str = "truncated",
+        options: BoundedOptions,
         columns: "_Columns | None" = None,
     ) -> "Bounded":
         """
         Return the solution of the analytic factors held to the bounds: the mode, by the active set, checked.
 
-        `distribution` is what its draws are draws of (``BoundedOptions``).
+        `options` say how many draws it keeps, with what seed and what they are draws of.
         `columns` is a cache of the posterior covariance's columns to share
         (another solution of the same factors with other observations).
 
@@ -1059,10 +1050,7 @@ class Bounded(_Pickled):
             mode=_read_only(mode),
             side=_read_only(side),
             multipliers=_read_only(multipliers),
-            draws=draws,
-            burn_in=burn_in,
-            seed=seed,
-            distribution=distribution,
+            options=options,
         )
         solution.__dict__["_columns_"] = columns
         return solution
@@ -1090,13 +1078,15 @@ class Bounded(_Pickled):
         if kept is None:
             logger.debug(
                 "Drawing %d %s draws (after %d left out).",
-                self.draws,
-                self.distribution,
-                self.burn_in if self.distribution == "truncated" else 0,
+                self.options.draws,
+                self.options.distribution,
+                self.options.burn_in if self.options.distribution == "truncated" else 0,
             )
-            kept = self.sample(self.draws, np.random.default_rng(self.seed))
+            kept = self.sample(
+                self.options.draws, np.random.default_rng(self.options.seed)
+            )
             kept = self.__dict__["_draws"] = _read_only(kept)
-            if self.distribution == "truncated":
+            if self.options.distribution == "truncated":
                 _warn_if_imprecise(kept, logger, _SLOW_DRAWS)
             else:
                 _warn_if_imprecise(kept, logger, _RARE_DRAWS, independent=True)
@@ -1141,7 +1131,7 @@ class Bounded(_Pickled):
         from `rng` (``analytic.sample``), each moved onto the bounds
         (:meth:`_rectify`).
         """
-        if self.distribution == "rectified":
+        if self.options.distribution == "rectified":
             return _rectify(
                 self.analytic,
                 self.lower,
@@ -1150,7 +1140,7 @@ class Bounded(_Pickled):
                 self.analytic.sample(N, rng),
             )
         sampler = self._sampler()
-        return sampler.run(sampler.start(self.mode), N, self.burn_in, rng)
+        return sampler.run(sampler.start(self.mode), N, self.options.burn_in, rng)
 
     def prior_draws(self) -> np.ndarray:
         r"""
@@ -1173,21 +1163,23 @@ class Bounded(_Pickled):
         if kept is None:
             prior = _Prior(self.analytic.problem)
             columns = _Columns(prior)
-            rng = np.random.default_rng(self.seed)
-            if self.distribution == "rectified":
+            rng = np.random.default_rng(self.options.seed)
+            if self.options.distribution == "rectified":
                 kept = _rectify(
                     prior,
                     self.lower,
                     self.upper,
                     columns,
-                    prior.sample(self.draws, rng),
+                    prior.sample(self.options.draws, rng),
                 )
             else:
                 mode = _checked_mode(
                     prior.estimate(), self.lower, self.upper, columns, prior.variances()
                 )[0]
                 sampler = _Sampler(prior, self.lower, self.upper, columns)
-                kept = sampler.run(sampler.start(mode), self.draws, self.burn_in, rng)
+                kept = sampler.run(
+                    sampler.start(mode), self.options.draws, self.options.burn_in, rng
+                )
             kept = self.__dict__["_prior_draws"] = _read_only(kept)
         return kept
 
@@ -1342,10 +1334,7 @@ class Bounded(_Pickled):
                 self.analytic.with_gamma(gamma),
                 self.lower,
                 self.upper,
-                self.draws,
-                self.burn_in,
-                self.seed,
-                self.distribution,
+                replace(self.options, gamma=gamma),
             )
         )
 
@@ -1356,10 +1345,7 @@ class Bounded(_Pickled):
                 self.analytic.with_data(problem),
                 self.lower,
                 self.upper,
-                self.draws,
-                self.burn_in,
-                self.seed if seed is None else seed,
-                self.distribution,
+                self.options if seed is None else replace(self.options, seed=seed),
                 columns=self._columns(),
             )
         )
@@ -1484,7 +1470,7 @@ def _warn_if_wide(
     problem: Problem,
     lower: np.ndarray,
     upper: np.ndarray,
-    distribution: str = "truncated",
+    distribution: str,
 ) -> None:
     r"""
     Log one warning when a block's prior is wide against its bounds, so that a total read from the draws sits above (or below) the prior's.
@@ -1603,9 +1589,6 @@ def _bounded(problem: Problem, options: BoundedOptions) -> Posterior:
         analytic,
         lower,
         upper,
-        options.draws,
-        options.burn_in,
-        options.seed,
-        options.distribution,
+        options,
     )
     return Posterior(problem, solution, options)
