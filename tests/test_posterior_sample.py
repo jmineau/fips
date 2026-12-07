@@ -384,10 +384,19 @@ def test_a_pickled_posterior_draws_the_same():
 def test_n_is_a_positive_integer(n):
     """``n`` is a positive integer; anything else raises, as ``trials`` does."""
     post = fips.solve(_problem("dense")[0])
-    with pytest.raises(
-        ValueError, match="n is the number of draws, a positive integer"
-    ):
+    with pytest.raises(ValueError, match="n must be a positive integer"):
         post.sample(n)
+
+
+@pytest.mark.parametrize("n", [0, 2.5, True])
+def test_trials_and_ensemble_check_n_as_sample_does(n):
+    """The counts of draws, trials and members are one check, so each names ``n`` and what it must be."""
+    problem = _problem("dense")[0]
+    post = fips.solve(problem)
+    with pytest.raises(ValueError, match="n must be a positive integer"):
+        post.trials(n=n)
+    with pytest.raises(ValueError, match="n must be an integer of at least 2"):
+        problem.ensemble(n)
 
 
 def test_an_aggregation_is_checked_as_cov_checks_it():

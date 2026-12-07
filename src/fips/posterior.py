@@ -34,7 +34,7 @@ from scipy.linalg import solve
 from scipy.special import chdtrc, ndtr, ndtri  # chi-squared sf, normal CDF, inverse
 
 from fips._draws import _diagnostics, _equal_chains, _warn_if_tails_thin
-from fips._errors import UnavailableError, _is_count, _quietly, warn
+from fips._errors import UnavailableError, _count, _quietly, warn
 from fips.covariance import Covariance, CovarianceModel
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _adopt, _read_only, _solve_psd
@@ -1758,20 +1758,15 @@ class Posterior:
             "draws from the posterior",
             'Solve with a method that draws, such as "analytic".',
         )
-        if not _is_count(n):
-            raise ValueError(
-                f"n is the number of draws, a positive integer, got {n!r}."
-            )
+        n = _count(n, "n", 1)
         form = None if W is None else _aggregation(W, self._problem.prior.space)
-        draws = sample(int(n), np.random.default_rng(rng))
+        draws = sample(n, np.random.default_rng(rng))
         if form is None:
             values, index = draws, self._problem.prior.index
         else:
             assert W is not None  # form is None exactly when W is
             values, index = np.asarray(form @ draws), W.rows.index
-        return pd.DataFrame(
-            values, index=index, columns=pd.RangeIndex(int(n), name="draw")
-        )
+        return pd.DataFrame(values, index=index, columns=pd.RangeIndex(n, name="draw"))
 
     def data_worth(self, by: Any, *, W: Operator) -> pd.DataFrame:
         r"""
@@ -3749,10 +3744,7 @@ class Posterior:
             "the posterior of other observations",
             "Solve again on a problem with the new observations.",
         )
-        if not _is_count(n):
-            raise ValueError(
-                f"n is the number of trials, a positive integer, got {n!r}."
-            )
+        n = _count(n, "n", 1)
         level = _checked_level(level)
         if W_world is not None and W is None:
             raise ValueError(

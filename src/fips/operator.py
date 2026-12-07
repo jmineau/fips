@@ -32,7 +32,7 @@ from fips.linalg import (
     as_linear_operator,
 )
 from fips.linalg.forms import _DENSE_FILL, _adopt
-from fips.space import Space, _check_space, _listed
+from fips.space import Space, _check_space, _in_levels_of, _listed
 from fips.vector import Vector
 
 logger = logging.getLogger(__name__)
@@ -151,8 +151,7 @@ def _where(target: pd.Index, given: pd.Index, block: str, what: str) -> np.ndarr
             f"The {what} of block {block!r} have levels {list(given.names)}; the "
             f"block has {list(target.names)}."
         )
-    if isinstance(given, pd.MultiIndex) and given.names != target.names:
-        given = given.reorder_levels(list(target.names))
+    given = _in_levels_of(given, target)
     found = target.get_indexer(given)
     if (found < 0).any():
         raise ValueError(
@@ -164,8 +163,7 @@ def _where(target: pd.Index, given: pd.Index, block: str, what: str) -> np.ndarr
 
 def _difference(first: pd.Index, other: pd.Index) -> tuple[pd.Index, pd.Index]:
     """Return the labels only in `first` and those only in `other`, two labelings of one block with the same levels (in any order)."""
-    if isinstance(other, pd.MultiIndex) and other.names != first.names:
-        other = other.reorder_levels(list(first.names))
+    other = _in_levels_of(other, first)
     return first[~first.isin(other)], other[~other.isin(first)]
 
 

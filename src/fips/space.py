@@ -52,6 +52,13 @@ def _listed(labels: Iterable) -> str:
     return text
 
 
+def _in_levels_of(index: pd.Index, like: pd.Index) -> pd.Index:
+    """Return `index` with its levels in the order of `like`'s (a block's levels may come in any order); the labels are the same."""
+    if isinstance(index, pd.MultiIndex) and index.names != like.names:
+        return index.reorder_levels(list(like.names))
+    return index
+
+
 def _first_duplicates(index: pd.Index) -> np.ndarray:
     """Return the first position of each label that appears more than once in ``index``."""
     return np.flatnonzero(
@@ -514,8 +521,7 @@ class Space:
                     f"{list(theirs.names)} in {called}"
                 )
                 continue
-            if isinstance(theirs, pd.MultiIndex) and theirs.names != mine.names:
-                theirs = theirs.reorder_levels(list(mine.names))
+            theirs = _in_levels_of(theirs, mine)
             found = theirs.get_indexer(mine)
             if (found < 0).any():
                 problems.append(
@@ -566,8 +572,7 @@ class Space:
                     f"{list(mine.names)} in the space"
                 )
                 continue
-            if isinstance(mine, pd.MultiIndex) and mine.names != theirs.names:
-                mine = mine.reorder_levels(list(theirs.names))
+            mine = _in_levels_of(mine, theirs)
             found = mine.get_indexer(theirs)
             if (found < 0).any():
                 problems.append(

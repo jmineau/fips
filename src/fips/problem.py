@@ -22,13 +22,13 @@ factors.
 """
 
 import logging
-import numbers
 from functools import cached_property
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
+from fips._errors import _count
 from fips.covariance import Covariance, CovarianceModel
 from fips.forward import (
     Forward,
@@ -1084,18 +1084,15 @@ class Problem:
         >>> post.estimate.values.round(2)  # the analytic one is [1.37, 0.51]
         array([1.36, 0.51])
         """
-        if not isinstance(n, numbers.Integral) or isinstance(n, bool) or n < 2:
-            raise ValueError(
-                f"n is the number of members, an integer of at least 2, got {n!r}."
-            )
+        n = _count(n, "n", 2)
         rng = np.random.default_rng(rng)
         root = self._prior_cov.data._root
-        draws = np.asarray(root @ rng.standard_normal((root.shape[1], int(n))))
+        draws = np.asarray(root @ rng.standard_normal((root.shape[1], n)))
         draws -= draws.mean(axis=1, keepdims=True)
         return pd.DataFrame(
             self._prior.values[:, None] + draws,
             index=self._prior.index,
-            columns=pd.RangeIndex(int(n), name="member"),
+            columns=pd.RangeIndex(n, name="member"),
         )
 
     def _state_values(
