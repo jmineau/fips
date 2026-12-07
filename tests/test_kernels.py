@@ -646,6 +646,40 @@ def test_a_new_model_is_a_subclass():
     np.testing.assert_allclose(S.dense(), 4.0 * np.kron(time, steps), rtol=1e-15)
 
 
+@dataclass(frozen=True)
+class _Given(CorrelationModel):
+    """A new model that returns a fixed matrix, whatever the coordinates."""
+
+    matrix: tuple[tuple[float, ...], ...] = ()
+    levels: tuple[str, ...] = ("x",)
+
+    def correlation(self, coords):
+        """Return the fixed matrix."""
+        return np.array(self.matrix)
+
+
+@pytest.mark.parametrize(
+    ("matrix", "match"),
+    [
+        (
+            ((1.0, 0.9, -0.9), (0.9, 1.0, 0.9), (-0.9, 0.9, 1.0)),
+            "not return a correlation",
+        ),
+        (((1.0, 0.5, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)), "not symmetric"),
+    ],
+)
+@pytest.mark.parametrize("kronecker", [False, True])
+def test_a_new_model_that_is_not_a_correlation_is_refused(matrix, match, kronecker):
+    """#399: a subclass's matrix is checked as one given to ``Covariance`` is, alone or as a Kronecker factor, so it cannot give negative posterior variances."""
+    model = _Given(matrix=matrix)
+    index = pd.Index([0, 1, 2], name="x")
+    if kronecker:
+        model = Kronecker(Exponential("t", "1h"), model)
+        index = pd.MultiIndex.from_product([HOURS[:2], [0, 1, 2]], names=["t", "x"])
+    with pytest.raises(ValueError, match=match):
+        model.with_std(1.0).build(Space({"flux": index}))
+
+
 # ---------------------------------------------------------------------------
 # Conditioning: rtol=
 # ---------------------------------------------------------------------------

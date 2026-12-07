@@ -121,8 +121,8 @@ a protocol both answer. A repeated inversion is a function that builds the `Prob
   every fips form, and keeps it for `sample`. What fips computes from
   covariances or models (a sum, a nonnegative multiple, a reordering, a block
   diagonal, `W S W^T`, a posterior, a model's `build`) is built with
-  `Covariance._computed`, which skips both checks: its roundoff can come near
-  1e-10, and each is positive semidefinite by construction. What need not be
+  `Covariance._computed`, which skips both checks: its roundoff can come near 1e-10, and each is positive
+  semidefinite by construction (a model written outside fips is checked by the base `CorrelationModel._form`). What need not be
   (`-C`, a negative multiple, `C - D`) is a plain `Operator`, which `Problem`
   refuses as a covariance. A variance a posterior reports as a
   standard deviation goes through `posterior._std`: below zero by up to

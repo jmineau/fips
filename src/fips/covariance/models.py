@@ -30,6 +30,7 @@ from typing import overload
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
+from numpy.linalg import LinAlgError
 
 from fips.covariance.covariance import Covariance, _side_by_side
 from fips.linalg import (
@@ -39,6 +40,7 @@ from fips.linalg import (
     LinearOperator,
     SparseOperator,
 )
+from fips.linalg.forms import _asymmetry
 from fips.space import Space, _listed
 from fips.vector import Vector
 
@@ -70,6 +72,9 @@ class CorrelationModel(ABC):
 
     A new model is a frozen dataclass that subclasses this one, names the
     levels it reads in :attr:`levels` and implements :meth:`correlation`.
+    Its matrix is checked when a covariance is built from it, as a matrix
+    given to :class:`~fips.Covariance` is: it must be symmetric and positive
+    semidefinite.
 
     See Also
     --------
@@ -100,8 +105,28 @@ class CorrelationModel(ABC):
         """
 
     def _form(self, coords: pd.DataFrame) -> LinearOperator:
-        """Return the correlation of the rows of `coords` in its cheapest form."""
-        return DenseOperator(np.asarray(self.correlation(coords), dtype=float))
+        """
+        Return the correlation of the rows of `coords` as a dense form, checked symmetric and positive semidefinite.
+
+        fips's own models override this with a form that is a correlation by
+        construction; a model written outside fips is checked here, as a
+        matrix given to :class:`~fips.Covariance` is.
+        """
+        form = DenseOperator(np.asarray(self.correlation(coords), dtype=float))
+        found = _asymmetry(form.array)
+        if found is not None:
+            i, j, a_ij, a_ji, _ = found
+            raise ValueError(
+                f"{self!r}.correlation is not symmetric: entry ({i}, {j}) is "
+                f"{a_ij:.6g} and entry ({j}, {i}) is {a_ji:.6g}."
+            )
+        try:
+            _ = form._root  # an eigenvalue below zero past roundoff raises
+        except LinAlgError as err:
+            raise ValueError(
+                f"{self!r}.correlation did not return a correlation matrix: {err}"
+            ) from None
+        return form
 
     @overload
     def with_std(self, std: Vector) -> "Covariance":  # noqa: D418

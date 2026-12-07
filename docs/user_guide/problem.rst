@@ -242,8 +242,9 @@ entry, and positive semidefinite, with no eigenvalue below zero by more than
 roundoff (``n * eps`` times the largest). One that fails raises and names its
 smallest eigenvalue: a covariance estimated or tapered by hand often does. The
 check builds the square root that :meth:`~fips.Covariance.sample` draws with,
-and keeps it. A covariance a model builds is positive semidefinite by
-construction and is not checked.
+and keeps it. A covariance one of fips's models builds is positive
+semidefinite by construction and is not checked; the matrix a new model's
+``correlation`` returns is checked the same way, when the covariance is built.
 
 
 The problem
