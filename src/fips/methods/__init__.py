@@ -41,6 +41,7 @@ from dataclasses import dataclass, field, fields
 from types import MappingProxyType
 from typing import Any
 
+from fips.methods._shared import _warn_if_ill_conditioned
 from fips.methods.analytic import AnalyticOptions, _analytic
 from fips.methods.bounded import BoundedOptions, _bounded
 from fips.methods.ensemble import EnsembleOptions, _ensemble
@@ -178,4 +179,5 @@ def solve(problem: Problem, method: str = "analytic", **options: Any) -> Posteri
     logger.info("Solving with the %s method...", method)
     posterior = registered.solve(problem, registered.options(**options))
     _ = posterior.estimate  # solve now
+    _warn_if_ill_conditioned(problem.obs_cov.data._correlation_condition())
     return posterior

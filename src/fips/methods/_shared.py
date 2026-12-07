@@ -29,8 +29,9 @@ of the observations, so the posterior of other observations
 eigendecomposition uses LAPACK's ``evd`` driver, and redoes it with ``evr``
 when there is not enough memory for ``evd``'s workspace (``_eigh``).
 
-A solve logs a warning when the correlation of the observation covariance is
-nearly singular (``_warn_if_ill_conditioned``). Only the observation covariance is checked,
+``fips.solve`` logs a warning, once, when the correlation of the observation
+covariance is nearly singular (``_warn_if_ill_conditioned``, whatever the
+method). Only the observation covariance is checked,
 as the solve sees it, sums included: a prior covariance may be singular.
 """
 
@@ -57,7 +58,7 @@ from fips.linalg import (
     LinearOperator,
     SparseOperator,
 )
-from fips.linalg.forms import _dense_correlation_condition, _read_only
+from fips.linalg.forms import _read_only
 from fips.posterior import _Pickled
 from fips.problem import Problem
 
@@ -557,17 +558,19 @@ class Whitened(_Factors):
                 return X.T / s[None, :]
 
         else:
-            S_z_dense = S_z.dense()
+            kept = S_z._upper_factor if isinstance(S_z, DenseOperator) else None
             try:
                 # np.asarray: SciPy is not annotated, and gives no array type
-                L = np.asarray(cholesky(S_z_dense, lower=True))
+                L = (
+                    kept.T
+                    if kept is not None
+                    else np.asarray(cholesky(S_z.dense(), lower=True))
+                )
             except LinAlgError as err:
                 raise LinAlgError(
                     "The observation covariance is not positive-definite, so it "
                     "cannot whiten the observations."
                 ) from err
-            if not eigendecompose:  # with_gamma factors the same mismatch again
-                _warn_if_ill_conditioned(_dense_correlation_condition(S_z_dense, L))
             # np.asarray: SciPy is not annotated, and gives no array type
             X = np.asarray(solve_triangular(L, HQH, lower=True))
             M = np.asarray(solve_triangular(L, X.T, lower=True))
@@ -888,8 +891,6 @@ class Information(_Factors):
                 "The prior covariance has no square root: it is not "
                 "positive-definite to working precision."
             ) from err
-        if not eigendecompose:  # with_gamma factors the same mismatch again
-            _warn_if_ill_conditioned(S_z._correlation_condition())
         HR = (H @ R_0).dense()
         if solve is None:
             solve = S_z._solver()  # factored once, for this solve and every output

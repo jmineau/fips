@@ -507,8 +507,8 @@ class LinearOperator(_SciPyLinearOperator):
         no more than the right-hand side of the group at hand. The factor
         lives as long as the function: the form itself keeps none. A form
         that already keeps its factors (diagonal, Kronecker, and dense, whose
-        Cholesky factor is made once and shared by every solver, ``logdet``
-        and condition number) factors nothing here.
+        Cholesky factor is made once and shared by every solver, ``solve``,
+        ``logdet`` and condition number) factors nothing here.
         """
         return self.solve
 
@@ -779,8 +779,14 @@ class DenseOperator(LinearOperator):
 
         Made once and kept, so that the log-determinant, the condition number
         and every solver of the same matrix share one factorization (the
-        array is read-only); ``__getstate__`` leaves it out.
+        array is read-only); ``__getstate__`` leaves it out. A form whose
+        ``_root`` is built (every :class:`~fips.Covariance`'s is) has that
+        lower Cholesky factor already: this is its transpose, a view, in
+        the layout ``potrs`` reads, so the matrix keeps one factor, not two.
         """
+        root = self.__dict__.get("_root")
+        if root is not None:
+            return None if self._root_singular else root.array.T
         # LAPACK directly: SciPy's cho_factor returns a C-ordered factor, and
         # cho_solve copies it to Fortran order at every call
         (potrf,) = get_lapack_funcs(("potrf",), (self.array,))
@@ -795,6 +801,12 @@ class DenseOperator(LinearOperator):
                 "The matrix is not positive-definite, so it has no Cholesky factor."
             )
         return float(2.0 * np.log(np.diagonal(factor)).sum())
+
+    def solve(self, B) -> np.ndarray:
+        """Solve ``self @ X = B`` through the kept Cholesky factor (see :meth:`LinearOperator.solve`), or by ``LDL^T`` with a logged warning when there is none."""
+        if self._upper_factor is None:
+            return super().solve(B)
+        return self._solver()(B)
 
     def _correlation_condition(self) -> float:
         """Return the condition number from the kept Cholesky factor (see :func:`_dense_correlation_condition`)."""

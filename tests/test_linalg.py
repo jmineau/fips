@@ -363,6 +363,38 @@ def test_dense_form_factors_once_for_logdet_condition_and_every_solver(monkeypat
     assert "_upper_factor" not in pickle.loads(pickle.dumps(A)).__dict__
 
 
+def test_a_dense_covariance_keeps_one_cholesky_factor(monkeypatch):
+    """A covariance's lower factor (made by its check, kept for draws) is the one its solves and log-determinant read: no second copy, and no factoring in ``solve``."""
+    space = Space({"x": pd.RangeIndex(6, name="i")})
+    S = Covariance(spd_dense(np.random.default_rng(0), 6), space).data
+    assert np.shares_memory(S._upper_factor, S._root.array)
+    calls = []
+    real, real_solve = forms.get_lapack_funcs, forms.solve
+
+    def counting(names, arrays, *args, **kwargs):
+        def count(f):
+            def factor(*a, **k):
+                calls.append("potrf")
+                return f(*a, **k)
+
+            return factor
+
+        funcs = real(names, arrays, *args, **kwargs)
+        return tuple(count(f) if f.__name__.endswith("potrf") else f for f in funcs)
+
+    def solving(*a, **k):
+        calls.append("solve")  # scipy's solve factors inside
+        return real_solve(*a, **k)
+
+    monkeypatch.setattr(forms, "get_lapack_funcs", counting)
+    monkeypatch.setattr(forms, "solve", solving)
+    b = np.arange(6.0)
+    np.testing.assert_allclose(S.array @ S.solve(b), b, atol=1e-10)
+    S.solve(b)
+    S.logdet()
+    assert calls == []
+
+
 def test_dottest_catches_a_wrong_adjoint():
     """``dottest`` fails for an operator whose rmatvec is not its adjoint."""
     A = np.arange(6.0).reshape(2, 3)

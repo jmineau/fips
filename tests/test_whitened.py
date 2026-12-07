@@ -1392,6 +1392,44 @@ class TestNearlySingularMismatch:
         assert not _solve_warnings(caplog)
 
 
+def test_every_method_warns_of_a_nearly_singular_mismatch_once(caplog):
+    """The solve warns once, not once per factorization (``"gauss_newton"`` factors at every step) and not never (``"variational"`` and ``"ensemble"``)."""
+    rng = np.random.default_rng(1)
+    n, m = 12, 10
+    state = Space({"x": pd.RangeIndex(n, name="i")})
+    observed = Space({"z": pd.RangeIndex(m, name="j")})
+    t = np.arange(m)
+    S_z = np.exp(-(((t[:, None] - t[None, :]) / 5.0) ** 2)) * 0.01 + 1e-13 * np.eye(m)
+    H = Operator(np.abs(rng.normal(size=(m, n))), observed, state)
+    z = H.dense() @ np.exp(0.3 * rng.normal(size=n))
+
+    def problem(forward):
+        return Problem(
+            prior=Vector(np.zeros(n), state),
+            prior_cov=Independent().with_std(0.5),
+            obs=Vector(z, observed),
+            obs_cov=Covariance(S_z, observed),
+            forward=forward,
+        )
+
+    gauss_newton = {"starts": 1, "draws": 40, "burn_in": 10}
+    cases = [
+        ("analytic", problem(H), {}),
+        ("variational", problem(H), {}),
+        ("ensemble", problem(H), {"members": 20}),
+        (
+            "gauss_newton",
+            problem(fips.LogNormalForward(H, reference=1.0)),
+            gauss_newton,
+        ),
+    ]
+    for method, p, options in cases:
+        caplog.clear()
+        with caplog.at_level(logging.WARNING, logger="fips"):
+            fips.solve(p, method, **options)
+        assert len(_solve_warnings(caplog)) == 1, method
+
+
 def test_a_singular_prior_says_nothing(caplog):
     """A prior error covariance may be singular (it has no square root, so the whitened form solves it)."""
     rng = np.random.default_rng(1)
