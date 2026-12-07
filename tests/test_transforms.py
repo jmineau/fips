@@ -803,14 +803,18 @@ def test_in_a_narrow_prior_the_intervals_of_cells_and_totals_cover(kind):
     A truth drawn from prior_for's prior and data through the model: the posterior's draws cover near their level, for the cells and for the total.
 
     The flux's prior standard deviation is a fifth of its mean (lognormal:
-    a log standard deviation of 0.2). Measured (seed 0, 150 trials, 300 kept
-    draws each), at 90% and 68%: lognormal cells 0.911 and 0.700 (Monte Carlo
-    standard errors 0.008, 0.015), totals 0.900 and 0.680 (0.024, 0.038);
-    softplus cells 0.910 and 0.701, totals 0.893 and 0.700. The totals from
+    a log standard deviation of 0.2). Measured (seed 0, 150 trials, 80 kept
+    draws each after a burn-in of 30), at 90% and 68%: lognormal cells 0.921
+    and 0.723 (Monte Carlo standard errors 0.008, 0.013), totals 0.947 and
+    0.740 (0.024, 0.038); softplus cells 0.916 and 0.711, totals 0.867 and
+    0.680. With 300 draws and a burn-in of 50 the lognormal cells were 0.911 and
+    0.700, at twice the time; both fail a sampler without its Metropolis test,
+    with velocities drawn from the prior, or with the observation error 30%
+    too small. The totals from
     draws of the Gaussian at the mode leaned low here (lognormal 0.865 and
     0.625 at 200 trials); the user guide measures that in wider priors.
     """
-    model, post = own_world(kind, 0, draws=300, burn_in=50)
+    model, post = own_world(kind, 0, draws=80, burn_in=30)
     for level, ((cells, cells_se), (total, total_se)) in coverage_of_cells_and_total(
         model, post, 150, (0.9, 0.68)
     ).items():

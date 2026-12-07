@@ -816,13 +816,16 @@ def test_in_a_mildly_nonlinear_world_the_intervals_cover_as_claimed():
 
     With a prior standard deviation of 0.1 in ``x``, the slope of ``exp(x)``
     changes by about 20% over two standard deviations. Measured (seed 0, 150
-    trials of 8 elements, 150 kept draws each): coverage 0.954 at 95% and 0.680
-    at 68%, with Monte Carlo standard errors of 0.006 and 0.015. Stronger
+    trials of 8 elements, 40 kept draws each after a burn-in of 10): coverage
+    0.938 at 95% and 0.659 at 68%, with Monte Carlo standard errors of 0.007 and
+    0.016 (0.954 and 0.680 with 150 draws and a burn-in of 30, at three times
+    the time; the two fail a sampler without its Metropolis test or with the
+    observation error 30% too small). Stronger
     worlds are in section 9 (the rank of the truth among the draws) and the
     guide.
     """
     arrays = Arrays.random(13, 8, 20, std=0.1)
-    post = fips.solve(arrays.problem(), "gauss_newton", draws=150, burn_in=30)
+    post = fips.solve(arrays.problem(), "gauss_newton", draws=40, burn_in=10)
     for level, (covered, error) in coverage(post, 150, (0.95, 0.68)).items():
         assert abs(covered - level) < 4 * error + 0.01, (level, covered, error)
 
@@ -1337,7 +1340,9 @@ def test_a_linear_model_draws_the_analytic_posterior(n, m):
 # ---------------------------------------------------------------------------
 
 
-def _calibration(trials: int, draws: int, seed: int) -> tuple[np.ndarray, float]:
+def _calibration(
+    trials: int, draws: int, seed: int, burn_in: int = 50
+) -> tuple[np.ndarray, float]:
     """
     Return, in the method's own world, the p-value of the uniformity of the truth's rank among the draws, for each quantity, and the coverage of the 90% intervals.
 
@@ -1363,7 +1368,7 @@ def _calibration(trials: int, draws: int, seed: int) -> tuple[np.ndarray, float]
         obs_cov=Covariance.diagonal(np.full(m, 0.2**2), obs),
         forward=ExpModel(Operator(H, obs, state)),
     )
-    post = fips.solve(problem, "gauss_newton", draws=draws, burn_in=50)
+    post = fips.solve(problem, "gauss_newton", draws=draws, burn_in=burn_in)
     ranks = np.empty((trials, n + 2))
     for k in range(trials):
         truth, z = problem.simulate(rng=rng)
@@ -1379,10 +1384,13 @@ def test_draws_are_calibrated_in_their_own_world():
     """
     In the world the posterior assumes, the truth is a draw like the others: its rank among the draws is uniform, for each element, the total flux and a difference.
 
-    Measured (2026-11-15, seed 0, 80 trials of 100 kept draws): the smallest
-    p-value of the seven 0.038, and the 90% intervals' coverage 0.88.
+    Measured (seed 0, 80 trials of 100 kept draws, a burn-in of 20): the
+    smallest p-value of the seven 0.11, and the 90% intervals' coverage 0.87. The
+    draws stay at 100 because the ranks fall in tenths exactly then; a burn-in of 20 only
+    tunes the step, and the test still fails for a prior term left out of the
+    sampler or for its observation error 30% too small, as it did with 50.
     """
-    p_values, coverage = _calibration(trials=80, draws=100, seed=0)
+    p_values, coverage = _calibration(trials=80, draws=100, seed=0, burn_in=20)
     assert p_values.min() > 1e-4, p_values
     assert abs(coverage - 0.9) < 0.06, coverage
 
@@ -1453,7 +1461,9 @@ def test_a_wrong_jacobian_leaves_the_draws_exact_but_slow_and_warns(
 
     Measured (2026-11-15) on the one-cell lognormal problem: with the
     Jacobian's transpose twice too large, a step of 0.0016 (997 steps a draw,
-    against 10 with the right one); 1.5 times too large, 125 steps.
+    against 10 with the right one); 1.5 times too large, 125 steps. The step
+    and the warning come from the burn-in, so only eight draws are kept: at a
+    thousand steps each, the default 2,000 took a minute.
     """
     problem, _ = one_cell("lognormal")
     model = problem.forward
@@ -1464,7 +1474,7 @@ def test_a_wrong_jacobian_leaves_the_draws_exact_but_slow_and_warns(
 
     monkeypatch.setattr(type(model), "_gradient", wrong)
     with caplog.at_level("WARNING", logger="fips.methods.gauss_newton"):
-        post = fips.solve(problem, "gauss_newton", burn_in=100)
+        post = fips.solve(problem, "gauss_newton", burn_in=100, draws=8)
         steps = max(gauss_newton._steps(t.step) for t in post._solution._tunings())
     assert steps >= gauss_newton._MANY_STEPS
     assert "steps a draw" in caplog.text and "taylortest" in caplog.text
