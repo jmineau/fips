@@ -171,8 +171,9 @@ A solve that does not converge
 An iterative method (``"gauss_newton"``, ``"variational"``, ``"bounded"``)
 that stops at its limit before it converges raises
 :class:`~fips.ConvergenceError`, a :class:`RuntimeError`. The message gives
-the limit, how far from converged the last step was, the option that raises
-the limit, and what else to check:
+the limit and, for ``"gauss_newton"`` and ``"variational"``, how far from
+converged the last step was, the option that raises the limit, and what else
+to check (``"bounded"``'s two limits are fixed, and its message gives them):
 
 .. ipython:: python
    :okexcept:

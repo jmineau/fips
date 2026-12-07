@@ -294,7 +294,8 @@ How it works
 ------------
 
 The update is a deterministic square-root ensemble Kalman filter (EnSRF)
-applied to every observation at once, as CarbonTracker does. Write :math:`X`
+applied to every observation at once: the batch form of Whitaker and
+Hamill's filter. Write :math:`X`
 for the members (:math:`n \times N`) and :math:`Y` for their runs
 (:math:`m \times N`, :math:`Y_{\cdot j} = F(x_j)`). Their deviations from
 their means, scaled, are

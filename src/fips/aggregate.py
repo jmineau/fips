@@ -26,8 +26,9 @@ every label of a block a group label on one level:
 
 - a level name: the labels' values on that level;
 - a :class:`pandas.Grouper` with a ``level`` and a ``freq``: that (datetime)
-  level binned at the frequency, labeled by the start of each bin, as pandas
-  bins it (``pd.Grouper(level="obs_time", freq="1D")``);
+  level binned at the frequency, labeled as pandas labels it: by the start of
+  each bin, but by its end for ``freq="ME"`` and ``"W"``
+  (``pd.Grouper(level="obs_time", freq="1D")``);
 - a :class:`pandas.IntervalIndex` named after a level: that level binned into
   the intervals, labeled by the edge each holds: the left edge, or the
   right edge of one closed on the right (pandas' ``interval_range`` and

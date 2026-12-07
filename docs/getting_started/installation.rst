@@ -5,9 +5,9 @@ Requirements
 ------------
 
 - Python 3.11 or newer
-- `NumPy <https://numpy.org>`_
-- `pandas <https://pandas.pydata.org>`_
-- `scipy <https://scipy.org>`_
+- `NumPy <https://numpy.org>`_ 2.0.2 or newer
+- `pandas <https://pandas.pydata.org>`_ 2.2.2 or newer
+- `scipy <https://scipy.org>`_ 1.13.0 or newer
 
 From PyPI
 ---------

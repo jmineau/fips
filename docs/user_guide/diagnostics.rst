@@ -190,8 +190,8 @@ worst element or row, and says how many draws would do where it can tell.
        effective draws a chain in the tails up to a 95% interval, more for a
        wider one so each end stays as accurate, for any total or 5% of the
        elements)
-     - An interval's ends are the 5% and 95% quantiles of the draws, and
-       few draws are out there.
+     - An interval's ends are quantiles of the draws (the 2.5% and 97.5%
+       ones at the default level of 0.95), and few draws are out there.
      - Raise ``draws``.
    * - **The kept draws mix slowly** (``"gauss_newton"``, ``"bounded"``: a
        standard deviation uncertain by more than 10%)
@@ -251,7 +251,8 @@ The table
        mean and the spread.
      - Under 100 a chain (400 for four): the chains move slowly there.
    * - ``ess_tail``
-     - The same for the 5% and 95% quantiles, which an interval's ends are.
+     - The same for the 5% and 95% quantiles, which the check of an interval
+       up to 95% reads (a wider interval's ends lie further out).
      - Under 100 a chain: an interval read from the draws warns.
    * - ``r_hat``
      - The rank-normalized split R-hat: the chains (and each chain's halves)

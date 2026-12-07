@@ -238,7 +238,7 @@ the bounds. A truncated draw is never exactly on a bound.
 **Rectified draws** (``distribution="rectified"``) are the bounded estimate
 itself, with the inputs drawn again: each is the bounded problem solved for
 one draw of the prior mean from :math:`N(x_0, S_0)` and of the observations
-from :math:`N(z, S_z)`. An element that the draw puts outside its bounds is
+from :math:`N(z, S_z/\gamma)`. An element that the draw puts outside its bounds is
 exactly on its bound, as at the mode. They are the distribution of the
 bounded estimate over inputs as likely as these. They are not the truncated
 posterior, and not the Bayesian posterior of any prior fips writes down.
