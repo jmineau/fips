@@ -86,10 +86,10 @@ from fips.vector import Vector
 logger = logging.getLogger(__name__)
 
 _KKT_RTOL = float(np.sqrt(np.finfo(float).eps))
-"""How far from the optimality conditions the mode may be, relative to the scale of the state (1.5e-8)."""
+"""How far from the optimality conditions the mode may be, relative to each element's scale (1.5e-8)."""
 
 _DECISION_RTOL = 1e-10
-"""How far outside its bounds a free element, or how wrong the sign of a held element's multiplier, must be before the active set exchanges it, relative to the scale of the state."""
+"""How far outside its bounds a free element, or how wrong the sign of a held element's multiplier, must be before the active set exchanges it, relative to the element's scale."""
 
 _TRIES = 3
 """The steps of block exchanges the active set takes in a row without a new least count of broken conditions before it exchanges one element a step instead (``_one_exchange``)."""
@@ -481,17 +481,21 @@ class _Columns:
 
 def _scale(
     x_hat: np.ndarray, variances: np.ndarray, lower: np.ndarray, upper: np.ndarray
-) -> float:
-    """Return the scale of the state the mode's tolerances are relative to: its largest value, bound or posterior standard deviation."""
-    bounds = np.concatenate([lower, upper])
-    finite = bounds[np.isfinite(bounds)]
-    return float(
-        max(
-            np.abs(x_hat).max(initial=0.0),
-            np.sqrt(np.maximum(variances, 0.0)).max(initial=0.0),
-            np.abs(finite).max(initial=0.0),
-            np.finfo(float).tiny,
-        )
+) -> np.ndarray:
+    """
+    Return each element's scale, which the mode's tolerances are relative to: the largest of its value, its finite bounds and its posterior standard deviation.
+
+    Per element, so blocks in very different units (a field near 1e-9 beside
+    a bias near 400) each get a tolerance in their own units.
+    """
+    return np.maximum.reduce(
+        [
+            np.abs(x_hat),
+            np.sqrt(np.maximum(variances, 0.0)),
+            np.where(np.isfinite(lower), np.abs(lower), 0.0),
+            np.where(np.isfinite(upper), np.abs(upper), 0.0),
+            np.full(len(x_hat), np.finfo(float).tiny),
+        ]
     )
 
 
@@ -501,7 +505,7 @@ def _mode(
     upper: np.ndarray,
     columns: _Columns,
     variances: np.ndarray,
-    scale: float,
+    scale: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     r"""
     Return the mode in the box, which side of its bound each element is held at (``1`` lower, ``-1`` upper, ``0`` free), and the multipliers.
@@ -529,7 +533,7 @@ def _mode(
     and exchanges at once every element that breaks a condition, a free one
     outside the box joining :math:`a` at the bound it crossed and a held one
     whose multiplier has the wrong sign leaving it. Wrong means beyond
-    :data:`_DECISION_RTOL` of the scale, measured for a multiplier as
+    :data:`_DECISION_RTOL` of the element's scale, measured for a multiplier as
     :math:`\lambda_i \hat{S}_{ii}`, the distance it pulls the element. A
     step costs one Cholesky factor of :math:`\hat{S}_{aa}` and one product
     with :math:`\hat{S}_{:a}` (``columns``); a few steps usually do, where
@@ -574,7 +578,7 @@ def _mode(
         below = np.flatnonzero(free & (x < lower - tolerance))
         above = np.flatnonzero(free & (x > upper + tolerance))
         pull = side[active] * lam * variances[active]  # below zero: the wrong sign
-        wrong = active[pull < -tolerance]
+        wrong = active[pull < -tolerance[active]]
         broken = len(below) + len(above) + len(wrong)
         if not broken:
             multipliers = np.zeros(n)
@@ -597,7 +601,7 @@ def _one_exchange(
     upper: np.ndarray,
     columns: _Columns,
     variances: np.ndarray,
-    scale: float,
+    scale: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     r"""
     Return what ``_mode`` returns, by exchanging one element a step: the active set ``_mode`` falls back to.
@@ -611,7 +615,8 @@ def _one_exchange(
     the first free element that would leave the box, which joins :math:`a`;
     at :math:`x(a)` itself, an element whose multiplier has the wrong sign
     leaves :math:`a` (the most wrong first, measured as :math:`\lambda_i
-    \hat{S}_{ii}`, the distance it pulls the element), and with none the
+    \hat{S}_{ii}`, the distance it pulls the element, over the element's
+    scale), and with none the
     point is the mode. It starts from :math:`\hat{x}` put into the box, with
     the elements it put on a bound in :math:`a`. Each step lowers the cost
     or changes :math:`a` at the same cost, so it ends (a degenerate problem
@@ -664,8 +669,8 @@ def _one_exchange(
             continue
         x = target
         pull = side[active] * lam * variances[active]  # below zero: the wrong sign
-        worst = int(np.argmin(pull))
-        if pull[worst] >= -tolerance:
+        worst = int(np.argmin(pull / scale[active]))
+        if pull[worst] >= -tolerance[active[worst]]:
             multipliers[active] = lam
             return x, side, multipliers
         side[active[worst]] = 0
@@ -706,9 +711,10 @@ def _kkt(
     upper: np.ndarray,
     columns: _Columns,
     variances: np.ndarray,
+    scale: np.ndarray,
 ) -> dict[str, float]:
     r"""
-    Return how far the mode is from each optimality condition, in the units of the state.
+    Return how far the mode is from each optimality condition, relative to each element's scale (``_scale``).
 
     ``feasible``: how far an element is outside its bounds. ``stationary``:
     :math:`|x - \hat{x} - \hat{S}_{:a} \lambda_a|`, which is zero when the
@@ -723,7 +729,7 @@ def _kkt(
     \lambda_a`. ``sign``: how far a multiplier is
     of the wrong sign, as :math:`\lambda_i \hat{S}_{ii}`. ``complementary``:
     :math:`|\lambda_i \hat{S}_{ii}|` times how far element :math:`i` is from
-    its bound.
+    its bound, over the element's scale squared.
     """
     active = np.flatnonzero(side)
     free = side == 0
@@ -734,16 +740,20 @@ def _kkt(
         implied += S_a @ multipliers[active]
         if free.any():
             solved = _conditioned_solve(S_a[active], (implied - mode)[active])
-            refined = float(np.abs(S_a[free] @ solved).max())
-    stationary = max(refined, float(np.abs(implied - mode)[free].max(initial=0.0)))
+            refined = float((np.abs(S_a[free] @ solved) / scale[free]).max())
+    stationary = max(
+        refined, float((np.abs(implied - mode) / scale)[free].max(initial=0.0))
+    )
     bound = np.where(side > 0, lower, np.where(side < 0, upper, mode))
-    pull = side * multipliers * variances
+    pull = side * multipliers * variances / scale
     return {
-        "feasible": float(np.maximum(lower - mode, mode - upper).max(initial=0.0)),
+        "feasible": float(
+            (np.maximum(lower - mode, mode - upper) / scale).max(initial=0.0)
+        ),
         "stationary": stationary,
         "sign": float(np.maximum(-pull, 0.0).max(initial=0.0)),
         "complementary": float(
-            np.abs(multipliers * variances * (mode - bound)).max(initial=0.0)
+            (np.abs(pull) * np.abs(mode - bound) / scale).max(initial=0.0)
         ),
     }
 
@@ -762,19 +772,21 @@ def _checked_mode(
     ------
     numpy.linalg.LinAlgError
         If the active set fails (``_mode``), or the mode it ends at does not
-        meet the optimality conditions to ``sqrt(eps)`` of the scale of the
-        state (the largest of its values, bounds and posterior standard
-        deviations).
+        meet the optimality conditions to ``sqrt(eps)`` of each element's
+        scale (the largest of its value, bounds and posterior standard
+        deviation).
     """
     scale = _scale(x_hat, variances, lower, upper)
     mode, side, multipliers = _mode(x_hat, lower, upper, columns, variances, scale)
-    conditions = _kkt(x_hat, mode, side, multipliers, lower, upper, columns, variances)
+    conditions = _kkt(
+        x_hat, mode, side, multipliers, lower, upper, columns, variances, scale
+    )
     worst = max(conditions, key=lambda name: conditions[name])
-    if conditions[worst] > _KKT_RTOL * scale:
+    if conditions[worst] > _KKT_RTOL:
         raise LinAlgError(
             "The bounded mode does not meet the optimality conditions: it is "
-            f"off by {conditions[worst]:.3g} in the '{worst}' condition, where "
-            f"{_KKT_RTOL * scale:.3g} is allowed. The posterior covariance of "
+            f"off by {conditions[worst]:.3g} of an element's scale in the '{worst}' "
+            f"condition, where {_KKT_RTOL:.3g} is allowed. The posterior covariance of "
             "the elements on a bound is too ill-conditioned to hold them there."
         )
     return np.clip(mode, lower, upper), side, multipliers, conditions
@@ -1023,9 +1035,9 @@ class Bounded(_Pickled):
         ------
         numpy.linalg.LinAlgError
             If the active set fails (``_mode``), or the mode it ends at does not
-            meet the optimality conditions to ``sqrt(eps)`` of the scale of the
-            state (the largest of its values, bounds and posterior standard
-            deviations).
+            meet the optimality conditions to ``sqrt(eps)`` of each element's
+            scale (the largest of its value, bounds and posterior standard
+            deviation).
         fips.ConvergenceError
             If the active set does not end (``_mode``).
         """

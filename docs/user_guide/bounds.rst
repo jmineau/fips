@@ -355,9 +355,13 @@ at the columns of :math:`a`, from the analytic factors. The solve checks the
 optimality conditions of the answer before it returns it. The elements on a
 bound are on it exactly; the check refuses an answer whose free elements
 the solve of :math:`\hat{S}_{aa}` leaves off by more than :math:`\sqrt{\epsilon}`
-of the scale of the state, which happens when the observations are far more
+of their scale, which happens when the observations are far more
 precise than the prior (the condition of :math:`\hat{S}_{aa}` grows as the
 square of their ratio). Where no element is free, there is nothing to refuse.
+Each element's scale is the largest of its value, its finite bounds and its
+posterior standard deviation, so blocks in very different units (a field near
+:math:`10^{-9}` beside a bias near 400) give the same mode as the problem in
+units near 1.
 
 **The diagnostics at the mode** are those of the analytic posterior with the
 elements of :math:`a` held at their bounds. With :math:`C = \hat{S}_{aa}`,

@@ -698,6 +698,41 @@ def test_input_order_does_not_change_the_labeled_mode(seed):
     assert ref.at_bound.any()
 
 
+@pytest.mark.usefixtures("analytic_form")
+def test_blocks_in_very_different_units_give_the_same_mode():
+    """A block near 1e-9 beside a bias near 400 gives the mode of the same problem in units near 1: each element's tolerance is in its own units."""
+    rng = np.random.default_rng(4)
+    n, m = 6, 5
+    H = rng.normal(size=(m, n))
+    t = np.arange(n)
+    corr = np.exp(-np.abs(t[:, None] - t[None, :]) / 2.0)
+    z = H @ np.array([0.0, 0.0, 2.0, 0.0, 1.0, 0.0]) + 0.05 * rng.normal(size=m)
+    state = Space(
+        {"x": pd.RangeIndex(n, name="cell"), "bias": pd.Index(["b"], name="site")}
+    )
+    obs = Space({"z": pd.RangeIndex(m, name="j")})
+
+    def solved(unit, bias):
+        S_0 = np.zeros((n + 1, n + 1))
+        S_0[:n, :n] = corr * unit**2
+        S_0[n, n] = 1.0
+        problem = Problem(
+            prior=Vector(np.r_[np.full(n, 0.5 * unit), bias], state),
+            prior_cov=Covariance(S_0, state),
+            obs=Vector(z + bias, obs),
+            obs_cov=fips.Independent().with_std(0.05),
+            forward=Operator(np.column_stack([H / unit, np.ones(m)]), obs, state),
+        )
+        return fips.solve(problem, "bounded", lower={"x": 0.0}, draws=10)
+
+    ref, scaled = solved(1.0, 0.0), solved(1e-9, 400.0)
+    pd.testing.assert_series_equal(scaled.at_bound, ref.at_bound)
+    np.testing.assert_allclose(
+        scaled.estimate["x"].values / 1e-9, ref.estimate["x"].values, atol=1e-6
+    )
+    assert ref.at_bound.sum() == 3
+
+
 def test_a_mode_that_fails_its_conditions_raises(monkeypatch):
     """The solve checks the optimality conditions of the mode the active set returns, and refuses a wrong one."""
     problem = Arrays.random(0, 8, 10).problem()
@@ -909,7 +944,9 @@ def test_the_active_set_takes_a_few_steps_where_one_exchange_a_step_took_many():
     x_hat = np.linalg.cholesky(S) @ rng.normal(0.0, 1.0, 200)
     lower, upper, variances = np.zeros(200), np.full(200, np.inf), np.ones(200)
     columns = DenseColumns(S)
-    _, side, _ = bounded._mode(x_hat, lower, upper, columns, variances, 3.0)
+    _, side, _ = bounded._mode(
+        x_hat, lower, upper, columns, variances, np.full(200, 3.0)
+    )
     exchanged = int(np.count_nonzero((x_hat < 0) != (side > 0)))
     assert exchanged > 20 and columns.calls < 10
 
@@ -1767,7 +1804,12 @@ def test_an_active_set_that_does_not_end_is_a_convergence_error(monkeypatch):
     columns = DenseColumns(np.eye(1))
     with pytest.raises(fips.ConvergenceError, match="active set did not end"):
         bounded._one_exchange(
-            np.array([-1.0]), np.zeros(1), np.full(1, np.inf), columns, np.ones(1), 1.0
+            np.array([-1.0]),
+            np.zeros(1),
+            np.full(1, np.inf),
+            columns,
+            np.ones(1),
+            np.ones(1),
         )
 
 
