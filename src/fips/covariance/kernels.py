@@ -41,6 +41,14 @@ _METRICS = ("euclidean", "haversine", "chordal")
 _LATITUDE, _LONGITUDE = {"lat", "latitude"}, {"lon", "longitude"}
 
 
+def _roles(names: Sequence[str]) -> tuple[str, ...]:
+    """Return ``"lat"``, ``"lon"`` or ``""`` for each name, by its spelling."""
+    return tuple(
+        "lat" if n.lower() in _LATITUDE else "lon" if n.lower() in _LONGITUDE else ""
+        for n in names
+    )
+
+
 def _lat_lon_levels(names: Sequence[str]) -> tuple[str, str]:
     """
     Return the (latitude, longitude) level of the two `names`.
@@ -50,10 +58,7 @@ def _lat_lon_levels(names: Sequence[str]) -> tuple[str, str]:
     named; otherwise the first is latitude. Two names for the same role
     cannot be told apart and raise a ValueError.
     """
-    first, second = (
-        "lat" if n.lower() in _LATITUDE else "lon" if n.lower() in _LONGITUDE else ""
-        for n in names
-    )
+    first, second = _roles(names)
     if first and first == second:
         raise ValueError(
             f"Levels {list(names)} are both named for a {first}itude; name one "
@@ -378,6 +383,15 @@ class _Decay(_Kernel):
             )
         if metric != "euclidean":
             _lat_lon_levels(names)
+        elif sorted(_roles(names)) == ["lat", "lon"]:
+            warn(
+                logger,
+                "Levels %s are latitude and longitude, measured in degrees with "
+                "metric='euclidean' (a degree of longitude is shorter than one of "
+                "latitude away from the equator); use metric='haversine' or "
+                "'chordal' for a scale in km.",
+                list(names),
+            )
         if metric == "haversine" and not self._valid_on_sphere():
             raise ValueError(
                 f"A {type(self).__name__} correlation of the great-circle distance "
@@ -511,7 +525,10 @@ class Exponential(_Decay):
         ``"chordal"`` (through the Earth) read the levels as latitude and
         longitude in degrees and give kilometers. Levels named ``lat`` and
         ``lon`` (or ``latitude`` and ``longitude``, any case) are read by
-        name, in either order; otherwise the first is latitude.
+        name, in either order; otherwise the first is latitude. The default
+        on levels named for latitude and longitude measures in degrees, which
+        warns: a degree of longitude is shorter than one of latitude away from
+        the equator, and `scale` is not in km.
     rtol : float, optional
         Raise the eigenvalues of the correlation that are below `rtol` times
         the largest to that value, then scale it back to ones on the

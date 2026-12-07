@@ -141,6 +141,14 @@ class TestFormulas:
             np.exp(-(d / 20.0)),
         )
 
+    @pytest.mark.parametrize("levels", [["lat", "lon"], ["Longitude", "LATITUDE"]])
+    def test_latitude_and_longitude_in_degrees_warn(self, levels):
+        """The default metric on levels named for latitude and longitude warns; the Earth's metrics and other names do not."""
+        with pytest.warns(fips.FipsWarning, match="haversine"):
+            Exponential(levels, 100.0)
+        Exponential(levels, 100.0, metric="haversine")
+        Exponential(["lat", "x"], 100.0)
+
     @pytest.mark.parametrize("metric", ["haversine", "chordal"])
     @pytest.mark.parametrize("levels", [["lon", "lat"], ["Longitude", "LATITUDE"]])
     def test_latitude_and_longitude_are_read_by_name(self, metric, levels):
@@ -537,7 +545,8 @@ def test_correlation_is_a_new_writable_array(model):
 def test_models_are_frozen_and_pickle():
     """A model cannot be changed, and pickles as it is."""
     model = Kronecker(
-        Exponential("t", "1D", within="t.hour"), Matern(["lat", "lon"], 5.0, 2.5)
+        Exponential("t", "1D", within="t.hour"),
+        Matern(["lat", "lon"], 5.0, 2.5, metric="chordal"),
     )
     with pytest.raises(AttributeError):
         model.factors = ()  # pyrefly: ignore[read-only]
