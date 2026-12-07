@@ -32,7 +32,7 @@ from fips.linalg import (
     as_linear_operator,
 )
 from fips.linalg.forms import _DENSE_FILL, _adopt
-from fips.space import Space, _listed
+from fips.space import Space, _check_space, _listed
 from fips.vector import Vector
 
 logger = logging.getLogger(__name__)
@@ -297,9 +297,8 @@ class Operator:
                 "operator on other labels (in any order), use op.align(rows, "
                 "cols); for its matrix by position, op.data."
             )
-        for space, what in ((rows, "rows"), (cols, "cols")):
-            if not isinstance(space, Space):
-                raise TypeError(f"{what} must be a Space, got {type(space).__name__}.")
+        _check_space(rows, "rows")
+        _check_space(cols, "cols")
         form = as_linear_operator(data)
         if form.shape != (len(rows), len(cols)):
             raise ValueError(
@@ -762,10 +761,14 @@ class Operator:
 
         Raises
         ------
+        TypeError
+            If `rows` or `cols` is not a Space.
         ValueError
             If a space does not have the same labels as the operator's; the
             message names those missing from either.
         """
+        _check_space(rows, "rows")
+        _check_space(cols, "cols")
         return self._like(self._on(rows, cols), rows, cols)
 
     def round_labels(self, decimals: int) -> "Operator":

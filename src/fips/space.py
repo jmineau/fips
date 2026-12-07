@@ -465,6 +465,8 @@ class Space:
 
         Raises
         ------
+        TypeError
+            If `other` is not a Space (a block's labels are not one).
         ValueError
             If a block is in one space and not the other, a block has other
             levels in `other`, or a label is in one and not the other. The
@@ -479,6 +481,7 @@ class Space:
         >>> a.align(b)
         array([1, 2, 0])
         """
+        _check_space(other, "other")
         return self._align(other, "the other space", "The spaces")
 
     def _align(self, other: "Space", called: str, pair: str) -> np.ndarray:
@@ -627,3 +630,15 @@ class Space:
                 )
             blocks[name] = rounded
         return Space(blocks, levels=self._levels)
+
+
+def _check_space(value: object, what: str) -> None:
+    """Raise a TypeError unless `value` is a Space; `what` names the argument."""
+    if isinstance(value, Space):
+        return
+    hint = (
+        "; a block's labels are space.select(...), its Space is Space({block: labels})"
+        if isinstance(value, pd.Index)
+        else ""
+    )
+    raise TypeError(f"{what} must be a Space, got {type(value).__name__}{hint}.")

@@ -41,7 +41,7 @@ from fips.linalg import (
     SparseOperator,
 )
 from fips.linalg.forms import _asymmetry
-from fips.space import Space, _listed
+from fips.space import Space, _check_space, _listed
 from fips.vector import Vector
 
 logger = logging.getLogger(__name__)
@@ -510,12 +510,6 @@ def _terms(part: "CovarianceModel | Covariance") -> tuple:
     return part.terms if isinstance(part, _Sum) else (part,)
 
 
-def _check_space(space: Space) -> None:
-    """Raise a TypeError unless `space` is a Space."""
-    if not isinstance(space, Space):
-        raise TypeError(f"build takes a Space, got {type(space).__name__}.")
-
-
 def _checked_std(values: np.ndarray) -> np.ndarray:
     """Return `values` as a read-only float array, after checking they are finite and not negative."""
     values = np.array(values, dtype=float)
@@ -579,7 +573,7 @@ class _Scaled(CovarianceModel):
 
     def build(self, space: Space, name: str | None = None) -> Covariance:
         """Return the covariance on `space` (see :meth:`CovarianceModel.build`)."""
-        _check_space(space)
+        _check_space(space, "space")
         std = self.std
         if isinstance(std, pd.Series):
             values = std.to_numpy()[_by_label(std.index, space)]
@@ -640,7 +634,7 @@ class _Sum(CovarianceModel):
 
     def build(self, space: Space, name: str | None = None) -> Covariance:
         """Return the sum on `space` (see :meth:`CovarianceModel.build`)."""
-        _check_space(space)
+        _check_space(space, "space")
         total = _on(self.terms[0], space)
         for term in self.terms[1:]:
             total = total + _on(term, space)
@@ -660,7 +654,7 @@ class _BlockDiagonal(CovarianceModel):
 
     def build(self, space: Space, name: str | None = None) -> Covariance:
         """Return the block-diagonal covariance on `space` (see :meth:`CovarianceModel.build`)."""
-        _check_space(space)
+        _check_space(space, "space")
         named = [block for names, _ in self.parts for block in names]
         missing = [block for block in space.names if block not in named]
         extra = [block for block in named if block not in space]

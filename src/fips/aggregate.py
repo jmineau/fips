@@ -55,7 +55,7 @@ import scipy.sparse as sp
 
 from fips.linalg.forms import _adopt
 from fips.operator import Operator
-from fips.space import Space, _listed, _sorted
+from fips.space import Space, _check_space, _listed, _sorted
 from fips.vector import Vector
 
 __all__ = ["sum", "mean", "bias_block"]
@@ -278,8 +278,7 @@ def _aggregation(
     ValueError
         If `dropna` leaves out every label.
     """
-    if not isinstance(space, Space):
-        raise TypeError(f"space must be a Space, got {type(space).__name__}.")
+    _check_space(space, "space")
     chosen = _chosen(space, blocks)
     rows, cols, weights = [], [], []
     labels: dict[str, pd.Index] = {}
@@ -579,8 +578,7 @@ def bias_block(
             flux=flux_cov, bias=fips.Independent().with_std(0.5)
         )
     """
-    if not isinstance(obs_space, Space):
-        raise TypeError(f"obs_space must be a Space, got {type(obs_space).__name__}.")
+    _check_space(obs_space, "obs_space")
     chosen = _chosen(obs_space, blocks)
     codes, groups = _groups([(name, obs_space.select(name)) for name in chosen], by)
     rows = np.concatenate(

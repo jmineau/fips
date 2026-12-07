@@ -15,7 +15,7 @@ import numpy as np
 import numpy.typing as npt
 import pandas as pd
 
-from fips.space import Space, _listed
+from fips.space import Space, _check_space, _listed
 
 if TYPE_CHECKING:
     import xarray as xr
@@ -115,8 +115,7 @@ class Vector:
                 "ignored. To put a vector on other labels (in any order), use "
                 "v.align(space); for its values by position, v.values."
             )
-        if not isinstance(space, Space):
-            raise TypeError(f"space must be a Space, got {type(space).__name__}.")
+        _check_space(space, "space")
         array = np.array(values, dtype=float)
         if array.ndim != 1:
             raise ValueError(f"A vector's values are 1D, got shape {array.shape}.")
@@ -433,10 +432,13 @@ class Vector:
 
         Raises
         ------
+        TypeError
+            If `space` is not a Space.
         ValueError
             If `space` and the vector's space do not have the same labels; the
             message names those missing from either.
         """
+        _check_space(space, "space")
         return Vector(self._values[space.align(self._space)], space, name=self._name)
 
     def combine_first(self, other: "Vector") -> "Vector":
@@ -461,6 +463,8 @@ class Vector:
 
         Raises
         ------
+        TypeError
+            If `other` is not a Vector.
         ValueError
             If this vector has a block or a label `other` lacks.
 
@@ -478,6 +482,8 @@ class Vector:
         >>> part.combine_first(prior).values
         array([ 1., 20.,  3.])
         """
+        if not isinstance(other, Vector):
+            raise TypeError(f"other must be a Vector, got {type(other).__name__}.")
         positions = other.space._subset(self._space, "This vector")
         values = np.array(other.values)
         values[positions] = self._values

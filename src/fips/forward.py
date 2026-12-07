@@ -27,7 +27,7 @@ import numpy as np
 
 from fips.linalg import LinearOperator, MatrixFreeOperator, dottest
 from fips.operator import Operator
-from fips.space import Space
+from fips.space import Space, _check_space
 from fips.vector import Vector
 
 logger = logging.getLogger(__name__)
@@ -161,9 +161,8 @@ class ForwardModel(ABC):
     """
 
     def __init__(self, rows: Space, cols: Space):
-        for space, what in ((rows, "rows"), (cols, "cols")):
-            if not isinstance(space, Space):
-                raise TypeError(f"{what} must be a Space, got {type(space).__name__}.")
+        _check_space(rows, "rows")
+        _check_space(cols, "cols")
         self._rows = rows
         self._cols = cols
 

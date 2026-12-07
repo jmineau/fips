@@ -39,7 +39,7 @@ from fips.forward import (
 )
 from fips.linalg import DiagonalOperator, LinearOperator
 from fips.operator import Operator
-from fips.space import Space, _listed
+from fips.space import Space, _check_space, _listed
 from fips.vector import Vector
 
 logger = logging.getLogger(__name__)
@@ -682,8 +682,7 @@ class Problem:
         >>> post.estimate.combine_first(problem.prior).values.round(3)
         array([0.034, 4.207, 3.   ])
         """
-        if not isinstance(keep, Space):
-            raise TypeError(f"keep must be a Space, got {type(keep).__name__}.")
+        _check_space(keep, "keep")
         if not isinstance(self._forward, Operator):
             raise TypeError(
                 "restrict needs a linear forward operator, and this problem's "
@@ -979,8 +978,7 @@ class Problem:
         >>> fips.solve(screened).estimate.values.round(3)
         array([ 0.25, -0.5 ])
         """
-        if not isinstance(keep, Space):
-            raise TypeError(f"keep must be a Space, got {type(keep).__name__}.")
+        _check_space(keep, "keep")
         observed = self._obs.space
         kept = observed._subset(keep, "The space to keep")
         forward = self._forward

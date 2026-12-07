@@ -1,11 +1,13 @@
 """Tests for fips.space: the labels of a state, the observations or a matrix axis."""
 
 import pickle
+from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
 
+import fips
 from fips import Space
 
 
@@ -317,6 +319,28 @@ class TestAlign:
             ValueError, match="missing from the other space: '001', '002'"
         ):
             a.align(b)
+
+    def test_a_block_s_labels_are_not_a_space(self):
+        """A pandas Index where a Space belongs: one error, naming the argument and how to make a Space."""
+        space = Space({"x": pd.Index(["a", "b"], name="cell")})
+        v = fips.Vector([1.0, 2.0], space)
+        op = fips.Operator(np.eye(2), space, space)
+        index: Any = space.select("x")
+        calls = [
+            ("other", lambda: space.align(index)),
+            ("space", lambda: v.align(index)),
+            ("rows", lambda: op.align(index, index)),
+            ("space", lambda: fips.Covariance.diagonal(1.0, index)),
+            ("space", lambda: fips.Covariance(np.eye(2), index)),
+            ("obs_space", lambda: fips.aggregate.bias_block(index, by="cell")),
+        ]
+        for name, call in calls:
+            with pytest.raises(
+                TypeError, match=rf"^{name} must be a Space, got Index; .*Space\("
+            ):
+                call()
+        with pytest.raises(TypeError, match="other must be a Vector, got Index"):
+            v.combine_first(index)
 
 
 class TestRoundLabels:

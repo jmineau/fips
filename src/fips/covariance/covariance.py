@@ -29,7 +29,7 @@ from fips.linalg import (
 )
 from fips.linalg.forms import _adopt, _asymmetry
 from fips.operator import Operator, _difference
-from fips.space import Space, _listed, _plain
+from fips.space import Space, _check_space, _listed, _plain
 from fips.vector import Vector
 
 logger = logging.getLogger(__name__)
@@ -197,6 +197,7 @@ class Covariance(Operator):
     """Makes the model :meth:`block_diag` gives when a part is a model; :mod:`fips.covariance.models` sets it."""
 
     def __init__(self, data: LinearOperatorLike, space: Space, name: str | None = None):
+        _check_space(space, "space")
         super().__init__(data, space, space, name=name)
         _check_symmetric(self._data, space)
         _check_positive_semidefinite(self._data)
@@ -359,6 +360,8 @@ class Covariance(Operator):
         >>> Covariance.diagonal(variances, space).variances.values
         array([1., 4., 9.])
         """
+        if space is not None:
+            _check_space(space, "space")
         if isinstance(values, Vector):
             vector = values if space is None else values.align(space)
             return cls(DiagonalOperator._adopt(vector.values), vector.space, name=name)
