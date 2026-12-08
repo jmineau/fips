@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -496,7 +496,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numbers</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -518,10 +518,10 @@
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 <span class="n">_KKT_RTOL</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">))</span>
-<span class="sd">"""How far from the optimality conditions the mode may be, relative to the scale of the state (1.5e-8)."""</span>
+<span class="sd">"""How far from the optimality conditions the mode may be, relative to each element's scale (1.5e-8)."""</span>
 
 <span class="n">_DECISION_RTOL</span> <span class="o">=</span> <span class="mf">1e-10</span>
-<span class="sd">"""How far outside its bounds a free element, or how wrong the sign of a held element's multiplier, must be before the active set exchanges it, relative to the scale of the state."""</span>
+<span class="sd">"""How far outside its bounds a free element, or how wrong the sign of a held element's multiplier, must be before the active set exchanges it, relative to the element's scale."""</span>
 
 <span class="n">_TRIES</span> <span class="o">=</span> <span class="mi">3</span>
 <span class="sd">"""The steps of block exchanges the active set takes in a row without a new least count of broken conditions before it exchanges one element a step instead (``_one_exchange``)."""</span>
@@ -916,17 +916,21 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_scale</span><span class="p">(</span>
     <span class="n">x_hat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">variances</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lower</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">upper</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the scale of the state the mode's tolerances are relative to: its largest value, bound or posterior standard deviation."""</span>
-    <span class="n">bounds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">])</span>
-    <span class="n">finite</span> <span class="o">=</span> <span class="n">bounds</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">bounds</span><span class="p">)]</span>
-    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span>
-        <span class="nb">max</span><span class="p">(</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x_hat</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">),</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">variances</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">),</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">finite</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">),</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">tiny</span><span class="p">,</span>
-        <span class="p">)</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return each element's scale, which the mode's tolerances are relative to: the largest of its value, its finite bounds and its posterior standard deviation.</span>
+
+<span class="sd">    Per element, so blocks in very different units (a field near 1e-9 beside</span>
+<span class="sd">    a bias near 400) each get a tolerance in their own units.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="o">.</span><span class="n">reduce</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x_hat</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">variances</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">lower</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">lower</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">upper</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">upper</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">),</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x_hat</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">tiny</span><span class="p">),</span>
+        <span class="p">]</span>
     <span class="p">)</span>
 
 
@@ -936,7 +940,7 @@
     <span class="n">upper</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">columns</span><span class="p">:</span> <span class="n">_Columns</span><span class="p">,</span>
     <span class="n">variances</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
-    <span class="n">scale</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Return the mode in the box, which side of its bound each element is held at (``1`` lower, ``-1`` upper, ``0`` free), and the multipliers.</span>
@@ -964,7 +968,7 @@
 <span class="sd">    and exchanges at once every element that breaks a condition, a free one</span>
 <span class="sd">    outside the box joining :math:`a` at the bound it crossed and a held one</span>
 <span class="sd">    whose multiplier has the wrong sign leaving it. Wrong means beyond</span>
-<span class="sd">    :data:`_DECISION_RTOL` of the scale, measured for a multiplier as</span>
+<span class="sd">    :data:`_DECISION_RTOL` of the element's scale, measured for a multiplier as</span>
 <span class="sd">    :math:`\lambda_i \hat{S}_{ii}`, the distance it pulls the element. A</span>
 <span class="sd">    step costs one Cholesky factor of :math:`\hat{S}_{aa}` and one product</span>
 <span class="sd">    with :math:`\hat{S}_{:a}` (``columns``); a few steps usually do, where</span>
@@ -1009,7 +1013,7 @@
         <span class="n">below</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">free</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">x</span> <span class="o">&lt;</span> <span class="n">lower</span> <span class="o">-</span> <span class="n">tolerance</span><span class="p">))</span>
         <span class="n">above</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">free</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">upper</span> <span class="o">+</span> <span class="n">tolerance</span><span class="p">))</span>
         <span class="n">pull</span> <span class="o">=</span> <span class="n">side</span><span class="p">[</span><span class="n">active</span><span class="p">]</span> <span class="o">*</span> <span class="n">lam</span> <span class="o">*</span> <span class="n">variances</span><span class="p">[</span><span class="n">active</span><span class="p">]</span>  <span class="c1"># below zero: the wrong sign</span>
-        <span class="n">wrong</span> <span class="o">=</span> <span class="n">active</span><span class="p">[</span><span class="n">pull</span> <span class="o">&lt;</span> <span class="o">-</span><span class="n">tolerance</span><span class="p">]</span>
+        <span class="n">wrong</span> <span class="o">=</span> <span class="n">active</span><span class="p">[</span><span class="n">pull</span> <span class="o">&lt;</span> <span class="o">-</span><span class="n">tolerance</span><span class="p">[</span><span class="n">active</span><span class="p">]]</span>
         <span class="n">broken</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">below</span><span class="p">)</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">above</span><span class="p">)</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">wrong</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">broken</span><span class="p">:</span>
             <span class="n">multipliers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
@@ -1032,7 +1036,7 @@
     <span class="n">upper</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">columns</span><span class="p">:</span> <span class="n">_Columns</span><span class="p">,</span>
     <span class="n">variances</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
-    <span class="n">scale</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Return what ``_mode`` returns, by exchanging one element a step: the active set ``_mode`` falls back to.</span>
@@ -1046,7 +1050,8 @@
 <span class="sd">    the first free element that would leave the box, which joins :math:`a`;</span>
 <span class="sd">    at :math:`x(a)` itself, an element whose multiplier has the wrong sign</span>
 <span class="sd">    leaves :math:`a` (the most wrong first, measured as :math:`\lambda_i</span>
-<span class="sd">    \hat{S}_{ii}`, the distance it pulls the element), and with none the</span>
+<span class="sd">    \hat{S}_{ii}`, the distance it pulls the element, over the element's</span>
+<span class="sd">    scale), and with none the</span>
 <span class="sd">    point is the mode. It starts from :math:`\hat{x}` put into the box, with</span>
 <span class="sd">    the elements it put on a bound in :math:`a`. Each step lowers the cost</span>
 <span class="sd">    or changes :math:`a` at the same cost, so it ends (a degenerate problem</span>
@@ -1099,8 +1104,8 @@
             <span class="k">continue</span>
         <span class="n">x</span> <span class="o">=</span> <span class="n">target</span>
         <span class="n">pull</span> <span class="o">=</span> <span class="n">side</span><span class="p">[</span><span class="n">active</span><span class="p">]</span> <span class="o">*</span> <span class="n">lam</span> <span class="o">*</span> <span class="n">variances</span><span class="p">[</span><span class="n">active</span><span class="p">]</span>  <span class="c1"># below zero: the wrong sign</span>
-        <span class="n">worst</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">pull</span><span class="p">))</span>
-        <span class="k">if</span> <span class="n">pull</span><span class="p">[</span><span class="n">worst</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="n">tolerance</span><span class="p">:</span>
+        <span class="n">worst</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">pull</span> <span class="o">/</span> <span class="n">scale</span><span class="p">[</span><span class="n">active</span><span class="p">]))</span>
+        <span class="k">if</span> <span class="n">pull</span><span class="p">[</span><span class="n">worst</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="n">tolerance</span><span class="p">[</span><span class="n">active</span><span class="p">[</span><span class="n">worst</span><span class="p">]]:</span>
             <span class="n">multipliers</span><span class="p">[</span><span class="n">active</span><span class="p">]</span> <span class="o">=</span> <span class="n">lam</span>
             <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">multipliers</span>
         <span class="n">side</span><span class="p">[</span><span class="n">active</span><span class="p">[</span><span class="n">worst</span><span class="p">]]</span> <span class="o">=</span> <span class="mi">0</span>
@@ -1141,9 +1146,10 @@
     <span class="n">upper</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">columns</span><span class="p">:</span> <span class="n">_Columns</span><span class="p">,</span>
     <span class="n">variances</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">    Return how far the mode is from each optimality condition, in the units of the state.</span>
+<span class="sd">    Return how far the mode is from each optimality condition, relative to each element's scale (``_scale``).</span>
 
 <span class="sd">    ``feasible``: how far an element is outside its bounds. ``stationary``:</span>
 <span class="sd">    :math:`|x - \hat{x} - \hat{S}_{:a} \lambda_a|`, which is zero when the</span>
@@ -1158,7 +1164,7 @@
 <span class="sd">    \lambda_a`. ``sign``: how far a multiplier is</span>
 <span class="sd">    of the wrong sign, as :math:`\lambda_i \hat{S}_{ii}`. ``complementary``:</span>
 <span class="sd">    :math:`|\lambda_i \hat{S}_{ii}|` times how far element :math:`i` is from</span>
-<span class="sd">    its bound.</span>
+<span class="sd">    its bound, over the element's scale squared.</span>
 <span class="sd">    """</span>
     <span class="n">active</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">side</span><span class="p">)</span>
     <span class="n">free</span> <span class="o">=</span> <span class="n">side</span> <span class="o">==</span> <span class="mi">0</span>
@@ -1169,16 +1175,20 @@
         <span class="n">implied</span> <span class="o">+=</span> <span class="n">S_a</span> <span class="o">@</span> <span class="n">multipliers</span><span class="p">[</span><span class="n">active</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">free</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
             <span class="n">solved</span> <span class="o">=</span> <span class="n">_conditioned_solve</span><span class="p">(</span><span class="n">S_a</span><span class="p">[</span><span class="n">active</span><span class="p">],</span> <span class="p">(</span><span class="n">implied</span> <span class="o">-</span> <span class="n">mode</span><span class="p">)[</span><span class="n">active</span><span class="p">])</span>
-            <span class="n">refined</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">S_a</span><span class="p">[</span><span class="n">free</span><span class="p">]</span> <span class="o">@</span> <span class="n">solved</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-    <span class="n">stationary</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">refined</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">implied</span> <span class="o">-</span> <span class="n">mode</span><span class="p">)[</span><span class="n">free</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)))</span>
+            <span class="n">refined</span> <span class="o">=</span> <span class="nb">float</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">S_a</span><span class="p">[</span><span class="n">free</span><span class="p">]</span> <span class="o">@</span> <span class="n">solved</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span><span class="p">[</span><span class="n">free</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+    <span class="n">stationary</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+        <span class="n">refined</span><span class="p">,</span> <span class="nb">float</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">implied</span> <span class="o">-</span> <span class="n">mode</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)[</span><span class="n">free</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">))</span>
+    <span class="p">)</span>
     <span class="n">bound</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">side</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">side</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">upper</span><span class="p">,</span> <span class="n">mode</span><span class="p">))</span>
-    <span class="n">pull</span> <span class="o">=</span> <span class="n">side</span> <span class="o">*</span> <span class="n">multipliers</span> <span class="o">*</span> <span class="n">variances</span>
+    <span class="n">pull</span> <span class="o">=</span> <span class="n">side</span> <span class="o">*</span> <span class="n">multipliers</span> <span class="o">*</span> <span class="n">variances</span> <span class="o">/</span> <span class="n">scale</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"feasible"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">lower</span> <span class="o">-</span> <span class="n">mode</span><span class="p">,</span> <span class="n">mode</span> <span class="o">-</span> <span class="n">upper</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)),</span>
+        <span class="s2">"feasible"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">lower</span> <span class="o">-</span> <span class="n">mode</span><span class="p">,</span> <span class="n">mode</span> <span class="o">-</span> <span class="n">upper</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+        <span class="p">),</span>
         <span class="s2">"stationary"</span><span class="p">:</span> <span class="n">stationary</span><span class="p">,</span>
         <span class="s2">"sign"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="o">-</span><span class="n">pull</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)),</span>
         <span class="s2">"complementary"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">multipliers</span> <span class="o">*</span> <span class="n">variances</span> <span class="o">*</span> <span class="p">(</span><span class="n">mode</span> <span class="o">-</span> <span class="n">bound</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+            <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">pull</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">mode</span> <span class="o">-</span> <span class="n">bound</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
         <span class="p">),</span>
     <span class="p">}</span>
 
@@ -1197,19 +1207,21 @@
 <span class="sd">    ------</span>
 <span class="sd">    numpy.linalg.LinAlgError</span>
 <span class="sd">        If the active set fails (``_mode``), or the mode it ends at does not</span>
-<span class="sd">        meet the optimality conditions to ``sqrt(eps)`` of the scale of the</span>
-<span class="sd">        state (the largest of its values, bounds and posterior standard</span>
-<span class="sd">        deviations).</span>
+<span class="sd">        meet the optimality conditions to ``sqrt(eps)`` of each element's</span>
+<span class="sd">        scale (the largest of its value, bounds and posterior standard</span>
+<span class="sd">        deviation).</span>
 <span class="sd">    """</span>
     <span class="n">scale</span> <span class="o">=</span> <span class="n">_scale</span><span class="p">(</span><span class="n">x_hat</span><span class="p">,</span> <span class="n">variances</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">)</span>
     <span class="n">mode</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">multipliers</span> <span class="o">=</span> <span class="n">_mode</span><span class="p">(</span><span class="n">x_hat</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">variances</span><span class="p">,</span> <span class="n">scale</span><span class="p">)</span>
-    <span class="n">conditions</span> <span class="o">=</span> <span class="n">_kkt</span><span class="p">(</span><span class="n">x_hat</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">multipliers</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">variances</span><span class="p">)</span>
+    <span class="n">conditions</span> <span class="o">=</span> <span class="n">_kkt</span><span class="p">(</span>
+        <span class="n">x_hat</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">multipliers</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">variances</span><span class="p">,</span> <span class="n">scale</span>
+    <span class="p">)</span>
     <span class="n">worst</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">conditions</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="n">conditions</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
-    <span class="k">if</span> <span class="n">conditions</span><span class="p">[</span><span class="n">worst</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">_KKT_RTOL</span> <span class="o">*</span> <span class="n">scale</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">conditions</span><span class="p">[</span><span class="n">worst</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">_KKT_RTOL</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span>
             <span class="s2">"The bounded mode does not meet the optimality conditions: it is "</span>
-            <span class="sa">f</span><span class="s2">"off by </span><span class="si">{</span><span class="n">conditions</span><span class="p">[</span><span class="n">worst</span><span class="p">]</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2"> in the '</span><span class="si">{</span><span class="n">worst</span><span class="si">}</span><span class="s2">' condition, where "</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_KKT_RTOL</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">scale</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2"> is allowed. The posterior covariance of "</span>
+            <span class="sa">f</span><span class="s2">"off by </span><span class="si">{</span><span class="n">conditions</span><span class="p">[</span><span class="n">worst</span><span class="p">]</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2"> of an element's scale in the '</span><span class="si">{</span><span class="n">worst</span><span class="si">}</span><span class="s2">' "</span>
+            <span class="sa">f</span><span class="s2">"condition, where </span><span class="si">{</span><span class="n">_KKT_RTOL</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2"> is allowed. The posterior covariance of "</span>
             <span class="s2">"the elements on a bound is too ill-conditioned to hold them there."</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">mode</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">),</span> <span class="n">side</span><span class="p">,</span> <span class="n">multipliers</span><span class="p">,</span> <span class="n">conditions</span>
@@ -1426,14 +1438,8 @@
 <span class="w">    </span><span class="sd">"""``1`` where an element is held at its lower bound, ``-1`` at its upper bound, ``0`` where it is free."""</span>
     <span class="n">multipliers</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">""":math:`\lambda`, zero at the free elements: :math:`x = \hat{x} + \hat{S} \lambda`."""</span>
-    <span class="n">draws</span><span class="p">:</span> <span class="nb">int</span>
-<span class="w">    </span><span class="sd">"""The number of draws kept."""</span>
-    <span class="n">burn_in</span><span class="p">:</span> <span class="nb">int</span>
-<span class="w">    </span><span class="sd">"""The draws left out before those kept."""</span>
-    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span>
-<span class="w">    </span><span class="sd">"""The seed of the kept draws."""</span>
-    <span class="n">distribution</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"truncated"</span>
-<span class="w">    </span><span class="sd">"""What the draws are draws of: ``"truncated"`` (the chain of the truncated posterior) or ``"rectified"`` (the analytic draws moved onto the bounds)."""</span>
+    <span class="n">options</span><span class="p">:</span> <span class="n">BoundedOptions</span>
+<span class="w">    </span><span class="sd">"""The options: the draws kept, the draws left out before them, their seed and what they are draws of (``distribution``)."""</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span>
@@ -1441,16 +1447,13 @@
         <span class="n">analytic</span><span class="p">:</span> <span class="s2">"Whitened | Information"</span><span class="p">,</span>
         <span class="n">lower</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
         <span class="n">upper</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
-        <span class="n">draws</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">burn_in</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">distribution</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"truncated"</span><span class="p">,</span>
+        <span class="n">options</span><span class="p">:</span> <span class="n">BoundedOptions</span><span class="p">,</span>
         <span class="n">columns</span><span class="p">:</span> <span class="s2">"_Columns | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Bounded"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return the solution of the analytic factors held to the bounds: the mode, by the active set, checked.</span>
 
-<span class="sd">        `distribution` is what its draws are draws of (``BoundedOptions``).</span>
+<span class="sd">        `options` say how many draws it keeps, with what seed and what they are draws of.</span>
 <span class="sd">        `columns` is a cache of the posterior covariance's columns to share</span>
 <span class="sd">        (another solution of the same factors with other observations).</span>
 
@@ -1458,9 +1461,9 @@
 <span class="sd">        ------</span>
 <span class="sd">        numpy.linalg.LinAlgError</span>
 <span class="sd">            If the active set fails (``_mode``), or the mode it ends at does not</span>
-<span class="sd">            meet the optimality conditions to ``sqrt(eps)`` of the scale of the</span>
-<span class="sd">            state (the largest of its values, bounds and posterior standard</span>
-<span class="sd">            deviations).</span>
+<span class="sd">            meet the optimality conditions to ``sqrt(eps)`` of each element's</span>
+<span class="sd">            scale (the largest of its value, bounds and posterior standard</span>
+<span class="sd">            deviation).</span>
 <span class="sd">        fips.ConvergenceError</span>
 <span class="sd">            If the active set does not end (``_mode``).</span>
 <span class="sd">        """</span>
@@ -1482,10 +1485,7 @@
             <span class="n">mode</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">mode</span><span class="p">),</span>
             <span class="n">side</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">side</span><span class="p">),</span>
             <span class="n">multipliers</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">multipliers</span><span class="p">),</span>
-            <span class="n">draws</span><span class="o">=</span><span class="n">draws</span><span class="p">,</span>
-            <span class="n">burn_in</span><span class="o">=</span><span class="n">burn_in</span><span class="p">,</span>
-            <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
-            <span class="n">distribution</span><span class="o">=</span><span class="n">distribution</span><span class="p">,</span>
+            <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">solution</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_columns_"</span><span class="p">]</span> <span class="o">=</span> <span class="n">columns</span>
         <span class="k">return</span> <span class="n">solution</span>
@@ -1513,13 +1513,15 @@
         <span class="k">if</span> <span class="n">kept</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
                 <span class="s2">"Drawing </span><span class="si">%d</span><span class="s2"> </span><span class="si">%s</span><span class="s2"> draws (after </span><span class="si">%d</span><span class="s2"> left out)."</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">distribution</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">burn_in</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">distribution</span> <span class="o">==</span> <span class="s2">"truncated"</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">distribution</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">burn_in</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">distribution</span> <span class="o">==</span> <span class="s2">"truncated"</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
             <span class="p">)</span>
-            <span class="n">kept</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">))</span>
+            <span class="n">kept</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+            <span class="p">)</span>
             <span class="n">kept</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_draws"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_only</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">distribution</span> <span class="o">==</span> <span class="s2">"truncated"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">distribution</span> <span class="o">==</span> <span class="s2">"truncated"</span><span class="p">:</span>
                 <span class="n">_warn_if_imprecise</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">logger</span><span class="p">,</span> <span class="n">_SLOW_DRAWS</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">_warn_if_imprecise</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">logger</span><span class="p">,</span> <span class="n">_RARE_DRAWS</span><span class="p">,</span> <span class="n">independent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1564,7 +1566,7 @@
 <span class="sd">        from `rng` (``analytic.sample``), each moved onto the bounds</span>
 <span class="sd">        (:meth:`_rectify`).</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">distribution</span> <span class="o">==</span> <span class="s2">"rectified"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">distribution</span> <span class="o">==</span> <span class="s2">"rectified"</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">_rectify</span><span class="p">(</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">analytic</span><span class="p">,</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">lower</span><span class="p">,</span>
@@ -1573,7 +1575,7 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">analytic</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">rng</span><span class="p">),</span>
             <span class="p">)</span>
         <span class="n">sampler</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampler</span><span class="p">()</span>
-        <span class="k">return</span> <span class="n">sampler</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">sampler</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">),</span> <span class="n">N</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">burn_in</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">sampler</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">sampler</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">),</span> <span class="n">N</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">burn_in</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">prior_draws</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
@@ -1596,21 +1598,23 @@
         <span class="k">if</span> <span class="n">kept</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">prior</span> <span class="o">=</span> <span class="n">_Prior</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">analytic</span><span class="o">.</span><span class="n">problem</span><span class="p">)</span>
             <span class="n">columns</span> <span class="o">=</span> <span class="n">_Columns</span><span class="p">(</span><span class="n">prior</span><span class="p">)</span>
-            <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">distribution</span> <span class="o">==</span> <span class="s2">"rectified"</span><span class="p">:</span>
+            <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">distribution</span> <span class="o">==</span> <span class="s2">"rectified"</span><span class="p">:</span>
                 <span class="n">kept</span> <span class="o">=</span> <span class="n">_rectify</span><span class="p">(</span>
                     <span class="n">prior</span><span class="p">,</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">lower</span><span class="p">,</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">upper</span><span class="p">,</span>
                     <span class="n">columns</span><span class="p">,</span>
-                    <span class="n">prior</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span> <span class="n">rng</span><span class="p">),</span>
+                    <span class="n">prior</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span> <span class="n">rng</span><span class="p">),</span>
                 <span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">mode</span> <span class="o">=</span> <span class="n">_checked_mode</span><span class="p">(</span>
                     <span class="n">prior</span><span class="o">.</span><span class="n">estimate</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">lower</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">upper</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">prior</span><span class="o">.</span><span class="n">variances</span><span class="p">()</span>
                 <span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
                 <span class="n">sampler</span> <span class="o">=</span> <span class="n">_Sampler</span><span class="p">(</span><span class="n">prior</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lower</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">upper</span><span class="p">,</span> <span class="n">columns</span><span class="p">)</span>
-                <span class="n">kept</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">sampler</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">mode</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">burn_in</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+                <span class="n">kept</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+                    <span class="n">sampler</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">mode</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">burn_in</span><span class="p">,</span> <span class="n">rng</span>
+                <span class="p">)</span>
             <span class="n">kept</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_prior_draws"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_only</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">kept</span>
 
@@ -1765,10 +1769,7 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">analytic</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">gamma</span><span class="p">),</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">lower</span><span class="p">,</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">upper</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">burn_in</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">distribution</span><span class="p">,</span>
+                <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="n">gamma</span><span class="p">),</span>
             <span class="p">)</span>
         <span class="p">)</span>
 
@@ -1779,10 +1780,7 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">analytic</span><span class="o">.</span><span class="n">with_data</span><span class="p">(</span><span class="n">problem</span><span class="p">),</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">lower</span><span class="p">,</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">upper</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">burn_in</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">seed</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">distribution</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">options</span> <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">),</span>
                 <span class="n">columns</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_columns</span><span class="p">(),</span>
             <span class="p">)</span>
         <span class="p">)</span>
@@ -1907,7 +1905,7 @@
     <span class="n">problem</span><span class="p">:</span> <span class="n">Problem</span><span class="p">,</span>
     <span class="n">lower</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">upper</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
-    <span class="n">distribution</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"truncated"</span><span class="p">,</span>
+    <span class="n">distribution</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Log one warning when a block's prior is wide against its bounds, so that a total read from the draws sits above (or below) the prior's.</span>
@@ -2026,10 +2024,7 @@
         <span class="n">analytic</span><span class="p">,</span>
         <span class="n">lower</span><span class="p">,</span>
         <span class="n">upper</span><span class="p">,</span>
-        <span class="n">options</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span>
-        <span class="n">options</span><span class="o">.</span><span class="n">burn_in</span><span class="p">,</span>
-        <span class="n">options</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span>
-        <span class="n">options</span><span class="o">.</span><span class="n">distribution</span><span class="p">,</span>
+        <span class="n">options</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">Posterior</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">solution</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
 </pre></div>

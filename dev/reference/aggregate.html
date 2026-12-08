@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../_static/documentation_options.js?v=04d554da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -949,6 +949,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.linalg.SparseOperator.html">fips.linalg.SparseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1169,8 +1170,9 @@ every label of a block a group label on one level:</p>
 <ul class="simple">
 <li><p>a level name: the labels’ values on that level;</p></li>
 <li><p>a <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Grouper.html#pandas.Grouper" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.Grouper</span></code></a> with a <code class="docutils literal notranslate"><span class="pre">level</span></code> and a <code class="docutils literal notranslate"><span class="pre">freq</span></code>: that (datetime)
-level binned at the frequency, labeled by the start of each bin, as pandas
-bins it (<code class="docutils literal notranslate"><span class="pre">pd.Grouper(level=&quot;obs_time&quot;,</span> <span class="pre">freq=&quot;1D&quot;)</span></code>);</p></li>
+level binned at the frequency, labeled as pandas labels it: by the start of
+each bin, but by its end for <code class="docutils literal notranslate"><span class="pre">freq=&quot;ME&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;W&quot;</span></code>
+(<code class="docutils literal notranslate"><span class="pre">pd.Grouper(level=&quot;obs_time&quot;,</span> <span class="pre">freq=&quot;1D&quot;)</span></code>);</p></li>
 <li><p>a <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.IntervalIndex.html#pandas.IntervalIndex" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.IntervalIndex</span></code></a> named after a level: that level binned into
 the intervals, labeled by the edge each holds: the left edge, or the
 right edge of one closed on the right (pandas’ <code class="docutils literal notranslate"><span class="pre">interval_range</span></code> and

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -463,7 +463,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">chdtrc</span><span class="p">,</span> <span class="n">ndtr</span><span class="p">,</span> <span class="n">ndtri</span>  <span class="c1"># chi-squared sf, normal CDF, inverse</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips._draws</span><span class="w"> </span><span class="kn">import</span> <span class="n">_diagnostics</span><span class="p">,</span> <span class="n">_equal_chains</span><span class="p">,</span> <span class="n">_warn_if_tails_thin</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnavailableError</span><span class="p">,</span> <span class="n">_is_count</span><span class="p">,</span> <span class="n">_quietly</span><span class="p">,</span> <span class="n">warn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnavailableError</span><span class="p">,</span> <span class="n">_count</span><span class="p">,</span> <span class="n">_quietly</span><span class="p">,</span> <span class="n">warn</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.covariance</span><span class="w"> </span><span class="kn">import</span> <span class="n">Covariance</span><span class="p">,</span> <span class="n">CovarianceModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearOperator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_adopt</span><span class="p">,</span> <span class="n">_read_only</span><span class="p">,</span> <span class="n">_solve_psd</span>
@@ -2262,20 +2262,15 @@
             <span class="s2">"draws from the posterior"</span><span class="p">,</span>
             <span class="s1">'Solve with a method that draws, such as "analytic".'</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_count</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"n is the number of draws, a positive integer, got </span><span class="si">{</span><span class="n">n</span><span class="si">!r}</span><span class="s2">."</span>
-            <span class="p">)</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">_count</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
         <span class="n">form</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">W</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_aggregation</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">)</span>
-        <span class="n">draws</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">))</span>
+        <span class="n">draws</span> <span class="o">=</span> <span class="n">sample</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">form</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">values</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="n">draws</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">index</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">assert</span> <span class="n">W</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>  <span class="c1"># form is None exactly when W is</span>
             <span class="n">values</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">form</span> <span class="o">@</span> <span class="n">draws</span><span class="p">),</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span>
-        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-            <span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"draw"</span><span class="p">)</span>
-        <span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"draw"</span><span class="p">))</span></div>
 
 
 <div class="viewcode-block" id="Posterior.data_worth">
@@ -2786,11 +2781,12 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        by : str, list or pandas.Grouper, optional</span>
+<span class="sd">        by : str, list, pandas.Series or pandas.Grouper, optional</span>
 <span class="sd">            The levels of the observations' labels to group by, as</span>
 <span class="sd">            :meth:`pandas.DataFrame.groupby` takes them: ``"site"``,</span>
-<span class="sd">            ``["site", "month"]``, or ``pd.Grouper(level="obs_time",</span>
-<span class="sd">            freq="MS")``. A group never spans two blocks, whose variances may</span>
+<span class="sd">            ``["site", "month"]``, ``pd.Grouper(level="obs_time",</span>
+<span class="sd">            freq="MS")``, or a Series on the observations' labels (a group</span>
+<span class="sd">            for each of its values, named by the Series). A group never spans two blocks, whose variances may</span>
 <span class="sd">            be in different units, so the result is indexed by ``block`` and</span>
 <span class="sd">            then by these. Observations whose block lacks a level are left</span>
 <span class="sd">            out of a grouping by it. By default, one row per observation.</span>
@@ -2846,8 +2842,9 @@
             <span class="n">index</span><span class="o">=</span><span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">by</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">by</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">))</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">by</span><span class="p">)</span>
-            <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"block"</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">"block"</span><span class="p">)])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+            <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">by</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">by</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">))</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">by</span><span class="p">)</span>
+            <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span> <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">k</span> <span class="o">==</span> <span class="s2">"block"</span><span class="p">)]</span>
+            <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"block"</span><span class="p">,</span> <span class="o">*</span><span class="n">keys</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
         <span class="n">frame</span><span class="p">[</span><span class="s2">"ratio"</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"diagnosed"</span><span class="p">]</span> <span class="o">/</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"specified"</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">frame</span></div>
 
@@ -2860,12 +2857,15 @@
 
 <span class="sd">        .. math::</span>
 <span class="sd">            L = h \left(h^T G^{-1} h\right)^{-1} h^T G^{-1},</span>
-<span class="sd">            \qquad h = H x + c, \quad G = H S_0 H^T + S_z / \gamma</span>
+<span class="sd">            \qquad h = H x, \quad G = H S_0 H^T + S_z / \gamma</span>
 
 <span class="sd">        This is the generalized-least-squares hat matrix of the one regressor</span>
-<span class="sd">        :math:`h`, the observations that `x` models (:meth:`~fips.Problem.predict`,</span>
-<span class="sd">        which includes the offset :math:`c`): the projection onto :math:`h` in</span>
-<span class="sd">        the metric :math:`G^{-1}`. It is idempotent and its</span>
+<span class="sd">        :math:`h`, the observations that `x` models without the offset</span>
+<span class="sd">        :math:`c` (:math:`F(x)` with a forward model): the projection onto</span>
+<span class="sd">        :math:`h` in the metric :math:`G^{-1}`. The offset is left out, as</span>
+<span class="sd">        :attr:`r2` leaves it out: it does not depend on `x`, so a constant</span>
+<span class="sd">        background gives the same leverage in the data or in the offset. It</span>
+<span class="sd">        is idempotent and its</span>
 <span class="sd">        trace is 1, so its diagonal shares one unit of leverage among the</span>
 <span class="sd">        observations; with correlated errors an entry can be negative.</span>
 
@@ -2885,16 +2885,16 @@
 <span class="sd">        ValueError</span>
 <span class="sd">            If `x` does not have exactly the state's labels, or models no</span>
 <span class="sd">            observation (:math:`h = 0`, as the zero prior of most examples</span>
-<span class="sd">            does with no offset): the projection onto :math:`h` is then</span>
-<span class="sd">            undefined. Pass a state with a nonzero :math:`H x + c`.</span>
+<span class="sd">            does): the projection onto :math:`h` is then undefined. Pass a</span>
+<span class="sd">            state with a nonzero :math:`H x`.</span>
 <span class="sd">        """</span>
         <span class="n">problem</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_problem</span>
-        <span class="n">Hx</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="n">Hx</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">_state_values</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">))[:,</span> <span class="kc">None</span><span class="p">]</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">Hx</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"`leverage` is undefined for a state whose modeled observations "</span>
-                <span class="s2">"H x + c are all zero (the projection is onto nothing); pass a "</span>
-                <span class="s2">"state with a nonzero H x + c, such as `estimate`."</span>
+                <span class="s2">"H x (without the offset) are all zero (the projection is onto "</span>
+                <span class="s2">"nothing); pass a state with a nonzero H x, such as `estimate`."</span>
             <span class="p">)</span>
         <span class="n">G</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">innovation_cov</span><span class="o">.</span><span class="n">dense</span><span class="p">()</span>
         <span class="n">term</span> <span class="o">=</span> <span class="n">_solve_psd</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">Hx</span><span class="p">)</span>
@@ -4298,10 +4298,7 @@
             <span class="s2">"the posterior of other observations"</span><span class="p">,</span>
             <span class="s2">"Solve again on a problem with the new observations."</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_count</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"n is the number of trials, a positive integer, got </span><span class="si">{</span><span class="n">n</span><span class="si">!r}</span><span class="s2">."</span>
-            <span class="p">)</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">_count</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
         <span class="n">level</span> <span class="o">=</span> <span class="n">_checked_level</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">W_world</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">W</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>

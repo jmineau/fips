@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -781,14 +781,14 @@ of the domain’s monthly totals, <code class="docutils literal notranslate"><sp
 <span class="n">error</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">"estimate"</span><span class="p">]</span> <span class="o">-</span> <span class="n">table</span><span class="p">[</span><span class="s2">"truth"</span><span class="p">]</span>
 <span class="n">claimed</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">"posterior_std"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span>
-    <span class="sa">f</span><span class="s2">"bias </span><span class="si">{</span><span class="n">error</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, spread </span><span class="si">{</span><span class="n">error</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, claimed </span><span class="si">{</span><span class="n">claimed</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (µmol/m²/s)"</span>
+    <span class="sa">f</span><span class="s2">"bias </span><span class="si">{</span><span class="n">error</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, spread </span><span class="si">{</span><span class="n">error</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, claimed </span><span class="si">{</span><span class="n">claimed</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (µmol/m²/s, summed over cells)"</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"coverage of the 95% interval: </span><span class="si">{</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">1.96</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">claimed</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>bias 0.025, spread 0.326, claimed 0.017 (µmol/m²/s)
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>bias 0.025, spread 0.326, claimed 0.017 (µmol/m²/s, summed over cells)
 coverage of the 95% interval: 0.09
 </pre></div>
 </div>
@@ -811,7 +811,7 @@ residuals are the interval that goes with it.</p>
 <span class="n">beta</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">table</span><span class="p">[</span><span class="s2">"truth"</span><span class="p">],</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="n">residual</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">"truth"</span><span class="p">]</span> <span class="o">-</span> <span class="n">X</span> <span class="o">@</span> <span class="n">beta</span>
 <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">residual</span><span class="p">,</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">84</span><span class="p">])</span>
-<span class="n">retrieved</span> <span class="o">=</span> <span class="mf">6.0</span>  <span class="c1"># a number an inversion of real data might give, µmol/m²/s</span>
+<span class="n">retrieved</span> <span class="o">=</span> <span class="mf">6.0</span>  <span class="c1"># a total real data might give, µmol/m²/s summed over cells</span>
 <span class="n">calibrated</span> <span class="o">=</span> <span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">beta</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">retrieved</span>
 <span class="nb">print</span><span class="p">(</span>
     <span class="sa">f</span><span class="s2">"truth = </span><span class="si">{</span><span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> + </span><span class="si">{</span><span class="n">beta</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> x estimate; residual 68% interval [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">]"</span>
@@ -825,7 +825,7 @@ residuals are the interval that goes with it.</p>
 <span class="n">line</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">table</span><span class="p">[</span><span class="s2">"truth"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">table</span><span class="p">[</span><span class="s2">"truth"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()])</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"1:1"</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">retrieved</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"retrieved </span><span class="si">{</span><span class="n">retrieved</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"true annual-mean total (µmol/m²/s)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"true annual-mean total (µmol/m²/s, summed over cells)"</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"retrieved annual-mean total"</span><span class="p">)</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">);</span>
 </pre></div>
@@ -836,7 +836,7 @@ residuals are the interval that goes with it.</p>
 a retrieved total of 6.0 means a truth of 5.96 [5.65, 6.27]
 </pre></div>
 </div>
-<img alt="../../_images/e82298eb0531b0b9cd49d80c1dfb7534bdbb9dc4ce357ce214b20801b1f400d2.png" src="../../_images/e82298eb0531b0b9cd49d80c1dfb7534bdbb9dc4ce357ce214b20801b1f400d2.png" />
+<img alt="../../_images/e4c71f98e35d746f80391b0c86a4645d7a6eee8768de56ae408c181c01ee434b.png" src="../../_images/e4c71f98e35d746f80391b0c86a4645d7a6eee8768de56ae408c181c01ee434b.png" />
 </div>
 </div>
 <p>Read along the dashed line: the truths of the worlds that retrieve the same

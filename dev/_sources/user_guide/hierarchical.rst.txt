@@ -259,39 +259,8 @@ they claim, and those at the mode less often.
 Options
 -------
 
-.. list-table::
-   :header-rows: 1
-   :widths: 18 18 64
-
-   * - Option
-     - Default
-     - What it does
-   * - ``build``
-     - (required)
-     - The function from a dict of hyperparameters to the :class:`~fips.Problem`, or
-       to its analytic posterior (``fips.solve(problem, gamma=s["gamma"])``
-       makes gamma a hyperparameter). Or the problem itself, for the fast path.
-   * - ``priors``
-     - (required)
-     - The prior of each hyperparameter, by the name ``build`` reads it by. Their
-       order is the order of the columns of ``result.hyperparameters``.
-   * - ``draws``
-     - 2000
-     - The kept steps, each with one draw of the state, split among the chains.
-   * - ``burn_in``
-     - 500
-     - The steps each chain makes before its kept ones, which tune its proposal
-       and are not kept.
-   * - ``chains``
-     - 4
-     - The number of chains, each from a draw of Laplace's approximation at
-       the mode twice as wide. One chain starts at the mode and cannot be
-       checked against another.
-   * - ``seed``
-     - 0
-     - The seed of the chains and of the state's draws (an integer), so a run
-       is reproducible. They have their own streams: the chains are the same
-       whatever the state's draws are.
+Each option is an argument of :func:`fips.hierarchical`. Its name, default and
+meaning are in that function's Parameters.
 
 
 Warnings and checks

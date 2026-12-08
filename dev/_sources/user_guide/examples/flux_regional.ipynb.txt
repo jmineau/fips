@@ -340,7 +340,7 @@
     "    total(truth, \"truth\"),\n",
     "    total(problem.prior, \"prior\"),\n",
     "    total(post.estimate, \"posterior\"),\n",
-    "    errors=[None, W @ problem.prior_cov @ W.T, post.cov(W)],\n",
+    "    errors=[None, problem.prior_cov.aggregate(W), post.cov(W)],\n",
     ")\n",
     "ax.set_ylabel(\"domain total flux (µmol/m²/s, summed over cells)\");"
    ]

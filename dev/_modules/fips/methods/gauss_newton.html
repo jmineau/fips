@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -502,7 +502,7 @@
 <span class="sd">and its exactly solved part, the rest of the cost its kicks, and a Metropolis</span>
 <span class="sd">test keeps the chain exact. That Gaussian is the Gaussian at the mode where</span>
 <span class="sd">the posterior is that Gaussian (a linear model), and otherwise the one of the</span>
-<span class="sd">same linearized problem solved at a thirtieth of :math:`\gamma`, wider where</span>
+<span class="sd">same linearized problem solved at :math:`0.03\gamma`, wider where</span>
 <span class="sd">the data pin the state down, so that the paths reach the far ends of a</span>
 <span class="sd">posterior that bends along a curve. Several chains run from spread starts.</span>
 <span class="sd">Where they disagree on an element (a split R-hat), the sampler widens its</span>
@@ -1019,7 +1019,7 @@
 <span class="sd">"""What a model (or a transform) raises at a state it cannot model: a path that reaches one is rejected, a step is taken shorter."""</span>
 
 <span class="n">_WIDER</span> <span class="o">=</span> <span class="mf">0.03</span>
-<span class="sd">"""The fraction of gamma the sampler's Gaussian is solved at where the posterior is not the Gaussian at the mode: the Gaussian at the mode of the problem linearized there, with a thirtieth of the data's weight (chosen on plan 010's measurements, 2026-11-15)."""</span>
+<span class="sd">"""The fraction of gamma the sampler's Gaussian is solved at where the posterior is not the Gaussian at the mode: the Gaussian at the mode of the problem linearized there, with 0.03 of the data's weight (chosen on plan 010's measurements, 2026-11-15)."""</span>
 
 <span class="n">_FLAT</span> <span class="o">=</span> <span class="mf">0.1</span>
 <span class="sd">"""The spread of the remainder (log density) over :data:`_PROBES` draws of the Gaussian at the mode below which the posterior is taken as that Gaussian, and the sampler is split there."""</span>
@@ -1792,6 +1792,9 @@
 <span class="sd">        If the iterations have not stopped after ``max_iterations``.</span>
 <span class="sd">    RuntimeError</span>
 <span class="sd">        If the cost rises along a step however short.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the model is not finite at the start (the prior mean), naming the</span>
+<span class="sd">        observations.</span>
 <span class="sd">    """</span>
     <span class="n">gamma</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">gamma</span>
     <span class="n">S_0</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">prior_cov</span><span class="o">.</span><span class="n">data</span>
@@ -1815,7 +1818,10 @@
         <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">start</span><span class="o">.</span><span class="n">point</span><span class="p">,</span> <span class="n">start</span><span class="o">.</span><span class="n">point_y</span>
         <span class="n">linear</span> <span class="o">=</span> <span class="n">_with_obs</span><span class="p">(</span><span class="n">start</span><span class="o">.</span><span class="n">analytic</span><span class="o">.</span><span class="n">problem</span><span class="p">,</span> <span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="p">)</span>
         <span class="n">analytic</span> <span class="o">=</span> <span class="n">start</span><span class="o">.</span><span class="n">analytic</span><span class="o">.</span><span class="n">with_data</span><span class="p">(</span><span class="n">linear</span><span class="p">)</span>
-    <span class="n">modeled</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">modeled</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">_modeled_start</span><span class="p">(</span>
+        <span class="n">x</span><span class="p">,</span>
+        <span class="s2">"the prior mean"</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">origin</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"the starting state"</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="n">data</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">weighted</span> <span class="o">=</span> <span class="n">cost</span><span class="p">(</span><span class="n">modeled</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
     <span class="n">here</span> <span class="o">=</span> <span class="n">_Taken</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">modeled</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">weighted</span><span class="p">)</span>
     <span class="n">current</span> <span class="o">=</span> <span class="n">here</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="n">gamma</span><span class="p">)</span>

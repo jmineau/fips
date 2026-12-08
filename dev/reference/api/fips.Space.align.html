@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -947,6 +947,7 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="fips.linalg.SparseOperator.html">fips.linalg.SparseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1095,9 +1096,12 @@ follow <cite>other</cite> in this space’s order.</p>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a></span></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a block is in one space and not the other, a block has other
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <cite>other</cite> is not a Space (a block’s labels are not one).</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a block is in one space and not the other, a block has other
     levels in <cite>other</cite>, or a label is in one and not the other. The
-    message names them (the first few of each).</p>
+    message names them (the first few of each).</p></li>
+</ul>
 </dd>
 </dl>
 <p class="rubric">Examples</p>

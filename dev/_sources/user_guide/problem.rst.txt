@@ -129,13 +129,6 @@ both covariances can each be dense or sparse:
    sparse_H = fips.Operator(J, obs.space, fips.Space({"field": cells}))
    sparse_H.data
 
-A large product of a sparse matrix and a dense one (:math:`H S_0 H^T` with a
-dense :math:`S_0`) runs on threads and gives the same numbers as one thread,
-bit for bit. It uses the CPUs the process may run on (a Slurm job's
-``--cpus-per-task``, not the whole node's), and no more than
-``OMP_NUM_THREADS`` when that is set; ``OMP_NUM_THREADS=1`` keeps it on one
-thread.
-
 
 .. _covariance-models:
 
@@ -242,8 +235,9 @@ entry, and positive semidefinite, with no eigenvalue below zero by more than
 roundoff (``n * eps`` times the largest). One that fails raises and names its
 smallest eigenvalue: a covariance estimated or tapered by hand often does. The
 check builds the square root that :meth:`~fips.Covariance.sample` draws with,
-and keeps it. A covariance a model builds is positive semidefinite by
-construction and is not checked.
+and keeps it. A covariance one of fips's models builds is positive
+semidefinite by construction and is not checked; the matrix a new model's
+``correlation`` returns is checked the same way, when the covariance is built.
 
 
 The problem
@@ -405,10 +399,14 @@ Time labels
 -----------
 
 Time bins use the clock of the labels, not a separate calendar. UTC-labeled
-observations are cut at 00:00 UTC, which is the middle of the afternoon in the
-Americas: one local afternoon becomes two daily means, and a correlation
-``within="obs_time.date"`` is cut in the middle of it. Localize the labels to
-the clock you mean before building the problem if you want local days.
+observations are cut at 00:00 UTC, which is late afternoon or evening in the
+Americas (17:00 in Mountain Standard Time): one local afternoon becomes two
+daily means, and a correlation ``within="obs_time.date"`` is cut in the middle
+of it. Convert the labels to the clock you mean before building the problem if
+you want local days: for UTC labels stored without a time zone,
+``times.tz_localize("UTC").tz_convert("America/Denver")``. (``tz_localize``
+alone declares the labels to be local and moves every observation by seven
+hours.)
 
 A pandas Grouper takes its bins and their labels from pandas. A daily grouper
 labels a bin by its start, while ``freq="ME"`` and ``freq="W"`` label by the

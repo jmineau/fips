@@ -292,7 +292,7 @@
     "error = table[\"estimate\"] - table[\"truth\"]\n",
     "claimed = table[\"posterior_std\"].iloc[0]\n",
     "print(\n",
-    "    f\"bias {error.mean():.3f}, spread {error.std():.3f}, claimed {claimed:.3f} (µmol/m²/s)\"\n",
+    "    f\"bias {error.mean():.3f}, spread {error.std():.3f}, claimed {claimed:.3f} (µmol/m²/s, summed over cells)\"\n",
     ")\n",
     "print(f\"coverage of the 95% interval: {(error.abs() <= 1.96 * claimed).mean():.2f}\")"
    ]
@@ -328,7 +328,7 @@
     "beta, *_ = np.linalg.lstsq(X, table[\"truth\"], rcond=None)\n",
     "residual = table[\"truth\"] - X @ beta\n",
     "low, high = np.percentile(residual, [16, 84])\n",
-    "retrieved = 6.0  # a number an inversion of real data might give, µmol/m²/s\n",
+    "retrieved = 6.0  # a total real data might give, µmol/m²/s summed over cells\n",
     "calibrated = beta[0] + beta[1] * retrieved\n",
     "print(\n",
     "    f\"truth = {beta[0]:.2f} + {beta[1]:.3f} x estimate; residual 68% interval [{low:+.2f}, {high:+.2f}]\"\n",
@@ -342,7 +342,7 @@
     "line = np.array([table[\"truth\"].min(), table[\"truth\"].max()])\n",
     "ax.plot(line, line, color=\"black\", linewidth=1, label=\"1:1\")\n",
     "ax.axhline(retrieved, color=\"C3\", linestyle=\"--\", label=f\"retrieved {retrieved}\")\n",
-    "ax.set_xlabel(\"true annual-mean total (µmol/m²/s)\")\n",
+    "ax.set_xlabel(\"true annual-mean total (µmol/m²/s, summed over cells)\")\n",
     "ax.set_ylabel(\"retrieved annual-mean total\")\n",
     "ax.legend(loc=\"upper left\");"
    ]

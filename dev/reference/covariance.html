@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../_static/documentation_options.js?v=04d554da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -949,6 +949,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.linalg.SparseOperator.html">fips.linalg.SparseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1227,7 +1228,7 @@ correlations too, and a warning says so past 1%. Adding an independent error
 <span class="gp">In [14]: </span><span class="n">times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"time"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">100.0</span><span class="p">)})</span>
 
 <span class="gp">In [15]: </span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cond</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">Gaussian</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="n">times</span><span class="p">))</span>
-<span class="gh">Out[15]: </span><span class="go">np.float64(100000000.4799805)</span>
+<span class="gh">Out[15]: </span><span class="go">np.float64(100000000.4460426)</span>
 </pre></div>
 </div>
 <section id="kernels">
@@ -1341,8 +1342,8 @@ correlations too, and a warning says so past 1%. Adding an independent error
 </section>
 <section id="distances">
 <h3>Distances<a class="headerlink" href="#distances" title="Link to this heading">#</a></h3>
-<p>The kernels measure distance with these functions of
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.covariance.distances</span></code>. Points on the Earth are latitude and
+<p>These functions of <code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.covariance.distances</span></code> give the distances the
+kernels measure with <code class="docutils literal notranslate"><span class="pre">metric=&quot;haversine&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;chordal&quot;</span></code>. Points on the Earth are latitude and
 longitude in degrees, and their distances are in kilometers on a sphere of
 radius 6371 km.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">

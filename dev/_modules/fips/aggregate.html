@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -455,8 +455,9 @@
 
 <span class="sd">- a level name: the labels' values on that level;</span>
 <span class="sd">- a :class:`pandas.Grouper` with a ``level`` and a ``freq``: that (datetime)</span>
-<span class="sd">  level binned at the frequency, labeled by the start of each bin, as pandas</span>
-<span class="sd">  bins it (``pd.Grouper(level="obs_time", freq="1D")``);</span>
+<span class="sd">  level binned at the frequency, labeled as pandas labels it: by the start of</span>
+<span class="sd">  each bin, but by its end for ``freq="ME"`` and ``"W"``</span>
+<span class="sd">  (``pd.Grouper(level="obs_time", freq="1D")``);</span>
 <span class="sd">- a :class:`pandas.IntervalIndex` named after a level: that level binned into</span>
 <span class="sd">  the intervals, labeled by the edge each holds: the left edge, or the</span>
 <span class="sd">  right edge of one closed on the right (pandas' ``interval_range`` and</span>
@@ -484,7 +485,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_adopt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">Operator</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips.space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span><span class="p">,</span> <span class="n">_listed</span><span class="p">,</span> <span class="n">_sorted</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span><span class="p">,</span> <span class="n">_check_space</span><span class="p">,</span> <span class="n">_listed</span><span class="p">,</span> <span class="n">_sorted</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.vector</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vector</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"sum"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"bias_block"</span><span class="p">]</span>
@@ -709,8 +710,7 @@
 <span class="sd">    ValueError</span>
 <span class="sd">        If `dropna` leaves out every label.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">space</span><span class="p">,</span> <span class="n">Space</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"space must be a Space, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">space</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="n">_check_space</span><span class="p">(</span><span class="n">space</span><span class="p">,</span> <span class="s2">"space"</span><span class="p">)</span>
     <span class="n">chosen</span> <span class="o">=</span> <span class="n">_chosen</span><span class="p">(</span><span class="n">space</span><span class="p">,</span> <span class="n">blocks</span><span class="p">)</span>
     <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">weights</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
     <span class="n">labels</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -1018,8 +1018,7 @@
 <span class="sd">            flux=flux_cov, bias=fips.Independent().with_std(0.5)</span>
 <span class="sd">        )</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obs_space</span><span class="p">,</span> <span class="n">Space</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"obs_space must be a Space, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">obs_space</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="n">_check_space</span><span class="p">(</span><span class="n">obs_space</span><span class="p">,</span> <span class="s2">"obs_space"</span><span class="p">)</span>
     <span class="n">chosen</span> <span class="o">=</span> <span class="n">_chosen</span><span class="p">(</span><span class="n">obs_space</span><span class="p">,</span> <span class="n">blocks</span><span class="p">)</span>
     <span class="n">codes</span><span class="p">,</span> <span class="n">groups</span> <span class="o">=</span> <span class="n">_groups</span><span class="p">([(</span><span class="n">name</span><span class="p">,</span> <span class="n">obs_space</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">name</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">chosen</span><span class="p">],</span> <span class="n">by</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span>

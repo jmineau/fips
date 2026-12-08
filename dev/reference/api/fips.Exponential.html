@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -949,6 +949,7 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="fips.linalg.SparseOperator.html">fips.linalg.SparseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1096,7 +1097,10 @@ level: <code class="docutils literal notranslate"><span class="pre">&quot;obs_ti
 <code class="docutils literal notranslate"><span class="pre">&quot;chordal&quot;</span></code> (through the Earth) read the levels as latitude and
 longitude in degrees and give kilometers. Levels named <code class="docutils literal notranslate"><span class="pre">lat</span></code> and
 <code class="docutils literal notranslate"><span class="pre">lon</span></code> (or <code class="docutils literal notranslate"><span class="pre">latitude</span></code> and <code class="docutils literal notranslate"><span class="pre">longitude</span></code>, any case) are read by
-name, in either order; otherwise the first is latitude.</p></li>
+name, in either order; otherwise the first is latitude. The default
+on levels named for latitude and longitude measures in degrees, which
+warns: a degree of longitude is shorter than one of latitude away from
+the equator, and <cite>scale</cite> is not in km.</p></li>
 <li><p><strong>rtol</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Raise the eigenvalues of the correlation that are below <cite>rtol</cite> times
 the largest to that value, then scale it back to ones on the
 diagonal, so that its condition number is at most about

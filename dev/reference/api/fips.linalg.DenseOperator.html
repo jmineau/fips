@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -947,6 +947,7 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="fips.linalg.SparseOperator.html">fips.linalg.SparseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1120,11 +1121,14 @@ afterwards leaves the form as it was.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="fips.linalg.DenseOperator.logdet.html#fips.linalg.DenseOperator.logdet" title="fips.linalg.DenseOperator.logdet"><code class="xref py py-obj docutils literal notranslate"><span class="pre">logdet</span></code></a>()</p></td>
 <td><p>Return the log-determinant from the kept Cholesky factor (see <a class="reference internal" href="fips.linalg.LinearOperator.logdet.html#fips.linalg.LinearOperator.logdet" title="fips.linalg.LinearOperator.logdet"><code class="xref py py-meth docutils literal notranslate"><span class="pre">LinearOperator.logdet()</span></code></a>).</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="fips.linalg.DenseOperator.solve.html#fips.linalg.DenseOperator.solve" title="fips.linalg.DenseOperator.solve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">solve</span></code></a>(B)</p></td>
+<td><p>Solve <code class="docutils literal notranslate"><span class="pre">self</span> <span class="pre">&#64;</span> <span class="pre">X</span> <span class="pre">=</span> <span class="pre">B</span></code> through the kept Cholesky factor (see <a class="reference internal" href="fips.linalg.LinearOperator.solve.html#fips.linalg.LinearOperator.solve" title="fips.linalg.LinearOperator.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">LinearOperator.solve()</span></code></a>), or by <code class="docutils literal notranslate"><span class="pre">LDL^T</span></code> with a logged warning when there is none.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
 <p class="rubric">Inherited</p>
-<p>From <a class="reference internal" href="fips.linalg.LinearOperator.html#fips.linalg.LinearOperator" title="fips.linalg.LinearOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">LinearOperator</span></code></a>: <a class="reference internal" href="fips.linalg.LinearOperator.diagonal.html#fips.linalg.LinearOperator.diagonal" title="fips.linalg.LinearOperator.diagonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diagonal</span></code></a>, <a class="reference internal" href="fips.linalg.LinearOperator.dot.html#fips.linalg.LinearOperator.dot" title="fips.linalg.LinearOperator.dot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dot</span></code></a>, <a class="reference internal" href="fips.linalg.LinearOperator.solve.html#fips.linalg.LinearOperator.solve" title="fips.linalg.LinearOperator.solve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">solve</span></code></a>, <a class="reference internal" href="fips.linalg.LinearOperator.sqrt.html#fips.linalg.LinearOperator.sqrt" title="fips.linalg.LinearOperator.sqrt"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sqrt</span></code></a>, <a class="reference internal" href="fips.linalg.LinearOperator.trace.html#fips.linalg.LinearOperator.trace" title="fips.linalg.LinearOperator.trace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">trace</span></code></a></p>
+<p>From <a class="reference internal" href="fips.linalg.LinearOperator.html#fips.linalg.LinearOperator" title="fips.linalg.LinearOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">LinearOperator</span></code></a>: <a class="reference internal" href="fips.linalg.LinearOperator.diagonal.html#fips.linalg.LinearOperator.diagonal" title="fips.linalg.LinearOperator.diagonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diagonal</span></code></a>, <a class="reference internal" href="fips.linalg.LinearOperator.dot.html#fips.linalg.LinearOperator.dot" title="fips.linalg.LinearOperator.dot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dot</span></code></a>, <a class="reference internal" href="fips.linalg.LinearOperator.sqrt.html#fips.linalg.LinearOperator.sqrt" title="fips.linalg.LinearOperator.sqrt"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sqrt</span></code></a>, <a class="reference internal" href="fips.linalg.LinearOperator.trace.html#fips.linalg.LinearOperator.trace" title="fips.linalg.LinearOperator.trace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">trace</span></code></a></p>
 </section>
 
 

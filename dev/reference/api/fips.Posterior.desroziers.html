@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -949,6 +949,7 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="fips.linalg.SparseOperator.html">fips.linalg.SparseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1091,8 +1092,9 @@ observation’s product is noisy; its mean over a group of observations
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>by</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – The levels of the observations’ labels to group by, as
 <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html#pandas.DataFrame.groupby" title="(in pandas v3.1)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pandas.DataFrame.groupby()</span></code></a> takes them: <code class="docutils literal notranslate"><span class="pre">&quot;site&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">[&quot;site&quot;,</span> <span class="pre">&quot;month&quot;]</span></code>, or <code class="docutils literal notranslate"><span class="pre">pd.Grouper(level=&quot;obs_time&quot;,</span>
-<span class="pre">freq=&quot;MS&quot;)</span></code>. A group never spans two blocks, whose variances may
+<code class="docutils literal notranslate"><span class="pre">[&quot;site&quot;,</span> <span class="pre">&quot;month&quot;]</span></code>, <code class="docutils literal notranslate"><span class="pre">pd.Grouper(level=&quot;obs_time&quot;,</span>
+<span class="pre">freq=&quot;MS&quot;)</span></code>, or a Series on the observations’ labels (a group
+for each of its values, named by the Series). A group never spans two blocks, whose variances may
 be in different units, so the result is indexed by <code class="docutils literal notranslate"><span class="pre">block</span></code> and
 then by these. Observations whose block lacks a level are left
 out of a grouping by it. By default, one row per observation.</p>

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../_static/documentation_options.js?v=04d554da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -641,8 +641,8 @@ a grid, so the right answer is known:</p>
 <span class="gh">Out[17]: </span>
 <span class="go">                mean     sd  mcse_mean  mcse_sd  ess_bulk  ess_tail  r_hat  split_r_hat</span>
 <span class="go">block element                                                                          </span>
-<span class="go">value a       -0.174  0.743      0.059    0.039   131.730   186.925  1.025        1.013</span>
-<span class="go">      b       -0.300  0.829      0.075    0.058   128.082   164.267  1.028        1.043</span>
+<span class="go">value a       -0.231  0.789      0.075    0.076   131.305   115.571  1.026        1.040</span>
+<span class="go">      b       -0.204  0.721      0.056    0.043   131.972   169.687  1.027        1.019</span>
 </pre></div>
 </div>
 <p>The two R-hats are above Stan’s 1.01, and the effective draws in the bulk
@@ -658,8 +658,8 @@ session, that its ends come from too few draws:</p>
 <span class="gh">Out[18]: </span>
 <span class="go">               estimate   mean  prior_std  posterior_std  reduction  lower  upper</span>
 <span class="go">block element                                                                    </span>
-<span class="go">value a          -0.001 -0.174        1.0          0.743      0.257 -2.049  0.654</span>
-<span class="go">      b          -0.001 -0.300        1.0          0.829      0.171 -2.321  0.624</span>
+<span class="go">value a          -0.001 -0.231        1.0          0.789      0.211 -2.235  0.614</span>
+<span class="go">      b          -0.001 -0.204        1.0          0.721      0.279 -1.947  0.633</span>
 </pre></div>
 </div>
 <p>If that is not good enough, raise <code class="docutils literal notranslate"><span class="pre">draws</span></code>:</p>
@@ -669,8 +669,8 @@ session, that its ends come from too few draws:</p>
 <span class="gh">Out[20]: </span>
 <span class="go">                mean     sd  mcse_mean  mcse_sd  ess_bulk  ess_tail  r_hat  split_r_hat</span>
 <span class="go">block element                                                                          </span>
-<span class="go">value a       -0.257  0.766       0.03    0.027   629.918   729.597  1.003        1.003</span>
-<span class="go">      b       -0.169  0.734       0.03    0.031   627.761   661.172  1.002        1.004</span>
+<span class="go">value a       -0.223  0.771      0.033    0.034   569.499   655.149  1.004        1.004</span>
+<span class="go">      b       -0.222  0.767      0.031    0.028   588.639   730.008  1.005        1.008</span>
 </pre></div>
 </div>
 <p>The Monte Carlo errors fall as
@@ -715,8 +715,8 @@ above 1.1)</p></td>
 effective draws a chain in the tails up to a 95% interval, more for a
 wider one so each end stays as accurate, for any total or 5% of the
 elements)</p></td>
-<td><p>An interval’s ends are the 5% and 95% quantiles of the draws, and
-few draws are out there.</p></td>
+<td><p>An interval’s ends are quantiles of the draws (the 2.5% and 97.5%
+ones at the default level of 0.95), and few draws are out there.</p></td>
 <td><p>Raise <code class="docutils literal notranslate"><span class="pre">draws</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>The kept draws mix slowly</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code>: a
@@ -726,15 +726,21 @@ standard deviation uncertain by more than 10%)</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>The starts ended at different modes</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code> with
 <code class="docutils literal notranslate"><span class="pre">starts</span></code> above 1)</p></td>
-<td><p>Gauss-Newton from draws of the prior found another mode. The draws
-stay near the lowest one.</p></td>
+<td><p>Gauss-Newton from some draws of the prior found another mode, more
+than one posterior standard deviation from the first (with a loose
+<code class="docutils literal notranslate"><span class="pre">tol</span></code>, starts that end too near to tell apart are first solved
+again to a tighter one). The estimate is the mode of lowest cost and
+the draws stay near it.</p></td>
 <td><p>More observations or a narrower prior can rule the others out
 (<a class="reference internal" href="#what-the-checks-cannot-see">What the checks cannot see</a>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>The sampler takes 200 or more steps a draw</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code>)</p></td>
 <td><p>The posterior bends very much over its spread, or the Jacobian is not
-the model’s derivative.</p></td>
-<td><p>Check the Jacobian with <a class="reference internal" href="../reference/api/fips.taylortest.html#fips.taylortest" title="fips.taylortest"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.taylortest()</span></code></a> (<a class="reference internal" href="nonlinear.html"><span class="doc">A nonlinear forward model</span></a>).</p></td>
+the model’s derivative. A wrong Jacobian leaves the draws exact (the
+sampler’s acceptance test corrects for it) but makes each draw cost
+hundreds of steps.</p></td>
+<td><p>Check the Jacobian with <code class="docutils literal notranslate"><span class="pre">fips.taylortest(problem.forward,</span>
+<span class="pre">post.estimate)</span></code> (<a class="reference internal" href="../reference/api/fips.taylortest.html#fips.taylortest" title="fips.taylortest"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.taylortest()</span></code></a>, <a class="reference internal" href="nonlinear.html"><span class="doc">A nonlinear forward model</span></a>).</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>The hyperparameters’ chains disagree</strong> (<a class="reference internal" href="../reference/api/fips.hierarchical.html#fips.hierarchical" title="fips.hierarchical"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.hierarchical()</span></code></a>:
 a hyperparameter’s split R-hat above 1.1)</p></td>
@@ -789,7 +795,8 @@ mean and the spread.</p></td>
 <td><p>Under 100 a chain (400 for four): the chains move slowly there.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ess_tail</span></code></p></td>
-<td><p>The same for the 5% and 95% quantiles, which an interval’s ends are.</p></td>
+<td><p>The same for the 5% and 95% quantiles, which the check of an interval
+up to 95% reads (a wider interval’s ends lie further out).</p></td>
 <td><p>Under 100 a chain: an interval read from the draws warns.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">r_hat</span></code></p></td>
@@ -843,10 +850,10 @@ sampler could not follow the posterior:</p>
 <span class="gh">Out[21]: </span>
 <span class="go">       diverging  acceptance_rate  n_steps</span>
 <span class="go">chain                                     </span>
-<span class="go">0          0.004         0.929169     28.0</span>
-<span class="go">1          0.002         0.928381     28.0</span>
-<span class="go">2          0.016         0.865294     25.0</span>
-<span class="go">3          0.004         0.926268     28.0</span>
+<span class="go">0          0.008         0.924401     27.0</span>
+<span class="go">1          0.000         0.927752     27.0</span>
+<span class="go">2          0.000         0.944992     30.0</span>
+<span class="go">3          0.032         0.852050     24.0</span>
 </pre></div>
 </div>
 <p>Stan warns of any divergence. For fips’s sampler they do not mark the
@@ -884,8 +891,8 @@ it to 0.95 for the same numbers:</p>
 <span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="n">arviz_stats</span><span class="o">.</span><span class="n">summary</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"diagnostics"</span><span class="p">))</span>
 <span class="gp">   ....: </span>
 <span class="go">         ess_bulk ess_tail r_hat mcse_mean mcse_sd</span>
-<span class="go">value[a]      131      186  1.02     0.059   0.039</span>
-<span class="go">value[b]      128      164  1.03     0.075   0.058</span>
+<span class="go">value[a]      131      115  1.03     0.075   0.076</span>
+<span class="go">value[b]      131      169  1.03     0.056   0.043</span>
 </pre></div>
 </div>
 </section>

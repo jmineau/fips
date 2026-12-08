@@ -279,7 +279,8 @@ correlation with other groups' errors. Each is a rank update of
 :math:`\hat{S}` or :math:`S_0`, exact, with no problem solved again.
 
 Take the hourly problem of :doc:`problem` (two sites observed every hour for
-two days, three cells), ``hourly``, and the worth of each site to the total:
+two days, three cells), ``hourly``, built again below so that this page runs
+on its own, and the worth of each site to the total:
 
 .. ipython:: python
    :suppress:
@@ -450,6 +451,13 @@ the averaging kernel are formed only when read, once each.
 cheapest way to solve at one gamma. The first ``post.with_gamma`` takes its
 eigendecomposition instead, which serves every gamma, and keeps it: a sweep
 over gamma pays for one eigendecomposition.
+
+A large product of a sparse matrix and a dense one (:math:`H S_0 H^T` with a
+dense :math:`S_0`) runs on threads and gives the same numbers as one thread,
+bit for bit. It uses the CPUs the process may run on (a Slurm job's
+``--cpus-per-task``, not the whole node's), and no more than
+``OMP_NUM_THREADS`` when that is set; ``OMP_NUM_THREADS=1`` keeps it on one
+thread.
 
 References
 ----------

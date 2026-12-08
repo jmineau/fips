@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -465,11 +465,13 @@
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">fields</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods._shared</span><span class="w"> </span><span class="kn">import</span> <span class="n">_warn_if_ill_conditioned</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods.analytic</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnalyticOptions</span><span class="p">,</span> <span class="n">_analytic</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods.bounded</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedOptions</span><span class="p">,</span> <span class="n">_bounded</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnsembleOptions</span><span class="p">,</span> <span class="n">_ensemble</span>
@@ -609,8 +611,14 @@
             <span class="sa">f</span><span class="s2">"Method </span><span class="si">{</span><span class="n">method</span><span class="si">!r}</span><span class="s2"> has no option </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">repr</span><span class="p">,</span><span class="w"> </span><span class="n">unknown</span><span class="p">))</span><span class="si">}</span><span class="s2">; "</span>
             <span class="sa">f</span><span class="s2">"its options are: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">known</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="n">registered</span><span class="o">.</span><span class="n">options</span><span class="p">(</span><span class="o">**</span><span class="n">options</span><span class="p">)</span>
+    <span class="c1"># before the solve, so one the conditioning breaks fails with the reason said;</span>
+    <span class="c1"># inf: no Cholesky factor, which every method refuses with its own error</span>
+    <span class="n">condition</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">obs_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">_correlation_condition</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">condition</span><span class="p">):</span>
+        <span class="n">_warn_if_ill_conditioned</span><span class="p">(</span><span class="n">condition</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Solving with the </span><span class="si">%s</span><span class="s2"> method..."</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
-    <span class="n">posterior</span> <span class="o">=</span> <span class="n">registered</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">registered</span><span class="o">.</span><span class="n">options</span><span class="p">(</span><span class="o">**</span><span class="n">options</span><span class="p">))</span>
+    <span class="n">posterior</span> <span class="o">=</span> <span class="n">registered</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">chosen</span><span class="p">)</span>
     <span class="n">_</span> <span class="o">=</span> <span class="n">posterior</span><span class="o">.</span><span class="n">estimate</span>  <span class="c1"># solve now</span>
     <span class="k">return</span> <span class="n">posterior</span></div>
 

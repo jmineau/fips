@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -481,6 +481,13 @@
     <span class="k">return</span> <span class="n">text</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_in_levels_of</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">,</span> <span class="n">like</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return `index` with its levels in the order of `like`'s (a block's levels may come in any order); the labels are the same."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="p">)</span> <span class="ow">and</span> <span class="n">index</span><span class="o">.</span><span class="n">names</span> <span class="o">!=</span> <span class="n">like</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">index</span><span class="o">.</span><span class="n">reorder_levels</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">like</span><span class="o">.</span><span class="n">names</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">index</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_first_duplicates</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the first position of each label that appears more than once in ``index``."""</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span>
@@ -910,6 +917,8 @@
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If `other` is not a Space (a block's labels are not one).</span>
 <span class="sd">        ValueError</span>
 <span class="sd">            If a block is in one space and not the other, a block has other</span>
 <span class="sd">            levels in `other`, or a label is in one and not the other. The</span>
@@ -924,6 +933,7 @@
 <span class="sd">        &gt;&gt;&gt; a.align(b)</span>
 <span class="sd">        array([1, 2, 0])</span>
 <span class="sd">        """</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="s2">"other"</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="s2">"the other space"</span><span class="p">,</span> <span class="s2">"The spaces"</span><span class="p">)</span></div>
 
 
@@ -957,8 +967,7 @@
                     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">theirs</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">called</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
                 <span class="k">continue</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">theirs</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="p">)</span> <span class="ow">and</span> <span class="n">theirs</span><span class="o">.</span><span class="n">names</span> <span class="o">!=</span> <span class="n">mine</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>
-                <span class="n">theirs</span> <span class="o">=</span> <span class="n">theirs</span><span class="o">.</span><span class="n">reorder_levels</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">mine</span><span class="o">.</span><span class="n">names</span><span class="p">))</span>
+            <span class="n">theirs</span> <span class="o">=</span> <span class="n">_in_levels_of</span><span class="p">(</span><span class="n">theirs</span><span class="p">,</span> <span class="n">mine</span><span class="p">)</span>
             <span class="n">found</span> <span class="o">=</span> <span class="n">theirs</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">mine</span><span class="p">)</span>
             <span class="k">if</span> <span class="p">(</span><span class="n">found</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
                 <span class="n">problems</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
@@ -1009,8 +1018,7 @@
                     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">mine</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2"> in the space"</span>
                 <span class="p">)</span>
                 <span class="k">continue</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mine</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="p">)</span> <span class="ow">and</span> <span class="n">mine</span><span class="o">.</span><span class="n">names</span> <span class="o">!=</span> <span class="n">theirs</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>
-                <span class="n">mine</span> <span class="o">=</span> <span class="n">mine</span><span class="o">.</span><span class="n">reorder_levels</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">theirs</span><span class="o">.</span><span class="n">names</span><span class="p">))</span>
+            <span class="n">mine</span> <span class="o">=</span> <span class="n">_in_levels_of</span><span class="p">(</span><span class="n">mine</span><span class="p">,</span> <span class="n">theirs</span><span class="p">)</span>
             <span class="n">found</span> <span class="o">=</span> <span class="n">mine</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">theirs</span><span class="p">)</span>
             <span class="k">if</span> <span class="p">(</span><span class="n">found</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
                 <span class="n">problems</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
@@ -1077,6 +1085,18 @@
         <span class="k">return</span> <span class="n">Space</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">levels</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_levels</span><span class="p">)</span></div>
 </div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_space</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise a TypeError unless `value` is a Space; `what` names the argument."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Space</span><span class="p">):</span>
+        <span class="k">return</span>
+    <span class="n">hint</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"; a block's labels are space.select(...), its Space is Space({block: labels})"</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">)</span>
+        <span class="k">else</span> <span class="s2">""</span>
+    <span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> must be a Space, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}{</span><span class="n">hint</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
 </pre></div>
 
                 </article>

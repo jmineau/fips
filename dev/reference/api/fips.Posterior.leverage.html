@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -949,6 +949,7 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="fips.linalg.SparseOperator.html">fips.linalg.SparseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1083,11 +1084,14 @@
 <dd><p>Return the leverage matrix of the state <cite>x</cite>: which observations weigh most on it.</p>
 <div class="math notranslate nohighlight">
 \[L = h \left(h^T G^{-1} h\right)^{-1} h^T G^{-1},
-\qquad h = H x + c, \quad G = H S_0 H^T + S_z / \gamma\]</div>
+\qquad h = H x, \quad G = H S_0 H^T + S_z / \gamma\]</div>
 <p>This is the generalized-least-squares hat matrix of the one regressor
-<span class="math notranslate nohighlight">\(h\)</span>, the observations that <cite>x</cite> models (<a class="reference internal" href="fips.Problem.predict.html#fips.Problem.predict" title="fips.Problem.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a>,
-which includes the offset <span class="math notranslate nohighlight">\(c\)</span>): the projection onto <span class="math notranslate nohighlight">\(h\)</span> in
-the metric <span class="math notranslate nohighlight">\(G^{-1}\)</span>. It is idempotent and its
+<span class="math notranslate nohighlight">\(h\)</span>, the observations that <cite>x</cite> models without the offset
+<span class="math notranslate nohighlight">\(c\)</span> (<span class="math notranslate nohighlight">\(F(x)\)</span> with a forward model): the projection onto
+<span class="math notranslate nohighlight">\(h\)</span> in the metric <span class="math notranslate nohighlight">\(G^{-1}\)</span>. The offset is left out, as
+<a class="reference internal" href="fips.Posterior.r2.html#fips.Posterior.r2" title="fips.Posterior.r2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">r2</span></code></a> leaves it out: it does not depend on <cite>x</cite>, so a constant
+background gives the same leverage in the data or in the offset. It
+is idempotent and its
 trace is 1, so its diagonal shares one unit of leverage among the
 observations; with correlated errors an entry can be negative.</p>
 <dl class="field-list simple">
@@ -1104,8 +1108,8 @@ observations; with correlated errors an entry can be negative.</p>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <cite>x</cite> does not have exactly the state’s labels, or models no
     observation (<span class="math notranslate nohighlight">\(h = 0\)</span>, as the zero prior of most examples
-    does with no offset): the projection onto <span class="math notranslate nohighlight">\(h\)</span> is then
-    undefined. Pass a state with a nonzero <span class="math notranslate nohighlight">\(H x + c\)</span>.</p>
+    does): the projection onto <span class="math notranslate nohighlight">\(h\)</span> is then undefined. Pass a
+    state with a nonzero <span class="math notranslate nohighlight">\(H x\)</span>.</p>
 </dd>
 </dl>
 </dd></dl>

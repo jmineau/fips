@@ -17,8 +17,8 @@ What it finds, for this problem:
   about as often as they claim, and its total is unbiased.
 - **For a total of the whole state, the analytic posterior is enough.** Its
   total is unbiased in every world whose truth is correlated as the priors
-  say, and its interval covers in every world tried, at a hundredth of the
-  others' cost or less.
+  say, and its interval covers in every world tried, at a tenth of the
+  others' cost or less (:ref:`comparison-cost`).
 - **For each element, the lognormal model is best** when the truth is a
   factor of the reference.
 - **The bounded method's draws change the total.** Cutting a Gaussian at
@@ -329,8 +329,9 @@ with an averaging kernel below 0.1. Its coverages near 0.95 are known to
 about 0.015 and its element coverages to about 0.002; the standard error of
 each bias is in parentheses. Unlike the tables above, these numbers, and those
 of the rest of this page outside its code's output, are not recomputed when the
-documentation is built: they were measured on 2026-11-06, with the development
-version of fips of that day (after 0.2.0b2).
+documentation is built: they were measured on 2026-12-07, with the development
+version of fips of that day (0.2.0b3.dev166, after 0.2.0b2), at two threads
+a solve.
 
 .. list-table:: The lognormal truth (400 elements, 200 trials)
    :header-rows: 1
@@ -358,18 +359,18 @@ version of fips of that day (after 0.2.0b2).
      - 0.837
      - 0.750
    * - lognormal
-     - +0.001 (0.008)
-     - 0.119
-     - 0.115
+     - -0.000 (0.008)
+     - 0.118
+     - 0.117
      - 0.945
-     - 0.944
+     - 0.946
      - 0.714
    * - softplus
-     - -0.046 (0.009)
-     - 0.130
-     - 0.136
-     - 0.960
-     - 0.976
+     - -0.050 (0.009)
+     - 0.125
+     - 0.137
+     - 0.970
+     - 0.977
      - 0.759
 
 .. list-table:: Each method's own world (400 elements, 200 trials; the lognormal model's is the table above)
@@ -391,21 +392,23 @@ version of fips of that day (after 0.2.0b2).
      - 0.946
      - 0.692
    * - bounded
-     - -0.005 (0.008)
-     - 0.112
+     - -0.004 (0.008)
+     - 0.113
      - 0.111
-     - 0.955
-     - 0.945
-     - 0.569
-   * - softplus
-     - +0.002 (0.010)
-     - 0.137
-     - 0.133
      - 0.950
-     - 0.942
+     - 0.946
+     - 0.571
+   * - softplus
+     - +0.001 (0.010)
+     - 0.135
+     - 0.134
+     - 0.950
+     - 0.946
      - 0.698
 
-**A third world: independent factors.** A lognormal truth whose elements
+**A third world: independent factors.** (Measured on 2026-11-06, with the
+development version of fips of that day, after 0.2.0b2, and not repeated on
+2026-12-07.) A lognormal truth whose elements
 scatter about the reference each on its own, with no correlation (which no
 prior here assumes), at 400 elements. Every total's interval is too wide: the
 priors say the elements' errors add up, and the truth's mostly cancel. The
@@ -417,7 +420,8 @@ does. The order of the element errors is the same as above: 0.84 for the
 lognormal model, 0.87 for the bounded and softplus ones, 0.88 for the
 analytic posterior.
 
-**How the bounded bias grows.** The bounded total's bias grows with the share
+**How the bounded bias grows.** (Measured on 2026-11-06, as the third world
+was.) The bounded total's bias grows with the share
 of elements the data barely see. In the lognormal truth with 40 trials it is
 +0.11 at 36 elements, +0.23 at 100, +0.39 at 144, +0.50 at 196 and +0.58 at
 400. With a prior standard deviation of 50% of the reference instead of 131%
@@ -438,7 +442,7 @@ far, and enough when the total is what you report.
 **The lognormal model.** It makes the best element estimates: an element
 error 6% below the analytic posterior's in the lognormal truth (0.714 against
 0.763), and 4% below with independent factors. Its total is as good as the
-analytic one, with an interval a third narrower that still covers. Its element
+analytic one, with an interval 30% narrower that still covers. Its element
 intervals are right when the truth is a factor of the reference correlated as
 its prior says, and too narrow (0.86) when the truth's factors are less
 correlated. An element whose reference is zero stays at zero
@@ -459,7 +463,7 @@ worlds, and its element error is about the analytic one (0.750 against
 0.763). But the mode's total is not the bounded posterior's: in the bounded
 method's own world it is below the truth by 45% of the reference's total, and
 the mode plus or minus 1.96 standard deviations holds the total in 2.5% of
-the trials (0.955 from the draws' quantiles) and an element in 0.90 (0.945).
+the trials (0.950 from the draws' quantiles) and an element in 0.90 (0.946).
 Use ``"bounded"`` for element estimates that must not go below zero; read a
 total or an interval from its draws only if the cut prior is the prior you
 mean. These are the truncated draws; the rectified draws
@@ -467,24 +471,30 @@ mean. These are the truncated draws; the rectified draws
 
 **The softplus model.** Its prior is Gaussian where the value is large and
 bends near zero. In its own world it is right. In the lognormal truth its
-total is 4.6% low (five standard errors), its element intervals are a little
-too wide (0.976), and its element error is about the analytic posterior's.
+total is 5.0% low (nearly six standard errors), its element intervals are a
+little too wide (0.977), and its element error is about the analytic posterior's.
 
 These numbers are for one problem: a prior of 131% correlated over two grid
 steps, these footprints and this noise. Another problem's own trials, at its
 own size, say how its methods compare; this page is the code to run them.
 
 
+.. _comparison-cost:
+
 Cost
 ----
 
-At 400 elements (measured with the tables above, on 2026-11-06), a solve takes about ten milliseconds for the analytic and
-bounded methods, and tens of milliseconds for ``"gauss_newton"``, which takes
-about ten Newton or Gauss-Newton steps to find the mode. The draws are where
-they differ. The default 2000 draws take seconds for ``"bounded"`` and tens
-of seconds for either transform; the analytic posterior needs none. A trial
-with 400 draws takes about ten milliseconds for the analytic posterior, a
-fraction of a second to a couple of seconds for ``"bounded"`` (more where
-more elements sit near the bound), and about five seconds for a transform, so
-200 trials of a transform take a quarter of an hour. The ``s a trial`` column
-of the tables above measures the same at this page's size.
+At 400 elements, measured with the tables above on 2026-12-07 with the
+development version of fips of that day (0.2.0b3.dev166, after 0.2.0b2), at two
+threads a solve, a solve takes about 20 milliseconds for the analytic method,
+80 for ``"bounded"`` and a tenth of a second for ``"gauss_newton"``, which
+takes a few Newton or Gauss-Newton steps (four, on the reference's data) to find the mode.
+The draws are where they differ. The default 2000 draws take four seconds for
+``"bounded"`` and about 40 seconds for either transform; the analytic
+posterior's take 0.06 seconds. A trial with 400 draws takes about 15
+milliseconds for the analytic posterior, 0.2 to 1.6 seconds for ``"bounded"``
+(more where more elements sit near the bound), and 20 to 30 seconds for a
+transform, so 200 trials of a transform take over an hour. On 2026-11-06, with
+the development version of that day, a trial of a transform took about five
+seconds. The ``s a trial`` column of the tables above measures the same at
+this page's size.

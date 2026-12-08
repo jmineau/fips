@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../_static/documentation_options.js?v=04d554da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -749,7 +749,7 @@ the bounds. A truncated draw is never exactly on a bound.</p>
 <p><strong>Rectified draws</strong> (<code class="docutils literal notranslate"><span class="pre">distribution=&quot;rectified&quot;</span></code>) are the bounded estimate
 itself, with the inputs drawn again: each is the bounded problem solved for
 one draw of the prior mean from <span class="math notranslate nohighlight">\(N(x_0, S_0)\)</span> and of the observations
-from <span class="math notranslate nohighlight">\(N(z, S_z)\)</span>. An element that the draw puts outside its bounds is
+from <span class="math notranslate nohighlight">\(N(z, S_z/\gamma)\)</span>. An element that the draw puts outside its bounds is
 exactly on its bound, as at the mode. They are the distribution of the
 bounded estimate over inputs as likely as these. They are not the truncated
 posterior, and not the Bayesian posterior of any prior fips writes down.</p>
@@ -862,9 +862,13 @@ at the columns of <span class="math notranslate nohighlight">\(a\)</span>, from 
 optimality conditions of the answer before it returns it. The elements on a
 bound are on it exactly; the check refuses an answer whose free elements
 the solve of <span class="math notranslate nohighlight">\(\hat{S}_{aa}\)</span> leaves off by more than <span class="math notranslate nohighlight">\(\sqrt{\epsilon}\)</span>
-of the scale of the state, which happens when the observations are far more
+of their scale, which happens when the observations are far more
 precise than the prior (the condition of <span class="math notranslate nohighlight">\(\hat{S}_{aa}\)</span> grows as the
-square of their ratio). Where no element is free, there is nothing to refuse.</p>
+square of their ratio). Where no element is free, there is nothing to refuse.
+Each element’s scale is the largest of its value, its finite bounds and its
+posterior standard deviation, so blocks in very different units (a field near
+<span class="math notranslate nohighlight">\(10^{-9}\)</span> beside a bias near 400) give the same mode as the problem in
+units near 1.</p>
 <p><strong>The diagnostics at the mode</strong> are those of the analytic posterior with the
 elements of <span class="math notranslate nohighlight">\(a\)</span> held at their bounds. With <span class="math notranslate nohighlight">\(C = \hat{S}_{aa}\)</span>,</p>
 <div class="math notranslate nohighlight">
@@ -900,10 +904,13 @@ Andersen (2023) call the resulting distribution a regularized Gaussian.</p>
 </section>
 <section id="references">
 <h2><a class="toc-backref" href="#id8" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
-<p>Bardsley and Fox (2012). <em>Inverse Problems in Science and
-Engineering</em>, 20(4), 477-498.</p>
-<p>Everink, Dong and Andersen (2023). <em>Inverse Problems</em>.
-<a class="reference external" href="https://doi.org/10.1088/1361-6420/acf9c5">https://doi.org/10.1088/1361-6420/acf9c5</a></p>
+<p>Bardsley, J. M., and Fox, C. (2012). An MCMC method for uncertainty
+quantification in nonnegativity constrained inverse problems. <em>Inverse
+Problems in Science and Engineering</em>, 20(4), 477-498.
+<a class="reference external" href="https://doi.org/10.1080/17415977.2011.637208">https://doi.org/10.1080/17415977.2011.637208</a></p>
+<p>Everink, J. M., Dong, Y., and Andersen, M. S. (2023). Sparse Bayesian
+inference with regularized Gaussian distributions. <em>Inverse Problems</em>,
+39(11), 115004. <a class="reference external" href="https://doi.org/10.1088/1361-6420/acf9c5">https://doi.org/10.1088/1361-6420/acf9c5</a></p>
 <p>Lawson, C. L., and Hanson, R. J. (1974). <em>Solving Least Squares Problems</em>.
 Prentice-Hall.</p>
 <p>Miller, S. M., Michalak, A. M., and Levi, P. J. (2014). Atmospheric inverse

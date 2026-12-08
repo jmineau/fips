@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../_static/documentation_options.js?v=04d554da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -797,7 +797,8 @@ non-diagonal observation covariance is factored once, dense. Another
 <section id="how-it-works">
 <h2><a class="toc-backref" href="#id7" role="doc-backlink">How it works</a><a class="headerlink" href="#how-it-works" title="Link to this heading">#</a></h2>
 <p>The update is a deterministic square-root ensemble Kalman filter (EnSRF)
-applied to every observation at once, as CarbonTracker does. Write <span class="math notranslate nohighlight">\(X\)</span>
+applied to every observation at once: the batch form of Whitaker and
+Hamill’s filter. Write <span class="math notranslate nohighlight">\(X\)</span>
 for the members (<span class="math notranslate nohighlight">\(n \times N\)</span>) and <span class="math notranslate nohighlight">\(Y\)</span> for their runs
 (<span class="math notranslate nohighlight">\(m \times N\)</span>, <span class="math notranslate nohighlight">\(Y_{\cdot j} = F(x_j)\)</span>). Their deviations from
 their means, scaled, are</p>
@@ -837,17 +838,6 @@ no outliers.</p>
 <p>Gaspari, G., and Cohn, S. E. (1999). Construction of correlation functions in
 two and three dimensions. <em>Quarterly Journal of the Royal Meteorological
 Society</em>, 125(554), 723-757. <a class="reference external" href="https://doi.org/10.1002/qj.49712555417">https://doi.org/10.1002/qj.49712555417</a></p>
-<p>Houtekamer, P. L., and Mitchell, H. L. (2001). A sequential ensemble Kalman
-filter for atmospheric data assimilation. <em>Monthly Weather Review</em>, 129(1),
-123-137. <a class="reference external" href="https://doi.org/10.1175/1520-0493(2001">https://doi.org/10.1175/1520-0493(2001</a>)129&lt;0123:ASEKFF&gt;2.0.CO;2</p>
-<p>Peters, W., Miller, J. B., Whitaker, J., Denning, A. S., Hirsch, A., Krol,
-M. C., Zupanski, D., Bruhwiler, L., and Tans, P. P. (2005). An ensemble data
-assimilation system to estimate CO2 surface fluxes from atmospheric trace gas
-observations. <em>Journal of Geophysical Research</em>, 110, D24304.
-<a class="reference external" href="https://doi.org/10.1029/2005JD006157">https://doi.org/10.1029/2005JD006157</a></p>
-<p>Tippett, M. K., Anderson, J. L., Bishop, C. H., Hamill, T. M., and Whitaker,
-J. S. (2003). Ensemble square root filters. <em>Monthly Weather Review</em>, 131(7),
-1485-1490. <a class="reference external" href="https://doi.org/10.1175/1520-0493(2003">https://doi.org/10.1175/1520-0493(2003</a>)131&lt;1485:ESRF&gt;2.0.CO;2</p>
 <p>Whitaker, J. S., and Hamill, T. M. (2002). Ensemble data assimilation without
 perturbed observations. <em>Monthly Weather Review</em>, 130(7), 1913-1924.
 <a class="reference external" href="https://doi.org/10.1175/1520-0493(2002">https://doi.org/10.1175/1520-0493(2002</a>)130&lt;1913:EDAWPO&gt;2.0.CO;2</p>

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../_static/documentation_options.js?v=04d554da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -495,7 +495,7 @@ factors, and solves with <span class="math notranslate nohighlight">\(S_z\)</spa
 <span class="math notranslate nohighlight">\(n \times n\)</span> or <span class="math notranslate nohighlight">\(m \times m\)</span>. The estimate is the posterior mean,
 found by conjugate gradients to a tolerance (the mode, with a forward model).
 The uncertainty is a low-rank posterior: the prior, less what the data remove
-along the <code class="docutils literal notranslate"><span class="pre">k</span></code> directions they inform most.</p>
+along the <code class="docutils literal notranslate"><span class="pre">k</span></code> directions they inform most (Spantini et al., 2015).</p>
 <nav class="contents local" id="on-this-page">
 <p class="topic-title">On this page</p>
 <ul class="simple">
@@ -622,13 +622,13 @@ uncertainty:</p>
 <span class="gp">In [25]: </span><span class="n">sd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">exact</span><span class="o">.</span><span class="n">variances</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
 
 <span class="gp">In [26]: </span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="n">exact</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">/</span> <span class="n">sd</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>  <span class="c1"># in posterior sd</span>
-<span class="gh">Out[26]: </span><span class="go">np.float64(5.137118550508779e-08)</span>
+<span class="gh">Out[26]: </span><span class="go">np.float64(5.238109441055299e-08)</span>
 
 <span class="gp">In [27]: </span><span class="n">post</span><span class="o">.</span><span class="n">iterations</span>
 <span class="gh">Out[27]: </span>
 <span class="go">                    d2        cost  cg_iterations</span>
 <span class="go">iteration                                        </span>
-<span class="go">1          2019.879955  546.315759             94</span>
+<span class="go">1          2019.879954  546.315759             93</span>
 </pre></div>
 </div>
 <p>The conjugate gradients took one solve of under a hundred iterations. Each
@@ -677,7 +677,7 @@ of the standard deviations against the exact ones, as <code class="docutils lite
 <span class="go">200   93.079            0.037      0.036         0.000        0.004</span>
 
 <span class="gp">In [32]: </span><span class="n">exact</span><span class="o">.</span><span class="n">dofs</span>
-<span class="gh">Out[32]: </span><span class="go">94.47390857879242</span>
+<span class="gh">Out[32]: </span><span class="go">94.47390857879236</span>
 </pre></div>
 </div>
 <p>At ranks 25 and 50 the last pair kept still has an eigenvalue above 1, and
@@ -763,25 +763,25 @@ linearized at the last estimate:</p>
 <span class="gh">Out[45]: </span>
 <span class="go">                     d2          cost  cg_iterations</span>
 <span class="go">iteration                                           </span>
-<span class="go">1          86869.737880  31728.345290             68</span>
+<span class="go">1          86869.737880  31728.345290             69</span>
 <span class="go">2          31651.894890    364.657072             76</span>
-<span class="go">3            289.820507     75.417720             76</span>
-<span class="go">4              0.672952     74.804003             75</span>
-<span class="go">5              0.073740     74.743728             73</span>
+<span class="go">3            289.820507     75.417720             75</span>
+<span class="go">4              0.672952     74.804003             74</span>
+<span class="go">5              0.073740     74.743728             75</span>
 <span class="go">6              0.014968     74.735908             73</span>
 <span class="go">7              0.006779     74.732577             73</span>
-<span class="go">8              0.002826     74.731526             72</span>
+<span class="go">8              0.002826     74.731526             73</span>
 <span class="go">9              0.001381     74.731045             73</span>
-<span class="go">10             0.000666     74.730835             72</span>
-<span class="go">11             0.000333     74.730733             70</span>
+<span class="go">10             0.000666     74.730835             71</span>
+<span class="go">11             0.000333     74.730733             71</span>
 <span class="go">12             0.000166     74.730684             69</span>
-<span class="go">13             0.000084     74.730659             69</span>
+<span class="go">13             0.000084     74.730659             70</span>
 <span class="go">14             0.000042     74.730647             71</span>
 
 <span class="gp">In [46]: </span><span class="n">newton</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">lognormal</span><span class="p">,</span> <span class="s2">"gauss_newton"</span><span class="p">,</span> <span class="n">draws</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 
 <span class="gp">In [47]: </span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">by_products</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="n">newton</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
-<span class="gh">Out[47]: </span><span class="go">np.float64(2.5192070651769427e-12)</span>
+<span class="gh">Out[47]: </span><span class="go">np.float64(2.119193709404499e-12)</span>
 </pre></div>
 </div>
 <p>The two modes agree to within their stopping rules. <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code> forms
@@ -852,7 +852,10 @@ the prior make large eigenvalues, and the solve slow;</p></li>
 </ul>
 <p>With a forward model it raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> when the cost rises
 along a step however short it is made: the products are not the derivative
-of the model; check them with <a class="reference internal" href="../reference/api/fips.taylortest.html#fips.taylortest" title="fips.taylortest"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.taylortest()</span></code></a>.</p>
+of the model; check them with <a class="reference internal" href="../reference/api/fips.taylortest.html#fips.taylortest" title="fips.taylortest"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.taylortest()</span></code></a>. It raises
+<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a> when the model is not finite (NaN or infinite) at the
+prior mean, where the first step starts: the message names the observations;
+move the prior mean or fix the model.</p>
 <p>It raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a> for an option out of range (<code class="docutils literal notranslate"><span class="pre">cg_tol</span></code> must be
 below 1, <code class="docutils literal notranslate"><span class="pre">seed</span></code> a nonnegative integer), and <a class="reference internal" href="../reference/api/fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnavailableError</span></code></a> for a member it cannot give
 (above).</p>
@@ -907,7 +910,7 @@ standard normal. The pairs depend neither on <span class="math notranslate nohig
 <span class="math notranslate nohighlight">\(\tilde\lambda\)</span>) nor on the observations’ values, so another
 <span class="math notranslate nohighlight">\(\gamma\)</span> or other data cost one conjugate-gradient solve.</p>
 <p>With a forward model the same solve is the inner step of Gauss-Newton, which
-is incremental 4D-Var. At each iterate the problem linearized there, with the
+is incremental 4D-Var (Courtier et al., 1994). At each iterate the problem linearized there, with the
 Jacobian known by <code class="docutils literal notranslate"><span class="pre">jvp</span></code> and <code class="docutils literal notranslate"><span class="pre">vjp</span></code>, is solved by conjugate gradients, and
 the steps stop by the rule <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code> uses (<a class="reference internal" href="nonlinear.html"><span class="doc">A nonlinear forward model</span></a>). A step
 that raises the cost is halved until it does not. The pairs are those of the
@@ -916,10 +919,6 @@ approximation.</p>
 </section>
 <section id="references">
 <h2><a class="toc-backref" href="#id8" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
-<p>Bui-Thanh, T., Ghattas, O., Martin, J., and Stadler, G. (2013). A
-computational framework for infinite-dimensional Bayesian inverse problems.
-Part I. <em>SIAM Journal on Scientific Computing</em>, 35(6), A2494-A2523.
-<a class="reference external" href="https://doi.org/10.1137/12089586X">https://doi.org/10.1137/12089586X</a></p>
 <p>Courtier, P., Thépaut, J.-N., and Hollingsworth, A. (1994). A strategy for
 operational implementation of 4D-Var, using an incremental approach.
 <em>Quarterly Journal of the Royal Meteorological Society</em>, 120(519),

@@ -172,8 +172,8 @@ A covariance waiting for its space
 
 Distances
 ~~~~~~~~~
-The kernels measure distance with these functions of
-:mod:`fips.covariance.distances`. Points on the Earth are latitude and
+These functions of :mod:`fips.covariance.distances` give the distances the
+kernels measure with ``metric="haversine"`` and ``"chordal"``. Points on the Earth are latitude and
 longitude in degrees, and their distances are in kilometers on a sphere of
 radius 6371 km.
 

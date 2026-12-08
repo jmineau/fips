@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../_static/documentation_options.js?v=04d554da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -769,19 +769,9 @@ hiding and logging them). The solve warns when:</p>
 estimate may be further from the mode than <code class="docutils literal notranslate"><span class="pre">tol</span></code> meant. Lower <code class="docutils literal notranslate"><span class="pre">tol</span></code>.
 The model bends much over the posterior’s spread, which is also where the
 Gaussian at the mode is least right.</p></li>
-<li><p><strong>the sampler takes 200 or more steps a draw</strong>: the posterior bends very
-much over its spread, or the Jacobian is not the derivative of the model.
-A wrong Jacobian leaves the draws exact (the sampler’s acceptance test
-corrects for it) but makes each draw cost hundreds of steps. Check it with
-<code class="docutils literal notranslate"><span class="pre">fips.taylortest(problem.forward,</span> <span class="pre">post.estimate)</span></code>.</p></li>
-<li><p><strong>the starts ended at different modes</strong> (with <code class="docutils literal notranslate"><span class="pre">starts</span></code> above 1): Gauss-Newton
-from some draws of the prior found another mode, more than one posterior
-standard deviation from the first (with a loose <code class="docutils literal notranslate"><span class="pre">tol</span></code>, starts that end
-too near to tell apart are first solved again to a tighter one). The estimate is the mode of lowest
-cost, and the draws, split at the Gaussian there, stay near it: chains
-that agree cannot show another mode, since they all start from draws of
-one mode’s Gaussian. More observations, or a narrower prior, can rule the
-others out.</p></li>
+<li><p><strong>the sampler takes 200 or more steps a draw</strong>, or <strong>the starts ended at
+different modes</strong> (with <code class="docutils literal notranslate"><span class="pre">starts</span></code> above 1): both are on <a class="reference internal" href="diagnostics.html"><span class="doc">Can I trust the draws?</span></a>,
+with what each means and what to do.</p></li>
 </ul>
 <p>At the INFO level it logs the number of steps it took, and the sampler’s
 tuned step and acceptance rate.</p>
@@ -796,6 +786,9 @@ solve from the prior;</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> if the cost rises along a step however short: the
 Jacobian is not the derivative of the model, or the model does not give
 finite observations near the estimate;</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a> if the model is not finite (NaN or infinite) at the
+prior mean, where the first step starts: the message names the
+observations; move the prior mean or fix the model;</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#NotImplementedError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NotImplementedError</span></code></a> if the model has no <code class="docutils literal notranslate"><span class="pre">jacobian</span></code>.</p></li>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">fips.solve(problem)</span></code> (the analytic method) and <code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code> raise
@@ -815,8 +808,8 @@ product with its Jacobian’s transpose and one with the covariance of the
 sampler’s Gaussian: thousands to tens of thousands of model runs in all.
 Choosing that Gaussian costs 16 runs and, where the model bends, one more
 factorization of the size of a step’s; the wider Gaussian it then takes
-(<a class="reference internal" href="#how-it-works">How it works</a>) costs about one and a half to three times the model runs of
-draws split at the Gaussian at the mode (<a class="reference internal" href="diagnostics.html#sampler-tested"><span class="std std-ref">How fips’s sampler is tested</span></a>).
+(<a class="reference internal" href="#how-it-works">How it works</a>) costs a small multiple of the model runs of draws split at the
+Gaussian at the mode (measured in <a class="reference internal" href="diagnostics.html#sampler-tested"><span class="std std-ref">How fips’s sampler is tested</span></a>).
 <a class="reference internal" href="../reference/api/fips.Posterior.trials.html#fips.Posterior.trials" title="fips.Posterior.trials"><code class="xref py py-meth docutils literal notranslate"><span class="pre">trials()</span></code></a> draws in every trial: keep <code class="docutils literal notranslate"><span class="pre">draws</span></code> small
 there.</p>
 </section>
@@ -876,8 +869,8 @@ model bends, the Gaussian at the mode steers badly: to reach a far end of a
 curve a path has to move far in the directions the data pin down at the
 mode, where that Gaussian is narrowest and its velocities smallest, so the
 chain creeps along the curve. There the sampler is split at the
-Gaussian of the same linearized problem with a thirtieth of the data’s weight
-(the problem at <code class="docutils literal notranslate"><span class="pre">gamma</span> <span class="pre">/</span> <span class="pre">30</span></code>): as wide as the prior where the data are weak
+Gaussian of the same linearized problem with 0.03 of the data’s weight
+(the problem at <span class="math notranslate nohighlight">\(0.03\gamma\)</span>): as wide as the prior where the data are weak
 and wider than the Gaussian at the mode where they pin the state down. Its
 velocities carry the paths along the curve, and the data’s part of the cost,
 followed in steps, keeps them on it. The solve tells the two apart by the
@@ -906,10 +899,6 @@ Practice</em>, chapter 5. World Scientific. <a class="reference external" href="
 <p>Shahbaba, B., Lan, S., Johnson, W. O., and Neal, R. M. (2014). Split
 Hamiltonian Monte Carlo. <em>Statistics and Computing</em>, 24(3), 339-349.
 <a class="reference external" href="https://doi.org/10.1007/s11222-012-9373-1">https://doi.org/10.1007/s11222-012-9373-1</a></p>
-<p>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., and Bürkner, P.-C.
-(2021). Rank-normalization, folding, and localization: an improved R-hat for
-assessing convergence of MCMC. <em>Bayesian Analysis</em>, 16(2), 667-718.
-<a class="reference external" href="https://doi.org/10.1214/20-BA1221">https://doi.org/10.1214/20-BA1221</a></p>
 </section>
 </section>
 

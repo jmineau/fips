@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../_static/documentation_options.js?v=04d554da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -777,54 +777,8 @@ they claim, and those at the mode less often.</p>
 </section>
 <section id="options">
 <h2><a class="toc-backref" href="#id6" role="doc-backlink">Options</a><a class="headerlink" href="#options" title="Link to this heading">#</a></h2>
-<div class="pst-scrollable-table-container"><table class="table">
-<colgroup>
-<col style="width: 18.0%" />
-<col style="width: 18.0%" />
-<col style="width: 64.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Option</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>What it does</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">build</span></code></p></td>
-<td><p>(required)</p></td>
-<td><p>The function from a dict of hyperparameters to the <a class="reference internal" href="../reference/api/fips.Problem.html#fips.Problem" title="fips.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a>, or
-to its analytic posterior (<code class="docutils literal notranslate"><span class="pre">fips.solve(problem,</span> <span class="pre">gamma=s[&quot;gamma&quot;])</span></code>
-makes gamma a hyperparameter). Or the problem itself, for the fast path.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">priors</span></code></p></td>
-<td><p>(required)</p></td>
-<td><p>The prior of each hyperparameter, by the name <code class="docutils literal notranslate"><span class="pre">build</span></code> reads it by. Their
-order is the order of the columns of <code class="docutils literal notranslate"><span class="pre">result.hyperparameters</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">draws</span></code></p></td>
-<td><p>2000</p></td>
-<td><p>The kept steps, each with one draw of the state, split among the chains.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">burn_in</span></code></p></td>
-<td><p>500</p></td>
-<td><p>The steps each chain makes before its kept ones, which tune its proposal
-and are not kept.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chains</span></code></p></td>
-<td><p>4</p></td>
-<td><p>The number of chains, each from a draw of Laplace’s approximation at
-the mode twice as wide. One chain starts at the mode and cannot be
-checked against another.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">seed</span></code></p></td>
-<td><p>0</p></td>
-<td><p>The seed of the chains and of the state’s draws (an integer), so a run
-is reproducible. They have their own streams: the chains are the same
-whatever the state’s draws are.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Each option is an argument of <a class="reference internal" href="../reference/api/fips.hierarchical.html#fips.hierarchical" title="fips.hierarchical"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.hierarchical()</span></code></a>. Its name, default and
+meaning are in that function’s Parameters.</p>
 </section>
 <section id="warnings-and-checks">
 <h2><a class="toc-backref" href="#id7" role="doc-backlink">Warnings and checks</a><a class="headerlink" href="#warnings-and-checks" title="Link to this heading">#</a></h2>

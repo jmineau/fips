@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -461,7 +461,7 @@
     <span class="n">as_linear_operator</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_DENSE_FILL</span><span class="p">,</span> <span class="n">_adopt</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips.space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span><span class="p">,</span> <span class="n">_listed</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span><span class="p">,</span> <span class="n">_check_space</span><span class="p">,</span> <span class="n">_in_levels_of</span><span class="p">,</span> <span class="n">_listed</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.vector</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vector</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
@@ -580,8 +580,7 @@
             <span class="sa">f</span><span class="s2">"The </span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> of block </span><span class="si">{</span><span class="n">block</span><span class="si">!r}</span><span class="s2"> have levels </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">given</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">; the "</span>
             <span class="sa">f</span><span class="s2">"block has </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="p">)</span> <span class="ow">and</span> <span class="n">given</span><span class="o">.</span><span class="n">names</span> <span class="o">!=</span> <span class="n">target</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>
-        <span class="n">given</span> <span class="o">=</span> <span class="n">given</span><span class="o">.</span><span class="n">reorder_levels</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">names</span><span class="p">))</span>
+    <span class="n">given</span> <span class="o">=</span> <span class="n">_in_levels_of</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
     <span class="n">found</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">given</span><span class="p">)</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">found</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -593,8 +592,7 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_difference</span><span class="p">(</span><span class="n">first</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return the labels only in `first` and those only in `other`, two labelings of one block with the same levels (in any order)."""</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="p">)</span> <span class="ow">and</span> <span class="n">other</span><span class="o">.</span><span class="n">names</span> <span class="o">!=</span> <span class="n">first</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>
-        <span class="n">other</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">reorder_levels</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">names</span><span class="p">))</span>
+    <span class="n">other</span> <span class="o">=</span> <span class="n">_in_levels_of</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">first</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">first</span><span class="p">[</span><span class="o">~</span><span class="n">first</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">other</span><span class="p">)],</span> <span class="n">other</span><span class="p">[</span><span class="o">~</span><span class="n">other</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">first</span><span class="p">)]</span>
 
 
@@ -728,9 +726,8 @@
                 <span class="s2">"operator on other labels (in any order), use op.align(rows, "</span>
                 <span class="s2">"cols); for its matrix by position, op.data."</span>
             <span class="p">)</span>
-        <span class="k">for</span> <span class="n">space</span><span class="p">,</span> <span class="n">what</span> <span class="ow">in</span> <span class="p">((</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"rows"</span><span class="p">),</span> <span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="s2">"cols"</span><span class="p">)):</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">space</span><span class="p">,</span> <span class="n">Space</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> must be a Space, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">space</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"rows"</span><span class="p">)</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="s2">"cols"</span><span class="p">)</span>
         <span class="n">form</span> <span class="o">=</span> <span class="n">as_linear_operator</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">form</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols</span><span class="p">)):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -1204,10 +1201,14 @@
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If `rows` or `cols` is not a Space.</span>
 <span class="sd">        ValueError</span>
 <span class="sd">            If a space does not have the same labels as the operator's; the</span>
 <span class="sd">            message names those missing from either.</span>
 <span class="sd">        """</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"rows"</span><span class="p">)</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="s2">"cols"</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">),</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">)</span></div>
 
 

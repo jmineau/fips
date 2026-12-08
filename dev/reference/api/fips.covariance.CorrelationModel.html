@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../../_static/documentation_options.js?v=04d554da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -947,6 +947,7 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="fips.linalg.SparseOperator.html">fips.linalg.SparseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1082,7 +1083,10 @@
 has no labels of its own: <a class="reference internal" href="fips.covariance.CorrelationModel.with_std.html#fips.covariance.CorrelationModel.with_std" title="fips.covariance.CorrelationModel.with_std"><code class="xref py py-meth docutils literal notranslate"><span class="pre">with_std()</span></code></a> scales it into a covariance,
 which reads the model’s levels from the labels of the space it is put on.</p>
 <p>A new model is a frozen dataclass that subclasses this one, names the
-levels it reads in <a class="reference internal" href="fips.covariance.CorrelationModel.levels.html#fips.covariance.CorrelationModel.levels" title="fips.covariance.CorrelationModel.levels"><code class="xref py py-attr docutils literal notranslate"><span class="pre">levels</span></code></a> and implements <a class="reference internal" href="fips.covariance.CorrelationModel.correlation.html#fips.covariance.CorrelationModel.correlation" title="fips.covariance.CorrelationModel.correlation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">correlation()</span></code></a>.</p>
+levels it reads in <a class="reference internal" href="fips.covariance.CorrelationModel.levels.html#fips.covariance.CorrelationModel.levels" title="fips.covariance.CorrelationModel.levels"><code class="xref py py-attr docutils literal notranslate"><span class="pre">levels</span></code></a> and implements <a class="reference internal" href="fips.covariance.CorrelationModel.correlation.html#fips.covariance.CorrelationModel.correlation" title="fips.covariance.CorrelationModel.correlation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">correlation()</span></code></a>.
+Its matrix is checked when a covariance is built from it, as a matrix
+given to <a class="reference internal" href="fips.Covariance.html#fips.Covariance" title="fips.Covariance"><code class="xref py py-class docutils literal notranslate"><span class="pre">Covariance</span></code></a> is: it must be symmetric and positive
+semidefinite.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">

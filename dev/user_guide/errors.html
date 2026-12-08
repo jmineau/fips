@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e28165fc"></script>
+    <script src="../_static/documentation_options.js?v=04d554da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -631,8 +631,9 @@ and the message lists them:</p>
 <p>An iterative method (<code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code>)
 that stops at its limit before it converges raises
 <a class="reference internal" href="../reference/api/fips.ConvergenceError.html#fips.ConvergenceError" title="fips.ConvergenceError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceError</span></code></a>, a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>. The message gives
-the limit, how far from converged the last step was, the option that raises
-the limit, and what else to check:</p>
+the limit and, for <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code>, how far from
+converged the last step was, the option that raises the limit, and what else
+to check (<code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code>’s two limits are fixed, and its message gives them):</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [15]: </span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">toy</span><span class="p">,</span> <span class="s2">"variational"</span><span class="p">,</span> <span class="n">max_cg_iterations</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="go">ConvergenceError: The conjugate gradients did not converge in 1 iterations: the residual is 18.4, above 1.73e-08 (cg_tol = 1e-08). Raise max_cg_iterations, or cg_tol; a prior-preconditioned Hessian with very large eigenvalues (observations far more precise than the prior) converges slowly.</span>
 </pre></div>

@@ -238,7 +238,7 @@ the bounds. A truncated draw is never exactly on a bound.
 **Rectified draws** (``distribution="rectified"``) are the bounded estimate
 itself, with the inputs drawn again: each is the bounded problem solved for
 one draw of the prior mean from :math:`N(x_0, S_0)` and of the observations
-from :math:`N(z, S_z)`. An element that the draw puts outside its bounds is
+from :math:`N(z, S_z/\gamma)`. An element that the draw puts outside its bounds is
 exactly on its bound, as at the mode. They are the distribution of the
 bounded estimate over inputs as likely as these. They are not the truncated
 posterior, and not the Bayesian posterior of any prior fips writes down.
@@ -355,9 +355,13 @@ at the columns of :math:`a`, from the analytic factors. The solve checks the
 optimality conditions of the answer before it returns it. The elements on a
 bound are on it exactly; the check refuses an answer whose free elements
 the solve of :math:`\hat{S}_{aa}` leaves off by more than :math:`\sqrt{\epsilon}`
-of the scale of the state, which happens when the observations are far more
+of their scale, which happens when the observations are far more
 precise than the prior (the condition of :math:`\hat{S}_{aa}` grows as the
 square of their ratio). Where no element is free, there is nothing to refuse.
+Each element's scale is the largest of its value, its finite bounds and its
+posterior standard deviation, so blocks in very different units (a field near
+:math:`10^{-9}` beside a bias near 400) give the same mode as the problem in
+units near 1.
 
 **The diagnostics at the mode** are those of the analytic posterior with the
 elements of :math:`a` held at their bounds. With :math:`C = \hat{S}_{aa}`,
@@ -404,11 +408,14 @@ Andersen (2023) call the resulting distribution a regularized Gaussian.
 References
 ----------
 
-Bardsley and Fox (2012). *Inverse Problems in Science and
-Engineering*, 20(4), 477-498.
+Bardsley, J. M., and Fox, C. (2012). An MCMC method for uncertainty
+quantification in nonnegativity constrained inverse problems. *Inverse
+Problems in Science and Engineering*, 20(4), 477-498.
+https://doi.org/10.1080/17415977.2011.637208
 
-Everink, Dong and Andersen (2023). *Inverse Problems*.
-https://doi.org/10.1088/1361-6420/acf9c5
+Everink, J. M., Dong, Y., and Andersen, M. S. (2023). Sparse Bayesian
+inference with regularized Gaussian distributions. *Inverse Problems*,
+39(11), 115004. https://doi.org/10.1088/1361-6420/acf9c5
 
 Lawson, C. L., and Hanson, R. J. (1974). *Solving Least Squares Problems*.
 Prentice-Hall.
