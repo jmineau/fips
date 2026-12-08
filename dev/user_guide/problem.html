@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=50763fad"></script>
+    <script src="../_static/documentation_options.js?v=e28165fc"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -623,8 +623,8 @@ operators. Each first matches the labels the two sides meet on, in any order,
 and a label on one side only raises. <code class="docutils literal notranslate"><span class="pre">H[&quot;obs&quot;,</span> <span class="pre">&quot;field&quot;]</span></code> is one block,
 <code class="docutils literal notranslate"><span class="pre">H.T</span></code> the transpose, and <a class="reference internal" href="../reference/api/fips.Operator.to_frame.html#fips.Operator.to_frame" title="fips.Operator.to_frame"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_frame()</span></code></a> the dense
 DataFrame.</p>
-<p><strong>Sparse matrices stay sparse.</strong> A forward operator from a transport model is
-mostly zeros. An operator built from a <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/sparse.html#module-scipy.sparse" title="(in SciPy v1.18.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">scipy.sparse</span></code></a> matrix (or a
+<p><strong>Sparse matrices stay sparse.</strong> A forward operator is often mostly
+zeros, such as one from a transport model. An operator built from a <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/sparse.html#module-scipy.sparse" title="(in SciPy v1.18.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">scipy.sparse</span></code></a> matrix (or a
 DataFrame with pandas-sparse columns) keeps it sparse, and so do products and
 sums that stay mostly zeros. A product turns dense once more than a quarter of
 its entries are filled, or when either side is dense. The forward operator and

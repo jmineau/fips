@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=50763fad"></script>
+    <script src="../_static/documentation_options.js?v=e28165fc"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -527,8 +527,9 @@ Fit the ones you are least sure of; hold the others.</p></li>
 small or too large together, not which one is wrong; the evidence decides
 between them (<a class="reference internal" href="#against-a-reduced-chi-squared-of-1">Against a reduced chi-squared of 1</a>).</p></li>
 <li><p><strong>Only gamma, one factor on the observation covariance.</strong>
-<code class="docutils literal notranslate"><span class="pre">post.with_gamma(g).log_evidence</span></code> gives the evidence at another gamma for
-a few products, with no new solve, so a sweep
+<code class="docutils literal notranslate"><span class="pre">post.with_gamma(g).log_evidence</span></code> gives the evidence at another gamma: the
+first other gamma costs about one solve (an eigendecomposition), every gamma
+after it a few products, so a sweep
 (<code class="docutils literal notranslate"><span class="pre">fips.sweep(problem,</span> <span class="pre">{&quot;gamma&quot;:</span> <span class="pre">[...]})</span></code>) or
 <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize_scalar.html#scipy.optimize.minimize_scalar" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.minimize_scalar()</span></code></a> over gamma is cheap. Gamma scales the
 observation covariance, so it is the same hyperparameter as the observation

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=50763fad"></script>
+    <script src="../../../_static/documentation_options.js?v=e28165fc"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1369,18 +1369,18 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">burn_in</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
         <span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">,</span>
-        <span class="n">start</span><span class="p">:</span> <span class="n">_Point</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">start</span><span class="p">:</span> <span class="n">_Point</span><span class="p">,</span>
         <span class="n">step</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Tuning</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the step tuned over `burn_in` draws from `start` (the mode if None), by dual averaging (Hoffman and Gelman, 2014, algorithm 5) of its logarithm, and where they ended.</span>
+<span class="sd">        Return the step tuned over `burn_in` draws from `start`, by dual averaging (Hoffman and Gelman, 2014, algorithm 5) of its logarithm, and where they ended.</span>
 
 <span class="sd">        It starts from one step a draw, and the step stays between</span>
 <span class="sd">        :data:`_QUARTER` over :data:`_MOST_STEPS` and :data:`_QUARTER`. With</span>
 <span class="sd">        no burn-in, the step is a whole quarter period. With `step`, it starts</span>
 <span class="sd">        from that step instead (the tuning after a :meth:`refit`).</span>
 <span class="sd">        """</span>
-        <span class="n">here</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span><span class="p">))</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">start</span>
+        <span class="n">here</span> <span class="o">=</span> <span class="n">start</span>
         <span class="n">longest</span><span class="p">,</span> <span class="n">shortest</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">_QUARTER</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">_QUARTER</span> <span class="o">/</span> <span class="n">_MOST_STEPS</span><span class="p">)</span>
         <span class="n">first</span> <span class="o">=</span> <span class="n">longest</span> <span class="k">if</span> <span class="n">step</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">min</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">step</span><span class="p">),</span> <span class="n">longest</span><span class="p">)</span>
         <span class="n">target</span> <span class="o">=</span> <span class="n">first</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span>

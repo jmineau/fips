@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=50763fad"></script>
+    <script src="../_static/documentation_options.js?v=e28165fc"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -736,10 +736,11 @@ come from the solve’s factors, without forming the <span class="math notransla
 <p><strong>gamma scales the observation covariance</strong>: the solve uses <span class="math notranslate nohighlight">\(S_z /
 \gamma\)</span>, so a gamma above 1 trusts the observations more and below 1 the
 prior more. It is 1 by default.</p>
-<p><strong>Another gamma or other observations need no new solve.</strong> The analytic
+<p><strong>Another gamma or other observations reuse the analytic factors.</strong> The analytic
 factors depend neither on gamma nor on the observations’ values, so
-<code class="docutils literal notranslate"><span class="pre">post.with_gamma(g)</span></code> is <code class="docutils literal notranslate"><span class="pre">fips.solve(problem,</span> <span class="pre">gamma=g)</span></code> for the cost of a
-few products, and <code class="docutils literal notranslate"><span class="pre">post.with_data(obs)</span></code> is the posterior of other
+<code class="docutils literal notranslate"><span class="pre">post.with_gamma(g)</span></code> is <code class="docutils literal notranslate"><span class="pre">fips.solve(problem,</span> <span class="pre">gamma=g)</span></code>: the first other
+gamma costs about one solve (an eigendecomposition), every gamma after it a few
+products. <code class="docutils literal notranslate"><span class="pre">post.with_data(obs)</span></code> is the posterior of other
 observations at the same labels (a bootstrap, or <a class="reference internal" href="synthetic.html"><span class="doc">synthetic data</span></a>). The rows of <a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a> stack:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [27]: </span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="gh">Out[27]: </span>

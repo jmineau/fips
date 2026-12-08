@@ -40,8 +40,9 @@ When to use it
   small or too large together, not which one is wrong; the evidence decides
   between them (`Against a reduced chi-squared of 1`_).
 - **Only gamma, one factor on the observation covariance.**
-  ``post.with_gamma(g).log_evidence`` gives the evidence at another gamma for
-  a few products, with no new solve, so a sweep
+  ``post.with_gamma(g).log_evidence`` gives the evidence at another gamma: the
+  first other gamma costs about one solve (an eigendecomposition), every gamma
+  after it a few products, so a sweep
   (``fips.sweep(problem, {"gamma": [...]})``) or
   :func:`scipy.optimize.minimize_scalar` over gamma is cheap. Gamma scales the
   observation covariance, so it is the same hyperparameter as the observation

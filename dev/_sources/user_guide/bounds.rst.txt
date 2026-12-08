@@ -69,10 +69,10 @@ stay free.
        [np.repeat(sites, m // 2), np.tile(np.arange(m // 2), 2)], names=["site", "hour"]
    )
    obs_space = fips.Space({"obs": obs_labels})
-   footprint = rng.uniform(0.0, 1.0, (m, n))
-   footprint *= rng.uniform(0.0, 1.0, (m, n)) < 0.3
+   H_field = rng.uniform(0.0, 1.0, (m, n))
+   H_field *= rng.uniform(0.0, 1.0, (m, n)) < 0.3
    south = (obs_labels.get_level_values("site") == "south").astype(int)
-   H = np.hstack([footprint, np.eye(2)[south]])  # each site sees its own bias
+   H = np.hstack([H_field, np.eye(2)[south]])  # each site sees its own bias
    forward = fips.Operator(H, obs_space, prior.space)
 
 The data come from a truth that is mostly near zero:

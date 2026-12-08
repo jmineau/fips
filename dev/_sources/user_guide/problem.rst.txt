@@ -114,8 +114,8 @@ and a label on one side only raises. ``H["obs", "field"]`` is one block,
 ``H.T`` the transpose, and :meth:`~fips.Operator.to_frame` the dense
 DataFrame.
 
-**Sparse matrices stay sparse.** A forward operator from a transport model is
-mostly zeros. An operator built from a :mod:`scipy.sparse` matrix (or a
+**Sparse matrices stay sparse.** A forward operator is often mostly
+zeros, such as one from a transport model. An operator built from a :mod:`scipy.sparse` matrix (or a
 DataFrame with pandas-sparse columns) keeps it sparse, and so do products and
 sums that stay mostly zeros. A product turns dense once more than a quarter of
 its entries are filled, or when either side is dense. The forward operator and
