@@ -306,9 +306,7 @@ def test_no_bound_is_the_analytic_posterior_bit_for_bit(bounds):
         _ = post.at_bound
     assert not hasattr(post, "at_bound")
     # with_gamma keeps the bounded options
-    assert vars(post.with_gamma(0.5).options) == vars(
-        dataclasses.replace(post.options, gamma=0.5)
-    )
+    assert post.with_gamma(0.5).options == dataclasses.replace(post.options, gamma=0.5)
 
 
 @pytest.mark.usefixtures("analytic_form")
@@ -1421,7 +1419,7 @@ def test_with_gamma_and_with_data_are_a_fresh_solve():
     ]
     for reused, fresh in pairs:
         assert isinstance(reused._solution, Bounded)
-        assert vars(reused.options) == vars(fresh.options)
+        assert reused.options == fresh.options
         np.testing.assert_array_equal(reused.at_bound.values, fresh.at_bound.values)
         np.testing.assert_allclose(
             reused.estimate.values, fresh.estimate.values, rtol=0, atol=1e-10
@@ -1490,7 +1488,7 @@ def test_pickle_round_trip():
     pd.testing.assert_series_equal(back.at_bound, post.at_bound)
     np.testing.assert_array_equal(back.variances.values, variances)
     assert not back._solution.mode.flags.writeable
-    assert vars(back.options) == vars(post.options)
+    assert back.options == post.options
 
 
 # ---------------------------------------------------------------------------
@@ -1499,7 +1497,7 @@ def test_pickle_round_trip():
 
 
 def test_options_are_frozen_and_keep_a_dict_through_replace_and_pickle():
-    """A dict of bounds by block survives ``with_gamma``'s copy and a pickle as the dict."""
+    """A dict of bounds by block survives ``with_gamma``'s copy and a pickle as the dict; options with it compare by value and do not hash."""
     vector = Vector(np.zeros(2), Space({"flux": pd.Index(["a", "b"], name="cell")}))
     options = BoundedOptions(lower={"flux": 0.0, "other": vector}, upper=3, draws=10)
     assert options.upper == 3.0 and isinstance(options.upper, float)
@@ -1508,6 +1506,10 @@ def test_options_are_frozen_and_keep_a_dict_through_replace_and_pickle():
     copied = dataclasses.replace(options, gamma=2.0)
     assert copied.lower == options.lower and copied.gamma == 2.0
     assert pickle.loads(pickle.dumps(options)).lower["flux"] == 0.0
+    assert BoundedOptions(lower={"flux": 0.0}) == BoundedOptions(lower={"flux": 0.0})
+    assert BoundedOptions(lower={"flux": 0.0}) != BoundedOptions(lower={"flux": 1.0})
+    with pytest.raises(TypeError, match="unhashable"):
+        hash(options)
     with pytest.raises(dataclasses.FrozenInstanceError):
         options.draws = 5  # type: ignore[misc]
 
@@ -1751,7 +1753,7 @@ def test_rectified_twins_and_pickle_keep_the_choice_and_redraw_the_same():
     ]
     for reused, fresh in pairs:
         assert reused._solution.options.distribution == "rectified"
-        assert vars(reused.options) == vars(fresh.options)
+        assert reused.options == fresh.options
         np.testing.assert_allclose(
             reused.chains().to_numpy(), fresh.chains().to_numpy(), rtol=0, atol=1e-9
         )

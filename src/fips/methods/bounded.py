@@ -164,7 +164,7 @@ def _checked_bound(
     return _checked_value(bound, side, "")
 
 
-@dataclass(frozen=True, eq=False)
+@dataclass(frozen=True)
 class BoundedOptions:
     r"""
     The options of the ``"bounded"`` method.
