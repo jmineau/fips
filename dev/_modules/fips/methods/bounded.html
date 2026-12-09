@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=18233362"></script>
+    <script src="../../../_static/documentation_options.js?v=d4bb7102"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -495,7 +495,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numbers</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span>
 
@@ -536,35 +536,6 @@
 <span class="sd">"""What the draws can be draws of: the posterior truncated to the bounds, or the bounded problem solved again for draws of the prior and the data."""</span>
 
 
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">_ByBlock</span><span class="p">(</span><span class="n">Mapping</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Bounds given by block, as the options keep them: a read-only mapping of each block's name to its bound.</span>
-
-<span class="sd">    A dict is not hashable, and the options are; this is, through its pairs</span>
-<span class="sd">    (a Vector hashes as itself).</span>
-<span class="sd">    """</span>
-
-    <span class="n">parts</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="s2">"float | Vector"</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
-<span class="w">    </span><span class="sd">"""Each block's name and its bound, a number or a Vector on its labels."""</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">block</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"float | Vector"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the bound of `block`."""</span>
-        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">)[</span><span class="n">block</span><span class="p">]</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Iterate over the block names."""</span>
-        <span class="k">return</span> <span class="p">(</span><span class="n">block</span> <span class="k">for</span> <span class="n">block</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the number of blocks."""</span>
-        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the bounds as the dict they were given as."""</span>
-        <span class="k">return</span> <span class="nb">repr</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">))</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_checked_value</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">side</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"float | Vector"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return one bound, a number or a Vector, checked.</span>
@@ -603,24 +574,25 @@
     <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_checked_bound</span><span class="p">(</span><span class="n">bound</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">side</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"float | Vector | _ByBlock | None"</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_checked_bound</span><span class="p">(</span>
+    <span class="n">bound</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">side</span><span class="p">:</span> <span class="nb">str</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"float | Vector | dict[str, float | Vector] | None"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return a bound as the options keep it: None, a number, a Vector, or the bounds of each block.</span>
+<span class="sd">    Return a bound as the options keep it: None, a number, a Vector, or a dict of the bounds of each block.</span>
 
-<span class="sd">    A dict by block is kept as a ``_ByBlock`` (a dict is not hashable, and the</span>
-<span class="sd">    options are); copying the options checks it again.</span>
+<span class="sd">    Copying the options checks it again.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">bound</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">bound</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">):</span>
-        <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">checked</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">block</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">bound</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"The keys of </span><span class="si">{</span><span class="n">side</span><span class="si">}</span><span class="s2"> are block names, strings; got </span><span class="si">{</span><span class="n">block</span><span class="si">!r}</span><span class="s2">."</span>
                 <span class="p">)</span>
-            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">block</span><span class="p">,</span> <span class="n">_checked_value</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="sa">f</span><span class="s2">" of block </span><span class="si">{</span><span class="n">block</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)))</span>
-        <span class="k">return</span> <span class="n">_ByBlock</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">parts</span><span class="p">))</span>
+            <span class="n">checked</span><span class="p">[</span><span class="n">block</span><span class="p">]</span> <span class="o">=</span> <span class="n">_checked_value</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="sa">f</span><span class="s2">" of block </span><span class="si">{</span><span class="n">block</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">checked</span>
     <span class="k">return</span> <span class="n">_checked_value</span><span class="p">(</span><span class="n">bound</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
 
 
@@ -718,9 +690,9 @@
     <span class="n">gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
 <span class="w">    </span><span class="sd">"""The regularization factor: the observation covariance is divided by it."""</span>
     <span class="n">lower</span><span class="p">:</span> <span class="s2">"float | Vector | Mapping[str, float | Vector] | None"</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">    </span><span class="sd">"""The lower bounds on the state, as given (a dict by block is kept as a mapping of its blocks)."""</span>
+<span class="w">    </span><span class="sd">"""The lower bounds on the state, as given (a dict by block is kept as a dict of its blocks)."""</span>
     <span class="n">upper</span><span class="p">:</span> <span class="s2">"float | Vector | Mapping[str, float | Vector] | None"</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">    </span><span class="sd">"""The upper bounds on the state, as given (a dict by block is kept as a mapping of its blocks)."""</span>
+<span class="w">    </span><span class="sd">"""The upper bounds on the state, as given (a dict by block is kept as a dict of its blocks)."""</span>
     <span class="n">draws</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2000</span>
 <span class="w">    </span><span class="sd">"""The number of draws kept for the variances, covariances, mean and intervals."""</span>
     <span class="n">burn_in</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span>
