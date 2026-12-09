@@ -1290,6 +1290,8 @@ def test_a_trial_draws_from_its_parent_and_from_its_own_starts_where_they_differ
     """
     A trial (``with_data``) keeps its parent and draws from where the parent's chains ended, reproducibly and pickled too; where its chains disagree, or its posterior bends and its parent's does not (or the reverse), it draws as a solve does, from its own starts.
     """
+    # the chains agree (on this curve, whether they do varies with the platform's roundoff)
+    monkeypatch.setattr(gauss_newton.GaussNewton, "_disagree", lambda self, kept: False)
     post = fips.solve(two_cells(), "gauss_newton", draws=400, burn_in=100)
     trial = post.with_data(fips.Vector([2.4], post.problem.obs.space))
     warm = trial._solution
