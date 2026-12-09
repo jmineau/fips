@@ -493,8 +493,11 @@ The draws are where they differ. The default 2000 draws take four seconds for
 ``"bounded"`` and about 40 seconds for either transform; the analytic
 posterior's take 0.06 seconds. A trial with 400 draws takes about 15
 milliseconds for the analytic posterior, 0.2 to 1.6 seconds for ``"bounded"``
-(more where more elements sit near the bound), and 20 to 30 seconds for a
-transform, so 200 trials of a transform take over an hour. On 2026-11-06, with
-the development version of that day, a trial of a transform took about five
-seconds. The ``s a trial`` column of the tables above measures the same at
-this page's size.
+(more where more elements sit near the bound). A trial of a transform draws
+from its parent posterior's sampler (:meth:`~fips.Posterior.with_data`), whose
+own draws are made once, at the first trial: measured on 2026-12-09 at two
+threads, a trial takes 8 to 10 seconds (5 to 20 on the lognormal truth's data),
+the first about 40, so 200 trials of a transform take about half an hour; the
+tables' rows for the transforms, run again that day, came out within their
+standard errors of those above, at 6.5 seconds a trial. The ``s a trial``
+column of the tables above measures the same at this page's size.

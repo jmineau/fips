@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=d4bb7102"></script>
+    <script src="../../_static/documentation_options.js?v=4b2c5f0e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1118,7 +1118,9 @@ Where the model bends and the chains’ kept draws disagree on an
 element (a split R-hat above 1.05), the sampler’s Gaussian is
 widened where they spread past it, each chain tunes its step again
 over half a burn-in from its last draw, and the kept draws are made
-again: such a solve costs about twice the model runs or more.</p></li>
+again: such a solve costs about twice the model runs or more. A
+trial (<a class="reference internal" href="fips.Posterior.with_data.html#fips.Posterior.with_data" title="fips.Posterior.with_data"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Posterior.with_data</span></code></a>) tunes
+over half a burn-in, from where its parent’s chains ended.</p></li>
 <li><p><strong>seed</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The seed of the starts, the tuning and the kept draws, so that a
 solve is reproducible.</p></li>
 <li><p><strong>chains</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The number of chains the draws are split among. Each starts from a

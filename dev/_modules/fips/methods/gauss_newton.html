@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=d4bb7102"></script>
+    <script src="../../../_static/documentation_options.js?v=4b2c5f0e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -620,7 +620,9 @@
 <span class="sd">        element (a split R-hat above 1.05), the sampler's Gaussian is</span>
 <span class="sd">        widened where they spread past it, each chain tunes its step again</span>
 <span class="sd">        over half a burn-in from its last draw, and the kept draws are made</span>
-<span class="sd">        again: such a solve costs about twice the model runs or more.</span>
+<span class="sd">        again: such a solve costs about twice the model runs or more. A</span>
+<span class="sd">        trial (:meth:`Posterior.with_data &lt;fips.Posterior.with_data&gt;`) tunes</span>
+<span class="sd">        over half a burn-in, from where its parent's chains ended.</span>
 <span class="sd">    seed : int, default 0</span>
 <span class="sd">        The seed of the starts, the tuning and the kept draws, so that a</span>
 <span class="sd">        solve is reproducible.</span>
@@ -729,8 +731,8 @@
 <span class="sd">    - the misfits and the chi-squared are the terms of the cost at the mode,</span>
 <span class="sd">      with the residual :math:`z - F(\hat{x}) - c` of the model itself;</span>
 <span class="sd">    - :meth:`with_data` solves again, starting from the last linearization,</span>
-<span class="sd">      and its draws are its own; there is no ``with_gamma``: the</span>
-<span class="sd">      linearization depends on gamma.</span>
+<span class="sd">      and its draws start from this one's sampler (:attr:`parent`); there is</span>
+<span class="sd">      no ``with_gamma``: the linearization depends on gamma.</span>
 
 <span class="sd">    Every estimate is :math:`x_0 + S_0 y`, and the solution keeps the</span>
 <span class="sd">    :math:`y` of the mode and of the last linearization point, so the state</span>
@@ -762,6 +764,8 @@
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""The state misfit at the mode, :math:`(\hat{x} - x_0)^T S_0^{-1} (\hat{x} - x_0) = y^T S_0 y`."""</span>
     <span class="n">options</span><span class="p">:</span> <span class="n">GaussNewtonOptions</span>
 <span class="w">    </span><span class="sd">"""The options it solved with (and :meth:`with_data` solves with)."""</span>
+    <span class="n">parent</span><span class="p">:</span> <span class="s2">"GaussNewton | None"</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="w">    </span><span class="sd">"""The solution whose :meth:`with_data` this is, whose sampler its draws start from (:meth:`_warm`); None for a solve."""</span>
 
     <span class="c1"># -- the draws, kept outside the frozen fields -------------------------------</span>
 
@@ -784,20 +788,20 @@
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">tunings</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_tunings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"tuple[_Tuning, ...]"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return each chain's tuned step and where its tuning ended: those the kept draws were made with (:meth:`kept`, made first if they were not)."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">kept</span><span class="p">()</span>
+<span class="w">        </span><span class="sd">"""Return each chain's tuned step and where its tuning ended: those the kept draws were made with (:meth:`kept`, made first if they were not), or a trial's from its parent's sampler (:meth:`_warm`), which its kept draws are then made with."""</span>
+        <span class="k">if</span> <span class="s2">"_tuning_"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">:</span>
+            <span class="n">warm</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_warm</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">warm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">kept</span><span class="p">()</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_tuning_"</span><span class="p">]</span> <span class="o">=</span> <span class="n">warm</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_tuning_"</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">kept</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the kept draws (``n x draws``, the chains side by side), which the variances, the covariances, the mean and the intervals are read from: drawn from the seed at the first call (twice where the chains disagree: :meth:`_redraw`), with a warning if they still disagree or mix too slowly for their variances."""</span>
+<span class="w">        </span><span class="sd">"""Return the kept draws (``n x draws``, the chains side by side), which the variances, the covariances, the mean and the intervals are read from: drawn from the seed at the first call (twice where the chains disagree: :meth:`_redraw`; a trial's first from its parent's sampler, :meth:`_warm`), with a warning if they still disagree or mix too slowly for their variances."""</span>
         <span class="n">kept</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_draws"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">kept</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
-            <span class="n">tunings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_burned_in</span><span class="p">()</span>
-            <span class="n">kept</span><span class="p">,</span> <span class="n">stats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">(</span><span class="n">tunings</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_disagree</span><span class="p">(</span><span class="n">kept</span><span class="p">):</span>
-                <span class="n">tunings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redraw</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">tunings</span><span class="p">)</span>
-                <span class="n">kept</span><span class="p">,</span> <span class="n">stats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">(</span><span class="n">tunings</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">draws</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+            <span class="n">tunings</span><span class="p">,</span> <span class="n">kept</span><span class="p">,</span> <span class="n">stats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_draw</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_tuning_"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tunings</span>
             <span class="n">_warn_if_many_steps</span><span class="p">(</span><span class="n">tunings</span><span class="p">)</span>
             <span class="n">kept</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_draws"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_only</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span>
@@ -809,6 +813,33 @@
             <span class="n">_warn_if_unmixed</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">lengths</span><span class="p">,</span> <span class="n">logger</span><span class="p">,</span> <span class="n">_UNMIXED_DRAWS</span><span class="p">)</span>
             <span class="n">_warn_if_imprecise</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">logger</span><span class="p">,</span> <span class="n">_SLOW_DRAWS</span><span class="p">,</span> <span class="n">lengths</span><span class="o">=</span><span class="n">lengths</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">kept</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_draw</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"tuple[tuple[_Tuning, ...], np.ndarray, dict[str, np.ndarray]]"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the chains' tunings, the kept draws and their record (:data:`_STATS`): a trial's from its parent's sampler (:meth:`_warm`) where its chains agree, else from its own starts, drawn again where they disagree (:meth:`_redraw`)."""</span>
+        <span class="n">draws</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">draws</span>
+        <span class="n">tunings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_tuning_"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">tunings</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">tunings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_warm</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">tunings</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">kept</span><span class="p">,</span> <span class="n">stats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">(</span>
+                <span class="n">tunings</span><span class="p">,</span> <span class="n">draws</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_disagree</span><span class="p">(</span><span class="n">kept</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">tunings</span><span class="p">,</span> <span class="n">kept</span><span class="p">,</span> <span class="n">stats</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"The trial's chains, started from its parent's, disagree: its draws "</span>
+                <span class="s2">"are made again from its own starts."</span>
+            <span class="p">)</span>
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_sampler_"</span><span class="p">]</span>  <span class="c1"># without the parent's widening</span>
+        <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+        <span class="n">tunings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_burned_in</span><span class="p">()</span>
+        <span class="n">kept</span><span class="p">,</span> <span class="n">stats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">(</span><span class="n">tunings</span><span class="p">,</span> <span class="n">draws</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_disagree</span><span class="p">(</span><span class="n">kept</span><span class="p">):</span>
+            <span class="n">tunings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_redraw</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">tunings</span><span class="p">)</span>
+            <span class="n">kept</span><span class="p">,</span> <span class="n">stats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">(</span><span class="n">tunings</span><span class="p">,</span> <span class="n">draws</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">tunings</span><span class="p">,</span> <span class="n">kept</span><span class="p">,</span> <span class="n">stats</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_disagree</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kept</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return whether the chains of the draws `kept` disagree where the model bends, so that :meth:`kept` draws them again: a split R-hat above :data:`~fips._draws._UNMIXED` on any element, where the sampler is split at the wider Gaussian."""</span>
@@ -851,16 +882,56 @@
         <span class="n">sampler</span><span class="o">.</span><span class="n">refit</span><span class="p">(</span>
             <span class="p">[[</span><span class="n">sampler</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">chain</span><span class="p">[:,</span> <span class="p">::</span><span class="n">every</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">]</span> <span class="k">for</span> <span class="n">chain</span> <span class="ow">in</span> <span class="n">chains</span><span class="p">]</span>
         <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_retune</span><span class="p">([</span><span class="n">sampler</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="n">chain</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="k">for</span> <span class="n">chain</span> <span class="ow">in</span> <span class="n">chains</span><span class="p">],</span> <span class="n">tunings</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_retune</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">starts</span><span class="p">:</span> <span class="s2">"list[_Point]"</span><span class="p">,</span> <span class="n">tunings</span><span class="p">:</span> <span class="s2">"tuple[_Tuning, ...]"</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"tuple[_Tuning, ...]"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return each chain's step tuned again over half a burn-in from its start in `starts`, from its step in `tunings`, each chain's generator a child of the seed's after the probes'."""</span>
+        <span class="n">sampler</span><span class="p">,</span> <span class="n">options</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampler</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span>
+        <span class="n">burn_in</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">burn_in</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
         <span class="n">again</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="n">tuning</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">chains</span><span class="p">,</span> <span class="n">tunings</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)):</span>
-            <span class="n">burn_in</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">burn_in</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-            <span class="n">last</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="n">chain</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">tuning</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">starts</span><span class="p">,</span> <span class="n">tunings</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)):</span>
             <span class="n">tuning</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">tune</span><span class="p">(</span>
-                <span class="n">burn_in</span><span class="p">,</span> <span class="n">_stream</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="s2">"redraw"</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="n">last</span><span class="p">,</span> <span class="n">tuning</span><span class="o">.</span><span class="n">step</span>
+                <span class="n">burn_in</span><span class="p">,</span> <span class="n">_stream</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="s2">"redraw"</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="n">start</span><span class="p">,</span> <span class="n">tuning</span><span class="o">.</span><span class="n">step</span>
             <span class="p">)</span>
             <span class="n">_log_tuning</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">tuning</span><span class="p">,</span> <span class="n">burn_in</span><span class="p">)</span>
             <span class="n">again</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tuning</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">again</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_warm</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"tuple[_Tuning, ...] | None"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return a trial's chains tuned from its parent's sampler, or None where they are not: not a trial (no :attr:`parent`), or its posterior bends where its parent's does not or the reverse.</span>
+
+<span class="sd">        A trial (:meth:`with_data`) differs from its parent only in the</span>
+<span class="sd">        observations' values, so its parent's sampler fits it nearly as well:</span>
+<span class="sd">        its sampler, split at its own Gaussian at the mode (and chosen by its</span>
+<span class="sd">        own probes), is widened along the parent's widened directions</span>
+<span class="sd">        (:meth:`_Sampler.widen_like`), and each chain starts from where the</span>
+<span class="sd">        parent's chain ended, moved by the change of the mode, and tunes its</span>
+<span class="sd">        step again from the parent's over half a burn-in (:meth:`_retune`). The</span>
+<span class="sd">        chain is exact whatever the Gaussian and the start; what the trial</span>
+<span class="sd">        gives up is a check of its own chains from spread starts: where its</span>
+<span class="sd">        kept draws' chains disagree, :meth:`kept` makes them again from its</span>
+<span class="sd">        own starts, as a solve does.</span>
+<span class="sd">        """</span>
+        <span class="n">parent</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span>
+        <span class="k">if</span> <span class="n">parent</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">before</span><span class="p">,</span> <span class="n">tunings</span> <span class="o">=</span> <span class="n">parent</span><span class="o">.</span><span class="n">_sampler</span><span class="p">(),</span> <span class="n">parent</span><span class="o">.</span><span class="n">_tunings</span><span class="p">()</span>
+        <span class="n">sampler</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sampler</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">sampler</span><span class="o">.</span><span class="n">bends</span> <span class="o">!=</span> <span class="n">before</span><span class="o">.</span><span class="n">bends</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"The trial's posterior </span><span class="si">%s</span><span class="s2">, its parent's </span><span class="si">%s</span><span class="s2">: its draws are made from "</span>
+                <span class="s2">"its own starts."</span><span class="p">,</span>
+                <span class="s2">"bends"</span> <span class="k">if</span> <span class="n">sampler</span><span class="o">.</span><span class="n">bends</span> <span class="k">else</span> <span class="s2">"does not bend"</span><span class="p">,</span>
+                <span class="s2">"does"</span> <span class="k">if</span> <span class="n">before</span><span class="o">.</span><span class="n">bends</span> <span class="k">else</span> <span class="s2">"does not"</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">sampler</span><span class="o">.</span><span class="n">widen_like</span><span class="p">(</span><span class="n">before</span><span class="p">)</span>
+        <span class="n">ends</span> <span class="o">=</span> <span class="n">parent</span><span class="o">.</span><span class="n">kept</span><span class="p">()[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">parent</span><span class="o">.</span><span class="n">lengths</span><span class="p">())</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">starts</span> <span class="o">=</span> <span class="p">[</span><span class="n">sampler</span><span class="o">.</span><span class="n">near</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">parent</span><span class="o">.</span><span class="n">mode</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">ends</span><span class="o">.</span><span class="n">T</span><span class="p">]</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_retune</span><span class="p">(</span><span class="n">starts</span><span class="p">,</span> <span class="n">tunings</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">stats</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the sampler's record of each kept draw, in the order :meth:`kept` holds them (``draws`` values each): :data:`_STATS`."""</span>
@@ -987,17 +1058,24 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">with_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem</span><span class="p">:</span> <span class="n">Problem</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"GaussNewton"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the solution of `problem`, this one's with other observation values: Gauss-Newton again, from the last linearization.</span>
+<span class="sd">        Return the solution of `problem`, this one's with other observation values: Gauss-Newton again, from the last linearization, and draws from this one's sampler.</span>
 
 <span class="sd">        The first step reuses the factors of the last linearized problem (they</span>
 <span class="sd">        do not depend on the observations' values), so it costs a product.</span>
-<span class="sd">        `seed` replaces the options' seed for the sampler (each trial of</span>
-<span class="sd">        :meth:`Posterior.trials &lt;fips.Posterior.trials&gt;` has its own).</span>
+<span class="sd">        The draws start from this solution's (made first, once, if they were</span>
+<span class="sd">        not): each chain from where this one's ended, moved by the change of</span>
+<span class="sd">        the mode, at its tuned step, with its widened Gaussian, after half a</span>
+<span class="sd">        burn-in (:meth:`_warm`); a trial costs that and its draws. Where the</span>
+<span class="sd">        new posterior bends and this one does not, or the reverse, or where</span>
+<span class="sd">        its kept draws' chains disagree, its draws are made as a solve's are,</span>
+<span class="sd">        from its own starts. `seed` replaces the options' seed for the</span>
+<span class="sd">        sampler (each trial of :meth:`Posterior.trials</span>
+<span class="sd">        &lt;fips.Posterior.trials&gt;` has its own).</span>
 <span class="sd">        """</span>
         <span class="n">options</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span>
         <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">options</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">_iterate</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">options</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="n">_iterate</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">options</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="bp">self</span><span class="p">),</span> <span class="n">parent</span><span class="o">=</span><span class="bp">self</span><span class="p">)</span>
 
 
 <span class="n">_QUARTER</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span>
@@ -1302,7 +1380,10 @@
 <span class="sd">        hundreds of steps a draw and barely moves, and a chain started there</span>
 <span class="sd">        stays (seen on a curved two-element posterior, 2026-11-11).</span>
 <span class="sd">        """</span>
-        <span class="n">offset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">analytic</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">rng</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">near</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">analytic</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">rng</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">near</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Point</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the state the mode plus `offset`, moved halfway to the mode until the model can model it (the mode itself last)."""</span>
         <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_HALVINGS</span><span class="p">):</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">+</span> <span class="n">offset</span><span class="p">)</span>
@@ -1364,6 +1445,22 @@
                 <span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">),</span>
                 <span class="n">_shown</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">widths</span><span class="p">)),</span>
             <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">widen_like</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="s2">"_Sampler"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Widen this sampler's Gaussian along the directions `other`'s :meth:`refit` widened it, by as much in precision.</span>
+
+<span class="sd">        With :math:`B` the other's and :math:`S'` this one's, :math:`I + B^T S'</span>
+<span class="sd">        B = Q \Lambda Q^T` gives :math:`B Q`, :math:`S' B Q` and the widths</span>
+<span class="sd">        :math:`\Lambda`, with :math:`(BQ)^T S' (BQ) = \Lambda - I`, as</span>
+<span class="sd">        :meth:`point`'s Woodbury needs for this :math:`S'`.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">other</span><span class="o">.</span><span class="n">widths</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">split</span><span class="o">.</span><span class="n">_cov_times</span><span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">B</span><span class="p">)</span>
+        <span class="n">gram</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">B</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">image</span>
+        <span class="n">widths</span><span class="p">,</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">widths</span><span class="p">))</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">gram</span> <span class="o">+</span> <span class="n">gram</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">B</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">U</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">widths</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">B</span> <span class="o">@</span> <span class="n">Q</span><span class="p">,</span> <span class="n">image</span> <span class="o">@</span> <span class="n">Q</span><span class="p">,</span> <span class="n">widths</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">tune</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
