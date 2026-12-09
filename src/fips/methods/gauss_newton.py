@@ -186,7 +186,9 @@ class GaussNewtonOptions:
         element (a split R-hat above 1.05), the sampler's Gaussian is
         widened where they spread past it, each chain tunes its step again
         over half a burn-in from its last draw, and the kept draws are made
-        again: such a solve costs about twice the model runs or more.
+        again: such a solve costs about twice the model runs or more. A
+        trial (:meth:`Posterior.with_data <fips.Posterior.with_data>`) tunes
+        over half a burn-in, from where its parent's chains ended.
     seed : int, default 0
         The seed of the starts, the tuning and the kept draws, so that a
         solve is reproducible.
@@ -294,8 +296,8 @@ class GaussNewton(_Pickled):
     - the misfits and the chi-squared are the terms of the cost at the mode,
       with the residual :math:`z - F(\hat{x}) - c` of the model itself;
     - :meth:`with_data` solves again, starting from the last linearization,
-      and its draws are its own; there is no ``with_gamma``: the
-      linearization depends on gamma.
+      and its draws start from this one's sampler (:attr:`parent`); there is
+      no ``with_gamma``: the linearization depends on gamma.
 
     Every estimate is :math:`x_0 + S_0 y`, and the solution keeps the
     :math:`y` of the mode and of the last linearization point, so the state
@@ -327,6 +329,8 @@ class GaussNewton(_Pickled):
     r"""The state misfit at the mode, :math:`(\hat{x} - x_0)^T S_0^{-1} (\hat{x} - x_0) = y^T S_0 y`."""
     options: GaussNewtonOptions
     """The options it solved with (and :meth:`with_data` solves with)."""
+    parent: "GaussNewton | None" = None
+    """The solution whose :meth:`with_data` this is, whose sampler its draws start from (:meth:`_warm`); None for a solve."""
 
     # -- the draws, kept outside the frozen fields -------------------------------
 
@@ -349,20 +353,20 @@ class GaussNewton(_Pickled):
         return tuple(tunings)
 
     def _tunings(self) -> "tuple[_Tuning, ...]":
-        """Return each chain's tuned step and where its tuning ended: those the kept draws were made with (:meth:`kept`, made first if they were not)."""
-        self.kept()
+        """Return each chain's tuned step and where its tuning ended: those the kept draws were made with (:meth:`kept`, made first if they were not), or a trial's from its parent's sampler (:meth:`_warm`), which its kept draws are then made with."""
+        if "_tuning_" not in self.__dict__:
+            warm = self._warm()
+            if warm is None:
+                self.kept()
+            else:
+                self.__dict__["_tuning_"] = warm
         return self.__dict__["_tuning_"]
 
     def kept(self) -> np.ndarray:
-        """Return the kept draws (``n x draws``, the chains side by side), which the variances, the covariances, the mean and the intervals are read from: drawn from the seed at the first call (twice where the chains disagree: :meth:`_redraw`), with a warning if they still disagree or mix too slowly for their variances."""
+        """Return the kept draws (``n x draws``, the chains side by side), which the variances, the covariances, the mean and the intervals are read from: drawn from the seed at the first call (twice where the chains disagree: :meth:`_redraw`; a trial's first from its parent's sampler, :meth:`_warm`), with a warning if they still disagree or mix too slowly for their variances."""
         kept = self.__dict__.get("_draws")
         if kept is None:
-            rng = np.random.default_rng(self.options.seed)
-            tunings = self._burned_in()
-            kept, stats = self._run(tunings, self.options.draws, rng)
-            if self._disagree(kept):
-                tunings = self._redraw(kept, tunings)
-                kept, stats = self._run(tunings, self.options.draws, rng)
+            tunings, kept, stats = self._draw()
             self.__dict__["_tuning_"] = tunings
             _warn_if_many_steps(tunings)
             kept = self.__dict__["_draws"] = _read_only(kept)
@@ -374,6 +378,33 @@ class GaussNewton(_Pickled):
             _warn_if_unmixed(kept, lengths, logger, _UNMIXED_DRAWS)
             _warn_if_imprecise(kept, logger, _SLOW_DRAWS, lengths=lengths)
         return kept
+
+    def _draw(
+        self,
+    ) -> "tuple[tuple[_Tuning, ...], np.ndarray, dict[str, np.ndarray]]":
+        """Return the chains' tunings, the kept draws and their record (:data:`_STATS`): a trial's from its parent's sampler (:meth:`_warm`) where its chains agree, else from its own starts, drawn again where they disagree (:meth:`_redraw`)."""
+        draws = self.options.draws
+        tunings = self.__dict__.get("_tuning_")
+        if tunings is None:
+            tunings = self._warm()
+        if tunings is not None:
+            kept, stats = self._run(
+                tunings, draws, np.random.default_rng(self.options.seed)
+            )
+            if not self._disagree(kept):
+                return tunings, kept, stats
+            logger.info(
+                "The trial's chains, started from its parent's, disagree: its draws "
+                "are made again from its own starts."
+            )
+            del self.__dict__["_sampler_"]  # without the parent's widening
+        rng = np.random.default_rng(self.options.seed)
+        tunings = self._burned_in()
+        kept, stats = self._run(tunings, draws, rng)
+        if self._disagree(kept):
+            tunings = self._redraw(kept, tunings)
+            kept, stats = self._run(tunings, draws, rng)
+        return tunings, kept, stats
 
     def _disagree(self, kept: np.ndarray) -> bool:
         """Return whether the chains of the draws `kept` disagree where the model bends, so that :meth:`kept` draws them again: a split R-hat above :data:`~fips._draws._UNMIXED` on any element, where the sampler is split at the wider Gaussian."""
@@ -416,16 +447,56 @@ class GaussNewton(_Pickled):
         sampler.refit(
             [[sampler.point(x) for x in chain[:, ::every].T] for chain in chains]
         )
+        return self._retune([sampler.point(chain[:, -1]) for chain in chains], tunings)
+
+    def _retune(
+        self, starts: "list[_Point]", tunings: "tuple[_Tuning, ...]"
+    ) -> "tuple[_Tuning, ...]":
+        """Return each chain's step tuned again over half a burn-in from its start in `starts`, from its step in `tunings`, each chain's generator a child of the seed's after the probes'."""
+        sampler, options = self._sampler(), self.options
+        burn_in = max(options.burn_in // 2, 1)
         again = []
-        for k, (chain, tuning) in enumerate(zip(chains, tunings, strict=True)):
-            burn_in = max(options.burn_in // 2, 1)
-            last = sampler.point(chain[:, -1])
+        for k, (start, tuning) in enumerate(zip(starts, tunings, strict=True)):
             tuning = sampler.tune(
-                burn_in, _stream(options, "redraw", k), last, tuning.step
+                burn_in, _stream(options, "redraw", k), start, tuning.step
             )
             _log_tuning(k, tuning, burn_in)
             again.append(tuning)
         return tuple(again)
+
+    def _warm(self) -> "tuple[_Tuning, ...] | None":
+        """
+        Return a trial's chains tuned from its parent's sampler, or None where they are not: not a trial (no :attr:`parent`), or its posterior bends where its parent's does not or the reverse.
+
+        A trial (:meth:`with_data`) differs from its parent only in the
+        observations' values, so its parent's sampler fits it nearly as well:
+        its sampler, split at its own Gaussian at the mode (and chosen by its
+        own probes), is widened along the parent's widened directions
+        (:meth:`_Sampler.widen_like`), and each chain starts from where the
+        parent's chain ended, moved by the change of the mode, and tunes its
+        step again from the parent's over half a burn-in (:meth:`_retune`). The
+        chain is exact whatever the Gaussian and the start; what the trial
+        gives up is a check of its own chains from spread starts: where its
+        kept draws' chains disagree, :meth:`kept` makes them again from its
+        own starts, as a solve does.
+        """
+        parent = self.parent
+        if parent is None:
+            return None
+        before, tunings = parent._sampler(), parent._tunings()
+        sampler = self._sampler()
+        if sampler.bends != before.bends:
+            logger.info(
+                "The trial's posterior %s, its parent's %s: its draws are made from "
+                "its own starts.",
+                "bends" if sampler.bends else "does not bend",
+                "does" if before.bends else "does not",
+            )
+            return None
+        sampler.widen_like(before)
+        ends = parent.kept()[:, np.cumsum(parent.lengths()) - 1]
+        starts = [sampler.near(x - parent.mode) for x in ends.T]
+        return self._retune(starts, tunings)
 
     def stats(self) -> dict[str, np.ndarray]:
         """Return the sampler's record of each kept draw, in the order :meth:`kept` holds them (``draws`` values each): :data:`_STATS`."""
@@ -552,17 +623,24 @@ class GaussNewton(_Pickled):
 
     def with_data(self, problem: Problem, seed: int | None = None) -> "GaussNewton":
         """
-        Return the solution of `problem`, this one's with other observation values: Gauss-Newton again, from the last linearization.
+        Return the solution of `problem`, this one's with other observation values: Gauss-Newton again, from the last linearization, and draws from this one's sampler.
 
         The first step reuses the factors of the last linearized problem (they
         do not depend on the observations' values), so it costs a product.
-        `seed` replaces the options' seed for the sampler (each trial of
-        :meth:`Posterior.trials <fips.Posterior.trials>` has its own).
+        The draws start from this solution's (made first, once, if they were
+        not): each chain from where this one's ended, moved by the change of
+        the mode, at its tuned step, with its widened Gaussian, after half a
+        burn-in (:meth:`_warm`); a trial costs that and its draws. Where the
+        new posterior bends and this one does not, or the reverse, or where
+        its kept draws' chains disagree, its draws are made as a solve's are,
+        from its own starts. `seed` replaces the options' seed for the
+        sampler (each trial of :meth:`Posterior.trials
+        <fips.Posterior.trials>` has its own).
         """
         options = self.options
         if seed is not None:
             options = replace(options, seed=seed)
-        return _iterate(problem, options, start=self)
+        return replace(_iterate(problem, options, start=self), parent=self)
 
 
 _QUARTER = 0.5 * math.pi
@@ -867,7 +945,10 @@ class _Sampler:
         hundreds of steps a draw and barely moves, and a chain started there
         stays (seen on a curved two-element posterior, 2026-11-11).
         """
-        offset = self.analytic.sample(1, rng)[:, 0] - self.mean
+        return self.near(self.analytic.sample(1, rng)[:, 0] - self.mean)
+
+    def near(self, offset: np.ndarray) -> _Point:
+        """Return the state the mode plus `offset`, moved halfway to the mode until the model can model it (the mode itself last)."""
         for _ in range(_HALVINGS):
             try:
                 return self.point(self.mode + offset)
@@ -929,6 +1010,22 @@ class _Sampler:
                 len(points),
                 _shown(list(widths)),
             )
+
+    def widen_like(self, other: "_Sampler") -> None:
+        r"""
+        Widen this sampler's Gaussian along the directions `other`'s :meth:`refit` widened it, by as much in precision.
+
+        With :math:`B` the other's and :math:`S'` this one's, :math:`I + B^T S'
+        B = Q \Lambda Q^T` gives :math:`B Q`, :math:`S' B Q` and the widths
+        :math:`\Lambda`, with :math:`(BQ)^T S' (BQ) = \Lambda - I`, as
+        :meth:`point`'s Woodbury needs for this :math:`S'`.
+        """
+        if not other.widths.size:
+            return
+        image = self.split._cov_times(other.B)
+        gram = other.B.T @ image
+        widths, Q = np.linalg.eigh(np.eye(len(other.widths)) + 0.5 * (gram + gram.T))
+        self.B, self.U, self.widths = other.B @ Q, image @ Q, widths
 
     def tune(
         self,

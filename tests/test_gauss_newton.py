@@ -1265,6 +1265,54 @@ def test_the_draws_are_made_again_refitted_only_where_the_chains_disagree(
     np.testing.assert_array_equal(solution.kept(), redrawn if disagreed else agreed)
 
 
+def test_a_widening_carried_to_another_split_keeps_the_woodbury_exact():
+    """A refit's directions carried to a trial's own split (``widen_like``) keep ``U = S' B`` and ``B^T S' B = diag(widths) - I`` for that split, so its remainder, kicks and velocities stay one Gaussian; the directions span the same space."""
+    post = fips.solve(two_cells(), "gauss_newton")
+    solution = post._solution
+    parent = gauss_newton._Sampler(solution)
+    parent.refit([[parent.point(x) for x in solution.kept()[:, ::4].T]])
+    assert parent.widths.size >= 1
+    other = post.with_data(fips.Vector([2.4], post.problem.obs.space))._solution
+    trial = gauss_newton._Sampler(other)
+    trial.widen_like(parent)
+    S = trial.split._cov_times(np.eye(len(trial.mode)))
+    np.testing.assert_allclose(trial.U, S @ trial.B, atol=1e-12)
+    np.testing.assert_allclose(
+        trial.B.T @ S @ trial.B, np.diag(trial.widths - 1.0), atol=1e-10
+    )
+    both = np.column_stack([trial.B, parent.B])
+    assert np.linalg.matrix_rank(both) == parent.widths.size
+
+
+def test_a_trial_draws_from_its_parent_and_from_its_own_starts_where_they_differ(
+    monkeypatch,
+):
+    """
+    A trial (``with_data``) keeps its parent and draws from where the parent's chains ended, reproducibly and pickled too; where its chains disagree, or its posterior bends and its parent's does not (or the reverse), it draws as a solve does, from its own starts.
+    """
+    post = fips.solve(two_cells(), "gauss_newton", draws=400, burn_in=100)
+    trial = post.with_data(fips.Vector([2.4], post.problem.obs.space))
+    warm = trial._solution
+    assert warm.parent is post._solution
+    own = dataclasses.replace(warm, parent=None)  # a solve of the same data
+    assert warm._warm() is not None and own._warm() is None
+    np.testing.assert_array_equal(dataclasses.replace(warm).kept(), warm.kept())
+    np.testing.assert_array_equal(
+        pickle.loads(pickle.dumps(trial)).variances.values, trial.variances.values
+    )
+    assert not np.array_equal(warm.kept(), own.kept())
+    flipped = dataclasses.replace(warm)
+    flipped._sampler().bends = not flipped._sampler().bends
+    assert flipped._warm() is None
+    answers = iter([True])  # the warm chains disagree, then the solve's agree
+    monkeypatch.setattr(
+        gauss_newton.GaussNewton, "_disagree", lambda self, kept: next(answers, False)
+    )
+    np.testing.assert_array_equal(
+        dataclasses.replace(warm).kept(), dataclasses.replace(own).kept()
+    )
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("name", ["two_exp", "two_cells"])
 def test_on_a_closely_pinned_curve_each_elements_spread_is_the_grids(name):
@@ -1521,7 +1569,7 @@ def test_the_draws_are_reproducible_and_the_variances_are_theirs():
 
 
 def test_with_data_draws_the_posterior_of_the_new_data():
-    """The posterior of other observations draws around its own mode, as a fresh solve of them does, within their Monte Carlo errors."""
+    """The posterior of other observations, drawn from its parent's sampler, draws around its own mode, as a fresh solve of them does, within their Monte Carlo errors."""
     arrays = Arrays.random(18, 5, 8)
     problem = arrays.problem()
     post = fips.solve(problem, "gauss_newton", draws=1000, burn_in=100)
@@ -1529,7 +1577,8 @@ def test_with_data_draws_the_posterior_of_the_new_data():
         arrays, z=arrays.z + np.random.default_rng(2).normal(0.0, 0.2, 8)
     )
     again = post.with_data(Vector(other.z, problem.obs.space))
-    fresh = fips.solve(other.problem(), "gauss_newton", draws=1000, burn_in=100)
+    # its own seed: the same one would draw the same velocities, and hide a difference
+    fresh = fips.solve(other.problem(), "gauss_newton", draws=1000, burn_in=100, seed=1)
     a, b = again.chains().to_numpy(), fresh.chains().to_numpy()
     # each chain's errors, with its own autocorrelation time
     tau_a, tau_b = (_autocorrelation_times(d) for d in (a, b))

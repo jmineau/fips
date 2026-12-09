@@ -3230,8 +3230,8 @@ class Posterior:
         observation covariance and :math:`O(n^2)` in the information form.
         The other methods keep what does not depend on the values (the
         ``"bounded"`` method its kept columns, ``"gauss_newton"`` its last
-        linearization, ``"ensemble"`` its members and their modeled
-        observations) and solve again from there.
+        linearization and its sampler, ``"ensemble"`` its members and their
+        modeled observations) and solve again from there.
 
         Parameters
         ----------
