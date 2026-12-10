@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=4b2c5f0e"></script>
+    <script src="../../../_static/documentation_options.js?v=9315a894"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -549,14 +549,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearOperator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_read_only</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods._shared</span><span class="w"> </span><span class="kn">import</span> <span class="n">_refuse_indefinite</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods.gauss_newton</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">_FAILED</span><span class="p">,</span>
-    <span class="n">_HALVINGS</span><span class="p">,</span>
-    <span class="n">_RISE</span><span class="p">,</span>
-    <span class="n">_rises</span><span class="p">,</span>
-    <span class="n">_unconverged</span><span class="p">,</span>
-    <span class="n">_warn_if_slow</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods.gauss_newton</span><span class="w"> </span><span class="kn">import</span> <span class="n">_descend</span><span class="p">,</span> <span class="n">_Taken</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">Operator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.posterior</span><span class="w"> </span><span class="kn">import</span> <span class="n">Posterior</span><span class="p">,</span> <span class="n">_Pickled</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.problem</span><span class="w"> </span><span class="kn">import</span> <span class="n">Problem</span>
@@ -1172,7 +1165,7 @@
     <span class="n">problem</span><span class="p">:</span> <span class="n">Problem</span><span class="p">,</span> <span class="n">options</span><span class="p">:</span> <span class="n">VariationalOptions</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="n">Variational</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Variational</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">    Return the solution of a problem with a forward model: Gauss-Newton steps, each a CG solve of the problem linearized at the last iterate (from the prior, or from the last linearization of `start`), and the eigenpairs at the last.</span>
+<span class="sd">    Return the solution of a problem with a forward model: Gauss-Newton steps (``gauss_newton._descend``, the loop), each a CG solve of the problem linearized at the last iterate (from the prior, or from the last linearization of `start`), and the eigenpairs at the last.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1185,116 +1178,71 @@
 <span class="sd">        observations.</span>
 <span class="sd">    """</span>
     <span class="n">gamma</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">gamma</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="p">)</span>
-    <span class="n">x_0</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="o">.</span><span class="n">values</span>
-    <span class="n">c</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">_offset_values</span><span class="p">()</span>
-    <span class="n">limit</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">tol</span> <span class="o">*</span> <span class="n">n</span>
+    <span class="n">x_0</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">values</span>
     <span class="n">root</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">prior_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">_root</span>
     <span class="n">_refuse_indefinite</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">obs_cov</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
-    <span class="n">solve_S_z</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">obs_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">_solver</span><span class="p">()</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span>
-        <span class="n">xi</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">first</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the data and state misfits at ``x_0 + R xi``, the state and the model there; None where the model fails (at the first state, its own error is raised, or one for a value not finite)."""</span>
-        <span class="n">x</span> <span class="o">=</span> <span class="n">x_0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">root</span> <span class="o">@</span> <span class="n">xi</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">over</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">modeled</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="n">problem</span><span class="o">.</span><span class="n">_modeled_start</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">where</span><span class="p">)</span> <span class="k">if</span> <span class="n">first</span> <span class="k">else</span> <span class="n">problem</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-                <span class="p">)</span>
-            <span class="k">except</span> <span class="n">_FAILED</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">first</span><span class="p">:</span>
-                    <span class="k">raise</span>
-                <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">modeled</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
-            <span class="k">return</span> <span class="kc">None</span>
-        <span class="n">r</span> <span class="o">=</span> <span class="n">z</span> <span class="o">-</span> <span class="n">modeled</span> <span class="o">-</span> <span class="n">c</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">solve_S_z</span><span class="p">(</span><span class="n">r</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">data</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">xi</span> <span class="o">@</span> <span class="n">xi</span><span class="p">),</span> <span class="n">x</span><span class="p">,</span> <span class="n">modeled</span>
-
-    <span class="n">xi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">start</span><span class="o">.</span><span class="n">point_xi</span><span class="p">)</span>
-    <span class="n">where</span> <span class="o">=</span> <span class="s2">"the prior mean"</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"the starting state"</span>
-    <span class="n">here</span> <span class="o">=</span> <span class="n">cost</span><span class="p">(</span><span class="n">xi</span><span class="p">,</span> <span class="n">first</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="n">here</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>  <span class="c1"># at the first state, a failure is raised</span>
-    <span class="n">current</span> <span class="o">=</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">here</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">here</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-    <span class="n">d2s</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">whole</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># each whole step's d2, the one the stopping rule compares</span>
-    <span class="n">costs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">cgs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">max_iterations</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
-        <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">modeled</span> <span class="o">=</span> <span class="n">here</span>
-        <span class="n">linear</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">_linearized</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">modeled</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="n">here</span><span class="p">:</span> <span class="n">_Taken</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the step from `here` to the CG solve of the problem linearized there (from `here`'s whitened state) with its d2, no Newton step, and that problem with its products."""</span>
+        <span class="n">linear</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">_linearized</span><span class="p">(</span><span class="n">here</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">here</span><span class="o">.</span><span class="n">modeled</span><span class="p">)</span>
         <span class="n">system</span> <span class="o">=</span> <span class="n">_System</span><span class="p">(</span><span class="n">linear</span><span class="p">,</span> <span class="n">gamma</span><span class="p">)</span>
         <span class="n">b</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">whiten</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">innovation</span><span class="p">()[:,</span> <span class="kc">None</span><span class="p">])[:,</span> <span class="mi">0</span><span class="p">]</span>
-        <span class="n">new</span><span class="p">,</span> <span class="n">iterations</span> <span class="o">=</span> <span class="n">_cg</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">xi</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">cg_tol</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">max_cg_iterations</span><span class="p">)</span>
-        <span class="n">step</span> <span class="o">=</span> <span class="n">new</span> <span class="o">-</span> <span class="n">xi</span>
+        <span class="n">new</span><span class="p">,</span> <span class="n">iterations</span> <span class="o">=</span> <span class="n">_cg</span><span class="p">(</span>
+            <span class="n">system</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">here</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">cg_tol</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">max_cg_iterations</span>
+        <span class="p">)</span>
+        <span class="n">cgs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">iterations</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"The conjugate gradients took </span><span class="si">%d</span><span class="s2"> iterations."</span><span class="p">,</span> <span class="n">iterations</span><span class="p">)</span>
+        <span class="n">step</span> <span class="o">=</span> <span class="n">new</span> <span class="o">-</span> <span class="n">here</span><span class="o">.</span><span class="n">y</span>
         <span class="n">d2</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">step</span> <span class="o">@</span> <span class="n">step</span><span class="p">)</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">system</span><span class="o">.</span><span class="n">weighted_norm</span><span class="p">(</span>
             <span class="n">system</span><span class="o">.</span><span class="n">modeled</span><span class="p">(</span><span class="n">step</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])[:,</span> <span class="mi">0</span><span class="p">]</span>
         <span class="p">)</span>
-        <span class="n">converged</span> <span class="o">=</span> <span class="n">d2</span> <span class="o">&lt;</span> <span class="n">limit</span>
-        <span class="n">whole</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">d2</span><span class="p">)</span>
-        <span class="n">fraction</span><span class="p">,</span> <span class="n">taken</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="kc">None</span>
-        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_HALVINGS</span><span class="p">):</span>
-            <span class="n">trial</span> <span class="o">=</span> <span class="n">cost</span><span class="p">(</span><span class="n">xi</span> <span class="o">+</span> <span class="n">fraction</span> <span class="o">*</span> <span class="n">step</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">trial</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span>
-                <span class="n">converged</span>
-                <span class="ow">or</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">trial</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">trial</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">current</span> <span class="o">+</span> <span class="n">_RISE</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
-            <span class="p">):</span>
-                <span class="n">taken</span> <span class="o">=</span> <span class="n">trial</span>
-                <span class="k">break</span>
-            <span class="n">fraction</span> <span class="o">/=</span> <span class="mi">2</span>
-        <span class="k">if</span> <span class="n">taken</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">_rises</span><span class="p">(</span><span class="n">i</span><span class="p">))</span>
-        <span class="n">d2s</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">d2</span> <span class="o">*</span> <span class="n">fraction</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-        <span class="n">cgs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">iterations</span><span class="p">)</span>
-        <span class="n">current</span> <span class="o">=</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">taken</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">taken</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-        <span class="n">costs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current</span><span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Gauss-Newton step </span><span class="si">%d</span><span class="s2">: </span><span class="si">%d</span><span class="s2"> CG iterations, d2 = </span><span class="si">%.3g</span><span class="s2"> (it stops below </span><span class="si">%.3g</span><span class="s2">), "</span>
-            <span class="s2">"cost </span><span class="si">%.6g</span><span class="s2">."</span><span class="p">,</span>
-            <span class="n">i</span><span class="p">,</span>
-            <span class="n">iterations</span><span class="p">,</span>
-            <span class="n">d2s</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-            <span class="n">limit</span><span class="p">,</span>
-            <span class="n">current</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="n">converged</span><span class="p">:</span>
-            <span class="n">point_xi</span> <span class="o">=</span> <span class="n">xi</span>
-            <span class="n">xi</span> <span class="o">=</span> <span class="n">xi</span> <span class="o">+</span> <span class="n">fraction</span> <span class="o">*</span> <span class="n">step</span>
-            <span class="n">eigenvalues</span><span class="p">,</span> <span class="n">V</span> <span class="o">=</span> <span class="n">_eigenpairs</span><span class="p">(</span>
-                <span class="n">system</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">rank</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">cg_tol</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">seed</span>
-            <span class="p">)</span>
-            <span class="n">_report</span><span class="p">(</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">eigenvalues</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">rank</span> <span class="o">&lt;</span> <span class="nb">min</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">r</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">z</span><span class="p">)))</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                <span class="s2">"Gauss-Newton converged in </span><span class="si">%d</span><span class="s2"> steps, </span><span class="si">%d</span><span class="s2"> CG iterations in all: the "</span>
-                <span class="s2">"last step's d2 is </span><span class="si">%.3g</span><span class="s2">, below tol * n = </span><span class="si">%.3g</span><span class="s2">."</span><span class="p">,</span>
-                <span class="n">i</span><span class="p">,</span>
-                <span class="nb">sum</span><span class="p">(</span><span class="n">cgs</span><span class="p">),</span>
-                <span class="n">d2</span><span class="p">,</span>
-                <span class="n">limit</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="n">_warn_if_slow</span><span class="p">(</span><span class="n">d2s</span><span class="p">,</span> <span class="n">limit</span><span class="p">)</span>
-            <span class="n">solution</span> <span class="o">=</span> <span class="n">Variational</span><span class="p">(</span>
-                <span class="n">problem</span><span class="o">=</span><span class="n">problem</span><span class="p">,</span>
-                <span class="n">linear</span><span class="o">=</span><span class="n">linear</span><span class="p">,</span>
-                <span class="n">gamma</span><span class="o">=</span><span class="n">gamma</span><span class="p">,</span>
-                <span class="n">xi</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">xi</span><span class="p">),</span>
-                <span class="n">mode</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">taken</span><span class="p">[</span><span class="mi">2</span><span class="p">])),</span>
-                <span class="n">point_xi</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">point_xi</span><span class="p">)),</span>
-                <span class="n">eigenvalues</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">eigenvalues</span><span class="p">),</span>
-                <span class="n">V</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">V</span><span class="p">),</span>
-                <span class="n">G</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">R</span> <span class="o">@</span> <span class="n">V</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)),</span>
-                <span class="n">d2</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">d2s</span><span class="p">)),</span>
-                <span class="n">cost</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">costs</span><span class="p">)),</span>
-                <span class="n">cg_iterations</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">cgs</span><span class="p">)),</span>
-                <span class="n">data_misfit</span><span class="o">=</span><span class="n">taken</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                <span class="n">state_misfit</span><span class="o">=</span><span class="n">taken</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
-                <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="n">solution</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_system_"</span><span class="p">]</span> <span class="o">=</span> <span class="n">system</span>
-            <span class="k">return</span> <span class="n">solution</span>
-        <span class="n">xi</span><span class="p">,</span> <span class="n">here</span> <span class="o">=</span> <span class="n">xi</span> <span class="o">+</span> <span class="n">fraction</span> <span class="o">*</span> <span class="n">step</span><span class="p">,</span> <span class="n">taken</span>
-    <span class="k">raise</span> <span class="n">ConvergenceError</span><span class="p">(</span><span class="n">_unconverged</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">max_iterations</span><span class="p">,</span> <span class="n">whole</span><span class="p">,</span> <span class="n">d2s</span><span class="p">,</span> <span class="n">limit</span><span class="p">))</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">toward</span><span class="p">(</span><span class="n">fraction</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">            </span><span class="sd">"""Return the state and its whitened state at `fraction` of the step."""</span>
+            <span class="n">xi</span> <span class="o">=</span> <span class="n">here</span><span class="o">.</span><span class="n">y</span> <span class="o">+</span> <span class="n">fraction</span> <span class="o">*</span> <span class="n">step</span>
+            <span class="k">return</span> <span class="n">x_0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">root</span> <span class="o">@</span> <span class="n">xi</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">xi</span>
+
+        <span class="k">return</span> <span class="p">(</span><span class="n">toward</span><span class="p">,</span> <span class="n">d2</span><span class="p">),</span> <span class="kc">None</span><span class="p">,</span> <span class="p">(</span><span class="n">linear</span><span class="p">,</span> <span class="n">system</span><span class="p">)</span>
+
+    <span class="n">xi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">start</span><span class="o">.</span><span class="n">point_xi</span><span class="p">)</span>
+    <span class="n">here</span><span class="p">,</span> <span class="n">taken</span><span class="p">,</span> <span class="p">(</span><span class="n">linear</span><span class="p">,</span> <span class="n">system</span><span class="p">),</span> <span class="n">d2s</span><span class="p">,</span> <span class="n">costs</span> <span class="o">=</span> <span class="n">_descend</span><span class="p">(</span>
+        <span class="n">problem</span><span class="p">,</span>
+        <span class="p">(</span><span class="n">x_0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">root</span> <span class="o">@</span> <span class="n">xi</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">xi</span><span class="p">),</span>
+        <span class="s2">"the prior mean"</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"the starting state"</span><span class="p">,</span>
+        <span class="k">lambda</span> <span class="n">xi</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">xi</span> <span class="o">@</span> <span class="n">xi</span><span class="p">),</span>
+        <span class="n">problem</span><span class="o">.</span><span class="n">obs_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">_solver</span><span class="p">(),</span>
+        <span class="n">solve</span><span class="p">,</span>
+        <span class="n">gamma</span><span class="p">,</span>
+        <span class="n">options</span><span class="o">.</span><span class="n">tol</span> <span class="o">*</span> <span class="n">n</span><span class="p">,</span>
+        <span class="n">options</span><span class="o">.</span><span class="n">max_iterations</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">eigenvalues</span><span class="p">,</span> <span class="n">V</span> <span class="o">=</span> <span class="n">_eigenpairs</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">rank</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">cg_tol</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">_report</span><span class="p">(</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">eigenvalues</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">rank</span> <span class="o">&lt;</span> <span class="nb">min</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">r</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="p">)))</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+        <span class="s2">"The conjugate gradients took </span><span class="si">%d</span><span class="s2"> iterations in all, over </span><span class="si">%d</span><span class="s2"> steps."</span><span class="p">,</span>
+        <span class="nb">sum</span><span class="p">(</span><span class="n">cgs</span><span class="p">),</span>
+        <span class="nb">len</span><span class="p">(</span><span class="n">cgs</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">solution</span> <span class="o">=</span> <span class="n">Variational</span><span class="p">(</span>
+        <span class="n">problem</span><span class="o">=</span><span class="n">problem</span><span class="p">,</span>
+        <span class="n">linear</span><span class="o">=</span><span class="n">linear</span><span class="p">,</span>
+        <span class="n">gamma</span><span class="o">=</span><span class="n">gamma</span><span class="p">,</span>
+        <span class="n">xi</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">taken</span><span class="o">.</span><span class="n">y</span><span class="p">),</span>
+        <span class="n">mode</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">taken</span><span class="o">.</span><span class="n">x</span><span class="p">)),</span>
+        <span class="n">point_xi</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">here</span><span class="o">.</span><span class="n">y</span><span class="p">)),</span>
+        <span class="n">eigenvalues</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">eigenvalues</span><span class="p">),</span>
+        <span class="n">V</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">V</span><span class="p">),</span>
+        <span class="n">G</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">R</span> <span class="o">@</span> <span class="n">V</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)),</span>
+        <span class="n">d2</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">d2s</span><span class="p">)),</span>
+        <span class="n">cost</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">costs</span><span class="p">)),</span>
+        <span class="n">cg_iterations</span><span class="o">=</span><span class="n">_read_only</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">cgs</span><span class="p">)),</span>
+        <span class="n">data_misfit</span><span class="o">=</span><span class="n">taken</span><span class="o">.</span><span class="n">data</span><span class="p">,</span>
+        <span class="n">state_misfit</span><span class="o">=</span><span class="n">taken</span><span class="o">.</span><span class="n">state</span><span class="p">,</span>
+        <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">solution</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_system_"</span><span class="p">]</span> <span class="o">=</span> <span class="n">system</span>
+    <span class="k">return</span> <span class="n">solution</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_variational</span><span class="p">(</span><span class="n">problem</span><span class="p">:</span> <span class="n">Problem</span><span class="p">,</span> <span class="n">options</span><span class="p">:</span> <span class="n">VariationalOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Posterior</span><span class="p">:</span>
