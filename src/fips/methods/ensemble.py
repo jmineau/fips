@@ -100,20 +100,16 @@ from typing import Any, ClassVar
 
 import numpy as np
 import pandas as pd
-import scipy.sparse as sp
 from numpy.linalg import LinAlgError
-from scipy.linalg import eigh, solve_triangular, svd
-from scipy.sparse.linalg import splu
+from scipy.linalg import eigh, svd
 
 from fips._errors import _count, _positive
 from fips.linalg import (
     BlockDiagonalOperator,
     DiagonalOperator,
     LinearOperator,
-    SparseOperator,
 )
 from fips.linalg.forms import _read_only
-from fips.linalg.kronecker import _KroneckerDraw
 from fips.methods._shared import (
     _above_roundoff,
     _eigen_weights,
@@ -386,7 +382,7 @@ class Ensemble(_Pickled):
 
     def _whitened_basis(self) -> np.ndarray:
         r"""Return :math:`L^{-T} Q` (``m x k``): :math:`K = F \operatorname{diag}(w) (L^{-T} Q)^T`."""
-        return _whiten(self.obs_root, self.eigenvectors, transpose=True)
+        return self.obs_root._whiten(self.eigenvectors, transpose=True)
 
     # -- the Solution ----------------------------------------------------------------
 
@@ -531,39 +527,6 @@ class Ensemble(_Pickled):
         return super().__getstate__() | {"shared": {}}
 
 
-def _whiten(root: LinearOperator, X: np.ndarray, transpose: bool = False) -> np.ndarray:
-    r"""Return :math:`L^{-1} X`, or :math:`L^{-T} X` with `transpose`, for the root :math:`L` of :math:`S_z` (``Ensemble.obs_root``), in its form."""
-    X = np.asarray(X, dtype=float)
-    if isinstance(root, DiagonalOperator):
-        return X / (root.values if X.ndim == 1 else root.values[:, None])
-    if isinstance(root, BlockDiagonalOperator):
-        return np.concatenate(
-            [_whiten(form, X[rows], transpose) for form, rows in root._parts()]
-        )
-    if isinstance(root, _KroneckerDraw):
-        # L = D P (L_1 kron ... kron L_K) on the whole grid, inverted factor by factor
-        of, s = root._of, root._of.std
-        inverses = tuple(
-            np.asarray(solve_triangular(L, np.eye(len(L)), lower=True))
-            for L in root._roots
-        )
-        Y = X.reshape(len(X), -1)
-        if transpose:
-            Y = of._gather(of._through(Y, tuple(M.T for M in inverses)))
-            Y = Y / s[:, None]
-        else:
-            Y = of._through(of._scatter(Y / s[:, None]), inverses)
-        return Y.reshape(X.shape)
-    if isinstance(root, SparseOperator):
-        return np.asarray(
-            splu(sp.csc_matrix(root.matrix)).solve(X, trans="T" if transpose else "N")
-        )
-    # np.asarray: SciPy is not annotated, and gives no array type
-    return np.asarray(
-        solve_triangular(root.dense(), X, lower=True, trans=1 if transpose else 0)
-    )
-
-
 def _obs_root(S_z: LinearOperator) -> LinearOperator:
     """
     Return a square root of the observation covariance, in a form that keeps its structure (:meth:`~fips.linalg.LinearOperator.sqrt`).
@@ -596,7 +559,7 @@ def _ensemble_innovation(
 ) -> tuple[np.ndarray, float]:
     r"""Return :math:`e = Q^T L^{-1} d` and :math:`\lVert L^{-1} d - Q e \rVert^2`, for :math:`d = z - c - \bar{y}`."""
     d = problem.obs.values - problem._offset_values() - predicted_mean
-    whitened = _whiten(root, d)
+    whitened = root._whiten(d)
     e = Q.T @ whitened
     outside = float(np.sum((whitened - Q @ e) ** 2))
     return _read_only(e), outside
@@ -702,7 +665,7 @@ def _ensemble_factor(problem: Problem, options: EnsembleOptions) -> Ensemble:
     A = (X - x_bar[:, None]) / scale
     B = (Y - y_bar[:, None]) / scale
     root = _obs_root(problem.obs_cov.data)
-    B_white = _whiten(root, B)  # L^{-1} B, m x N
+    B_white = root._whiten(B)  # L^{-1} B, m x N
     if options.localization is None:
         # The thin SVD of L^{-1} B: M = U S^2 U^T, P_xy L^{-T} U = A V S
         U, s, Vt = svd(B_white, full_matrices=False)
@@ -712,8 +675,8 @@ def _ensemble_factor(problem: Problem, options: EnsembleOptions) -> Ensemble:
         E = s[:, None] * Vt
     else:
         rho_xy, rho_yy = _weights(problem, options)
-        P_yy = _whiten(root, rho_yy * (B @ B.T))  # L^{-1} P_yy
-        M = _whiten(root, P_yy.T).T  # L^{-1} P_yy L^{-T}
+        P_yy = root._whiten(rho_yy * (B @ B.T))  # L^{-1} P_yy
+        M = root._whiten(P_yy.T).T  # L^{-1} P_yy L^{-T}
         M = 0.5 * (M + M.T)
         eigenvalues, Q = eigh(M)
         eigenvalues, Q = np.asarray(eigenvalues), np.asarray(Q)
@@ -728,7 +691,7 @@ def _ensemble_factor(problem: Problem, options: EnsembleOptions) -> Ensemble:
             )
         eigenvalues = np.maximum(eigenvalues, 0.0)
         P_xy = rho_xy * (A @ B.T)  # n x m
-        F = _whiten(root, P_xy.T).T @ Q  # P_xy L^{-T} Q
+        F = root._whiten(P_xy.T).T @ Q  # P_xy L^{-T} Q
         E = Q.T @ B_white
     innovation, outside = _ensemble_innovation(problem, y_bar, root, Q)
     return Ensemble(

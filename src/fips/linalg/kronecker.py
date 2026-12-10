@@ -19,6 +19,7 @@ import numpy as np
 import numpy.typing as npt
 from numpy.linalg import LinAlgError
 from scipy import sparse
+from scipy.linalg import solve_triangular
 
 from fips._errors import warn
 from fips.linalg.forms import (
@@ -585,3 +586,19 @@ class _KroneckerDraw(LinearOperator):
     def _transpose(self):
         """Return the transpose, the same factors applied the other way."""
         return _KroneckerDraw(self._of, self._roots, not self._transposed)
+
+    def _whiten(self, X: np.ndarray, transpose: bool = False) -> np.ndarray:
+        """Return the solve with this root, square (its rows the whole product), or with its transpose, factor by factor (see :meth:`LinearOperator._whiten`)."""
+        # L = D P (L_1 kron ... kron L_K) on the whole grid, inverted factor by factor
+        of, s = self._of, self._of.std
+        inverses = tuple(
+            np.asarray(solve_triangular(L, np.eye(len(L)), lower=True))
+            for L in self._roots
+        )
+        Y = X.reshape(len(X), -1)
+        if transpose:
+            Y = of._gather(of._through(Y, tuple(M.T for M in inverses)))
+            Y = Y / s[:, None]
+        else:
+            Y = of._through(of._scatter(Y / s[:, None]), inverses)
+        return Y.reshape(X.shape)

@@ -215,7 +215,8 @@ dependency needs a reason, proposed first.
   Kronecker form (`n x N`, on the whole grid, then its rows) override it so a
   draw never forms `n x n`. A new form with a cheap root overrides `_make_root`,
   which returns the root and whether it is singular (`_root_singular`); `sqrt` is
-  that root when it is square and not singular, and refuses a singular one.
+  that root when it is square and not singular, and refuses a singular one. Each
+  form `sqrt` can return has `_whiten`, the solve with it (`"ensemble"` whitens so).
   `Covariance(...)` builds the root (its positive semidefinite check), so its
   INFO line comes when the covariance is built, not at the first draw.
 - **Docs:** an `.. ipython::` block runs only the first line of a multi-line

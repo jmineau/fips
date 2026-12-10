@@ -21,7 +21,7 @@ import numpy.typing as npt
 import pandas as pd
 import scipy.sparse as sp
 from numpy.linalg import LinAlgError
-from scipy.linalg import cholesky, eigh, solve
+from scipy.linalg import cholesky, eigh, solve, solve_triangular
 from scipy.linalg.lapack import get_lapack_funcs
 from scipy.sparse.csgraph import connected_components
 from scipy.sparse.linalg import LinearOperator as _SciPyLinearOperator
@@ -601,6 +601,18 @@ class LinearOperator(_SciPyLinearOperator):
             )
         return DenseOperator._adopt(R), semidefinite
 
+    def _whiten(self, X: np.ndarray, transpose: bool = False) -> np.ndarray:
+        r"""
+        Return :math:`L^{-1} X`, or :math:`L^{-T} X` with `transpose`, for this form :math:`L`, a square root :meth:`sqrt` returned.
+
+        Here the lower Cholesky factor of a dense matrix; a root in another
+        form (diagonal, sparse, block diagonal, Kronecker) overrides this.
+        """
+        # np.asarray: SciPy is not annotated, and gives no array type
+        return np.asarray(
+            solve_triangular(self.dense(), X, lower=True, trans=1 if transpose else 0)
+        )
+
     def __array__(self, dtype=None, copy=None) -> np.ndarray:
         """
         Return :meth:`dense`, so NumPy functions take a form as its matrix.
@@ -1018,6 +1030,12 @@ class SparseOperator(LinearOperator):
         root.eliminate_zeros()
         return SparseOperator._adopt(root), singular or semidefinite
 
+    def _whiten(self, X: np.ndarray, transpose: bool = False) -> np.ndarray:
+        """Return the solve with this root (its rows permuted from triangular) by SuperLU, or with its transpose (see :meth:`LinearOperator._whiten`)."""
+        return np.asarray(
+            splu(sp.csc_matrix(self.matrix)).solve(X, trans="T" if transpose else "N")
+        )
+
     def dense(self) -> np.ndarray:
         """Return the form as a dense NumPy array."""
         return self.matrix.toarray()
@@ -1186,6 +1204,10 @@ class DiagonalOperator(LinearOperator):
                 "a draw gives it zero."
             )
         return DiagonalOperator._adopt(np.sqrt(values)), clipped
+
+    def _whiten(self, X: np.ndarray, transpose: bool = False) -> np.ndarray:
+        """Return `X` divided by this root's diagonal, its own transpose (see :meth:`LinearOperator._whiten`)."""
+        return X / (self.values if X.ndim == 1 else self.values[:, None])
 
 
 def _has_adjoint(op: _SciPyLinearOperator) -> bool:

@@ -212,6 +212,12 @@ class BlockDiagonalOperator(LinearOperator):
         roots = [form._root for form in self.blocks]
         return _BlockRoot(roots), any(form._root_singular for form in self.blocks)
 
+    def _whiten(self, X: np.ndarray, transpose: bool = False) -> np.ndarray:
+        """Return the solve with this root (each block a root, from :meth:`sqrt`) block by block (see :meth:`LinearOperator._whiten`)."""
+        return np.concatenate(
+            [form._whiten(X[rows], transpose) for form, rows in self._parts()]
+        )
+
 
 class _BlockRoot(LinearOperator):
     """
