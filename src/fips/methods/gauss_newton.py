@@ -109,7 +109,7 @@ import logging
 import math
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
-from typing import ClassVar
+from typing import ClassVar, TypeVar
 
 import numpy as np
 from numpy.linalg import LinAlgError
@@ -1395,25 +1395,33 @@ def _newton_step(
     )
 
 
+_Line = Callable[[float], tuple[np.ndarray, np.ndarray]]
+"""A step as the line search walks it: the state and its coordinate (``y`` or the whitened state) at a fraction of its length."""
+
+_Linearization = TypeVar("_Linearization")
+
+
+def _line(x: np.ndarray, y: np.ndarray, step: np.ndarray, dy: np.ndarray) -> _Line:
+    """Return the step from the state `x` (coordinate `y`) by `step` (`dy`), as the line search walks it."""
+    return lambda fraction: (x + fraction * step, y + fraction * dy)
+
+
 def _along(
     problem: Problem,
     cost: Callable[[np.ndarray, np.ndarray], tuple[float, float, np.ndarray]],
-    x: np.ndarray,
-    y: np.ndarray,
-    step: np.ndarray,
-    dy: np.ndarray,
+    toward: _Line,
     limit: float,
     gamma: float,
 ) -> tuple[_Taken | None, Exception | None]:
     """
-    Return the step from `x` taken as far along as the cost does not rise above `limit` (any length if `limit` is infinite), halved until it does not, or None if it rises however short; with the model's last failure.
+    Return the step `toward` taken as far along as the cost does not rise above `limit` (any length if `limit` is infinite), halved until it does not, or None if it rises however short; with the model's last failure.
 
     A step too far can overflow the model (inf, or the NaN of 0 * inf, which a
     Vector refuses): it is taken shorter.
     """
     fraction, failure = 1.0, None
     for _ in range(_HALVINGS):
-        x_new, y_new = x + fraction * step, y + fraction * dy
+        x_new, y_new = toward(fraction)
         with np.errstate(over="ignore", invalid="ignore"):
             try:
                 modeled = problem._apply(x_new)
@@ -1429,91 +1437,70 @@ def _along(
     return None, failure
 
 
-def _iterate(
+def _descend(
     problem: Problem,
-    options: GaussNewtonOptions,
-    start: GaussNewton | None = None,
-    origin: tuple[np.ndarray, np.ndarray] | None = None,
-) -> GaussNewton:
-    """
-    Return the Gauss-Newton solution of `problem`, from the prior, from the last linearization of `start` (a solution of the same problem with other observations), or from `origin`, a state :math:`x = x_0 + S_0 y` given as ``(x, y)``.
+    start: tuple[np.ndarray, np.ndarray],
+    where: str,
+    prior_norm: Callable[[np.ndarray], float],
+    solve_S_z: Callable[[np.ndarray], np.ndarray],
+    solve: Callable[
+        [_Taken], tuple[tuple[_Line, float], tuple[_Line, float] | None, _Linearization]
+    ],
+    gamma: float,
+    limit: float,
+    max_iterations: int,
+) -> tuple[_Taken, _Taken, _Linearization, list[float], list[float]]:
+    r"""
+    Return the Gauss-Newton iterations from `start` to the mode, the loop of ``"gauss_newton"`` and ``"variational"`` alike: the last linearization's state, the state taken from it (the mode), what `solve` gave there, and each step's :math:`d^2` (as taken) and cost.
 
-    Each step goes to the analytic estimate of the problem linearized at the
-    last estimate; for a model with a curvature (a transform), to Newton's
-    estimate instead (``_newton_step``) where its matrix is positive
-    definite and its cost is the lower. A step whose cost is higher than the
-    last estimate's (it overshot) is halved until it is not. Only a whole
-    Gauss-Newton step small enough stops the iterations (so a halved step,
-    or a Newton one, never does), and with a curvature only when Newton's
-    step is small enough too: where the Newton matrix is nearly singular,
-    the Gauss-Newton step is much shorter than the distance to the mode.
+    `start` is a state and its coordinate (``y`` with :math:`x = x_0 + S_0 y`,
+    or the whitened state), `where` names it in the error of a model not
+    finite there, and `prior_norm` is the state misfit of a coordinate. At
+    each iterate, `solve` gives Gauss-Newton's step with its whole :math:`d^2`,
+    Newton's (or None), and what the method keeps of the linearization. Each
+    step is taken as far as the cost does not rise (``_along``), Newton's
+    where it is the lower; only a whole step below `limit` (``tol * n``), and
+    Newton's too when there is one, stops the iterations.
 
     Raises
     ------
     fips.ConvergenceError
-        If the iterations have not stopped after ``max_iterations``.
+        If the iterations have not stopped after `max_iterations`.
     RuntimeError
         If the cost rises along a step however short.
     ValueError
-        If the model is not finite at the start (the prior mean), naming the
-        observations.
+        If the model is not finite at the start, naming the observations.
     """
-    gamma = options.gamma
-    S_0 = problem.prior_cov.data
-    solve_S_z = problem.obs_cov.data._solver()  # factored once for every step
-    n = len(problem.prior)
     z = problem.obs.values
     c = problem._offset_values()
-    limit = options.tol * n
 
     def cost(modeled: np.ndarray, y: np.ndarray) -> tuple[float, float, np.ndarray]:
-        """Return the data and the state misfits of the state ``x_0 + S_0 y`` that models `modeled`, and the weighted residual ``S_z^-1 r``."""
+        """Return the data and the state misfits of the state with coordinate `y` that models `modeled`, and the weighted residual ``S_z^-1 r``."""
         r = z - modeled - c
         weighted = np.asarray(solve_S_z(r))
-        return float(r @ weighted), float(y @ np.asarray(S_0 @ y)), weighted
+        return float(r @ weighted), prior_norm(y), weighted
 
-    analytic: Whitened | Information | None
-    if start is None:
-        x, y = origin if origin is not None else (problem.prior.values, np.zeros(n))
-        analytic = None
-    else:
-        x, y = start.point, start.point_y
-        linear = _with_obs(start.analytic.problem, problem.obs)
-        analytic = start.analytic.with_data(linear)
-    modeled = problem._modeled_start(
-        x,
-        "the prior mean" if start is None and origin is None else "the starting state",
-    )
-    data, state, weighted = cost(modeled, y)
-    here = _Taken(1.0, x, y, modeled, data, state, weighted)
+    x, y = start
+    modeled = problem._modeled_start(x, where)
+    here = _Taken(1.0, x, y, modeled, *cost(modeled, y))
     current = here.cost(gamma)
 
     d2s: list[float] = []
     whole: list[float] = []  # the d2 the stopping rule compares, of each whole step
     costs: list[float] = []
     newton_steps = 0
-    for i in range(1, options.max_iterations + 1):
-        if analytic is None:
-            analytic = _factor(problem._linearized(here.x, here.modeled), gamma)
-        J = analytic.problem._operator.data
-        x_full = analytic.estimate()
-        y_full = np.asarray(J._transpose() @ analytic._innovation_precision_times())
-        step, dy = x_full - here.x, y_full - here.y
-        d2 = _d2(dy, np.asarray(J @ step, dtype=float), S_0, solve_S_z, gamma)
-        # None for a model without a curvature: Gauss-Newton's step alone
-        newton_step = _newton_step(problem, analytic, here, step, gamma, solve_S_z)
-        converged = d2 < limit and (newton_step is None or newton_step[2] < limit)
-        whole.append(d2 if newton_step is None else max(d2, newton_step[2]))
+    for i in range(1, max_iterations + 1):
+        (line, d2), newton_step, linearization = solve(here)
+        converged = d2 < limit and (newton_step is None or newton_step[1] < limit)
+        whole.append(d2 if newton_step is None else max(d2, newton_step[1]))
         rise = math.inf if converged else current + _RISE * abs(current)
         # Newton's step first, so that it is kept on a tie
-        candidates = [(step, dy, d2, False)]
+        candidates = [(line, d2, False)]
         if newton_step is not None and not converged:
             candidates.insert(0, (*newton_step, True))
         taken, failure, newton = None, None, False
-        for step_i, dy_i, d2_i, newton_i in candidates:
-            along, failure = _along(
-                problem, cost, here.x, here.y, step_i, dy_i, rise, gamma
-            )
+        for line_i, d2_i, newton_i in candidates:
+            along, failure = _along(problem, cost, line_i, rise, gamma)
             if along is None:
                 logger.debug(
                     "The cost rises along %s step %d however short.",
@@ -1554,21 +1541,102 @@ def _iterate(
                 limit,
             )
             _warn_if_slow(d2s, limit)
-            return GaussNewton(
-                problem=problem,
-                analytic=analytic,
-                mode=_read_only(taken.x),
-                mode_y=_read_only(taken.y),
-                point=_read_only(np.array(here.x)),
-                point_y=_read_only(np.array(here.y)),
-                d2=_read_only(np.array(d2s)),
-                cost=_read_only(np.array(costs)),
-                data_misfit=taken.data,
-                state_misfit=taken.state,
-                options=options,
-            )
-        here, current, analytic = taken, trial, None
-    raise ConvergenceError(_unconverged(options.max_iterations, whole, d2s, limit))
+            return here, taken, linearization, d2s, costs
+        here, current = taken, trial
+    raise ConvergenceError(_unconverged(max_iterations, whole, d2s, limit))
+
+
+def _iterate(
+    problem: Problem,
+    options: GaussNewtonOptions,
+    start: GaussNewton | None = None,
+    origin: tuple[np.ndarray, np.ndarray] | None = None,
+) -> GaussNewton:
+    """
+    Return the Gauss-Newton solution of `problem`, from the prior, from the last linearization of `start` (a solution of the same problem with other observations), or from `origin`, a state :math:`x = x_0 + S_0 y` given as ``(x, y)``.
+
+    Each step goes to the analytic estimate of the problem linearized at the
+    last estimate; for a model with a curvature (a transform), to Newton's
+    estimate instead (``_newton_step``) where its matrix is positive
+    definite and its cost is the lower. A step whose cost is higher than the
+    last estimate's (it overshot) is halved until it is not. Only a whole
+    Gauss-Newton step small enough stops the iterations (so a halved step,
+    or a Newton one, never does), and with a curvature only when Newton's
+    step is small enough too: where the Newton matrix is nearly singular,
+    the Gauss-Newton step is much shorter than the distance to the mode
+    (``_descend``, the loop).
+
+    Raises
+    ------
+    fips.ConvergenceError
+        If the iterations have not stopped after ``max_iterations``.
+    RuntimeError
+        If the cost rises along a step however short.
+    ValueError
+        If the model is not finite at the start (the prior mean), naming the
+        observations.
+    """
+    gamma = options.gamma
+    S_0 = problem.prior_cov.data
+    solve_S_z = problem.obs_cov.data._solver()  # factored once for every step
+    n = len(problem.prior)
+
+    warm: Whitened | Information | None = None
+    if start is None:
+        x, y = origin if origin is not None else (problem.prior.values, np.zeros(n))
+    else:
+        x, y = start.point, start.point_y
+        warm = start.analytic.with_data(_with_obs(start.analytic.problem, problem.obs))
+
+    def solve(
+        here: _Taken,
+    ) -> tuple[tuple[_Line, float], tuple[_Line, float] | None, Whitened | Information]:
+        """Return Gauss-Newton's step from `here` and Newton's (None for a model without a curvature), each with its d2, and the analytic solve of the problem linearized there (`start`'s, with the new observations, at the first)."""
+        nonlocal warm
+        analytic = (
+            _factor(problem._linearized(here.x, here.modeled), gamma)
+            if warm is None
+            else warm
+        )
+        warm = None
+        J = analytic.problem._operator.data
+        x_full = analytic.estimate()
+        y_full = np.asarray(J._transpose() @ analytic._innovation_precision_times())
+        step, dy = x_full - here.x, y_full - here.y
+        d2 = _d2(dy, np.asarray(J @ step, dtype=float), S_0, solve_S_z, gamma)
+        newton = _newton_step(problem, analytic, here, step, gamma, solve_S_z)
+        return (
+            (_line(here.x, here.y, step, dy), d2),
+            None
+            if newton is None
+            else (_line(here.x, here.y, newton[0], newton[1]), newton[2]),
+            analytic,
+        )
+
+    here, taken, analytic, d2s, costs = _descend(
+        problem,
+        (x, y),
+        "the prior mean" if start is None and origin is None else "the starting state",
+        lambda y: float(y @ np.asarray(S_0 @ y)),
+        solve_S_z,
+        solve,
+        gamma,
+        options.tol * n,
+        options.max_iterations,
+    )
+    return GaussNewton(
+        problem=problem,
+        analytic=analytic,
+        mode=_read_only(taken.x),
+        mode_y=_read_only(taken.y),
+        point=_read_only(np.array(here.x)),
+        point_y=_read_only(np.array(here.y)),
+        d2=_read_only(np.array(d2s)),
+        cost=_read_only(np.array(costs)),
+        data_misfit=taken.data,
+        state_misfit=taken.state,
+        options=options,
+    )
 
 
 def _shown(values: list[float]) -> str:

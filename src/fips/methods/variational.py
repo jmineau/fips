@@ -117,14 +117,7 @@ from fips._errors import ConvergenceError, UnavailableError, _count, _positive, 
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _read_only
 from fips.methods._shared import _refuse_indefinite
-from fips.methods.gauss_newton import (
-    _FAILED,
-    _HALVINGS,
-    _RISE,
-    _rises,
-    _unconverged,
-    _warn_if_slow,
-)
+from fips.methods.gauss_newton import _descend, _Taken
 from fips.operator import Operator
 from fips.posterior import Posterior, _Pickled
 from fips.problem import Problem
@@ -737,7 +730,7 @@ def _iterate(
     problem: Problem, options: VariationalOptions, start: Variational | None = None
 ) -> Variational:
     r"""
-    Return the solution of a problem with a forward model: Gauss-Newton steps, each a CG solve of the problem linearized at the last iterate (from the prior, or from the last linearization of `start`), and the eigenpairs at the last.
+    Return the solution of a problem with a forward model: Gauss-Newton steps (``gauss_newton._descend``, the loop), each a CG solve of the problem linearized at the last iterate (from the prior, or from the last linearization of `start`), and the eigenpairs at the last.
 
     Raises
     ------
@@ -750,116 +743,71 @@ def _iterate(
         observations.
     """
     gamma, n = options.gamma, len(problem.prior)
-    x_0, z = problem.prior.values, problem.obs.values
-    c = problem._offset_values()
-    limit = options.tol * n
+    x_0 = problem.prior.values
     root = problem.prior_cov.data._root
     _refuse_indefinite(problem.obs_cov.data)
-    solve_S_z = problem.obs_cov.data._solver()
-
-    def cost(
-        xi: np.ndarray, first: bool = False
-    ) -> tuple[float, float, np.ndarray, np.ndarray] | None:
-        """Return the data and state misfits at ``x_0 + R xi``, the state and the model there; None where the model fails (at the first state, its own error is raised, or one for a value not finite)."""
-        x = x_0 + np.asarray(root @ xi, dtype=float)
-        with np.errstate(over="ignore", invalid="ignore"):
-            try:
-                modeled = (
-                    problem._modeled_start(x, where) if first else problem._apply(x)
-                )
-            except _FAILED:
-                if first:
-                    raise
-                return None
-        if not np.isfinite(modeled).all():
-            return None
-        r = z - modeled - c
-        data = float(r @ np.asarray(solve_S_z(r), dtype=float))
-        return data, float(xi @ xi), x, modeled
-
-    xi = np.zeros(root.shape[1]) if start is None else np.array(start.point_xi)
-    where = "the prior mean" if start is None else "the starting state"
-    here = cost(xi, first=True)
-    assert here is not None  # at the first state, a failure is raised
-    current = gamma * here[0] + here[1]
-    d2s: list[float] = []
-    whole: list[float] = []  # each whole step's d2, the one the stopping rule compares
-    costs: list[float] = []
     cgs: list[int] = []
-    for i in range(1, options.max_iterations + 1):
-        _, _, x, modeled = here
-        linear = problem._linearized(x, modeled)
+
+    def solve(here: _Taken):
+        """Return the step from `here` to the CG solve of the problem linearized there (from `here`'s whitened state) with its d2, no Newton step, and that problem with its products."""
+        linear = problem._linearized(here.x, here.modeled)
         system = _System(linear, gamma)
         b = system.whiten(system.innovation()[:, None])[:, 0]
-        new, iterations = _cg(system, b, xi, options.cg_tol, options.max_cg_iterations)
-        step = new - xi
+        new, iterations = _cg(
+            system, b, here.y, options.cg_tol, options.max_cg_iterations
+        )
+        cgs.append(iterations)
+        logger.debug("The conjugate gradients took %d iterations.", iterations)
+        step = new - here.y
         d2 = float(step @ step) + gamma * system.weighted_norm(
             system.modeled(step[:, None])[:, 0]
         )
-        converged = d2 < limit
-        whole.append(d2)
-        fraction, taken = 1.0, None
-        for _ in range(_HALVINGS):
-            trial = cost(xi + fraction * step)
-            if trial is not None and (
-                converged
-                or gamma * trial[0] + trial[1] <= current + _RISE * abs(current)
-            ):
-                taken = trial
-                break
-            fraction /= 2
-        if taken is None:
-            raise RuntimeError(_rises(i))
-        d2s.append(d2 * fraction**2)
-        cgs.append(iterations)
-        current = gamma * taken[0] + taken[1]
-        costs.append(current)
-        logger.debug(
-            "Gauss-Newton step %d: %d CG iterations, d2 = %.3g (it stops below %.3g), "
-            "cost %.6g.",
-            i,
-            iterations,
-            d2s[-1],
-            limit,
-            current,
-        )
-        if converged:
-            point_xi = xi
-            xi = xi + fraction * step
-            eigenvalues, V = _eigenpairs(
-                system, options.rank, options.cg_tol, options.seed
-            )
-            _report(gamma * eigenvalues, options.rank < min(system.r, len(z)))
-            logger.info(
-                "Gauss-Newton converged in %d steps, %d CG iterations in all: the "
-                "last step's d2 is %.3g, below tol * n = %.3g.",
-                i,
-                sum(cgs),
-                d2,
-                limit,
-            )
-            _warn_if_slow(d2s, limit)
-            solution = Variational(
-                problem=problem,
-                linear=linear,
-                gamma=gamma,
-                xi=_read_only(xi),
-                mode=_read_only(np.array(taken[2])),
-                point_xi=_read_only(np.array(point_xi)),
-                eigenvalues=_read_only(eigenvalues),
-                V=_read_only(V),
-                G=_read_only(np.asarray(system.R @ V, dtype=float)),
-                d2=_read_only(np.array(d2s)),
-                cost=_read_only(np.array(costs)),
-                cg_iterations=_read_only(np.array(cgs)),
-                data_misfit=taken[0],
-                state_misfit=taken[1],
-                options=options,
-            )
-            solution.__dict__["_system_"] = system
-            return solution
-        xi, here = xi + fraction * step, taken
-    raise ConvergenceError(_unconverged(options.max_iterations, whole, d2s, limit))
+
+        def toward(fraction: float) -> tuple[np.ndarray, np.ndarray]:
+            """Return the state and its whitened state at `fraction` of the step."""
+            xi = here.y + fraction * step
+            return x_0 + np.asarray(root @ xi, dtype=float), xi
+
+        return (toward, d2), None, (linear, system)
+
+    xi = np.zeros(root.shape[1]) if start is None else np.array(start.point_xi)
+    here, taken, (linear, system), d2s, costs = _descend(
+        problem,
+        (x_0 + np.asarray(root @ xi, dtype=float), xi),
+        "the prior mean" if start is None else "the starting state",
+        lambda xi: float(xi @ xi),
+        problem.obs_cov.data._solver(),
+        solve,
+        gamma,
+        options.tol * n,
+        options.max_iterations,
+    )
+    eigenvalues, V = _eigenpairs(system, options.rank, options.cg_tol, options.seed)
+    _report(gamma * eigenvalues, options.rank < min(system.r, len(problem.obs)))
+    logger.info(
+        "The conjugate gradients took %d iterations in all, over %d steps.",
+        sum(cgs),
+        len(cgs),
+    )
+    solution = Variational(
+        problem=problem,
+        linear=linear,
+        gamma=gamma,
+        xi=_read_only(taken.y),
+        mode=_read_only(np.array(taken.x)),
+        point_xi=_read_only(np.array(here.y)),
+        eigenvalues=_read_only(eigenvalues),
+        V=_read_only(V),
+        G=_read_only(np.asarray(system.R @ V, dtype=float)),
+        d2=_read_only(np.array(d2s)),
+        cost=_read_only(np.array(costs)),
+        cg_iterations=_read_only(np.array(cgs)),
+        data_misfit=taken.data,
+        state_misfit=taken.state,
+        options=options,
+    )
+    solution.__dict__["_system_"] = system
+    return solution
 
 
 def _variational(problem: Problem, options: VariationalOptions) -> Posterior:
