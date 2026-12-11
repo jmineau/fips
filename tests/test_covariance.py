@@ -216,6 +216,28 @@ class TestConstruction:
         assert T.cols is T.rows and T.rows == rows
         np.testing.assert_array_equal(T.dense(), S.dense())
 
+    def test_from_blocks_of_diagonal_blocks_keeps_each_form(self):
+        """Blocks on the diagonal stay apart in their own forms, as ``block_diag`` keeps them, not one dense matrix."""
+        rng = np.random.default_rng(4)
+        A = Covariance(spd(rng, 6), CELLS)
+        B = Covariance.diagonal([2.0, 3.0], SITES)
+        S = Covariance.from_blocks({("flux", "flux"): A, ("bias", "bias"): B})
+        T = Covariance.block_diag(flux=A, bias=B)
+        assert isinstance(S.data, BlockDiagonalOperator)
+        assert [type(b) for b in S.data.blocks] == [DenseOperator, DiagonalOperator]
+        np.testing.assert_array_equal(S.dense(), T.dense())
+        # a block order of the rows other than the keys' is the rows'
+        rows = Space({"bias": SITES.select("bias"), "flux": CELLS.select("flux")})
+        U = Covariance.from_blocks(
+            {("flux", "flux"): A, ("bias", "bias"): B}, rows=rows, cols=rows
+        )
+        assert [type(b) for b in U.data.blocks] == [DiagonalOperator, DenseOperator]
+        # all diagonal: one diagonal
+        D = Covariance.from_blocks(
+            {("flux", "flux"): Covariance.diagonal(1.0, CELLS), ("bias", "bias"): B}
+        )
+        assert isinstance(D.data, DiagonalOperator)
+
     def test_from_blocks_on_other_blocks_raises(self):
         """Rows and columns on different blocks are not a covariance."""
         frame = _frame(np.eye(2), SITES.select("bias"))
