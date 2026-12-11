@@ -1497,7 +1497,7 @@ def test_pickle_round_trip():
 
 
 def test_options_are_frozen_and_keep_a_dict_through_replace_and_pickle():
-    """A dict of bounds by block survives ``with_gamma``'s copy and a pickle as the dict; options with it compare by value and do not hash."""
+    """A dict of bounds by block survives ``with_gamma``'s copy and a pickle as the dict; options compare by value and do not hash, even with number bounds."""
     vector = Vector(np.zeros(2), Space({"flux": pd.Index(["a", "b"], name="cell")}))
     options = BoundedOptions(lower={"flux": 0.0, "other": vector}, upper=3, draws=10)
     assert options.upper == 3.0 and isinstance(options.upper, float)
@@ -1510,6 +1510,8 @@ def test_options_are_frozen_and_keep_a_dict_through_replace_and_pickle():
     assert BoundedOptions(lower={"flux": 0.0}) != BoundedOptions(lower={"flux": 1.0})
     with pytest.raises(TypeError, match="unhashable"):
         hash(options)
+    with pytest.raises(TypeError, match="unhashable"):
+        hash(BoundedOptions(lower=0.0))
     with pytest.raises(dataclasses.FrozenInstanceError):
         options.draws = 5  # type: ignore[misc]
 

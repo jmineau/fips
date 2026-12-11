@@ -261,6 +261,11 @@ class BoundedOptions:
     TypeError
         If a bound is not a number, a Vector, a dict or None, or a dict has a
         key that is not a string.
+
+    Notes
+    -----
+    Two options compare by value, a Vector bound by its labels and values.
+    The options are not hashable, whatever their bounds.
     """
 
     gamma: float = 1.0
