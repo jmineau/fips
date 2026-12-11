@@ -1315,6 +1315,20 @@ def test_a_trial_draws_from_its_parent_and_from_its_own_starts_where_they_differ
     )
 
 
+def test_a_trial_of_a_trial_draws_from_the_first_solve_so_a_loop_keeps_two_posteriors():
+    """#467: ``post = post.with_data(...)`` in a loop keeps the first solve as every trial's parent, not the one before, so memory and pickles do not grow with the steps."""
+    post = fips.solve(two_cells(), "gauss_newton", draws=400, burn_in=100)
+    space = post.problem.obs.space
+    first = post._solution
+    sizes = []
+    for z in (2.4, 2.5, 2.6):
+        post = post.with_data(fips.Vector([z], space))
+        _ = post.variances  # draws the kept sample, which a pickle holds
+        assert post._solution.parent is first
+        sizes.append(len(pickle.dumps(post)))
+    assert sizes[2] < 1.05 * sizes[1]
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("name", ["two_exp", "two_cells"])
 def test_on_a_closely_pinned_curve_each_elements_spread_is_the_grids(name):
