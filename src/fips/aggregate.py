@@ -283,28 +283,40 @@ def _aggregation(
     """
     _check_space(space, "space")
     chosen = _chosen(space, blocks)
+    # one grouping of every chosen block, so a Grouper's bins are shared; each
+    # block then keeps the groups that hold one of its labels
+    codes, groups = _groups(
+        [(name, space.select(name)) for name in space.names if name in chosen],
+        by,
+        dropna,
+    )
     rows, cols, weights = [], [], []
     labels: dict[str, pd.Index] = {}
     start = 0
+    first = 0
     for name in space.names:
         index = space.select(name)
         if name in chosen:
-            codes, groups = _groups([(name, index)], by, dropna)
+            block = codes[first : first + len(index)]
+            first += len(index)
+            used = np.unique(block[block >= 0])
+            block_groups = groups[used]
+            block = np.where(block >= 0, np.searchsorted(used, block), -1)
         elif dropna:  # left out
             continue
         else:  # passed through, one row per label
-            codes, groups = np.arange(len(index)), index
-        placed = codes >= 0
+            block, block_groups = np.arange(len(index)), index
+        placed = block >= 0
         if not placed.any():  # dropna left out the whole block
             continue
-        codes = codes[placed]
-        counts = np.bincount(codes, minlength=len(groups))
-        weight = 1.0 / counts[codes] if average else np.ones(len(codes))
-        rows.append(start + codes)
+        block = block[placed]
+        counts = np.bincount(block, minlength=len(block_groups))
+        weight = 1.0 / counts[block] if average else np.ones(len(block))
+        rows.append(start + block)
         cols.append(space.slice(name).start + np.flatnonzero(placed))
         weights.append(weight)
-        labels[name] = groups
-        start += len(groups)
+        labels[name] = block_groups
+        start += len(block_groups)
     if not labels:
         raise ValueError(
             "dropna=True left out every label: no key placed a label of the "
