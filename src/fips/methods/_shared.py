@@ -545,11 +545,6 @@ class Whitened(_Factors):
         HQH = HS_0H.dense()
         S_z = problem.obs_cov.data
         if isinstance(S_z, DiagonalOperator):
-            if not np.all(S_z.values > 0):
-                raise LinAlgError(
-                    "The observation covariance has a variance that is not positive, "
-                    "so it cannot whiten the observations."
-                )
             s = np.sqrt(S_z.values)
             M = HQH / s[:, None] / s[None, :]
 
@@ -559,18 +554,12 @@ class Whitened(_Factors):
 
         else:
             kept = S_z._upper_factor if isinstance(S_z, DenseOperator) else None
-            try:
-                # np.asarray: SciPy is not annotated, and gives no array type
-                L = (
-                    kept.T
-                    if kept is not None
-                    else np.asarray(cholesky(S_z.dense(), lower=True))
-                )
-            except LinAlgError as err:
-                raise LinAlgError(
-                    "The observation covariance is not positive-definite, so it "
-                    "cannot whiten the observations."
-                ) from err
+            # np.asarray: SciPy is not annotated, and gives no array type
+            L = (
+                kept.T
+                if kept is not None
+                else np.asarray(cholesky(S_z.dense(), lower=True))
+            )
             # np.asarray: SciPy is not annotated, and gives no array type
             X = np.asarray(solve_triangular(L, HQH, lower=True))
             M = np.asarray(solve_triangular(L, X.T, lower=True))
@@ -855,7 +844,6 @@ class Information(_Factors):
         """
         H = problem._operator.data
         S_z = problem.obs_cov.data
-        _refuse_indefinite(S_z)
         try:
             R_0 = problem.prior_cov.data.sqrt()
         except LinAlgError as err:
