@@ -24,7 +24,7 @@ reads it: each element's and each aggregate's mean, standard deviation and 5% an
 is **off** where a standard deviation differs from the reference's by more than
 10%, or an end of the 90% interval by more than 10% of the interval's width; a
 solve **misses** where an aggregate is off or more than 5% of the elements' spreads
-are, and a miss **with no warning** is the failure the suite exists to find. A
+or of their interval ends are, and a miss **with no warning** is the failure the suite exists to find. A
 reference statistic whose own Monte Carlo error is above 2.5% is reported as
 unsettled and left out.
 
@@ -34,7 +34,7 @@ each, and the worlds do not average it out); the truth's rank among every 20th k
 draw is tested for uniformity, element by element and aggregate by aggregate.
 
 The table at the end has a row for each problem and reference: the elements' spreads
-off, the aggregates off and the worst one, the misses with no warning, the model
+and interval ends off, the aggregates off and the worst one, the misses with no warning, the model
 runs a solve, and a row for each calibration.
 
 ## Running it

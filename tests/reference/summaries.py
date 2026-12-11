@@ -137,8 +137,10 @@ class Comparison:
 
     @property
     def missed(self) -> bool:
-        """Whether the solve is wrong where a user reads it: an aggregate off, or more than 5% of the elements' spreads (where fips's own check of the chains warns)."""
-        return bool(self.aggregates_off) or self.cells_off > 0.05 * self.cells
+        """Whether the solve is wrong where a user reads it: an aggregate off, or more than 5% of the elements' spreads or of their interval ends (where fips's own check of the chains warns)."""
+        return bool(self.aggregates_off) or (
+            max(self.cells_off, self.intervals_off) > 0.05 * self.cells
+        )
 
 
 def compare(ours: pd.DataFrame, reference: pd.DataFrame) -> Comparison:

@@ -24,6 +24,12 @@ class Row:
         total = sum(c.cells for c in self.comparisons)
         return f"{off}/{total} ({100 * off / max(total, 1):.1f}%)"
 
+    def intervals(self) -> str:
+        """The share of the elements with an end of the 90% interval more than 10% of its width off, over every solve."""
+        off = sum(c.intervals_off for c in self.comparisons)
+        total = sum(c.cells for c in self.comparisons)
+        return f"{off}/{total} ({100 * off / max(total, 1):.1f}%)"
+
     def aggregates(self) -> str:
         """The aggregates off, over every solve, and the worst one's spread."""
         off = sum(len(c.aggregates_off) for c in self.comparisons)
@@ -66,14 +72,15 @@ CALIBRATION: list[Calibration] = []
 def table() -> str:
     """The run's table, in Markdown."""
     lines = [
-        "| problem | reference | solves x draws | cells off >10% | aggregates off >10% "
-        "| misses with no warning | model calls a solve (median) | reference unsettled |",
-        "|---|---|---|---|---|---|---|---|",
+        "| problem | reference | solves x draws | cells off >10% | cell intervals off "
+        "| aggregates off >10% | misses with no warning | model calls a solve (median) "
+        "| reference unsettled |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for row in ROWS:
         lines.append(
             f"| {row.problem} | {row.reference} | {len(row.comparisons)} x {row.draws} "
-            f"| {row.cells()} | {row.aggregates()} | {row.silent()} "
+            f"| {row.cells()} | {row.intervals()} | {row.aggregates()} | {row.silent()} "
             f"| {int(np.median(row.calls)):,} | {row.unsettled()} |"
         )
     if CALIBRATION:
