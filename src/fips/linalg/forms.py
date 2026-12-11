@@ -822,7 +822,20 @@ class DenseOperator(LinearOperator):
         return float(2.0 * np.log(np.diagonal(factor)).sum())
 
     def solve(self, B) -> np.ndarray:
-        """Solve ``self @ X = B`` through the kept Cholesky factor (see :meth:`LinearOperator.solve`), or by ``LDL^T`` with a logged warning when there is none."""
+        """
+        Solve ``self @ X = B`` through the kept Cholesky factor (see :meth:`LinearOperator.solve`), or by ``LDL^T`` with a logged warning when there is none.
+
+        Parameters
+        ----------
+        B : array-like, SciPy sparse matrix or LinearOperator
+            The right-hand side: a vector, or a matrix with as many rows as the
+            form.
+
+        Returns
+        -------
+        np.ndarray
+            ``X``, dense, with the shape of `B`.
+        """
         if self._upper_factor is None:
             return super().solve(B)
         return self._solver()(B)
@@ -1045,7 +1058,20 @@ class SparseOperator(LinearOperator):
         return self.matrix.diagonal()
 
     def solve(self, B) -> np.ndarray:
-        """Solve ``self @ X = B`` by a sparse LU factorization (see :meth:`LinearOperator.solve`)."""
+        """
+        Solve ``self @ X = B`` by a sparse LU factorization (see :meth:`LinearOperator.solve`).
+
+        Parameters
+        ----------
+        B : array-like, SciPy sparse matrix or LinearOperator
+            The right-hand side: a vector, or a matrix with as many rows as the
+            form.
+
+        Returns
+        -------
+        np.ndarray
+            ``X``, dense, with the shape of `B`.
+        """
         return self._lu().solve(_as_array(B))
 
     def _solver(self) -> Callable[[np.ndarray], np.ndarray]:
@@ -1179,7 +1205,20 @@ class DiagonalOperator(LinearOperator):
         return self.values.copy()
 
     def solve(self, B) -> np.ndarray:
-        """Solve ``self @ X = B`` by dividing each row of `B` by the diagonal."""
+        """
+        Solve ``self @ X = B`` by dividing each row of `B` by the diagonal.
+
+        Parameters
+        ----------
+        B : array-like, SciPy sparse matrix or LinearOperator
+            The right-hand side: a vector, or a matrix with as many rows as the
+            form.
+
+        Returns
+        -------
+        np.ndarray
+            ``X``, dense, with the shape of `B`.
+        """
         if not np.all(self.values):
             raise LinAlgError("The diagonal has a zero, so the operator is singular.")
         B = _as_array(B)

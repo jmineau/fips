@@ -747,8 +747,8 @@ class Posterior:
         the spread its :attr:`variances` measure (a Monte Carlo estimate, as
         they are). The mean of aggregates is ``W @ post.mean``. The variational
         method's posterior with a forward model gives a mode and keeps no
-        draws: it raises :class:`~fips.UnavailableError`. The tiers are in the
-        table on :class:`Posterior`.
+        draws: it raises :class:`~fips.UnavailableError`. The table of what
+        each kind gives is in :ref:`posterior-members`.
 
         Raises
         ------

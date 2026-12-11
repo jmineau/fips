@@ -186,11 +186,12 @@ Gamma, other data, and the L-curve
 \gamma`, so a gamma above 1 trusts the observations more and below 1 the
 prior more. It is 1 by default.
 
-**Another gamma or other observations reuse the analytic factors.** The analytic
-factors depend neither on gamma nor on the observations' values, so
+**Another gamma or other observations reuse the analytic factors.**
+``fips.solve`` factors the analytic method's matrix by Cholesky at its gamma.
 ``post.with_gamma(g)`` is ``fips.solve(problem, gamma=g)``: the first other
-gamma costs about one solve (an eigendecomposition), every gamma after it a few
-products. ``post.with_data(obs)`` is the posterior of other
+gamma costs about one solve (an eigendecomposition) whose factors depend
+neither on gamma nor on the observations' values, so every gamma after it costs
+a few products. ``post.with_data(obs)`` is the posterior of other
 observations at the same labels (a bootstrap, or :doc:`synthetic data
 <synthetic>`). The rows of :attr:`~fips.Posterior.summary` stack:
 

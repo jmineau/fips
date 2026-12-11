@@ -44,13 +44,40 @@ class _Distribution(ABC):
 
     @abstractmethod
     def logpdf(self, x: float) -> float:
-        """Return the log density at `x` (``-inf`` outside the support)."""
+        """
+        Return the log density at `x` (``-inf`` outside the support).
+
+        Parameters
+        ----------
+        x : float
+            The value of the hyperparameter.
+
+        Returns
+        -------
+        float
+            The log density at `x`.
+        """
 
     @abstractmethod
     def sample(
         self, n: int, rng: "int | np.random.Generator | None" = None
     ) -> np.ndarray:
-        """Return `n` draws, from a seed or a generator (as :meth:`fips.Posterior.sample` takes it)."""
+        """
+        Return `n` draws.
+
+        Parameters
+        ----------
+        n : int
+            The number of draws.
+        rng : int, numpy.random.Generator or None, default None
+            A seed, or the generator to draw from, as :meth:`fips.Posterior.sample`
+            takes it. None draws from fresh entropy.
+
+        Returns
+        -------
+        numpy.ndarray
+            The `n` draws, shape ``(n,)``.
+        """
 
     @abstractmethod
     def _to_unbounded(self, x: float) -> float:
@@ -145,7 +172,19 @@ class LogNormal(_Positive):
         return math.exp(self.mu)
 
     def logpdf(self, x: float) -> float:
-        r"""Return :math:`-\ln x - \ln \sigma - \tfrac{1}{2} \ln 2\pi - (\ln x - \mu)^2 / 2\sigma^2` (``-inf`` at and below 0)."""
+        r"""
+        Return :math:`-\ln x - \ln \sigma - \tfrac{1}{2} \ln 2\pi - (\ln x - \mu)^2 / 2\sigma^2` (``-inf`` at and below 0).
+
+        Parameters
+        ----------
+        x : float
+            The value of the hyperparameter.
+
+        Returns
+        -------
+        float
+            The log density at `x`.
+        """
         if not x > 0:
             return -math.inf
         u = math.log(x)
@@ -162,7 +201,22 @@ class LogNormal(_Positive):
     def sample(
         self, n: int, rng: "int | np.random.Generator | None" = None
     ) -> np.ndarray:
-        r"""Return `n` draws, :math:`e^{\mu + \sigma \xi}`."""
+        r"""
+        Return `n` draws, :math:`e^{\mu + \sigma \xi}`.
+
+        Parameters
+        ----------
+        n : int
+            The number of draws.
+        rng : int, numpy.random.Generator or None, default None
+            A seed, or the generator to draw from, as :meth:`fips.Posterior.sample`
+            takes it. None draws from fresh entropy.
+
+        Returns
+        -------
+        numpy.ndarray
+            The `n` draws, shape ``(n,)``.
+        """
         normals = np.random.default_rng(rng).standard_normal(n)
         return np.exp(self.mu + self.sigma * normals)
 
@@ -207,7 +261,19 @@ class HalfNormal(_Positive):
         return float(ndtri(0.75)) * self.sigma
 
     def logpdf(self, x: float) -> float:
-        r"""Return :math:`\ln 2 - \ln \sigma - \tfrac{1}{2} \ln 2\pi - x^2 / 2\sigma^2` for :math:`x \ge 0` (``-inf`` below)."""
+        r"""
+        Return :math:`\ln 2 - \ln \sigma - \tfrac{1}{2} \ln 2\pi - x^2 / 2\sigma^2` for :math:`x \ge 0` (``-inf`` below).
+
+        Parameters
+        ----------
+        x : float
+            The value of the hyperparameter.
+
+        Returns
+        -------
+        float
+            The log density at `x`.
+        """
         if not x >= 0:
             return -math.inf
         return (
@@ -220,7 +286,22 @@ class HalfNormal(_Positive):
     def sample(
         self, n: int, rng: "int | np.random.Generator | None" = None
     ) -> np.ndarray:
-        r"""Return `n` draws, :math:`\lvert \sigma \xi \rvert`."""
+        r"""
+        Return `n` draws, :math:`\lvert \sigma \xi \rvert`.
+
+        Parameters
+        ----------
+        n : int
+            The number of draws.
+        rng : int, numpy.random.Generator or None, default None
+            A seed, or the generator to draw from, as :meth:`fips.Posterior.sample`
+            takes it. None draws from fresh entropy.
+
+        Returns
+        -------
+        numpy.ndarray
+            The `n` draws, shape ``(n,)``.
+        """
         return np.abs(self.sigma * np.random.default_rng(rng).standard_normal(n))
 
 
@@ -269,7 +350,19 @@ class Uniform(_Distribution):
         return 0.5 * (self.low + self.high)
 
     def logpdf(self, x: float) -> float:
-        r"""Return :math:`-\ln(b - a)` inside the interval, ``-inf`` outside."""
+        r"""
+        Return :math:`-\ln(b - a)` inside the interval, ``-inf`` outside.
+
+        Parameters
+        ----------
+        x : float
+            The value of the hyperparameter.
+
+        Returns
+        -------
+        float
+            The log density at `x`.
+        """
         if not self.low <= x <= self.high:
             return -math.inf
         return -math.log(self.high - self.low)
@@ -289,5 +382,20 @@ class Uniform(_Distribution):
     def sample(
         self, n: int, rng: "int | np.random.Generator | None" = None
     ) -> np.ndarray:
-        """Return `n` draws."""
+        """
+        Return `n` draws, uniform on the interval.
+
+        Parameters
+        ----------
+        n : int
+            The number of draws.
+        rng : int, numpy.random.Generator or None, default None
+            A seed, or the generator to draw from, as :meth:`fips.Posterior.sample`
+            takes it. None draws from fresh entropy.
+
+        Returns
+        -------
+        numpy.ndarray
+            The `n` draws, shape ``(n,)``.
+        """
         return np.random.default_rng(rng).uniform(self.low, self.high, n)
