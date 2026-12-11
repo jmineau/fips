@@ -354,13 +354,8 @@ class GaussNewton(_Pickled):
         return tuple(tunings)
 
     def _tunings(self) -> "tuple[_Tuning, ...]":
-        """Return each chain's tuned step and where its tuning ended: those the kept draws were made with (:meth:`kept`, made first if they were not), or a trial's from its parent's sampler (:meth:`_warm`), which its kept draws are then made with."""
-        if "_tuning_" not in self.__dict__:
-            warm = self._warm()
-            if warm is None:
-                self.kept()
-            else:
-                self.__dict__["_tuning_"] = warm
+        """Return each chain's tuned step and where its tuning ended: those the kept draws were made with (:meth:`kept`, made first if they were not)."""
+        self.kept()
         return self.__dict__["_tuning_"]
 
     def kept(self) -> np.ndarray:
@@ -385,9 +380,7 @@ class GaussNewton(_Pickled):
     ) -> "tuple[tuple[_Tuning, ...], np.ndarray, dict[str, np.ndarray]]":
         """Return the chains' tunings, the kept draws and their record (:data:`_STATS`): a trial's from its parent's sampler (:meth:`_warm`) where its chains agree, else from its own starts, drawn again where they disagree (:meth:`_redraw`)."""
         draws = self.options.draws
-        tunings = self.__dict__.get("_tuning_")
-        if tunings is None:
-            tunings = self._warm()
+        tunings = self._warm()
         if tunings is not None:
             kept, stats = self._run(
                 tunings, draws, np.random.default_rng(self.options.seed)
