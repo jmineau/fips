@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../../_static/documentation_options.js?v=198abd46"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -165,8 +165,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -174,6 +181,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -300,8 +314,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -309,6 +330,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -1081,7 +1109,9 @@
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Covariance.</span></span><span class="sig-name descname"><span class="pre">diagonal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">space</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fips/covariance/covariance.html#Covariance.diagonal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.Covariance.diagonal" title="Link to this definition">#</a></dt>
 <dd><p>Build a diagonal covariance from its variances.</p>
 <p>The covariance is kept as its diagonal, so it costs one number per
-label whatever the size.</p>
+label whatever the size. This is a constructor: to read the diagonal
+of a covariance, use <a class="reference internal" href="fips.Covariance.variances.html#fips.Covariance.variances" title="fips.Covariance.variances"><code class="xref py py-attr docutils literal notranslate"><span class="pre">variances</span></code></a> (<code class="docutils literal notranslate"><span class="pre">S.diagonal()</span></code> on an
+instance calls this one and fails).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../_static/documentation_options.js?v=198abd46"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -167,8 +167,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -176,6 +183,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
   </a>
 </li>
 
@@ -302,8 +316,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -311,6 +332,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
   </a>
 </li>
 
@@ -1079,13 +1107,13 @@ it as <code class="docutils literal notranslate"><span class="pre">forward=</spa
 state, and <code class="docutils literal notranslate"><span class="pre">fips.solve(problem,</span> <span class="pre">&quot;gauss_newton&quot;)</span></code> finds the mode of the
 posterior (<a class="reference internal" href="api/fips.methods.gauss_newton.GaussNewtonOptions.html#fips.methods.gauss_newton.GaussNewtonOptions" title="fips.methods.gauss_newton.GaussNewtonOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">GaussNewtonOptions</span></code></a>). A
 model solved with <code class="docutils literal notranslate"><span class="pre">&quot;ensemble&quot;</span></code> needs only <code class="docutils literal notranslate"><span class="pre">__call__</span></code>
-(<a class="reference internal" href="../user_guide/ensemble.html"><span class="doc">A model without a Jacobian: the ensemble method</span></a>). A model with a tangent linear and an adjoint
+(<a class="reference internal" href="../guides/ensemble.html"><span class="doc">A model without a Jacobian: the ensemble method</span></a>). A model with a tangent linear and an adjoint
 writes <a class="reference internal" href="api/fips.ForwardModel.jvp.html#fips.ForwardModel.jvp" title="fips.ForwardModel.jvp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ForwardModel.jvp()</span></code></a> and <a class="reference internal" href="api/fips.ForwardModel.vjp.html#fips.ForwardModel.vjp" title="fips.ForwardModel.vjp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ForwardModel.vjp()</span></code></a> in place of the
 Jacobian, and <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code> solves with those products alone
-(<a class="reference internal" href="../user_guide/variational.html"><span class="doc">A problem too large to factor: the variational method</span></a>).
+(<a class="reference internal" href="../guides/variational.html"><span class="doc">A problem too large to factor: the variational method</span></a>).
 <a class="reference internal" href="api/fips.taylortest.html#fips.taylortest" title="fips.taylortest"><code class="xref py py-func docutils literal notranslate"><span class="pre">taylortest()</span></code></a> checks the Jacobian against the model, and its transpose
 against it, as <a class="reference internal" href="api/fips.linalg.dottest.html#fips.linalg.dottest" title="fips.linalg.dottest"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.linalg.dottest()</span></code></a> checks an operator’s transpose. The
-guide is <a class="reference internal" href="../user_guide/nonlinear.html"><span class="doc">A nonlinear forward model</span></a>.</p>
+guide is <a class="reference internal" href="../guides/nonlinear.html"><span class="doc">A nonlinear forward model</span></a>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="gp">In [2]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -1187,7 +1215,7 @@ problem and for a model.</p>
 <h2>Values that stay positive<a class="headerlink" href="#values-that-stay-positive" title="Link to this heading">#</a></h2>
 <p>Two models that solve for a variable <span class="math notranslate nohighlight">\(u\)</span> whose transform, on one block,
 is a positive value; the other blocks pass through. The guide is
-<a class="reference internal" href="../user_guide/positive.html"><span class="doc">Values that stay positive</span></a>.</p>
+<a class="reference internal" href="../guides/positive.html"><span class="doc">Values that stay positive</span></a>.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="api/fips.LogNormalForward.html#fips.LogNormalForward" title="fips.LogNormalForward"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LogNormalForward</span></code></a>(H, reference[, block])</p></td>

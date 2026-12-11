@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../../_static/documentation_options.js?v=198abd46"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -162,8 +162,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -171,6 +178,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -295,8 +309,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -304,6 +325,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -2781,12 +2809,13 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        by : str, list, pandas.Series or pandas.Grouper, optional</span>
-<span class="sd">            The levels of the observations' labels to group by, as</span>
-<span class="sd">            :meth:`pandas.DataFrame.groupby` takes them: ``"site"``,</span>
-<span class="sd">            ``["site", "month"]``, ``pd.Grouper(level="obs_time",</span>
-<span class="sd">            freq="MS")``, or a Series on the observations' labels (a group</span>
-<span class="sd">            for each of its values, named by the Series). A group never spans two blocks, whose variances may</span>
+<span class="sd">        by : str, list, array, callable, pandas.Series or pandas.Grouper, optional</span>
+<span class="sd">            What to group the observations by, as :meth:`data_worth` takes it</span>
+<span class="sd">            and as :meth:`pandas.DataFrame.groupby` takes it on the</span>
+<span class="sd">            observations' labels: ``"site"``, ``["site", "month"]``,</span>
+<span class="sd">            ``pd.Grouper(level="obs_time", freq="MS")``, an array of one</span>
+<span class="sd">            value per observation, a function of a label, or a Series on the</span>
+<span class="sd">            labels (a group for each of its values, named by the Series). A group never spans two blocks, whose variances may</span>
 <span class="sd">            be in different units, so the result is indexed by ``block`` and</span>
 <span class="sd">            then by these. Observations whose block lacks a level are left</span>
 <span class="sd">            out of a grouping by it. By default, one row per observation.</span>
@@ -2842,9 +2871,20 @@
             <span class="n">index</span><span class="o">=</span><span class="n">problem</span><span class="o">.</span><span class="n">obs</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">by</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">by</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">))</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">by</span><span class="p">)</span>
-            <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span> <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">k</span> <span class="o">==</span> <span class="s2">"block"</span><span class="p">)]</span>
-            <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"block"</span><span class="p">,</span> <span class="o">*</span><span class="n">keys</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+            <span class="n">groups</span><span class="p">,</span> <span class="n">positions</span> <span class="o">=</span> <span class="n">_obs_groups</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">by</span><span class="p">)</span>
+            <span class="n">codes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">code</span><span class="p">,</span> <span class="n">position</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">positions</span><span class="p">):</span>
+                <span class="n">codes</span><span class="p">[</span><span class="n">position</span><span class="p">]</span> <span class="o">=</span> <span class="n">code</span>
+            <span class="n">block</span><span class="p">,</span> <span class="n">used</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"block"</span><span class="p">),</span> <span class="n">codes</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+            <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">used</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="n">block</span><span class="p">[</span><span class="n">used</span><span class="p">],</span> <span class="n">codes</span><span class="p">[</span><span class="n">used</span><span class="p">]])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+            <span class="n">blocks</span><span class="p">,</span> <span class="n">found</span> <span class="o">=</span> <span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+            <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">groups</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="n">k</span><span class="p">)[</span><span class="n">found</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">groups</span><span class="o">.</span><span class="n">nlevels</span><span class="p">)]</span>
+            <span class="k">if</span> <span class="s2">"block"</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>  <span class="c1"># a group is within one block already</span>
+                <span class="n">frame</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">groups</span><span class="p">[</span><span class="n">found</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">frame</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span>
+                    <span class="p">[</span><span class="n">blocks</span><span class="p">,</span> <span class="o">*</span><span class="n">keys</span><span class="p">],</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"block"</span><span class="p">,</span> <span class="o">*</span><span class="n">groups</span><span class="o">.</span><span class="n">names</span><span class="p">]</span>
+                <span class="p">)</span>
         <span class="n">frame</span><span class="p">[</span><span class="s2">"ratio"</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"diagnosed"</span><span class="p">]</span> <span class="o">/</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"specified"</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">frame</span></div>
 
@@ -3245,7 +3285,7 @@
 <span class="sd">        (Michalak et al., 2005). Write a function that builds the problem from</span>
 <span class="sd">        the hyperparameters and maximize this over them, with</span>
 <span class="sd">        :func:`scipy.optimize.minimize` on its negative</span>
-<span class="sd">        (:doc:`/user_guide/hyperparameters`). The difference between two hyperparameters'</span>
+<span class="sd">        (:doc:`/guides/hyperparameters`). The difference between two hyperparameters'</span>
 <span class="sd">        values is the log of their Bayes factor. It is a density of the</span>
 <span class="sd">        observations, so it depends on their units: compare only problems of</span>
 <span class="sd">        the same observations.</span>

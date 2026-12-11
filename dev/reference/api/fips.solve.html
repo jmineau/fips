@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../../_static/documentation_options.js?v=198abd46"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -165,8 +165,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -174,6 +181,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -300,8 +314,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -309,6 +330,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -1083,7 +1111,7 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>problem</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="fips.Problem.html#fips.Problem" title="fips.problem.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a></span>) – The problem to solve.</p></li>
 <li><p><strong>method</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The name of a method, one of <a class="reference internal" href="fips.available_methods.html#fips.available_methods" title="fips.available_methods"><code class="xref py py-func docutils literal notranslate"><span class="pre">available_methods()</span></code></a>; the guide
-(<a class="reference internal" href="../../user_guide/methods.html#methods"><span class="std std-ref">Choosing a method</span></a>) says which to use.</p></li>
+(<a class="reference internal" href="../../guides/methods.html#methods"><span class="std std-ref">Choosing a method</span></a>) says which to use.</p></li>
 <li><p><strong>**options</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – The method’s options, by name: the fields of its options class,
 <a class="reference internal" href="fips.methods.analytic.AnalyticOptions.html#fips.methods.analytic.AnalyticOptions" title="fips.methods.analytic.AnalyticOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnalyticOptions</span></code></a>,
 <a class="reference internal" href="fips.methods.bounded.BoundedOptions.html#fips.methods.bounded.BoundedOptions" title="fips.methods.bounded.BoundedOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundedOptions</span></code></a>,
@@ -1103,6 +1131,8 @@
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <cite>method</cite> is not a registered name, or an option is unknown to the
     method or has a value it refuses; the message lists what it knows.</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <cite>problem</cite> is not a <a class="reference internal" href="fips.Problem.html#fips.Problem" title="fips.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a>.</p></li>
+<li><p><a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.LinAlgError.html#scipy.linalg.LinAlgError" title="(in SciPy v1.18.0)"><strong>numpy.linalg.LinAlgError</strong></a> – If the observation covariance is not positive-definite, which no
+    method accepts.</p></li>
 </ul>
 </dd>
 </dl>

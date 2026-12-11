@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../../_static/documentation_options.js?v=198abd46"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -162,8 +162,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -171,6 +178,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -295,8 +309,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -304,6 +325,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -471,7 +499,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods._shared</span><span class="w"> </span><span class="kn">import</span> <span class="n">_warn_if_ill_conditioned</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods._shared</span><span class="w"> </span><span class="kn">import</span> <span class="n">_refuse_indefinite</span><span class="p">,</span> <span class="n">_warn_if_ill_conditioned</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods.analytic</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnalyticOptions</span><span class="p">,</span> <span class="n">_analytic</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods.bounded</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedOptions</span><span class="p">,</span> <span class="n">_bounded</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnsembleOptions</span><span class="p">,</span> <span class="n">_ensemble</span>
@@ -562,6 +590,9 @@
 <span class="sd">        method or has a value it refuses; the message lists what it knows.</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If `problem` is not a :class:`~fips.Problem`.</span>
+<span class="sd">    numpy.linalg.LinAlgError</span>
+<span class="sd">        If the observation covariance is not positive-definite, which no</span>
+<span class="sd">        method accepts.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -612,8 +643,8 @@
             <span class="sa">f</span><span class="s2">"its options are: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">known</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
     <span class="n">chosen</span> <span class="o">=</span> <span class="n">registered</span><span class="o">.</span><span class="n">options</span><span class="p">(</span><span class="o">**</span><span class="n">options</span><span class="p">)</span>
-    <span class="c1"># before the solve, so one the conditioning breaks fails with the reason said;</span>
-    <span class="c1"># inf: no Cholesky factor, which every method refuses with its own error</span>
+    <span class="c1"># before the solve, so one the conditioning breaks fails with the reason said</span>
+    <span class="n">_refuse_indefinite</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">obs_cov</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
     <span class="n">condition</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">obs_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">_correlation_condition</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">condition</span><span class="p">):</span>
         <span class="n">_warn_if_ill_conditioned</span><span class="p">(</span><span class="n">condition</span><span class="p">)</span>

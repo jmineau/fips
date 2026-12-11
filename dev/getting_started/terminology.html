@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../_static/documentation_options.js?v=198abd46"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,7 +60,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="User Guide" href="../user_guide/index.html" />
+    <link rel="next" title="User Guide" href="../guides/index.html" />
     <link rel="prev" title="A First Problem" href="first_problem.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -167,8 +167,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -176,6 +183,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
   </a>
 </li>
 
@@ -302,8 +316,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -311,6 +332,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
   </a>
 </li>
 
@@ -481,7 +509,7 @@ K = S_0 H^T \left(H S_0 H^T + S_z / \gamma\right)^{-1}.\]</div>
 \[(x - x_0)^T S_0^{-1} (x - x_0) + \gamma\, (z - F(x) - c)^T S_z^{-1} (z - F(x) - c)\]</div>
 <p>is least. When <span class="math notranslate nohighlight">\(F\)</span> is not linear, or the state is held to bounds, the
 posterior is not Gaussian, and fips’s other methods answer it
-(<a class="reference internal" href="../user_guide/methods.html"><span class="doc">Choosing a method</span></a>).</p>
+(<a class="reference internal" href="../guides/methods.html"><span class="doc">Choosing a method</span></a>).</p>
 <p>The letters follow one convention: lowercase for vectors, uppercase for
 matrices, a subscript <span class="math notranslate nohighlight">\(0\)</span> for the prior, a subscript <span class="math notranslate nohighlight">\(z\)</span> for the
 observations, and a hat for the posterior.</p>
@@ -530,7 +558,7 @@ footprints. <a class="reference internal" href="../reference/api/fips.Problem.pr
 <td><p>A forward map that is not linear, written with its Jacobian
 <span class="math notranslate nohighlight">\(J(x) = \partial F / \partial x\)</span>, the forward operator of the
 problem linearized at <span class="math notranslate nohighlight">\(x\)</span> (<a class="reference internal" href="../reference/api/fips.Problem.linearized.html#fips.Problem.linearized" title="fips.Problem.linearized"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Problem.linearized</span></code></a>). A forward operator is the forward model
-whose Jacobian is itself. <a class="reference internal" href="../user_guide/nonlinear.html"><span class="doc">A nonlinear forward model</span></a>.</p></td>
+whose Jacobian is itself. <a class="reference internal" href="../guides/nonlinear.html"><span class="doc">A nonlinear forward model</span></a>.</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>offset</strong></p></td>
 <td><p><span class="math notranslate nohighlight">\(c\)</span></p></td>
@@ -642,8 +670,8 @@ more. 1 by default.</p></td>
 <td><p>your own function’s arguments</p></td>
 <td><p>The numbers the covariances are built from: the prior’s standard
 deviation and correlation length, the observation error’s standard
-deviation. <a class="reference internal" href="../user_guide/hyperparameters.html"><span class="doc">Fitting the covariance hyperparameters</span></a> fits them;
-<a class="reference internal" href="../user_guide/hierarchical.html"><span class="doc">The uncertainty of the hyperparameters</span></a> carries their uncertainty.</p></td>
+deviation. <a class="reference internal" href="../guides/hyperparameters.html"><span class="doc">Fitting the covariance hyperparameters</span></a> fits them;
+<a class="reference internal" href="../guides/hierarchical.html"><span class="doc">The uncertainty of the hyperparameters</span></a> carries their uncertainty.</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>evidence</strong></p></td>
 <td><p><span class="math notranslate nohighlight">\(p(z)\)</span></p></td>
@@ -708,7 +736,7 @@ observations, the inversion solves them with its own assumptions, and
 the error of each aggregate is read as its bias, spread and coverage.
 Called an observing system simulation experiment (OSSE) in atmospheric
 science, a twin experiment in oceanography and a simulation study in
-statistics; <a class="reference internal" href="../user_guide/synthetic.html"><span class="doc">Synthetic experiments</span></a> is the guide.</p></td>
+statistics; <a class="reference internal" href="../guides/synthetic.html"><span class="doc">Synthetic experiments</span></a> is the guide.</p></td>
 </tr>
 </tbody>
 </table>
@@ -717,7 +745,7 @@ statistics; <a class="reference internal" href="../user_guide/synthetic.html"><s
 <section id="the-parts-of-a-synthetic-experiment">
 <span id="synthetic-terms"></span><h2>The parts of a synthetic experiment<a class="headerlink" href="#the-parts-of-a-synthetic-experiment" title="Link to this heading">#</a></h2>
 <p>Every synthetic experiment has the same four parts, and fips uses the names
-statistics gives them (<a class="reference internal" href="../user_guide/synthetic.html"><span class="doc">Synthetic experiments</span></a> is the guide):</p>
+statistics gives them (<a class="reference internal" href="../guides/synthetic.html"><span class="doc">Synthetic experiments</span></a> is the guide):</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 16.0%" />
@@ -790,7 +818,7 @@ or means): hourly observations to daily means, the state to monthly totals
 </dd>
 <dt><strong>method</strong></dt><dd><p>How <a class="reference internal" href="../reference/api/fips.solve.html#fips.solve" title="fips.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.solve()</span></code></a> solves a problem: <code class="docutils literal notranslate"><span class="pre">&quot;analytic&quot;</span></code> (the default, the
 exact Gaussian posterior), <code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;ensemble&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code> (<a class="reference internal" href="../user_guide/methods.html"><span class="doc">Choosing a method</span></a>).</p>
+<code class="docutils literal notranslate"><span class="pre">&quot;ensemble&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code> (<a class="reference internal" href="../guides/methods.html"><span class="doc">Choosing a method</span></a>).</p>
 </dd>
 <dt><strong>kind of answer</strong></dt><dd><p>What a posterior can give, which follows from its method: <em>Gaussian</em> (the
 estimate is the mean, the covariance is exact), <em>sampled</em> (the estimate is
@@ -800,7 +828,7 @@ is the prior’s less a few directions). <a class="reference internal" href="../
 <dt><strong>transform</strong></dt><dd><p>A forward model that solves for a variable <span class="math notranslate nohighlight">\(u\)</span> and makes the
 quantity a positive function of it (<a class="reference internal" href="../reference/api/fips.LogNormalForward.html#fips.LogNormalForward" title="fips.LogNormalForward"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogNormalForward</span></code></a>,
 <a class="reference internal" href="../reference/api/fips.SoftplusForward.html#fips.SoftplusForward" title="fips.SoftplusForward"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoftplusForward</span></code></a>); <code class="docutils literal notranslate"><span class="pre">model.transform</span></code> maps <span class="math notranslate nohighlight">\(u\)</span> to the
-value. <a class="reference internal" href="../user_guide/positive.html"><span class="doc">Values that stay positive</span></a>.</p>
+value. <a class="reference internal" href="../guides/positive.html"><span class="doc">Values that stay positive</span></a>.</p>
 </dd>
 <dt><strong>the Gaussian at the mode</strong></dt><dd><p>The analytic posterior of the problem linearized at the mode,
 <code class="docutils literal notranslate"><span class="pre">fips.solve(problem.linearized(post.estimate))</span></code>: the gain, the averaging
@@ -811,7 +839,7 @@ kernel and DOFS of a <code class="docutils literal notranslate"><span class="pre
 <p class="admonition-title">See also</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="first_problem.html"><span class="doc">A First Problem</span></a>: a first problem, step by step</p></li>
-<li><p><a class="reference internal" href="../user_guide/index.html"><span class="doc">User Guide</span></a>: each object in more depth</p></li>
+<li><p><a class="reference internal" href="../guides/index.html"><span class="doc">User Guide</span></a>: each object in more depth</p></li>
 <li><p><a class="reference internal" href="../reference/posterior.html"><span class="doc">Solving and Posterior</span></a>: the solve and the posterior it returns</p></li>
 </ul>
 </div>
@@ -838,7 +866,7 @@ kernel and DOFS of a <code class="docutils literal notranslate"><span class="pre
       </div>
     </a>
     <a class="right-next"
-       href="../user_guide/index.html"
+       href="../guides/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>

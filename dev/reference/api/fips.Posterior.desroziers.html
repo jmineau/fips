@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../../_static/documentation_options.js?v=198abd46"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -167,8 +167,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -176,6 +183,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -302,8 +316,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -311,6 +332,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -1090,11 +1118,12 @@ observation’s product is noisy; its mean over a group of observations
 (for example a site or a month) is the diagnostic.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>by</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – The levels of the observations’ labels to group by, as
-<a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html#pandas.DataFrame.groupby" title="(in pandas v3.1)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pandas.DataFrame.groupby()</span></code></a> takes them: <code class="docutils literal notranslate"><span class="pre">&quot;site&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">[&quot;site&quot;,</span> <span class="pre">&quot;month&quot;]</span></code>, <code class="docutils literal notranslate"><span class="pre">pd.Grouper(level=&quot;obs_time&quot;,</span>
-<span class="pre">freq=&quot;MS&quot;)</span></code>, or a Series on the observations’ labels (a group
-for each of its values, named by the Series). A group never spans two blocks, whose variances may
+<dd class="field-odd"><p><strong>by</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – What to group the observations by, as <a class="reference internal" href="fips.Posterior.data_worth.html#fips.Posterior.data_worth" title="fips.Posterior.data_worth"><code class="xref py py-meth docutils literal notranslate"><span class="pre">data_worth()</span></code></a> takes it
+and as <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html#pandas.DataFrame.groupby" title="(in pandas v3.1)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pandas.DataFrame.groupby()</span></code></a> takes it on the
+observations’ labels: <code class="docutils literal notranslate"><span class="pre">&quot;site&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">[&quot;site&quot;,</span> <span class="pre">&quot;month&quot;]</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pd.Grouper(level=&quot;obs_time&quot;,</span> <span class="pre">freq=&quot;MS&quot;)</span></code>, an array of one
+value per observation, a function of a label, or a Series on the
+labels (a group for each of its values, named by the Series). A group never spans two blocks, whose variances may
 be in different units, so the result is indexed by <code class="docutils literal notranslate"><span class="pre">block</span></code> and
 then by these. Observations whose block lacks a level are left
 out of a grouping by it. By default, one row per observation.</p>

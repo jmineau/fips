@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../_static/documentation_options.js?v=198abd46"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -167,8 +167,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -176,6 +183,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
   </a>
 </li>
 
@@ -302,8 +316,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -311,6 +332,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
   </a>
 </li>
 
@@ -1077,8 +1105,8 @@
 and holds everything that depends on the solve. Each method declares its
 options once, as a dataclass (below), and <a class="reference internal" href="api/fips.solve.html#fips.solve" title="fips.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code></a> checks the options it
 is given against them: an unknown method or option raises with the names it
-knows. <a class="reference internal" href="../user_guide/methods.html"><span class="doc">Choosing a method</span></a> says which method to use, and
-<a class="reference internal" href="../user_guide/posterior.html"><span class="doc">Reading the posterior</span></a> how to read the answer.</p>
+knows. <a class="reference internal" href="../guides/methods.html"><span class="doc">Choosing a method</span></a> says which method to use, and
+<a class="reference internal" href="../guides/posterior.html"><span class="doc">Reading the posterior</span></a> how to read the answer.</p>
 <p>A posterior labels what its method computed: the method keeps what it needs
 from the solve (a <a class="reference internal" href="api/fips.posterior.Solution.html#fips.posterior.Solution" title="fips.posterior.Solution"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solution</span></code></a>), answers with unlabeled
 arrays, and the posterior puts the problem’s labels on them and derives the
@@ -1149,7 +1177,7 @@ below says which each kind of answer can give.</p>
 <p>A solve that finds something that changes how far its answer can be trusted
 (a covariance close to singular, draws that mix slowly, iterations that
 converge slowly) says so with a <a class="reference internal" href="api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a> and logs the same line
-under the <code class="docutils literal notranslate"><span class="pre">fips</span></code> logger (<a class="reference internal" href="../user_guide/posterior.html#warnings"><span class="std std-ref">Warnings and logging</span></a>). An
+under the <code class="docutils literal notranslate"><span class="pre">fips</span></code> logger (<a class="reference internal" href="../guides/posterior.html#warnings"><span class="std std-ref">Warnings and logging</span></a>). An
 iterative method that stops at its limit before it converges raises
 <a class="reference internal" href="api/fips.ConvergenceError.html#fips.ConvergenceError" title="fips.ConvergenceError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceError</span></code></a>, a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1496,7 +1524,7 @@ step for them.</p>
 <p>A posterior pickles with the standard library (<code class="docutils literal notranslate"><span class="pre">pickle.dump(post,</span> <span class="pre">file)</span></code>):
 it keeps the problem, the options and the method’s solution (for the analytic
 method, the factorization), and rebuilds every output when it is read. A
-pickle is for the same version of fips; <a class="reference internal" href="../user_guide/posterior.html#saving"><span class="std std-ref">Saving a result</span></a> says how to keep a
+pickle is for the same version of fips; <a class="reference internal" href="../guides/posterior.html#saving"><span class="std std-ref">Saving a result</span></a> says how to keep a
 result past an upgrade.</p>
 </section>
 <section id="writing-a-method">
@@ -1510,7 +1538,7 @@ added is in the docstring of <a class="reference internal" href="#module-fips.me
 declared once: <code class="xref py py-func docutils literal notranslate"><span class="pre">solve()</span></code> checks the options a caller passes against it
 before anything is computed, and an unknown method or option raises with the
 names it knows. <code class="xref py py-func docutils literal notranslate"><span class="pre">available_methods()</span></code> lists the names, and the guide
-(<a class="reference internal" href="../user_guide/methods.html#methods"><span class="std std-ref">Choosing a method</span></a>) says what each is for.</p>
+(<a class="reference internal" href="../guides/methods.html#methods"><span class="std std-ref">Choosing a method</span></a>) says what each is for.</p>
 <p>A method is a module here with three things, and a line in <code class="docutils literal notranslate"><span class="pre">_METHODS</span></code>
 below:</p>
 <ul class="simple">

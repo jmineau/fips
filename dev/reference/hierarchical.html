@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../_static/documentation_options.js?v=198abd46"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -167,8 +167,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -176,6 +183,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
   </a>
 </li>
 
@@ -302,8 +316,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -311,6 +332,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
   </a>
 </li>
 
@@ -1080,12 +1108,12 @@ state’s draws are those of the posterior mixed over the hyperparameters. Given
 <a class="reference internal" href="api/fips.Problem.html#fips.Problem" title="fips.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a> instead of a function, with hyperparameters named
 <code class="docutils literal notranslate"><span class="pre">&quot;prior_scale&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;obs_scale&quot;</span></code> (or <code class="docutils literal notranslate"><span class="pre">&quot;gamma&quot;</span></code>), it takes the fast
 path: one eigendecomposition for the whole run. The guide is
-<a class="reference internal" href="../user_guide/hierarchical.html"><span class="doc">The uncertainty of the hyperparameters</span></a>.</p>
+<a class="reference internal" href="../guides/hierarchical.html"><span class="doc">The uncertainty of the hyperparameters</span></a>.</p>
 <p><a class="reference internal" href="api/fips.sweep.html#fips.sweep" title="fips.sweep"><code class="xref py py-func docutils literal notranslate"><span class="pre">sweep()</span></code></a> solves the problem at every combination of a grid of the
 hyperparameters’ values instead: a <a class="reference internal" href="api/fips.Sweep.html#fips.Sweep" title="fips.Sweep"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sweep</span></code></a> holds each member’s
 diagnostics, estimate and variances, and the mean and spread of the
 estimates of the members kept. Its guide is
-<a class="reference internal" href="../user_guide/hyperparameters.html#hyperparameters-grid"><span class="std std-ref">A grid of hyperparameters</span></a>.</p>
+<a class="reference internal" href="../guides/hyperparameters.html#hyperparameters-grid"><span class="std std-ref">A grid of hyperparameters</span></a>.</p>
 <section id="sampling-the-hyperparameters">
 <h2>Sampling the hyperparameters<a class="headerlink" href="#sampling-the-hyperparameters" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">

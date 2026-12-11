@@ -17,6 +17,9 @@ a clearly negative eigenvalue raises, naming the smallest. The check builds
 the square root :meth:`Covariance.sample` draws with, and keeps it. A
 covariance a model builds is not checked.
 
+Read the diagonal with :attr:`Covariance.variances`. :meth:`Covariance.diagonal`
+is the constructor, so ``S.diagonal()`` on a covariance is not the diagonal.
+
 .. ipython:: python
 
    import pandas as pd

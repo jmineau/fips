@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../../../_static/documentation_options.js?v=198abd46"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -162,8 +162,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -171,6 +178,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -295,8 +309,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -304,6 +325,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -532,15 +560,10 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinAlgError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">eigh</span><span class="p">,</span> <span class="n">svd</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">_count</span><span class="p">,</span> <span class="n">_positive</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">BlockDiagonalOperator</span><span class="p">,</span>
-    <span class="n">DiagonalOperator</span><span class="p">,</span>
-    <span class="n">LinearOperator</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearOperator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_read_only</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.methods._shared</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_above_roundoff</span><span class="p">,</span>
@@ -752,8 +775,7 @@
 
 <span class="sd">    :meth:`with_gamma` and :meth:`with_data` reuse the factors. The updated</span>
 <span class="sd">    deviations at the gamma of a solution are computed once and shared by the</span>
-<span class="sd">    solutions ``with_data`` returns; ``with_gamma`` starts a cache of its own,</span>
-<span class="sd">    so a sweep over gamma holds one gamma's deviations per posterior (not</span>
+<span class="sd">    solutions ``with_data`` returns; ``with_gamma`` starts its own (not</span>
 <span class="sd">    pickled).</span>
 <span class="sd">    """</span>
 
@@ -794,7 +816,7 @@
     <span class="n">outside</span><span class="p">:</span> <span class="nb">float</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">""":math:`\lVert L^{-1} d - Q e \rVert^2`, the whitened innovation outside the eigenvectors (where :math:`\lambda = 0`)."""</span>
     <span class="n">shared</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span> <span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="w">    </span><span class="sd">"""The updated deviations at this solution's gamma, computed once and shared with the solutions of other observations (not pickled)."""</span>
+<span class="w">    </span><span class="sd">"""The cell holding the updated deviations at this solution's gamma, computed once and shared with the solutions of other observations (``with_data`` keeps it, ``with_gamma`` starts a new one; not pickled)."""</span>
 
     <span class="c1"># -- the update at gamma -------------------------------------------------------</span>
 
@@ -809,10 +831,10 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_updated</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""Return the updated deviations :math:`A^a = A - F \operatorname{diag}(c) E` (``n x N``), computed once per gamma."""</span>
-        <span class="n">updated</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gamma</span><span class="p">)</span>
+        <span class="n">updated</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"updated"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">updated</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">updated</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">deviations</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">F</span> <span class="o">@</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_reduced</span><span class="p">()[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">E</span><span class="p">)</span>
-            <span class="n">updated</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">gamma</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_only</span><span class="p">(</span><span class="n">updated</span><span class="p">)</span>
+            <span class="n">updated</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared</span><span class="p">[</span><span class="s2">"updated"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_only</span><span class="p">(</span><span class="n">updated</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">updated</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_whitened_basis</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -925,22 +947,22 @@
             <span class="s2">"increment"</span><span class="p">:</span> <span class="p">(</span><span class="n">increment</span><span class="p">,</span> <span class="n">rank</span><span class="p">),</span>
         <span class="p">}</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">N</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return `N` of the updated members (``n x N``), chosen without replacement by `rng`, in the members' order.</span>
+<span class="sd">        Return `n` of the updated members (``state x n``), chosen without replacement by `rng`, in the members' order.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If `N` is more than the members.</span>
+<span class="sd">            If `n` is more than the members.</span>
 <span class="sd">        """</span>
         <span class="n">members</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">deviations</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">members</span> <span class="o">&lt;</span> <span class="n">N</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">members</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"The ensemble has </span><span class="si">{</span><span class="n">members</span><span class="si">}</span><span class="s2"> members, and its draws are its "</span>
-                <span class="sa">f</span><span class="s2">"members: ask for at most </span><span class="si">{</span><span class="n">members</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s2">."</span>
+                <span class="sa">f</span><span class="s2">"members: ask for at most </span><span class="si">{</span><span class="n">members</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">."</span>
             <span class="p">)</span>
-        <span class="n">chosen</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">members</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">N</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+        <span class="n">chosen</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">members</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
         <span class="n">scale</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">members</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimate</span><span class="p">()[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">scale</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_updated</span><span class="p">()[:,</span> <span class="n">chosen</span><span class="p">]</span>
 
@@ -960,33 +982,6 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">__getstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the fields for a pickle or a copy, without the shared updated deviations."""</span>
         <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__getstate__</span><span class="p">()</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"shared"</span><span class="p">:</span> <span class="p">{}}</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_obs_root</span><span class="p">(</span><span class="n">S_z</span><span class="p">:</span> <span class="n">LinearOperator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LinearOperator</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return a square root of the observation covariance, in a form that keeps its structure (:meth:`~fips.linalg.LinearOperator.sqrt`).</span>
-
-<span class="sd">    Raises</span>
-<span class="sd">    ------</span>
-<span class="sd">    numpy.linalg.LinAlgError</span>
-<span class="sd">        If the observation covariance is not positive-definite.</span>
-<span class="sd">    """</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">S_z</span><span class="p">,</span> <span class="n">DiagonalOperator</span><span class="p">):</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">S_z</span><span class="o">.</span><span class="n">values</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span>
-                <span class="s2">"The observation covariance has a variance that is not positive, so "</span>
-                <span class="s2">"it cannot whiten the observations."</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="n">S_z</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">S_z</span><span class="p">,</span> <span class="n">BlockDiagonalOperator</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">BlockDiagonalOperator</span><span class="p">([</span><span class="n">_obs_root</span><span class="p">(</span><span class="n">form</span><span class="p">)</span> <span class="k">for</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">S_z</span><span class="o">.</span><span class="n">blocks</span><span class="p">])</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">S_z</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span>
-    <span class="k">except</span> <span class="n">LinAlgError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span>
-            <span class="s2">"The observation covariance is not positive-definite, so it cannot "</span>
-            <span class="s2">"whiten the observations."</span>
-        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_ensemble_innovation</span><span class="p">(</span>
@@ -1099,7 +1094,7 @@
     <span class="n">x_bar</span><span class="p">,</span> <span class="n">y_bar</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">Y</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">A</span> <span class="o">=</span> <span class="p">(</span><span class="n">X</span> <span class="o">-</span> <span class="n">x_bar</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">/</span> <span class="n">scale</span>
     <span class="n">B</span> <span class="o">=</span> <span class="p">(</span><span class="n">Y</span> <span class="o">-</span> <span class="n">y_bar</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">/</span> <span class="n">scale</span>
-    <span class="n">root</span> <span class="o">=</span> <span class="n">_obs_root</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">obs_cov</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">obs_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">sqrt</span><span class="p">()</span>
     <span class="n">B_white</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">_whiten</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>  <span class="c1"># L^{-1} B, m x N</span>
     <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">localization</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># The thin SVD of L^{-1} B: M = U S^2 U^T, P_xy L^{-T} U = A V S</span>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../../../_static/documentation_options.js?v=198abd46"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -162,8 +162,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -171,6 +178,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -295,8 +309,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -304,6 +325,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -789,13 +817,8 @@
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">tunings</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_tunings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"tuple[_Tuning, ...]"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return each chain's tuned step and where its tuning ended: those the kept draws were made with (:meth:`kept`, made first if they were not), or a trial's from its parent's sampler (:meth:`_warm`), which its kept draws are then made with."""</span>
-        <span class="k">if</span> <span class="s2">"_tuning_"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">:</span>
-            <span class="n">warm</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_warm</span><span class="p">()</span>
-            <span class="k">if</span> <span class="n">warm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">kept</span><span class="p">()</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_tuning_"</span><span class="p">]</span> <span class="o">=</span> <span class="n">warm</span>
+<span class="w">        </span><span class="sd">"""Return each chain's tuned step and where its tuning ended: those the kept draws were made with (:meth:`kept`, made first if they were not)."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">kept</span><span class="p">()</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_tuning_"</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">kept</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -820,9 +843,7 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"tuple[tuple[_Tuning, ...], np.ndarray, dict[str, np.ndarray]]"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the chains' tunings, the kept draws and their record (:data:`_STATS`): a trial's from its parent's sampler (:meth:`_warm`) where its chains agree, else from its own starts, drawn again where they disagree (:meth:`_redraw`)."""</span>
         <span class="n">draws</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">draws</span>
-        <span class="n">tunings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_tuning_"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">tunings</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">tunings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_warm</span><span class="p">()</span>
+        <span class="n">tunings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_warm</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">tunings</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">kept</span><span class="p">,</span> <span class="n">stats</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">(</span>
                 <span class="n">tunings</span><span class="p">,</span> <span class="n">draws</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
@@ -945,9 +966,9 @@
 <span class="w">        </span><span class="sd">"""Return the mode."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">N</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return `N` new draws of the posterior (``n x N``): split among the chains as evenly as they go (the first ones a draw more), each from where its tuning for the kept draws ended (the kept draws are made first, if they were not), at its tuned step, side by side in the chains' order."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tunings</span><span class="p">(),</span> <span class="n">N</span><span class="p">,</span> <span class="n">rng</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return `n` new draws of the posterior (``state x n``): split among the chains as evenly as they go (the first ones a draw more), each from where its tuning for the kept draws ended (the kept draws are made first, if they were not), at its tuned step, side by side in the chains' order."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tunings</span><span class="p">(),</span> <span class="n">n</span><span class="p">,</span> <span class="n">rng</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">tunings</span><span class="p">:</span> <span class="s2">"tuple[_Tuning, ...]"</span><span class="p">,</span> <span class="n">N</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span>

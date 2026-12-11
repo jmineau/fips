@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=48e34deb"></script>
+    <script src="../../../_static/documentation_options.js?v=198abd46"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -162,8 +162,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -171,6 +178,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -295,8 +309,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -304,6 +325,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -521,7 +549,7 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_check_positive_semidefinite</span><span class="p">(</span><span class="n">form</span><span class="p">:</span> <span class="n">LinearOperator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Raise a ValueError if a form fips holds is not positive semidefinite.</span>
+<span class="sd">    Raise a LinAlgError (a ValueError) if a form fips holds is not positive semidefinite.</span>
 
 <span class="sd">    The check is the form's draw root (``form._root``), built the way the form</span>
 <span class="sd">    makes cheapest: the square roots of a diagonal, the Cholesky factor of</span>
@@ -538,7 +566,8 @@
     <span class="k">try</span><span class="p">:</span>
         <span class="n">_</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">_root</span>  <span class="c1"># built, and kept for sample</span>
     <span class="k">except</span> <span class="n">LinAlgError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+        <span class="c1"># a LinAlgError, so hierarchical's search treats it as zero density</span>
+        <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2"> A covariance estimated or tapered by hand can have negative "</span>
             <span class="s2">"eigenvalues: build it from a correlation model, or set its negative "</span>
             <span class="s2">"eigenvalues to zero before giving it."</span>
@@ -583,7 +612,9 @@
 <span class="sd">        Kronecker form is symmetric by construction, and a block diagonal one</span>
 <span class="sd">        is checked block by block. Also if the matrix is not positive</span>
 <span class="sd">        semidefinite: an eigenvalue is below zero by more than roundoff,</span>
-<span class="sd">        ``n * eps`` times the largest (the message names the smallest).</span>
+<span class="sd">        ``n * eps`` times the largest (the message names the smallest): a</span>
+<span class="sd">        :class:`numpy.linalg.LinAlgError`, a ValueError that</span>
+<span class="sd">        :func:`~fips.hierarchical` takes for zero density at those values.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -736,7 +767,9 @@
 <span class="sd">        Build a diagonal covariance from its variances.</span>
 
 <span class="sd">        The covariance is kept as its diagonal, so it costs one number per</span>
-<span class="sd">        label whatever the size.</span>
+<span class="sd">        label whatever the size. This is a constructor: to read the diagonal</span>
+<span class="sd">        of a covariance, use :attr:`variances` (``S.diagonal()`` on an</span>
+<span class="sd">        instance calls this one and fails).</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
