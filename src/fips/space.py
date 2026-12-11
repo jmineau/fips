@@ -202,13 +202,17 @@ class Space:
         firsts: dict[Hashable, tuple[str, pd.Index]] = {}
         for name, index in checked.items():
             for at, level in enumerate(index.names):
-                values = index.get_level_values(at)[:0]
+                # one label each: pandas 2.0 appends two empty resolutions to object
+                values = index.get_level_values(at)[:1]
                 first, other = firsts.setdefault(level, (name, values))
                 dtype = values.dtype
-                # pandas pads two time zones, or labels of no common type, to object
-                obj = np.dtype(object)
+                # pandas pads two time zones, or labels of no common type, to object;
+                # text beside text (object, str or category) is left alone
                 joined = other.append(values).dtype
-                if joined == obj and obj not in (dtype, other.dtype):
+                if (
+                    joined == np.dtype(object)
+                    and not dtype.kind == other.dtype.kind == "O"
+                ):
                     raise ValueError(
                         f"Level {level!r} is {other.dtype} in block {first!r} and {dtype} "
                         f"in block {name!r}: convert one so the blocks agree (for "
