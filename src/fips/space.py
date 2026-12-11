@@ -123,8 +123,10 @@ class Space:
     An ordered set of named blocks, each labeled by its own pandas index.
 
     A space labels a state vector, the observations, or one axis of a
-    matrix. Each block keeps the index it was given, with its own levels and
-    dtypes; :attr:`index` puts them together as one
+    matrix. Each block keeps the index it was given, with its own levels; a
+    level that several blocks have needs one time zone and a common dtype
+    (``datetime64[ns]`` and ``[us]``, or ``int64`` and ``float64``, are fine).
+    :attr:`index` puts them together as one
     :class:`pandas.MultiIndex` with a ``block`` level first. A level that one
     block has and another does not is missing (NaN) on the other block's rows.
     The labels are never changed: they are not converted to numbers and not
@@ -146,7 +148,9 @@ class Space:
     ------
     ValueError
         If two blocks have the same name, a block has no labels, an unnamed
-        level, a ``block`` level, a missing label or a label twice, or
+        level, a ``block`` level, a missing label or a label twice, two blocks
+        have a level in different time zones (or aware in one, naive in the
+        other) or of dtypes with no common one (numbers and text), or
         `levels` does not name each level once.
 
     See Also
@@ -194,6 +198,26 @@ class Space:
         if not checked:
             raise ValueError("A space needs at least one block.")
         self._blocks = checked
+
+        firsts: dict[Hashable, tuple[str, pd.Index]] = {}
+        for name, index in checked.items():
+            for at, level in enumerate(index.names):
+                # one label each: pandas 2.0 appends two empty resolutions to object
+                values = index.get_level_values(at)[:1]
+                first, other = firsts.setdefault(level, (name, values))
+                dtype = values.dtype
+                # pandas pads two time zones, or labels of no common type, to object;
+                # text beside text (object, str or category) is left alone
+                joined = other.append(values).dtype
+                if (
+                    joined == np.dtype(object)
+                    and not dtype.kind == other.dtype.kind == "O"
+                ):
+                    raise ValueError(
+                        f"Level {level!r} is {other.dtype} in block {first!r} and {dtype} "
+                        f"in block {name!r}: convert one so the blocks agree (for "
+                        'time zones, ``tz_convert("UTC")``).'
+                    )
 
         seen: list[Hashable] = list(
             dict.fromkeys(n for index in checked.values() for n in index.names)
