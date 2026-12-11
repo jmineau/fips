@@ -503,9 +503,9 @@ class GaussNewton(_Pickled):
         """Return the mode."""
         return self.mode
 
-    def sample(self, N: int, rng: np.random.Generator) -> np.ndarray:
-        """Return `N` new draws of the posterior (``n x N``): split among the chains as evenly as they go (the first ones a draw more), each from where its tuning for the kept draws ended (the kept draws are made first, if they were not), at its tuned step, side by side in the chains' order."""
-        return self._run(self._tunings(), N, rng)[0]
+    def sample(self, n: int, rng: np.random.Generator) -> np.ndarray:
+        """Return `n` new draws of the posterior (``state x n``): split among the chains as evenly as they go (the first ones a draw more), each from where its tuning for the kept draws ended (the kept draws are made first, if they were not), at its tuned step, side by side in the chains' order."""
+        return self._run(self._tunings(), n, rng)[0]
 
     def _run(
         self, tunings: "tuple[_Tuning, ...]", N: int, rng: np.random.Generator

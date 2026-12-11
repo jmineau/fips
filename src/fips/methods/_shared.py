@@ -247,9 +247,9 @@ class _Factors(_Pickled):
         r"""Return the components :math:`\xi_k` of the increment :math:`S_0 y` on the eigenvectors, the state whitened by :math:`S_0` (each form defines it)."""
         raise NotImplementedError
 
-    def sample(self, N: int, rng: np.random.Generator) -> np.ndarray:
+    def sample(self, n: int, rng: np.random.Generator) -> np.ndarray:
         r"""
-        Return `N` exact draws from the posterior, ``n x N``, by perturbing the prior and the data and solving.
+        Return `n` exact draws from the posterior, ``state x n``, by perturbing the prior and the data and solving.
 
         Draw :math:`x_p \sim N(x_0, S_0)` and :math:`e \sim N(0, S_z/\gamma)`
         and solve with the perturbed prior and observations,
@@ -258,7 +258,7 @@ class _Factors(_Pickled):
         :math:`\delta = x_p - x_0`, and its covariance is :math:`(I - K H) S_0
         (I - K H)^T + K (S_z/\gamma) K^T = \hat{S}`. The two errors are
         :math:`R w` with :math:`R R^T` the covariance and :math:`w` standard
-        normal: the roots of the forms (``form._root``), applied to all `N`
+        normal: the roots of the forms (``form._root``), applied to all `n`
         columns of normals in one product, the prior's normals drawn from
         `rng` first. The gain is applied to the whole block by
         :meth:`_gain_times`, and never formed.
@@ -267,12 +267,12 @@ class _Factors(_Pickled):
         prior_root = problem.prior_cov.data._root
         obs_root = problem.obs_cov.data._root
         delta = np.asarray(
-            prior_root @ rng.standard_normal((prior_root.shape[1], N)), dtype=float
+            prior_root @ rng.standard_normal((prior_root.shape[1], n)), dtype=float
         )
         error = np.asarray(
-            obs_root @ rng.standard_normal((obs_root.shape[1], N)), dtype=float
+            obs_root @ rng.standard_normal((obs_root.shape[1], n)), dtype=float
         ) / math.sqrt(self.gamma)
-        innovations = np.asarray(problem._operator.data @ delta) + error  # m x N
+        innovations = np.asarray(problem._operator.data @ delta) + error  # m x n
         return self.estimate()[:, None] + delta - self._gain_times(innovations)
 
     def _eigendecomposition(self) -> "Self":

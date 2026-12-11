@@ -406,14 +406,14 @@ class _Prior:
         r"""Return :math:`S_0 V` for a block `V` (``n x k``)."""
         return np.asarray(self.problem.prior_cov.data @ V, dtype=float)
 
-    def sample(self, N: int, rng: np.random.Generator) -> np.ndarray:
-        r"""Return `N` draws of :math:`N(x_0, S_0)` (``n x N``), drawing from `rng` the normals ``analytic.sample`` would."""
+    def sample(self, n: int, rng: np.random.Generator) -> np.ndarray:
+        r"""Return `n` draws of :math:`N(x_0, S_0)` (``state x n``), drawing from `rng` the normals ``analytic.sample`` would."""
         prior_root = self.problem.prior_cov.data._root
         obs_root = self.problem.obs_cov.data._root
         delta = np.asarray(
-            prior_root @ rng.standard_normal((prior_root.shape[1], N)), dtype=float
+            prior_root @ rng.standard_normal((prior_root.shape[1], n)), dtype=float
         )
-        rng.standard_normal((obs_root.shape[1], N))  # the observations' normals
+        rng.standard_normal((obs_root.shape[1], n))  # the observations' normals
         return self.estimate()[:, None] + delta
 
 
@@ -1118,12 +1118,12 @@ class Bounded(_Pickled):
     )
     """Why a bounded posterior gives no log evidence."""
 
-    def sample(self, N: int, rng: np.random.Generator) -> np.ndarray:
+    def sample(self, n: int, rng: np.random.Generator) -> np.ndarray:
         """
-        Return `N` new draws (``n x N``).
+        Return `n` new draws (``state x n``).
 
         Truncated: a chain of the truncated posterior from the mode, its first
-        ``burn_in`` left out. Rectified: the analytic posterior's `N` draws
+        ``burn_in`` left out. Rectified: the analytic posterior's `n` draws
         from `rng` (``analytic.sample``), each moved onto the bounds
         (:meth:`_rectify`).
         """
@@ -1133,10 +1133,10 @@ class Bounded(_Pickled):
                 self.lower,
                 self.upper,
                 self._columns(),
-                self.analytic.sample(N, rng),
+                self.analytic.sample(n, rng),
             )
         sampler = self._sampler()
-        return sampler.run(sampler.start(self.mode), N, self.options.burn_in, rng)
+        return sampler.run(sampler.start(self.mode), n, self.options.burn_in, rng)
 
     def prior_draws(self) -> np.ndarray:
         r"""

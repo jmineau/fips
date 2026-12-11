@@ -629,10 +629,10 @@ class Variational(_Pickled):
             "increment": (increment, k),
         }
 
-    def sample(self, N: int, rng: np.random.Generator) -> np.ndarray:
-        r"""Return `N` exact draws of the low-rank posterior (``n x N``): :math:`\hat{x} + R (w - V (c \circ V^T w))`, :math:`c = 1 - (1 + \tilde\lambda)^{-1/2}`, :math:`w` standard normal (``r x N``)."""
+    def sample(self, n: int, rng: np.random.Generator) -> np.ndarray:
+        r"""Return `n` exact draws of the low-rank posterior (``state x n``): :math:`\hat{x} + R (w - V (c \circ V^T w))`, :math:`c = 1 - (1 + \tilde\lambda)^{-1/2}`, :math:`w` standard normal (``r x n``)."""
         system = self._system()
-        w = rng.standard_normal((system.r, N))
+        w = rng.standard_normal((system.r, n))
         c = 1.0 - 1.0 / np.sqrt(1.0 + self._tilde())
         whitened = w - self.V @ (c[:, None] * (self.V.T @ w))
         return self.mode[:, None] + np.asarray(system.R @ whitened, dtype=float)

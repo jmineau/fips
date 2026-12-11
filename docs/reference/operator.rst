@@ -87,6 +87,31 @@ Arithmetic
 
 Conversion
 ~~~~~~~~~~
+Five spellings take the numbers out. Only ``op.data`` keeps the form and the
+read-only arrays; the others return a copy or a dense array.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Spelling
+     - Returns
+     - Forms the full matrix
+   * - ``op.data``
+     - the matrix in its own form, without labels
+     - no
+   * - ``op.dense()``
+     - a new NumPy array
+     - yes
+   * - ``op.sparse()``
+     - a new SciPy CSR array
+     - only for a dense or Kronecker form
+   * - ``op.to_frame()``
+     - a DataFrame with the labels
+     - yes
+   * - ``np.asarray(op)``
+     - the dense matrix: the operator's own read-only array if it is dense, else a new one
+     - only for a form that is not dense
+
 .. autosummary::
    :toctree: api/
 
