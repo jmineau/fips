@@ -64,7 +64,7 @@ import logging
 import math
 import numbers
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 from typing import Any, ClassVar
 
 import numpy as np
@@ -164,7 +164,17 @@ def _checked_bound(
     return _checked_value(bound, side, "")
 
 
-@dataclass(frozen=True)
+def _same_bound(a: Any, b: Any) -> bool:
+    """Return whether two bounds (or other options) are equal, a Vector by its space and values."""
+    if isinstance(a, Vector) and isinstance(b, Vector):
+        return a.space == b.space and np.array_equal(a.values, b.values)
+    if isinstance(a, Mapping) and isinstance(b, Mapping):
+        return a.keys() == b.keys() and all(_same_bound(a[k], b[k]) for k in a)
+    return bool(a == b)
+
+
+# eq=False: the class has its own __eq__ (a Vector bound by value), and so no hash
+@dataclass(frozen=True, eq=False)
 class BoundedOptions:
     r"""
     The options of the ``"bounded"`` method.
@@ -251,6 +261,11 @@ class BoundedOptions:
     TypeError
         If a bound is not a number, a Vector, a dict or None, or a dict has a
         key that is not a string.
+
+    Notes
+    -----
+    Two options compare by value, a Vector bound by its labels and values.
+    The options are not hashable, whatever their bounds.
     """
 
     gamma: float = 1.0
@@ -267,6 +282,15 @@ class BoundedOptions:
     """The seed of the kept draws."""
     distribution: str = "truncated"
     """What the draws are draws of: ``"truncated"`` (the posterior truncated to the bounds) or ``"rectified"`` (the bounded problem solved again for draws of the prior and the data)."""
+
+    def __eq__(self, other: object) -> bool:
+        """Return whether `other` has the same options, a Vector bound compared by its labels and values."""
+        if not isinstance(other, BoundedOptions):
+            return NotImplemented
+        return all(
+            _same_bound(getattr(self, f.name), getattr(other, f.name))
+            for f in fields(self)
+        )
 
     def __post_init__(self):
         object.__setattr__(self, "gamma", _positive(self.gamma, "gamma"))

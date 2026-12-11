@@ -885,7 +885,8 @@ class Problem:
         >>> problem.normalized_innovations().values.round(2)
         array([ 0.35, -0.71,  4.62])
         """
-        H = self.linearized(self._prior)._operator.data
+        linear = self.linearized(self._prior)
+        H = linear._operator.data
         m, n = H.shape
         variance = self._obs_cov.data.diagonal()
         columns = np.arange(n)
@@ -895,7 +896,7 @@ class Problem:
             Ht = H._select(rows, columns)._transpose().dense()  # n x block
             SHt = np.asarray(self._prior_cov.data.matmat(Ht))
             variance[rows] += (Ht * SHt).sum(axis=0)
-        departure = self._obs.values - self.predict(self._prior).values
+        departure = self._obs.values - linear.predict(self._prior).values
         with np.errstate(divide="ignore", invalid="ignore"):
             values = np.where(departure == 0, 0.0, departure / np.sqrt(variance))
         return Vector(values, self._obs.space, name="normalized innovation")
