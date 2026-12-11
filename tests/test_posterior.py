@@ -293,7 +293,7 @@ class TestR2:
 
 
 class TestSummary:
-    """``summary()`` returns the diagnostics as one row, and prints nothing."""
+    """``summary`` returns the diagnostics as one row, and prints nothing."""
 
     COLUMNS = [
         "gamma",
@@ -312,7 +312,7 @@ class TestSummary:
     ]
 
     def test_one_row_of_the_scalars(self, problem, post, capsys):
-        table = post.summary()
+        table = post.summary
         assert capsys.readouterr().out == ""
         assert isinstance(table, pd.DataFrame)
         assert list(table.columns) == self.COLUMNS
@@ -324,14 +324,14 @@ class TestSummary:
             assert row[name] == getattr(post, name)
 
     def test_sizes_are_integers(self, post):
-        dtypes = post.summary().dtypes
+        dtypes = post.summary.dtypes
         assert pd.api.types.is_integer_dtype(dtypes["n_state"])
         assert pd.api.types.is_integer_dtype(dtypes["n_obs"])
 
     def test_rows_stack_over_gamma(self, post):
         gammas = [0.5, 1.0, 4.0]
         table = pd.concat(
-            [post.with_gamma(g).summary() for g in gammas], ignore_index=True
+            [post.with_gamma(g).summary for g in gammas], ignore_index=True
         )
         assert list(table["gamma"]) == gammas
         np.testing.assert_allclose(
@@ -340,10 +340,10 @@ class TestSummary:
 
 
 class TestChi2Tests:
-    """``chi2_tests()``: four rows, Rodgers' tests; the numbers are in ``test_oracle.py``."""
+    """``chi2_tests``: four rows, Rodgers' tests; the numbers are in ``test_oracle.py``."""
 
     def test_the_innovation_row_is_chi2(self, problem, post):
-        table = post.chi2_tests()
+        table = post.chi2_tests
         row = table.loc["innovation"]
         assert row["chi2"] == post.chi2
         assert row["dof"] == len(problem.obs)
@@ -353,14 +353,14 @@ class TestChi2Tests:
 
     def test_it_prints_nothing_and_keeps_the_eigendecomposition(self, post, capsys):
         assert post._solution.eigenvalues is None  # a Cholesky
-        first = post.chi2_tests()
+        first = post.chi2_tests
         assert capsys.readouterr().out == ""
         kept = vars(post._solution)["_eigendecomposed"]
-        pd.testing.assert_frame_equal(post.chi2_tests(), first)
+        pd.testing.assert_frame_equal(post.chi2_tests, first)
         assert vars(post._solution)["_eigendecomposed"] is kept
         swept = post.with_gamma(1.0)
         assert swept._solution.eigenvalues is kept.eigenvalues
-        pd.testing.assert_frame_equal(swept.chi2_tests(), first, rtol=1e-10)
+        pd.testing.assert_frame_equal(swept.chi2_tests, first, rtol=1e-10)
 
     def test_observations_that_see_nothing_have_no_degrees_of_freedom(self, problem):
         blind = Problem(
@@ -373,7 +373,7 @@ class TestChi2Tests:
             ),
             offset=problem.offset,
         )
-        table = fips.solve(blind).chi2_tests()
+        table = fips.solve(blind).chi2_tests
         for name in ["modeled_increment", "increment"]:
             row = table.loc[name]
             assert (row["chi2"], row["dof"]) == (0.0, 0)
@@ -381,7 +381,7 @@ class TestChi2Tests:
         assert list(table["dof"].iloc[:2]) == [len(problem.obs)] * 2
 
     def test_a_linear_problem_gives_two_pairs(self, post):
-        table = post.chi2_tests()
+        table = post.chi2_tests
         assert list(table.index) == [
             "innovation", "residual", "modeled_increment", "increment"
         ]  # fmt: skip
@@ -761,14 +761,14 @@ class TestAnotherMethod:
             other.desroziers(by="site"), post.desroziers(by="site"), rtol=1e-10
         )
         # without evidence_is_laplace the stand-in has no log evidence
-        summary = other.summary()
+        summary = other.summary
         assert summary["log_evidence"].isna().all()
         pd.testing.assert_frame_equal(
             summary.drop(columns="log_evidence"),
-            post.summary().drop(columns="log_evidence"),
+            post.summary.drop(columns="log_evidence"),
             rtol=1e-10,
         )
-        pd.testing.assert_frame_equal(other.chi2_tests(), post.chi2_tests(), rtol=1e-8)
+        pd.testing.assert_frame_equal(other.chi2_tests, post.chi2_tests, rtol=1e-8)
         assert other.options == _Options() and other.problem is problem
 
     def test_analytic_only_members_say_so(self, problem, other):

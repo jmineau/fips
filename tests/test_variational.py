@@ -528,7 +528,7 @@ def test_no_n_by_n_matrix_is_formed(prior, monkeypatch):
         post = fips.solve(problem, "variational", rank=20)
         # the log evidence's terms: at this rank the evidence itself is refused
         _ = post.variances, post.dofs, post.dofs_per_element, post.information_content
-        _ = post.cov(W), post.sample(3, rng=0), post.eigenvalues, post.chi2_tests()
+        _ = post.cov(W), post.sample(3, rng=0), post.eigenvalues, post.chi2_tests
         _, peak = tracemalloc.get_traced_memory()
     finally:
         tracemalloc.stop()
@@ -691,9 +691,7 @@ def test_forward_model_matches_gauss_newton():
     with pytest.raises(AttributeError):
         _ = post.mean
     assert post.iterations["d2"].iloc[-1] < 1e-14 * len(problem.prior)
-    assert_same(
-        post.chi2_tests()["chi2"], newton.chi2_tests()["chi2"], "chi2 tests", 1e-6
-    )
+    assert_same(post.chi2_tests["chi2"], newton.chi2_tests["chi2"], "chi2 tests", 1e-6)
 
 
 def test_products_only_model_is_the_jacobian_model():

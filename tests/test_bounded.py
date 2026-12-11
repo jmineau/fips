@@ -333,7 +333,7 @@ def test_a_bound_no_element_reaches_is_the_analytic_estimate():
     np.testing.assert_allclose(post.chi2, analytic.chi2, rtol=1e-10)
     np.testing.assert_allclose(post.data_misfit, analytic.data_misfit, rtol=1e-10)
     np.testing.assert_allclose(post.state_misfit, analytic.state_misfit, rtol=1e-10)
-    tests, expected = post.chi2_tests(), analytic.chi2_tests()
+    tests, expected = post.chi2_tests, analytic.chi2_tests
     assert list(tests["dof"]) == list(expected["dof"])
     np.testing.assert_allclose(tests["chi2"], expected["chi2"], rtol=1e-9)
 
@@ -1379,7 +1379,7 @@ def test_chi2_terms_at_the_mode(n, m):
     eigenvalues, V = np.linalg.eigh(0.5 * (C + C.T))
     kept = eigenvalues > 1e-9
     increment = np.sum((V[:, kept].T @ xi) ** 2 / eigenvalues[kept])
-    tests = post.chi2_tests()
+    tests = post.chi2_tests
     np.testing.assert_allclose(
         tests.loc["innovation", "chi2"], analytic.chi2, rtol=1e-9
     )

@@ -374,7 +374,7 @@ class _Factors(_Pickled):
 
     def chi2_tests(self) -> dict[str, tuple[float, int]]:
         r"""
-        Return Rodgers' four chi-squared tests, each its chi-squared and degrees of freedom (:meth:`Posterior.chi2_tests <fips.Posterior.chi2_tests>`).
+        Return Rodgers' four chi-squared tests, each its chi-squared and degrees of freedom (:attr:`Posterior.chi2_tests <fips.Posterior.chi2_tests>`).
 
         The estimate is linear in the observations, so the four are two
         pairs of the same numbers: ``innovation`` and ``residual`` are

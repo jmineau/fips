@@ -190,7 +190,7 @@ A bounded posterior is a *sampled* one: the
   held there. An element on a bound has no DOFS: the bound decides it, not
   the data.
 - :attr:`~fips.Posterior.chi2` and the misfits are those of the mode. The
-  degrees of freedom and p-values of :meth:`~fips.Posterior.chi2_tests` are
+  degrees of freedom and p-values of :attr:`~fips.Posterior.chi2_tests` are
   then approximate.
 - :meth:`~fips.Posterior.with_gamma` and :meth:`~fips.Posterior.with_data`
   find the mode again on the kept factors, without factoring again; their

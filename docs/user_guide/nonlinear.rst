@@ -219,7 +219,7 @@ come from three places:
 - **the Gaussian at the mode**, the analytic posterior of the problem
   linearized at the last step: the gain, the averaging kernel, DOFS, the
   information content and the innovation covariance.
-  :meth:`~fips.Posterior.chi2_tests` tests the model's innovation and
+  :attr:`~fips.Posterior.chi2_tests` tests the model's innovation and
   residuals against that Gaussian's covariances, so its p-values are
   approximate. To read it
   whole, solve it: ``fips.solve(problem.linearized(post.estimate))``.

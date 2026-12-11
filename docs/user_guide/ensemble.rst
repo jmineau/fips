@@ -226,7 +226,7 @@ of answer; for the ensemble:
 - :meth:`~fips.Posterior.sample` returns the updated members themselves, so
   it raises when asked for more than there are.
 - :attr:`~fips.Posterior.dofs`, :attr:`~fips.Posterior.information_content`,
-  :attr:`~fips.Posterior.chi2` and :meth:`~fips.Posterior.chi2_tests` are the
+  :attr:`~fips.Posterior.chi2` and :attr:`~fips.Posterior.chi2_tests` are the
   analytic method's formulas, with the members' covariance of the modeled
   observations in place of :math:`H S_0 H^T`.
 - :meth:`~fips.Posterior.with_data` and :meth:`~fips.Posterior.with_gamma`

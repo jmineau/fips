@@ -284,7 +284,7 @@ def test_the_table_is_each_members_scalars_exactly(method):
         columns=COLUMNS,
     )
     pd.testing.assert_frame_equal(result.table, expected, check_exact=True)
-    assert posts[0].summary().columns.tolist() == [
+    assert posts[0].summary.columns.tolist() == [
         "gamma",
         "n_state",
         "n_obs",

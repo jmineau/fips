@@ -45,7 +45,7 @@ becomes a vector of one block with :meth:`Vector.from_series
 .. ipython:: python
    :suppress:
 
-   pd.set_option("display.max_columns", None)  # show every column of a summary() table
+   pd.set_option("display.max_columns", None)  # show every column of a summary table
    pd.set_option("display.width", 110)
 
 A vector is read-only, and :meth:`~fips.Vector.to_series` gives it back to
@@ -144,14 +144,14 @@ deviations), and ``post.cov()`` the whole covariance. The posterior also says
 how much the observations told: ``post.dofs`` (degrees of freedom for signal)
 is about how many independent numbers they pinned down, at most one per state
 element, and ``post.reduced_chi2`` is near 1 when the covariances fit the
-data. :meth:`~fips.Posterior.summary` gives these and the other diagnostics as
+data. :attr:`~fips.Posterior.summary` gives these and the other diagnostics as
 one row; :doc:`terminology` defines each.
 
 .. ipython:: python
 
    post.dofs
    post.reduced_chi2
-   post.summary()
+   post.summary
 
 The method is ``"analytic"`` by default, and its one option is the
 regularization factor ``gamma``: the solve divides the observation covariance

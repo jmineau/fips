@@ -424,8 +424,8 @@ def test_localization_of_ones_is_none():
         ones.sample(15, rng=0).to_numpy(),
         atol=1e-11,
     )
-    assert plain.chi2_tests().equals(ones.chi2_tests()) or np.allclose(
-        plain.chi2_tests()[["chi2", "dof"]], ones.chi2_tests()[["chi2", "dof"]]
+    assert plain.chi2_tests.equals(ones.chi2_tests) or np.allclose(
+        plain.chi2_tests[["chi2", "dof"]], ones.chi2_tests[["chi2", "dof"]]
     )
 
 
@@ -478,7 +478,7 @@ def test_diagnostics_are_the_analytic_formulas_with_the_ensemble_covariance():
     assert post.chi2 == pytest.approx(
         2.0 * post.data_misfit + post.state_misfit, rel=1e-10
     )
-    tests = post.chi2_tests()
+    tests = post.chi2_tests
     assert tests.loc["increment", "dof"] == 5  # N - 1 directions, fewer than n and m
     assert post.mean is post.estimate
 

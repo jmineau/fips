@@ -378,7 +378,7 @@ def test_a_linear_model_gives_the_analytic_posterior(n, m, gamma):
         "r2",
     ):
         assert getattr(post, name) == pytest.approx(getattr(ref, name), rel=1e-9), name
-    pd.testing.assert_frame_equal(post.chi2_tests(), ref.chi2_tests(), rtol=1e-8)
+    pd.testing.assert_frame_equal(post.chi2_tests, ref.chi2_tests, rtol=1e-8)
 
 
 @pytest.mark.usefixtures("analytic_form")
@@ -559,7 +559,7 @@ def test_the_chi2_tests_are_the_models_at_the_mode(n, m):
     d = arrays.z - arrays.F(arrays.x_0) - arrays.c
     r = arrays.z - arrays.F(x_hat) - arrays.c
     C = (arrays.S_z / gamma) @ np.linalg.solve(G, arrays.S_z / gamma)
-    table = post.chi2_tests()
+    table = post.chi2_tests
     assert table.loc["innovation", "chi2"] == pytest.approx(
         d @ np.linalg.solve(G, d), rel=1e-8
     )
