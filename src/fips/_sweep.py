@@ -326,7 +326,7 @@ def sweep(
     result = Sweep._create(
         build=build,
         table=pd.concat([rows[label] for label in labels], ignore_index=True)
-        .drop(columns=["n_state", "n_obs"])
+        .drop(columns=["n_state", "n_obs", *members.names], errors="ignore")
         .set_axis(members),
         estimates=pd.DataFrame(
             np.column_stack([estimates[label] for label in labels]),
@@ -393,9 +393,10 @@ class Sweep:
         <fips.Posterior.summary>` without ``n_state`` and ``n_obs``:
         ``gamma``, ``dofs``, ``information_content``, ``chi2``,
         ``reduced_chi2``, ``data_misfit``, ``state_misfit``,
-        ``log_evidence``, ``r2``, ``rmse`` and ``uncertainty_reduction``. A
-        scalar the member's method cannot give is NaN (the log evidence of an
-        ensemble solve).
+        ``log_evidence``, ``r2``, ``rmse`` and ``uncertainty_reduction``,
+        without a column named as a hyperparameter (``gamma`` in a sweep over
+        gamma is the index). A scalar the member's method cannot give is NaN
+        (the log evidence of an ensemble solve).
         """
         return self._table
 
