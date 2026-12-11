@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=8169a64e"></script>
+    <script src="../../_static/documentation_options.js?v=48e34deb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1078,8 +1078,10 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fips.</span></span><span class="sig-name descname"><span class="pre">Space</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">blocks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fips/space.html#Space"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.Space" title="Link to this definition">#</a></dt>
 <dd><p>An ordered set of named blocks, each labeled by its own pandas index.</p>
 <p>A space labels a state vector, the observations, or one axis of a
-matrix. Each block keeps the index it was given, with its own levels and
-dtypes; <a class="reference internal" href="fips.Space.index.html#fips.Space.index" title="fips.Space.index"><code class="xref py py-attr docutils literal notranslate"><span class="pre">index</span></code></a> puts them together as one
+matrix. Each block keeps the index it was given, with its own levels; a
+level that several blocks have needs one time zone and a common dtype
+(<code class="docutils literal notranslate"><span class="pre">datetime64[ns]</span></code> and <code class="docutils literal notranslate"><span class="pre">[us]</span></code>, or <code class="docutils literal notranslate"><span class="pre">int64</span></code> and <code class="docutils literal notranslate"><span class="pre">float64</span></code>, are fine).
+<a class="reference internal" href="fips.Space.index.html#fips.Space.index" title="fips.Space.index"><code class="xref py py-attr docutils literal notranslate"><span class="pre">index</span></code></a> puts them together as one
 <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.MultiIndex.html#pandas.MultiIndex" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.MultiIndex</span></code></a> with a <code class="docutils literal notranslate"><span class="pre">block</span></code> level first. A level that one
 block has and another does not is missing (NaN) on the other block’s rows.
 The labels are never changed: they are not converted to numbers and not
@@ -1098,7 +1100,9 @@ appear.</p></li>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If two blocks have the same name, a block has no labels, an unnamed
-    level, a <code class="docutils literal notranslate"><span class="pre">block</span></code> level, a missing label or a label twice, or
+    level, a <code class="docutils literal notranslate"><span class="pre">block</span></code> level, a missing label or a label twice, two blocks
+    have a level in different time zones (or aware in one, naive in the
+    other) or of dtypes with no common one (numbers and text), or
     <cite>levels</cite> does not name each level once.</p>
 </dd>
 </dl>

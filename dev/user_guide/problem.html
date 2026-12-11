@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=8169a64e"></script>
+    <script src="../_static/documentation_options.js?v=48e34deb"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -987,7 +987,11 @@ several days then moves if the first observation does (when you drop it with
 <code class="docutils literal notranslate"><span class="pre">pd.Grouper(level=&quot;obs_time&quot;,</span> <span class="pre">freq=&quot;7D&quot;,</span> <span class="pre">origin=&quot;2024-01-01&quot;)</span></code>.</p>
 <p>Labels must also agree on time zone to match: a time-zone-aware label never
 equals a naive one when a covariance space is matched to a state. Use one
-convention for all the blocks of a problem.</p>
+convention for all the blocks of a problem: a <a class="reference internal" href="../reference/api/fips.Space.html#fips.Space" title="fips.Space"><code class="xref py py-class docutils literal notranslate"><span class="pre">Space</span></code></a> refuses blocks
+whose shared level has different time zones (UTC in one, <code class="docutils literal notranslate"><span class="pre">America/Denver</span></code> in
+another, or naive in one), and the error says which, so convert one
+(<code class="docutils literal notranslate"><span class="pre">tz_convert(&quot;UTC&quot;)</span></code>). Different resolutions (<code class="docutils literal notranslate"><span class="pre">datetime64[ns]</span></code> and
+<code class="docutils literal notranslate"><span class="pre">datetime64[us]</span></code>) are fine.</p>
 </section>
 <section id="example-a-flux-inversion">
 <span id="flux-inversion"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Example: a flux inversion</a><a class="headerlink" href="#example-a-flux-inversion" title="Link to this heading">#</a></h2>

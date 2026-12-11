@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=8169a64e"></script>
+    <script src="../../_static/documentation_options.js?v=48e34deb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -554,8 +554,10 @@
 <span class="sd">    An ordered set of named blocks, each labeled by its own pandas index.</span>
 
 <span class="sd">    A space labels a state vector, the observations, or one axis of a</span>
-<span class="sd">    matrix. Each block keeps the index it was given, with its own levels and</span>
-<span class="sd">    dtypes; :attr:`index` puts them together as one</span>
+<span class="sd">    matrix. Each block keeps the index it was given, with its own levels; a</span>
+<span class="sd">    level that several blocks have needs one time zone and a common dtype</span>
+<span class="sd">    (``datetime64[ns]`` and ``[us]``, or ``int64`` and ``float64``, are fine).</span>
+<span class="sd">    :attr:`index` puts them together as one</span>
 <span class="sd">    :class:`pandas.MultiIndex` with a ``block`` level first. A level that one</span>
 <span class="sd">    block has and another does not is missing (NaN) on the other block's rows.</span>
 <span class="sd">    The labels are never changed: they are not converted to numbers and not</span>
@@ -577,7 +579,9 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If two blocks have the same name, a block has no labels, an unnamed</span>
-<span class="sd">        level, a ``block`` level, a missing label or a label twice, or</span>
+<span class="sd">        level, a ``block`` level, a missing label or a label twice, two blocks</span>
+<span class="sd">        have a level in different time zones (or aware in one, naive in the</span>
+<span class="sd">        other) or of dtypes with no common one (numbers and text), or</span>
 <span class="sd">        `levels` does not name each level once.</span>
 
 <span class="sd">    See Also</span>
@@ -625,6 +629,26 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="n">checked</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"A space needs at least one block."</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_blocks</span> <span class="o">=</span> <span class="n">checked</span>
+
+        <span class="n">firsts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">checked</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">at</span><span class="p">,</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">names</span><span class="p">):</span>
+                <span class="c1"># one label each: pandas 2.0 appends two empty resolutions to object</span>
+                <span class="n">values</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="n">at</span><span class="p">)[:</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">first</span><span class="p">,</span> <span class="n">other</span> <span class="o">=</span> <span class="n">firsts</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">values</span><span class="p">))</span>
+                <span class="n">dtype</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">dtype</span>
+                <span class="c1"># pandas pads two time zones, or labels of no common type, to object;</span>
+                <span class="c1"># text beside text (object, str or category) is left alone</span>
+                <span class="n">joined</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">dtype</span>
+                <span class="k">if</span> <span class="p">(</span>
+                    <span class="n">joined</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span>
+                    <span class="ow">and</span> <span class="ow">not</span> <span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"O"</span>
+                <span class="p">):</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"Level </span><span class="si">{</span><span class="n">level</span><span class="si">!r}</span><span class="s2"> is </span><span class="si">{</span><span class="n">other</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2"> in block </span><span class="si">{</span><span class="n">first</span><span class="si">!r}</span><span class="s2"> and </span><span class="si">{</span><span class="n">dtype</span><span class="si">}</span><span class="s2"> "</span>
+                        <span class="sa">f</span><span class="s2">"in block </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: convert one so the blocks agree (for "</span>
+                        <span class="s1">'time zones, ``tz_convert("UTC")``).'</span>
+                    <span class="p">)</span>
 
         <span class="n">seen</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Hashable</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
             <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">checked</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
