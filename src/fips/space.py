@@ -124,7 +124,8 @@ class Space:
 
     A space labels a state vector, the observations, or one axis of a
     matrix. Each block keeps the index it was given, with its own levels; a
-    level that several blocks have has one dtype (time zone included).
+    level that several blocks have needs one time zone and a common dtype
+    (``datetime64[ns]`` and ``[us]``, or ``int64`` and ``float64``, are fine).
     :attr:`index` puts them together as one
     :class:`pandas.MultiIndex` with a ``block`` level first. A level that one
     block has and another does not is missing (NaN) on the other block's rows.
@@ -148,7 +149,8 @@ class Space:
     ValueError
         If two blocks have the same name, a block has no labels, an unnamed
         level, a ``block`` level, a missing label or a label twice, two blocks
-        have a level of different dtypes (a time zone is part of a dtype), or
+        have a level in different time zones (or aware in one, naive in the
+        other) or of dtypes with no common one (numbers and text), or
         `levels` does not name each level once.
 
     See Also
@@ -197,14 +199,18 @@ class Space:
             raise ValueError("A space needs at least one block.")
         self._blocks = checked
 
-        dtypes: dict[Hashable, tuple[str, object]] = {}
+        firsts: dict[Hashable, tuple[str, pd.Index]] = {}
         for name, index in checked.items():
             for at, level in enumerate(index.names):
-                dtype = index.get_level_values(at).dtype
-                first, other = dtypes.setdefault(level, (name, dtype))
-                if dtype != other:
+                values = index.get_level_values(at)[:0]
+                first, other = firsts.setdefault(level, (name, values))
+                dtype = values.dtype
+                # pandas pads two time zones, or labels of no common type, to object
+                obj = np.dtype(object)
+                joined = other.append(values).dtype
+                if joined == obj and obj not in (dtype, other.dtype):
                     raise ValueError(
-                        f"Level {level!r} is {other} in block {first!r} and {dtype} "
+                        f"Level {level!r} is {other.dtype} in block {first!r} and {dtype} "
                         f"in block {name!r}: convert one so the blocks agree (for "
                         'time zones, ``tz_convert("UTC")``).'
                     )

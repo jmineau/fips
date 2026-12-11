@@ -408,13 +408,40 @@ class TestEqualityAndPickle:
             pd.date_range("2024-07-01", periods=2, freq="h", name="time"),
         ),
         (pd.Index([1, 2], name="time"), pd.Index(["a", "b"], name="time")),
+        (
+            pd.date_range("2024-07-01", periods=2, freq="h", name="time"),
+            pd.Index([1, 2], name="time"),
+        ),
     ],
-    ids=["two zones", "aware and naive", "numbers and text"],
+    ids=["two zones", "aware and naive", "numbers and text", "times and numbers"],
 )
 def test_blocks_that_share_a_level_with_different_dtypes_are_refused(a, b):
-    """#470: a shared level has one dtype, so the padded level is not object and a time zone is not lost; the error names the level, the two blocks and their dtypes."""
+    """#470: a shared level whose padded level would be object, as with two time zones, is refused; the error names the level, the two blocks and their dtypes."""
     with pytest.raises(
         ValueError, match=r"Level 'time' is .* in block 'a' and .* in block 'b'"
     ):
         fips.Space({"a": a, "b": b})
     fips.Space({"a": a, "b": a[::-1]})  # the same dtype is fine
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "dtype"),
+    [
+        (
+            pd.date_range("2024-07-01", periods=2, freq="h", name="time").as_unit("ns"),
+            pd.date_range("2024-07-01", periods=2, freq="h", name="time").as_unit("us"),
+            "datetime64[ns]",
+        ),
+        (pd.Index([1, 2], name="time"), pd.Index([1.5, 2.5], name="time"), "float64"),
+        (
+            pd.Index([1, 2], dtype="int32", name="time"),
+            pd.Index([3, 4], dtype="int64", name="time"),
+            "int64",
+        ),
+    ],
+    ids=["ns and us", "int and float", "int32 and int64"],
+)
+def test_blocks_that_share_a_level_of_a_common_dtype_are_accepted(a, b, dtype):
+    """#470 refuses only what pads to object: two resolutions or two number types share a level of their common dtype."""
+    space = fips.Space({"a": a, "b": b})
+    assert space.index.levels[1].dtype == dtype

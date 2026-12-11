@@ -420,8 +420,10 @@ several days then moves if the first observation does (when you drop it with
 Labels must also agree on time zone to match: a time-zone-aware label never
 equals a naive one when a covariance space is matched to a state. Use one
 convention for all the blocks of a problem: a :class:`~fips.Space` refuses blocks
-whose shared level has different dtypes (UTC in one, ``America/Denver`` in
-another), and the error says which, so convert one (``tz_convert("UTC")``).
+whose shared level has different time zones (UTC in one, ``America/Denver`` in
+another, or naive in one), and the error says which, so convert one
+(``tz_convert("UTC")``). Different resolutions (``datetime64[ns]`` and
+``datetime64[us]``) are fine.
 
 .. _flux-inversion:
 
