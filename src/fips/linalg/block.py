@@ -6,7 +6,7 @@ A covariance whose blocks are independent (a flux block and a bias block, say)
 keeps each block in its own form, so it costs what its blocks do.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import numpy as np
 import scipy.sparse as sp
@@ -230,6 +230,15 @@ class BlockDiagonalOperator(LinearOperator):
         return np.concatenate(
             [form._whiten(X[rows], transpose) for form, rows in self._parts()]
         )
+
+
+def _block_diagonal(forms: Sequence[LinearOperator]) -> LinearOperator:
+    """Return the block diagonal matrix of `forms`, each kept in its own form: one form as it is, and diagonal ones as one diagonal."""
+    if len(forms) == 1:
+        return forms[0]
+    if all(isinstance(form, DiagonalOperator) for form in forms):
+        return DiagonalOperator._adopt(np.concatenate([f.diagonal() for f in forms]))
+    return BlockDiagonalOperator(forms)
 
 
 class _BlockRoot(LinearOperator):

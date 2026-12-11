@@ -27,6 +27,7 @@ from fips.linalg import (
     SparseOperator,
     as_linear_operator,
 )
+from fips.linalg.block import _block_diagonal
 from fips.linalg.forms import _adopt, _asymmetry
 from fips.operator import Operator, _difference
 from fips.space import Space, _check_space, _listed, _plain
@@ -53,13 +54,7 @@ def _side_by_side(parts: "list[Covariance]") -> tuple[LinearOperator, Space]:
             if name in blocks:
                 raise ValueError(f"Two blocks are named {name!r}.")
             blocks[name] = part.space.select(name)
-    forms = [part.data for part in parts]
-    if len(forms) == 1:
-        return forms[0], Space(blocks)
-    if all(isinstance(form, DiagonalOperator) for form in forms):
-        values = np.concatenate([form.diagonal() for form in forms])
-        return DiagonalOperator._adopt(values), Space(blocks)
-    return BlockDiagonalOperator(forms), Space(blocks)
+    return _block_diagonal([part.data for part in parts]), Space(blocks)
 
 
 def _check_symmetric(form: LinearOperator, space: Space, start: int = 0) -> None:
@@ -192,6 +187,8 @@ class Covariance(Operator):
     >>> S.solve(Vector([3.0, 3.0], space)).values
     array([1., 1.])
     """
+
+    _blocks_apart = True
 
     _block_diag_models: ClassVar[Callable[[tuple, dict, str | None], _Model]]
     """Makes the model :meth:`block_diag` gives when a part is a model; :mod:`fips.covariance.models` sets it."""

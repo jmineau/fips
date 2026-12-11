@@ -15,7 +15,7 @@ A DataFrame is a way in (:meth:`Operator.from_frame`) and a way out
 
 import logging
 from collections.abc import Container, Hashable, Mapping
-from typing import Any, Self
+from typing import Any, ClassVar, Self
 
 import numpy as np
 import pandas as pd
@@ -31,6 +31,7 @@ from fips.linalg import (
     SparseOperator,
     as_linear_operator,
 )
+from fips.linalg.block import _block_diagonal
 from fips.linalg.forms import _DENSE_FILL, _adopt
 from fips.space import Space, _check_space, _in_levels_of, _listed
 from fips.vector import Vector
@@ -275,6 +276,9 @@ class Operator:
     __array_ufunc__ = None
     """NumPy defers to the operator's own arithmetic, which checks labels."""
 
+    _blocks_apart: ClassVar[bool] = False
+    """Whether :meth:`from_blocks` keeps blocks on the diagonal apart, each in its own form (a covariance's independent blocks), not in one sparse or dense matrix."""
+
     def __init__(
         self,
         data: LinearOperatorLike,
@@ -438,6 +442,9 @@ class Operator:
             labeled block keeps its form
             when it covers its blocks' labels (a pandas-sparse frame is
             sparse); a single block that covers both spaces keeps its form.
+            A :class:`~fips.Covariance` of blocks given only on the diagonal
+            (``(b, b)`` for every block) keeps each in its own form, as
+            :meth:`~fips.Covariance.block_diag` does.
 
         Raises
         ------
@@ -591,6 +598,14 @@ class Operator:
                     entries = (coo.data, (coo.row + rs.start, coo.col + cs.start))
                     placed.append(_adopt(sp.csr_array(entries, shape=shape)))
             return cls._build(sum(placed[1:], placed[0]), row_space, col_space, name)
+        if (
+            cls._blocks_apart
+            and row_space == col_space
+            and set(forms) == {(b, b) for b in row_space.names}
+        ):
+            # independent blocks keep their own forms, as Covariance.block_diag's do
+            diagonal = _block_diagonal([forms[(b, b)] for b in row_space.names])
+            return cls._build(diagonal, row_space, col_space, name)
         parts = {key: form._csr() for key, form in forms.items()}
         if any(part is None for part in parts.values()):
             # a dense block (a bias column beside a sparse Jacobian) keeps the
