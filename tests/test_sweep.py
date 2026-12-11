@@ -97,7 +97,8 @@ def test_a_function_may_return_a_posterior_of_any_method():
 
     result = fips.sweep(at_gamma, {"gamma": [0.5, 2.0]})
     assert result.table.index.equals(pd.Index([0.5, 2.0], name="gamma"))
-    assert result.table["gamma"].tolist() == [0.5, 2.0]
+    assert "gamma" not in result.table.columns  # #472: it is the index
+    result.table.reset_index()  # and so no column of the table is named as a level
     _same_as_solve(result, 2.0, fips.solve(PROBLEM, gamma=2.0))
 
 
