@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=8b525202"></script>
+    <script src="../_static/documentation_options.js?v=e0a8d4e3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -980,7 +980,11 @@ hours.)</p>
 <p>A pandas Grouper takes its bins and their labels from pandas. A daily grouper
 labels a bin by its start, while <code class="docutils literal notranslate"><span class="pre">freq=&quot;ME&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">freq=&quot;W&quot;</span></code> label by the
 end (<code class="docutils literal notranslate"><span class="pre">2024-01-31</span></code>, <code class="docutils literal notranslate"><span class="pre">2024-02-04</span></code>); check the labels a frequency produces
-before relying on them in a <code class="docutils literal notranslate"><span class="pre">within=</span></code> model.</p>
+before relying on them in a <code class="docutils literal notranslate"><span class="pre">within=</span></code> model. The blocks are binned together,
+from the first label of any of them, so every block shares its bins; a bin of
+several days then moves if the first observation does (when you drop it with
+<code class="docutils literal notranslate"><span class="pre">keep_obs</span></code>, say). Give <code class="docutils literal notranslate"><span class="pre">origin=</span></code> for bins that must not move:
+<code class="docutils literal notranslate"><span class="pre">pd.Grouper(level=&quot;obs_time&quot;,</span> <span class="pre">freq=&quot;7D&quot;,</span> <span class="pre">origin=&quot;2024-01-01&quot;)</span></code>.</p>
 <p>Labels must also agree on time zone to match: a time-zone-aware label never
 equals a naive one when a covariance space is matched to a state. Use one
 convention for all the blocks of a problem.</p>
