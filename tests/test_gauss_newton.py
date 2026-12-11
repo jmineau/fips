@@ -1284,6 +1284,21 @@ def test_a_widening_carried_to_another_split_keeps_the_woodbury_exact():
     assert np.linalg.matrix_rank(both) == parent.widths.size
 
 
+def test_a_trials_sample_makes_its_kept_draws_first(monkeypatch):
+    """A trial's ``sample`` with a seed gives the same draws before and after its kept draws are made, also where its warm chains disagree and its kept draws retune (#468)."""
+    monkeypatch.setattr(gauss_newton.GaussNewton, "_disagree", lambda self, kept: False)
+    post = fips.solve(two_cells(), "gauss_newton", draws=400, burn_in=100)
+    _ = post.variances  # the parent's kept draws, which the trial's start from
+    answers = iter([True])  # the trial's warm chains disagree, then its own agree
+    monkeypatch.setattr(
+        gauss_newton.GaussNewton, "_disagree", lambda self, kept: next(answers, False)
+    )
+    trial = post.with_data(fips.Vector([2.4], post.problem.obs.space))
+    before = trial.sample(8, rng=0).to_numpy()
+    _ = trial.variances
+    np.testing.assert_array_equal(before, trial.sample(8, rng=0).to_numpy())
+
+
 def test_a_trial_draws_from_its_parent_and_from_its_own_starts_where_they_differ(
     monkeypatch,
 ):
