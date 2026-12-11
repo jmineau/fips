@@ -69,7 +69,7 @@ src/fips/
     block.py        BlockDiagonalOperator
     kronecker.py    KroneckerOperator: a covariance kept as its factors
 tests/              pytest; test_oracle.py: every exact method against the closed form; reference/ (its README)
-docs/               Sphinx: guides, reference/ (by topic), examples/ (notebooks)
+docs/               Sphinx: getting_started/, guides/, tutorials/ (notebooks), reference/ (by topic), development/
 ```
 
 Imports run one way: `space` < `vector`, `linalg` < `operator` < `forward` < `transforms`, `covariance` <
