@@ -321,9 +321,10 @@ def test_a_bad_grid_is_refused(grid, error, match):
     [
         ({"length": [1.0]}, "varies only the scales"),
         ({"obs_scale": [1.0], "gamma": [1.0]}, "give one"),
-        ({"prior_scale": [1.0, 0.0]}, "positive numbers"),
-        ({"gamma": [-1.0]}, "positive numbers"),
-        ({"gamma": ["a"]}, "positive numbers"),
+        ({"prior_scale": [1.0, 0.0]}, "prior_scale must be positive"),
+        ({"gamma": [-1.0]}, "gamma must be positive"),
+        ({"gamma": ["a"]}, "gamma must be a number"),
+        ({"gamma": [True, 2.0]}, "gamma must be a number"),
     ],
 )
 def test_a_bad_grid_on_a_problem_is_refused(grid, match):

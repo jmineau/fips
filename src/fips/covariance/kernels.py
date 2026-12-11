@@ -23,7 +23,7 @@ import scipy.sparse as sp
 from scipy.linalg import eigh
 from scipy.special import gammaln, kve
 
-from fips._errors import warn
+from fips._errors import _positive, warn
 from fips.covariance.distances import (
     _chord,
     _great_circle,
@@ -193,10 +193,9 @@ class _Kernel(CorrelationModel):
     def _set_rtol(self, rtol: float | None) -> None:
         """Check and set :attr:`rtol`."""
         if rtol is not None:
-            value = float(rtol)
-            if not 0 < value < 1:
+            rtol = _positive(rtol, "rtol")
+            if rtol >= 1:
                 raise ValueError(f"rtol must be in (0, 1), got {rtol!r}.")
-            rtol = value
         object.__setattr__(self, "rtol", rtol)
 
     def _set_within(self, within: str | Sequence[str] | None) -> None:
@@ -352,6 +351,15 @@ class Constant(_Kernel):
         return np.ones(len(rows))
 
 
+def _is_number(text: str) -> bool:
+    """Return whether `text` reads as a plain number, which a time scale must not (pandas would read it as nanoseconds)."""
+    try:
+        float(text)
+    except ValueError:
+        return False
+    return True
+
+
 @dataclass(frozen=True, init=False)
 class _Decay(_Kernel):
     """A correlation that decays with the distance along some levels."""
@@ -397,15 +405,19 @@ class _Decay(_Kernel):
                 "is not positive-definite; use metric='chordal'."
             )
         if isinstance(scale, (str, pd.Timedelta, np.timedelta64)):
+            if isinstance(scale, str) and _is_number(scale):
+                raise ValueError(
+                    f"scale {scale!r} has no unit: give one, as '{scale.strip()}D'."
+                )
             value = pd.Timedelta(scale)
-            positive = value > pd.Timedelta(0)
             if metric != "euclidean":
                 raise ValueError(f"metric={metric!r} takes a scale in km, not a time.")
+            if not value > pd.Timedelta(0):
+                raise ValueError(
+                    f"The scale must be positive and finite, got {scale!r}."
+                )
         else:
-            value = float(scale)
-            positive = 0 < value < np.inf
-        if not positive:
-            raise ValueError(f"The scale must be positive and finite, got {scale!r}.")
+            value = _positive(scale, "The scale")
         object.__setattr__(self, "levels", names)
         object.__setattr__(self, "scale", value)
         object.__setattr__(self, "metric", metric)
@@ -546,7 +558,8 @@ class Exponential(_Decay):
     Raises
     ------
     ValueError
-        If the scale is not positive, a level is named twice, the metric
+        If the scale is not a positive number or a time (a string needs a
+        unit, as ``'30D'``), a level is named twice, the metric
         is unknown or on the Earth with other than two levels, a time, or two
         levels both named for latitude or both for longitude, or `rtol` is
         not in (0, 1). Building the model on a space also raises one if a
@@ -699,8 +712,8 @@ class Matern(_Decay):
         metric: str = "euclidean",
         rtol: float | None = None,
     ):
-        nu = float(nu)
-        if not 0 < nu <= 50:
+        nu = _positive(nu, "nu")
+        if nu > 50:
             raise ValueError(
                 f"nu must be in (0, 50] (Gaussian is the limit), got {nu}."
             )
