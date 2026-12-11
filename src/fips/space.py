@@ -123,8 +123,9 @@ class Space:
     An ordered set of named blocks, each labeled by its own pandas index.
 
     A space labels a state vector, the observations, or one axis of a
-    matrix. Each block keeps the index it was given, with its own levels and
-    dtypes; :attr:`index` puts them together as one
+    matrix. Each block keeps the index it was given, with its own levels; a
+    level that several blocks have has one dtype (time zone included).
+    :attr:`index` puts them together as one
     :class:`pandas.MultiIndex` with a ``block`` level first. A level that one
     block has and another does not is missing (NaN) on the other block's rows.
     The labels are never changed: they are not converted to numbers and not
@@ -146,7 +147,8 @@ class Space:
     ------
     ValueError
         If two blocks have the same name, a block has no labels, an unnamed
-        level, a ``block`` level, a missing label or a label twice, or
+        level, a ``block`` level, a missing label or a label twice, two blocks
+        have a level of different dtypes (a time zone is part of a dtype), or
         `levels` does not name each level once.
 
     See Also
@@ -194,6 +196,18 @@ class Space:
         if not checked:
             raise ValueError("A space needs at least one block.")
         self._blocks = checked
+
+        dtypes: dict[Hashable, tuple[str, object]] = {}
+        for name, index in checked.items():
+            for at, level in enumerate(index.names):
+                dtype = index.get_level_values(at).dtype
+                first, other = dtypes.setdefault(level, (name, dtype))
+                if dtype != other:
+                    raise ValueError(
+                        f"Level {level!r} is {other} in block {first!r} and {dtype} "
+                        f"in block {name!r}: convert one so the blocks agree (for "
+                        'time zones, ``tz_convert("UTC")``).'
+                    )
 
         seen: list[Hashable] = list(
             dict.fromkeys(n for index in checked.values() for n in index.names)

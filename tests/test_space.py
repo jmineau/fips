@@ -392,3 +392,29 @@ class TestEqualityAndPickle:
         assert back == gridded
         assert back.index.equals(gridded.index)
         assert back.levels == gridded.levels
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        (
+            pd.date_range("2024-07-01", periods=2, freq="h", tz="UTC", name="time"),
+            pd.date_range(
+                "2024-07-01", periods=2, freq="h", tz="America/Denver", name="time"
+            ),
+        ),
+        (
+            pd.date_range("2024-07-01", periods=2, freq="h", tz="UTC", name="time"),
+            pd.date_range("2024-07-01", periods=2, freq="h", name="time"),
+        ),
+        (pd.Index([1, 2], name="time"), pd.Index(["a", "b"], name="time")),
+    ],
+    ids=["two zones", "aware and naive", "numbers and text"],
+)
+def test_blocks_that_share_a_level_with_different_dtypes_are_refused(a, b):
+    """#470: a shared level has one dtype, so the padded level is not object and a time zone is not lost; the error names the level, the two blocks and their dtypes."""
+    with pytest.raises(
+        ValueError, match=r"Level 'time' is .* in block 'a' and .* in block 'b'"
+    ):
+        fips.Space({"a": a, "b": b})
+    fips.Space({"a": a, "b": a[::-1]})  # the same dtype is fine
