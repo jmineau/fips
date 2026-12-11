@@ -90,7 +90,7 @@ class KroneckerOperator(LinearOperator):
     ------
     TypeError
         If a factor or `std` is a pandas object (its labels would be ignored:
-        use :meth:`fips.CorrelationModel.with_std`) or complex.
+        use :meth:`fips.covariance.CorrelationModel.with_std`) or complex.
     ValueError
         If there is no factor, a factor is not square, not finite or not
         symmetric (to 1e-10 of its largest entry), the positions do not match

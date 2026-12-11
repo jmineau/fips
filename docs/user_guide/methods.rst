@@ -150,14 +150,9 @@ not the same answer: each puts a different prior on the state.
   them (``prior_for``), and draw the posterior exactly.
 
 :doc:`examples/comparison` runs all four on one synthetic problem, in worlds
-that match each prior and in one that matches only the lognormal. Its
-conclusions, for that problem: every method's intervals hold the truth about
-as often as they claim in its own world; the analytic posterior's aggregate is
-unbiased wherever the truth is correlated as the priors say, and its interval
-covers in every world tried; the lognormal transform gives the best element
-estimates when the truth is a factor of the reference; and the bounded
-method's draws put an aggregate well above a truth whose mean is the prior's.
-Run the same comparison on your own problem with :doc:`synthetic`.
+that match each prior and in one that matches only the lognormal;
+:ref:`what it finds <comparison-findings>` is for that problem. Run the same
+comparison on your own problem with :doc:`synthetic`.
 
 
 

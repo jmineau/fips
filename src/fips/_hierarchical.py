@@ -1073,9 +1073,9 @@ class Hierarchical:
         ----------
         n : int
             The number of draws, from 1 to the number kept.
-        rng : int or numpy.random.Generator, optional
+        rng : int, numpy.random.Generator or None, default None
             Chooses which draws, as in :meth:`Posterior.sample
-            <fips.Posterior.sample>`: a seed or a generator, or none for fresh
+            <fips.Posterior.sample>`: a seed or a generator, or None for fresh
             entropy.
         W : Operator, optional
             An aggregation, as :meth:`cov` takes it: the draws are then those

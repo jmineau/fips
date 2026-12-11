@@ -174,7 +174,20 @@ class BlockDiagonalOperator(LinearOperator):
         return np.concatenate([form.diagonal() for form in self.blocks])
 
     def solve(self, B) -> np.ndarray:
-        """Solve ``self @ X = B`` block by block (see :meth:`LinearOperator.solve`)."""
+        """
+        Solve ``self @ X = B`` block by block (see :meth:`LinearOperator.solve`).
+
+        Parameters
+        ----------
+        B : array-like, SciPy sparse matrix or LinearOperator
+            The right-hand side: a vector, or a matrix with as many rows as the
+            form.
+
+        Returns
+        -------
+        np.ndarray
+            ``X``, dense, with the shape of `B`.
+        """
         B = _as_array(B)
         X = np.empty(B.shape)
         for form, rows in self._parts():
