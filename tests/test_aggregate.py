@@ -84,6 +84,21 @@ def test_a_missing_level_raises():
         fips.aggregate.sum(v.space, by=_bins("2023-01-01", 2, "1h"))
 
 
+def test_blocks_share_the_bins_of_a_multi_day_grouper():
+    """#465: a 7-day grouper starts its bins at the first label of every block together, as ``bias_block`` does, not at each block's own first label."""
+    a = pd.Index(pd.date_range("2024-01-01", periods=14, freq="D"), name="obs_time")
+    b = pd.Index(pd.date_range("2024-01-03", periods=12, freq="D"), name="obs_time")
+    space = Space({"co2": a, "ch4": b})
+    by = pd.Grouper(level="obs_time", freq="7D")
+    weeks = list(pd.to_datetime(["2024-01-01", "2024-01-08"]))
+    for build in (fips.aggregate.sum, fips.aggregate.mean):
+        W = build(space, by=by)
+        assert list(W.rows.select("co2")) == weeks
+        assert list(W.rows.select("ch4")) == weeks
+    prior, _ = fips.bias_block(space, by=by)
+    assert list(prior.space.select("bias")) == weeks
+
+
 @pytest.mark.parametrize(
     "data_unit, bin_unit", [("ns", "us"), ("ms", "s"), ("us", "ns")]
 )

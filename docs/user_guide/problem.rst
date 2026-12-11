@@ -411,7 +411,11 @@ hours.)
 A pandas Grouper takes its bins and their labels from pandas. A daily grouper
 labels a bin by its start, while ``freq="ME"`` and ``freq="W"`` label by the
 end (``2024-01-31``, ``2024-02-04``); check the labels a frequency produces
-before relying on them in a ``within=`` model.
+before relying on them in a ``within=`` model. The blocks are binned together,
+from the first label of any of them, so every block shares its bins; a bin of
+several days then moves if the first observation does (when you drop it with
+``keep_obs``, say). Give ``origin=`` for bins that must not move:
+``pd.Grouper(level="obs_time", freq="7D", origin="2024-01-01")``.
 
 Labels must also agree on time zone to match: a time-zone-aware label never
 equals a naive one when a covariance space is matched to a state. Use one
