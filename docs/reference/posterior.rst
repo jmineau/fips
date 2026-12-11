@@ -9,8 +9,8 @@ Solving and Posterior
 and holds everything that depends on the solve. Each method declares its
 options once, as a dataclass (below), and :func:`solve` checks the options it
 is given against them: an unknown method or option raises with the names it
-knows. :doc:`/user_guide/methods` says which method to use, and
-:doc:`/user_guide/posterior` how to read the answer.
+knows. :doc:`/guides/methods` says which method to use, and
+:doc:`/guides/posterior` how to read the answer.
 
 A posterior labels what its method computed: the method keeps what it needs
 from the solve (a :class:`~fips.posterior.Solution`), answers with unlabeled

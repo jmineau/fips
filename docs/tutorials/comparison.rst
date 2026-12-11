@@ -8,7 +8,7 @@ posterior, which ignores the bound; ``"bounded"`` with ``lower=0``; and
 ``"gauss_newton"`` with a :class:`~fips.LogNormalForward` or a
 :class:`~fips.SoftplusForward`. This example asks how they differ. It solves
 one synthetic problem by all four, with one prior written four ways, on many
-sets of synthetic data from several worlds (:doc:`../synthetic`), and scores
+sets of synthetic data from several worlds (:doc:`/guides/synthetic`), and scores
 each answer against the truth that made the data.
 
 .. _comparison-findings:
@@ -29,7 +29,7 @@ What it finds, for this problem:
 - **The softplus model** is right in its own world, and its total is about 5%
   low in the lognormal one.
 
-:doc:`../methods` turns these into advice. The rest of this page is the
+:doc:`/guides/methods` turns these into advice. The rest of this page is the
 experiment: its code, small enough to run when the docs are built, then the
 same experiment at 400 elements.
 
@@ -448,7 +448,7 @@ analytic one, with an interval 30% narrower that still covers. Its element
 intervals are right when the truth is a factor of the reference correlated as
 its prior says, and too narrow (0.86) when the truth's factors are less
 correlated. An element whose reference is zero stays at zero
-(:doc:`../positive`).
+(:doc:`/guides/positive`).
 
 **The bounded method.** Its prior is the Gaussian cut at zero, and cutting
 raises the mean. A Gaussian cut at zero never has a standard deviation above

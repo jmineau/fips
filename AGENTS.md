@@ -21,7 +21,7 @@ The **Flexible Inverse Problem Solver**: the posterior of an inverse problem
 with a Gaussian prior and Gaussian errors, `z = H x + c + e` (or `F(x)`, a
 `ForwardModel` the caller writes with its Jacobian), whose state and
 observations are labeled by pandas indexes in named blocks. The methods
-(`docs/user_guide/methods.rst`) cover linear, bounded, nonlinear, hierarchical,
+(`docs/guides/methods.rst`) cover linear, bounded, nonlinear, hierarchical,
 ensemble and matrix-free problems, and fips samples the posteriors it cannot
 give in closed form. Labels are matched, never positions; each matrix is kept in
 its cheapest form (dense, sparse, diagonal, Kronecker factors). Beta: the API
@@ -69,7 +69,7 @@ src/fips/
     block.py        BlockDiagonalOperator
     kronecker.py    KroneckerOperator: a covariance kept as its factors
 tests/              pytest; test_oracle.py: every exact method against the closed form; reference/ (its README)
-docs/               Sphinx: guides, reference/ (by topic), examples/ (notebooks)
+docs/               Sphinx: getting_started/, guides/, tutorials/ (notebooks), reference/ (by topic), development/
 ```
 
 Imports run one way: `space` < `vector`, `linalg` < `operator` < `forward` < `transforms`, `covariance` <

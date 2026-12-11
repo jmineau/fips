@@ -256,10 +256,10 @@ xarray.
 What's next
 -----------
 
-- :doc:`/user_guide/index`: the user guide. :doc:`/user_guide/problem` and
-  :doc:`/user_guide/posterior` go further into building a problem and reading
-  its answer; :doc:`/user_guide/methods` covers problems with bounds, forward
+- :doc:`/guides/index`: the user guide. :doc:`/guides/problem` and
+  :doc:`/guides/posterior` go further into building a problem and reading
+  its answer; :doc:`/guides/methods` covers problems with bounds, forward
   models that are not linear, and problems too large to factor.
-- :doc:`/user_guide/examples/index`: whole problems worked from start to
+- :doc:`/tutorials/index`: whole problems worked from start to
   finish.
 - :doc:`/reference/index`: every class, function and attribute.

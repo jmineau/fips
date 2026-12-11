@@ -69,7 +69,7 @@ the orientation file it should read.
    just build-docs
    ```
    Every example runs at build time, so a failing example fails the build;
-   notebooks under `docs/user_guide/examples/` are committed without outputs;
+   notebooks under `docs/tutorials/` are committed without outputs;
    and warnings are errors.
 
    `tests/test_pkg.py` pins the public signatures. When you change one on
@@ -105,7 +105,7 @@ it lacks raises `fips.UnavailableError`; `with_data` takes a `seed`, which `tria
 each trial when the options have one, so every solution the method can return takes it,
 the analytic one too), and a function `(problem, options) -> Posterior`. Add a line to
 `_METHODS` in `methods/__init__.py`, the options class to `docs/reference/posterior.rst`
-and the name to the table in `docs/user_guide/methods.rst` (`tests/test_method_docs.py`
+and the name to the table in `docs/guides/methods.rst` (`tests/test_method_docs.py`
 fails until each is there). **A solve has a `seed` (an int, in its options), a draw takes an
 `rng`** (`int | Generator | None`, through `np.random.default_rng`): `sample`, `simulate`,
 `ensemble`, `trials`, `taylortest`, `dottest`, `Hierarchical.sample`. **The same kind of argument has one

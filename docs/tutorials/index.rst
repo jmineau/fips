@@ -27,7 +27,7 @@ the current code produces.
 
 :doc:`synthetic_truth`
    Does the inversion recover a known flux? The two synthetic experiments
-   that belong to a flux inversion (:doc:`../synthetic` has the rest): a bias
+   that belong to a flux inversion (:doc:`/guides/synthetic` has the rest): a bias
    on one site's observations and where it lands in the map, and a lognormal
    world with a transport error the inversion cannot see.
 

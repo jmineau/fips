@@ -261,7 +261,7 @@ About half the rectified draws hold that cell at exactly zero, and none of
 the truncated ones do. The rectified total sits lower, and here its interval
 holds the true total. **For an aggregate, read the analytic posterior**;
 rectified draws suit the elements of a map near a bound, where the truth may
-be exactly on it. :doc:`examples/comparison` compares the methods on one
+be exactly on it. :doc:`/tutorials/comparison` compares the methods on one
 problem.
 
 

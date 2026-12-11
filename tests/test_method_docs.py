@@ -37,7 +37,7 @@ def test_available_methods_are_the_registry():
 @pytest.mark.parametrize("name", list(_METHODS))
 def test_the_methods_guide_names_each_method(name):
     """The guide's table of methods has a row for each registered name."""
-    assert f'``"{name}"``' in _doc("user_guide/methods.rst")
+    assert f'``"{name}"``' in _doc("guides/methods.rst")
 
 
 @pytest.mark.parametrize("name", list(_METHODS))

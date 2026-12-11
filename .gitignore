@@ -34,7 +34,6 @@ htmlcov/
 
 # Docs
 docs/_build/
-docs/_autosummary/
 docs/reference/api/
 
 # Jupyter and IPython
