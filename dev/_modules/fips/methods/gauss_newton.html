@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=e0a8d4e3"></script>
+    <script src="../../../_static/documentation_options.js?v=f698576f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -731,7 +731,8 @@
 <span class="sd">    - the misfits and the chi-squared are the terms of the cost at the mode,</span>
 <span class="sd">      with the residual :math:`z - F(\hat{x}) - c` of the model itself;</span>
 <span class="sd">    - :meth:`with_data` solves again, starting from the last linearization,</span>
-<span class="sd">      and its draws start from this one's sampler (:attr:`parent`); there is</span>
+<span class="sd">      and its draws start from this one's sampler (:attr:`parent`; a trial of a</span>
+<span class="sd">      trial's start from the first solve's, so a loop of them keeps two posteriors); there is</span>
 <span class="sd">      no ``with_gamma``: the linearization depends on gamma.</span>
 
 <span class="sd">    Every estimate is :math:`x_0 + S_0 y`, and the solution keeps the</span>
@@ -765,7 +766,7 @@
     <span class="n">options</span><span class="p">:</span> <span class="n">GaussNewtonOptions</span>
 <span class="w">    </span><span class="sd">"""The options it solved with (and :meth:`with_data` solves with)."""</span>
     <span class="n">parent</span><span class="p">:</span> <span class="s2">"GaussNewton | None"</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">    </span><span class="sd">"""The solution whose :meth:`with_data` this is, whose sampler its draws start from (:meth:`_warm`); None for a solve."""</span>
+<span class="w">    </span><span class="sd">"""The solve whose :meth:`with_data` this is, or that a chain of them goes back to (so memory and pickles stay at two posteriors), whose sampler its draws start from (:meth:`_warm`); None for a solve."""</span>
 
     <span class="c1"># -- the draws, kept outside the frozen fields -------------------------------</span>
 
@@ -1068,14 +1069,16 @@
 <span class="sd">        burn-in (:meth:`_warm`); a trial costs that and its draws. Where the</span>
 <span class="sd">        new posterior bends and this one does not, or the reverse, or where</span>
 <span class="sd">        its kept draws' chains disagree, its draws are made as a solve's are,</span>
-<span class="sd">        from its own starts. `seed` replaces the options' seed for the</span>
+<span class="sd">        from its own starts. A trial of a trial starts from the first solve's</span>
+<span class="sd">        sampler, moved by the change of the mode. `seed` replaces the options' seed for the</span>
 <span class="sd">        sampler (each trial of :meth:`Posterior.trials</span>
 <span class="sd">        &lt;fips.Posterior.trials&gt;` has its own).</span>
 <span class="sd">        """</span>
         <span class="n">options</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span>
         <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">options</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="n">_iterate</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">options</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="bp">self</span><span class="p">),</span> <span class="n">parent</span><span class="o">=</span><span class="bp">self</span><span class="p">)</span>
+        <span class="n">parent</span> <span class="o">=</span> <span class="bp">self</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span>
+        <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="n">_iterate</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">options</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="bp">self</span><span class="p">),</span> <span class="n">parent</span><span class="o">=</span><span class="n">parent</span><span class="p">)</span>
 
 
 <span class="n">_QUARTER</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span>
