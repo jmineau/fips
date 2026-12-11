@@ -74,7 +74,7 @@ class CorrelationModel(ABC):
     levels it reads in :attr:`levels` and implements :meth:`correlation`.
     Its matrix is checked when a covariance is built from it, as a matrix
     given to :class:`~fips.Covariance` is: it must be symmetric and positive
-    semidefinite.
+    semidefinite, and have ones on its diagonal.
 
     See Also
     --------
@@ -119,6 +119,13 @@ class CorrelationModel(ABC):
             raise ValueError(
                 f"{self!r}.correlation is not symmetric: entry ({i}, {j}) is "
                 f"{a_ij:.6g} and entry ({j}, {i}) is {a_ji:.6g}."
+            )
+        off = np.flatnonzero(~np.isclose(np.diag(form.array), 1.0, rtol=0, atol=1e-10))
+        if off.size:
+            raise ValueError(
+                f"{self!r}.correlation is not a correlation matrix: the diagonal is "
+                f"{form.array[off[0], off[0]]:.6g}, not 1, at the label "
+                f"{coords.iloc[off[0]].to_dict()}."
             )
         try:
             _ = form._root  # an eigenvalue below zero past roundoff raises
