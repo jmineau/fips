@@ -296,7 +296,8 @@ class GaussNewton(_Pickled):
     - the misfits and the chi-squared are the terms of the cost at the mode,
       with the residual :math:`z - F(\hat{x}) - c` of the model itself;
     - :meth:`with_data` solves again, starting from the last linearization,
-      and its draws start from this one's sampler (:attr:`parent`); there is
+      and its draws start from this one's sampler (:attr:`parent`; a trial of a
+      trial's start from the first solve's, so a loop of them keeps two posteriors); there is
       no ``with_gamma``: the linearization depends on gamma.
 
     Every estimate is :math:`x_0 + S_0 y`, and the solution keeps the
@@ -330,7 +331,7 @@ class GaussNewton(_Pickled):
     options: GaussNewtonOptions
     """The options it solved with (and :meth:`with_data` solves with)."""
     parent: "GaussNewton | None" = None
-    """The solution whose :meth:`with_data` this is, whose sampler its draws start from (:meth:`_warm`); None for a solve."""
+    """The solve whose :meth:`with_data` this is, or that a chain of them goes back to (so memory and pickles stay at two posteriors), whose sampler its draws start from (:meth:`_warm`); None for a solve."""
 
     # -- the draws, kept outside the frozen fields -------------------------------
 
@@ -633,14 +634,16 @@ class GaussNewton(_Pickled):
         burn-in (:meth:`_warm`); a trial costs that and its draws. Where the
         new posterior bends and this one does not, or the reverse, or where
         its kept draws' chains disagree, its draws are made as a solve's are,
-        from its own starts. `seed` replaces the options' seed for the
+        from its own starts. A trial of a trial starts from the first solve's
+        sampler, moved by the change of the mode. `seed` replaces the options' seed for the
         sampler (each trial of :meth:`Posterior.trials
         <fips.Posterior.trials>` has its own).
         """
         options = self.options
         if seed is not None:
             options = replace(options, seed=seed)
-        return replace(_iterate(problem, options, start=self), parent=self)
+        parent = self if self.parent is None else self.parent
+        return replace(_iterate(problem, options, start=self), parent=parent)
 
 
 _QUARTER = 0.5 * math.pi
