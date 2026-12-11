@@ -309,6 +309,24 @@ def test_sparse_logdet_refuses_an_indefinite_matrix_with_a_zero_diagonal():
         SparseOperator(sp.csr_matrix(swap)).logdet()
 
 
+def test_sparse_form_factors_once(monkeypatch):
+    """A sparse form's ``solve``, ``_solver`` and ``logdet`` share one factorization, which a pickle leaves out."""
+    calls = []
+    real = forms.splu
+    monkeypatch.setattr(forms, "splu", lambda *a, **k: calls.append(1) or real(*a, **k))
+    T = sp.diags([np.full(5, -1.0), np.full(6, 3.0), np.full(5, -1.0)], [-1, 0, 1])
+    S = SparseOperator(sp.csr_matrix(T))
+    b = np.arange(6.0)
+    X = S.solve(b)
+    np.testing.assert_allclose(S._solver()(b), X)
+    np.testing.assert_allclose(S.logdet(), np.linalg.slogdet(T.toarray())[1])
+    np.testing.assert_allclose(T @ X, b, atol=1e-12)
+    assert len(calls) == 1
+    loaded = pickle.loads(pickle.dumps(S))
+    np.testing.assert_allclose(loaded.solve(b), X)
+    assert len(calls) == 2
+
+
 def test_dense_solve_keeps_ldl_fallback(caplog):
     """A dense operator that Cholesky refuses is solved by ``LDL^T``, with a warning."""
     A = np.array([[1.0, 2.0], [2.0, 1.0]])  # symmetric, not positive-definite

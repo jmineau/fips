@@ -360,6 +360,7 @@ class LinearOperator(_SciPyLinearOperator):
         state.pop("_root", None)  # a cache, built again by the next draw
         state.pop("_root_singular", None)  # set with it
         state.pop("_upper_factor", None)  # a cache, built again by the next solve
+        state.pop("_lu", None)  # a cache, built again by the next solve
         return state
 
     def __setstate__(self, state: dict) -> None:
@@ -478,8 +479,8 @@ class LinearOperator(_SciPyLinearOperator):
         positive-definite. A diagonal one divides, and raises
         :class:`~numpy.linalg.LinAlgError` on a zero. A sparse one uses SuperLU
         (:func:`scipy.sparse.linalg.splu`): SciPy has no sparse Cholesky, and
-        LU keeps the factors sparse, solves every column of `B` with one
-        factorization, and does not need positive-definiteness. A block
+        LU keeps the factors sparse and solves every column of `B` with one
+        factorization, made once and kept. A block
         diagonal one solves block by block, and a Kronecker one through its
         factors. A singular form raises :class:`~numpy.linalg.LinAlgError` in
         every form.
@@ -504,11 +505,11 @@ class LinearOperator(_SciPyLinearOperator):
         A form that factors inside :meth:`solve` (dense, sparse, block
         diagonal) factors here, and the function it returns only substitutes,
         so a loop over groups of columns pays for one factorization and holds
-        no more than the right-hand side of the group at hand. The factor
-        lives as long as the function: the form itself keeps none. A form
-        that already keeps its factors (diagonal, Kronecker, and dense, whose
-        Cholesky factor is made once and shared by every solver, ``solve``,
-        ``logdet`` and condition number) factors nothing here.
+        no more than the right-hand side of the group at hand. A form that
+        keeps its factors (diagonal, Kronecker, dense and sparse, whose
+        Cholesky or LU factor is made once and shared by every solver,
+        ``solve`` and ``logdet``) factors nothing here; a block diagonal one
+        has each block keep its own.
         """
         return self.solve
 
@@ -959,13 +960,30 @@ class SparseOperator(LinearOperator):
         """Return the matrix as a CSR array."""
         return sp.csr_array(self.matrix)
 
+    @cached_property
     def _lu(self):
-        """Return the SuperLU factorization, raising LinAlgError if the matrix is singular."""
+        """
+        The SuperLU factorization, kept: ``solve``, ``_solver`` and ``logdet`` read it, so a form is factored once.
+
+        It is the symmetric one: the rows and columns are permuted alike and
+        pivots are taken on the diagonal, so it is ``P A P^T = L D L^T`` with
+        ``U = D L^T`` and the matrix is positive-definite when every pivot is
+        positive. ``__getstate__`` leaves it out.
+
+        Raises
+        ------
+        numpy.linalg.LinAlgError
+            If the matrix is singular.
+        """
         # SciPy has no sparse Cholesky (CHOLMOD is in scikit-sparse, not a
-        # dependency). SuperLU keeps the factors sparse, and an LU does not
-        # need the matrix to be positive-definite.
+        # dependency). SuperLU keeps the factors sparse.
         try:
-            return splu(sp.csc_matrix(self.matrix))
+            return splu(
+                sp.csc_matrix(self.matrix),
+                permc_spec="MMD_AT_PLUS_A",
+                diag_pivot_thresh=0.0,
+                options={"SymmetricMode": True},
+            )
         except RuntimeError as err:  # SuperLU's "Factor is exactly singular"
             raise LinAlgError(
                 f"The sparse matrix is singular: its LU factorization failed ({err})."
@@ -1072,37 +1090,24 @@ class SparseOperator(LinearOperator):
         np.ndarray
             ``X``, dense, with the shape of `B`.
         """
-        return self._lu().solve(_as_array(B))
+        return self._lu.solve(_as_array(B))
 
     def _solver(self) -> Callable[[np.ndarray], np.ndarray]:
-        """Return the LU factorization's substitution (see :meth:`LinearOperator._solver`)."""
-        lu = self._lu()
+        """Return the kept LU factorization's substitution (see :meth:`LinearOperator._solver`)."""
+        lu = self._lu
         return lambda B: lu.solve(_as_array(B))
 
     def logdet(self) -> float:
         """
-        Return the log-determinant from a symmetric sparse LU factorization.
-
-        The rows and columns are permuted alike and pivots are taken on the
-        diagonal, so the factorization is ``P A P^T = L D L^T`` with ``U = D
-        L^T``: the matrix is positive-definite when every pivot is positive.
+        Return the log-determinant from the kept symmetric LU factorization.
 
         Raises
         ------
         numpy.linalg.LinAlgError
-            If a pivot is zero or negative: the matrix is not positive-definite.
+            If the matrix is singular or a pivot is not positive: it is not
+            positive-definite.
         """
-        try:
-            lu = splu(
-                sp.csc_matrix(self.matrix),
-                permc_spec="MMD_AT_PLUS_A",
-                diag_pivot_thresh=0.0,
-                options={"SymmetricMode": True},
-            )
-        except RuntimeError as err:  # a zero pivot
-            raise LinAlgError(
-                f"The sparse matrix is not positive-definite ({err})."
-            ) from err
+        lu = self._lu
         pivots = lu.U.diagonal()
         # SuperLU pivots off the diagonal only on a zero diagonal entry, which a
         # positive-definite matrix never has: the permutations then differ

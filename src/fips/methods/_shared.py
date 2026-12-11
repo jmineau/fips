@@ -754,11 +754,12 @@ class Information(_Factors):
     is dense, diagonal, sparse, block diagonal or Kronecker; otherwise into
     :class:`Whitened`. It factors an :math:`n \times n` matrix instead of an
     :math:`m \times m` one, and gives the same posterior. It holds one
-    :math:`n \times n` array and, for a dense observation covariance, that
-    covariance's Cholesky factor (:math:`m \times m`), made once at the solve
-    and kept for every output, every :meth:`with_data` and :meth:`with_gamma`;
-    it forms no other :math:`m \times m` (a Kronecker one is applied through
-    its factors). The arrays are read-only, also after a pickle or a copy.
+    :math:`n \times n` array; the observation covariance keeps its own
+    factorization (a dense one its Cholesky factor, a sparse one its LU),
+    made once and read for every output, every :meth:`with_data` and
+    :meth:`with_gamma`. It forms no other :math:`m \times m` (a Kronecker one
+    is applied through its factors). The arrays are read-only, also after a
+    pickle or a copy.
 
     With :math:`S_0 = R_0 R_0^T` the prior covariance (:math:`R_0` its
     square root in its own form: :meth:`~fips.linalg.LinearOperator.sqrt`),
@@ -809,32 +810,10 @@ class Information(_Factors):
     # (b = G^T H^T S_z^-1 (z - H x_0 - c), n), dofs_at_gamma, information_at_gamma
     G: np.ndarray
     """:math:`G = R_0 X`, the prior's square root in the basis :math:`X` (``n x n``)."""
-    _obs_solver: Callable[[np.ndarray], np.ndarray] | None = field(
-        default=None, kw_only=True, repr=False, compare=False
-    )
-    """:math:`B \\mapsto S_z^{-1} B` with the factorization made once (``S_z._solver()``), carried to :meth:`with_data` and to the readings at other gammas of one eigendecomposition; not pickled (made again at the first solve after loading)."""
-
-    def __getstate__(self) -> dict:
-        """Return the fields for a pickle or a copy, without the kept factorization of the observation covariance (a closure over it: factored again when next needed)."""
-        return super().__getstate__() | {"_obs_solver": None}
-
-    def _kept_solver(self) -> Callable[[np.ndarray], np.ndarray]:
-        r"""Return :math:`B \mapsto S_z^{-1} B` with the kept factorization, factoring the observation covariance if none is kept (after a pickle)."""
-        if self._obs_solver is None:
-            object.__setattr__(self, "_obs_solver", self.problem.obs_cov.data._solver())
-        solve = self._obs_solver
-        assert solve is not None
-        return solve
 
     def _solve_obs(self, B: np.ndarray) -> np.ndarray:
-        r"""Return :math:`S_z^{-1} B` through the kept factorization of the observation covariance."""
-        return np.asarray(self._kept_solver()(B))
-
-    def _eigendecompose(self) -> "Information":
-        """Return the problem factored again with its matrix eigendecomposed, through the kept factorization of the observation covariance (it is not factored twice)."""
-        return self.factor(
-            self.problem, self.gamma, eigendecompose=True, solve=self._kept_solver()
-        )
+        r"""Return :math:`S_z^{-1} B`, through the observation covariance's own kept factorization."""
+        return np.asarray(self.problem.obs_cov.data.solve(B))
 
     @classmethod
     def factor(
@@ -842,7 +821,6 @@ class Information(_Factors):
         problem: Problem,
         gamma: float,
         eigendecompose: bool = False,
-        solve: Callable[[np.ndarray], np.ndarray] | None = None,
     ) -> "Information":
         r"""
         Factor a problem.
@@ -861,11 +839,6 @@ class Information(_Factors):
         eigendecompose : bool, default False
             Eigendecompose :math:`N`, which :meth:`with_gamma` reads at any
             gamma, instead of the Cholesky at `gamma` (``_decompose``).
-        solve : callable, optional
-            :math:`B \mapsto S_z^{-1} B` through a factorization already made
-            (``S_z._solver()`` of a factor of the same problem, which checked
-            :math:`S_z`); by default the observation covariance is checked and
-            factored here.
 
         Returns
         -------
@@ -882,8 +855,7 @@ class Information(_Factors):
         """
         H = problem._operator.data
         S_z = problem.obs_cov.data
-        if solve is None:
-            _refuse_indefinite(S_z)
+        _refuse_indefinite(S_z)
         try:
             R_0 = problem.prior_cov.data.sqrt()
         except LinAlgError as err:
@@ -892,9 +864,7 @@ class Information(_Factors):
                 "positive-definite to working precision."
             ) from err
         HR = (H @ R_0).dense()
-        if solve is None:
-            solve = S_z._solver()  # factored once, for this solve and every output
-        N = HR.T @ np.asarray(solve(HR))
+        N = HR.T @ np.asarray(S_z.solve(HR))
         N = 0.5 * (N + N.T)
         X, eigenvalues, dofs, information = _decompose(
             N,
@@ -909,10 +879,9 @@ class Information(_Factors):
             gamma=gamma,
             eigenvalues=None if eigenvalues is None else _read_only(eigenvalues),
             G=_read_only(G),
-            innovation=_read_only(_carried(problem, G, solve)),
+            innovation=_read_only(_carried(problem, G, S_z.solve)),
             dofs_at_gamma=dofs,
             information_at_gamma=information,
-            _obs_solver=solve,
         )
 
     def _increment(self) -> np.ndarray:
