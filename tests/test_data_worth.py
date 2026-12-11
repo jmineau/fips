@@ -1280,7 +1280,7 @@ def test_the_mismatch_is_factored_once_however_many_groups(kind, monkeypatch):
     """data_worth factors a sparse or dense S_z as often for 48 groups as for 3: never, since it solves through the factor the solve kept."""
     problem, total = _many_groups(kind, n_groups=48)
     post = fips.solve(problem)
-    calls = {"splu": 0, "_solver": 0, "_solve_psd": 0}
+    calls = {"splu": 0, "cholesky": 0, "_solve_psd": 0}
 
     def count(owner, name):
         original = getattr(owner, name)
@@ -1293,7 +1293,7 @@ def test_the_mismatch_is_factored_once_however_many_groups(kind, monkeypatch):
 
     count(forms, "splu")
     count(forms, "_solve_psd")
-    count(forms.DenseOperator, "_solver")
+    count(forms, "cholesky")
 
     by_few = np.arange(len(problem.obs)) // (len(problem.obs) // 3)
     post.data_worth(by=by_few, W=total)
@@ -1305,7 +1305,7 @@ def test_the_mismatch_is_factored_once_however_many_groups(kind, monkeypatch):
     assert calls == few
     # every solve with S_z (H G and the like, and each group's block) goes through
     # the factor kept at the solve: none per group, and none at all
-    assert calls == {"splu": 0, "_solver": 0, "_solve_psd": 0}
+    assert calls == {"splu": 0, "cholesky": 0, "_solve_psd": 0}
 
 
 def test_a_dense_mismatch_is_not_inverted_whole():

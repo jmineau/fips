@@ -45,6 +45,7 @@ from fips.linalg import (
     KroneckerOperator,
     SparseOperator,
     as_linear_operator,
+    forms,
 )
 from fips.linalg.forms import _dense_correlation_condition
 from fips.methods._shared import Information, Whitened
@@ -284,42 +285,47 @@ def test_with_data_is_a_fresh_solve(form, gamma, analytic_form):
     np.testing.assert_array_equal(post.problem.obs.values, z)
 
 
-def test_the_information_form_factors_a_dense_mismatch_once(monkeypatch):
-    """A dense observation covariance is factored at the solve and kept: the outputs, ``with_data`` (each trial) and the eigendecomposition of the first ``with_gamma`` solve with it through that factor; a pickle factors it again when next needed."""
+@pytest.mark.parametrize(("kind", "at_solve"), [("dense", 0), ("sparse", 1)])
+def test_the_information_form_factors_the_mismatch_once(kind, at_solve, monkeypatch):
+    """A dense or sparse observation covariance keeps its factorization (the dense one's is its covariance's root, the sparse one's is made at the solve): the outputs, ``with_data`` (each trial) and the first ``with_gamma`` read it, and a pickle factors it again when next needed."""
     rng = np.random.default_rng(7)
     n, m = 4, 30
     state = Space({"x": pd.RangeIndex(n, name="i")})
     obs = Space({"z": pd.RangeIndex(m, name="j")})
-    A = rng.standard_normal((m, m)) / np.sqrt(m)
+    if kind == "dense":
+        A = rng.standard_normal((m, m)) / np.sqrt(m)
+        S_z = A @ A.T + np.eye(m)
+    else:
+        S_z = sp.diags(
+            [np.full(m - 1, 0.3), np.full(m, 2.0), np.full(m - 1, 0.3)], [-1, 0, 1]
+        )
     problem = Problem(
         prior=Vector(np.zeros(n), state),
         prior_cov=Independent().with_std(1.0),
         obs=Vector(rng.standard_normal(m), obs),
-        obs_cov=Covariance(A @ A.T + np.eye(m), obs),
+        obs_cov=Covariance(S_z, obs),
         forward=Operator(rng.standard_normal((m, n)), obs, state),
     )
-    post = fips.solve(problem)
-    assert isinstance(post._solution, Information)
-    S_z = type(problem.obs_cov.data)
     factored = []
-    for name in ("solve", "_solver"):
-        original = getattr(S_z, name)
+    for name in ("cholesky", "splu"):
+        original = getattr(forms, name)
         monkeypatch.setattr(
-            S_z,
+            forms,
             name,
-            lambda self, *args, _name=name, _original=original: (
-                factored.append(_name) or _original(self, *args)
+            lambda *args, _name=name, _original=original, **kw: (
+                factored.append(_name) or _original(*args, **kw)
             ),
         )
+    post = fips.solve(problem)
+    assert isinstance(post._solution, Information)
+    assert len(factored) == at_solve, "solve"
     _ = post.chi2, post.dofs_per_element, post.kalman_gain, post.desroziers
-    assert factored == [], "outputs"
     post.trials(n=3, rng=0)
-    assert factored == [], "trials"
     _ = post.with_gamma(2.0).estimate, post.with_gamma(3.0).chi2
-    assert factored == [], "with_gamma"
+    assert len(factored) == at_solve, "outputs, trials, with_gamma"
     loaded = pickle.loads(pickle.dumps(post))
     assert loaded.chi2 == pytest.approx(post.chi2, rel=1e-12)
-    assert factored == ["_solver"]
+    assert len(factored) == at_solve + 1, "pickle"
 
 
 @pytest.mark.parametrize("form", FORMS)
