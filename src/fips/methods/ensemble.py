@@ -317,8 +317,7 @@ class Ensemble(_Pickled):
 
     :meth:`with_gamma` and :meth:`with_data` reuse the factors. The updated
     deviations at the gamma of a solution are computed once and shared by the
-    solutions ``with_data`` returns; ``with_gamma`` starts a cache of its own,
-    so a sweep over gamma holds one gamma's deviations per posterior (not
+    solutions ``with_data`` returns; ``with_gamma`` starts its own (not
     pickled).
     """
 
@@ -359,7 +358,7 @@ class Ensemble(_Pickled):
     outside: float
     r""":math:`\lVert L^{-1} d - Q e \rVert^2`, the whitened innovation outside the eigenvectors (where :math:`\lambda = 0`)."""
     shared: dict = field(default_factory=dict, kw_only=True, repr=False)
-    """The updated deviations at this solution's gamma, computed once and shared with the solutions of other observations (not pickled)."""
+    """The cell holding the updated deviations at this solution's gamma, computed once and shared with the solutions of other observations (``with_data`` keeps it, ``with_gamma`` starts a new one; not pickled)."""
 
     # -- the update at gamma -------------------------------------------------------
 
@@ -374,10 +373,10 @@ class Ensemble(_Pickled):
 
     def _updated(self) -> np.ndarray:
         r"""Return the updated deviations :math:`A^a = A - F \operatorname{diag}(c) E` (``n x N``), computed once per gamma."""
-        updated = self.shared.get(self.gamma)
+        updated = self.shared.get("updated")
         if updated is None:
             updated = self.deviations - self.F @ (self._reduced()[:, None] * self.E)
-            updated = self.shared[self.gamma] = _read_only(updated)
+            updated = self.shared["updated"] = _read_only(updated)
         return updated
 
     def _whitened_basis(self) -> np.ndarray:

@@ -232,6 +232,35 @@ class TestNormalizedInnovations:
             model.normalized_innovations().values, expected, rtol=1e-12
         )
 
+    def test_a_forward_model_is_run_once(self):
+        """The innovation is read from the linearized problem: the model runs once, at the prior."""
+        calls = []
+
+        class Counted(fips.ForwardModel):
+            def __init__(self, H: Operator):
+                super().__init__(H.rows, H.cols)
+                self.H = H
+
+            def __call__(self, x):
+                calls.append(1)
+                return self.H @ x
+
+            def jacobian(self, x):
+                return self.H
+
+        linear = make("block")
+        model = Problem(
+            prior=linear.prior,
+            prior_cov=linear.prior_cov,
+            obs=linear.obs,
+            obs_cov=linear.obs_cov,
+            forward=Counted(linear.forward),
+            offset=linear.offset,
+        )
+        values = model.normalized_innovations().values
+        assert len(calls) == 1
+        np.testing.assert_allclose(values, linear.normalized_innovations().values)
+
     def test_a_large_departure_is_a_large_value(self):
         problem = make("diagonal")
         values = problem.obs.values.copy()

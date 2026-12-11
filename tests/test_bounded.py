@@ -1514,6 +1514,25 @@ def test_options_are_frozen_and_keep_a_dict_through_replace_and_pickle():
         options.draws = 5  # type: ignore[misc]
 
 
+def test_options_with_vector_bounds_compare_by_value():
+    """Two options with bounds that are Vectors of the same labels and values are equal; another value or space is not."""
+    space = Space({"flux": pd.Index(["a", "b"], name="cell")})
+    other = Space({"flux": pd.Index(["a", "c"], name="cell")})
+    bound = BoundedOptions(lower=Vector([0.0, 1.0], space))
+    assert bound == BoundedOptions(lower=Vector([0.0, 1.0], space))
+    assert bound != BoundedOptions(lower=Vector([0.0, 2.0], space))
+    assert bound != BoundedOptions(lower=Vector([0.0, 1.0], other))
+    assert bound != BoundedOptions(lower=0.0)
+    by_block = BoundedOptions(lower={"flux": Vector([0.0, 1.0], space)}, draws=10)
+    assert by_block == BoundedOptions(
+        lower={"flux": Vector([0.0, 1.0], space)}, draws=10
+    )
+    assert by_block != BoundedOptions(lower={"flux": Vector([0.0, 1.0], space)})
+    assert bound != "options"
+    with pytest.raises(TypeError, match="unhashable"):
+        hash(bound)
+
+
 @pytest.mark.parametrize(
     "options, error, match",
     [
