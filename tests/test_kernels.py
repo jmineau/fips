@@ -675,11 +675,15 @@ class _Given(CorrelationModel):
             "not return a correlation",
         ),
         (((1.0, 0.5, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)), "not symmetric"),
+        (
+            ((4.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+            r"diagonal is 4, not 1.*'x': 0",
+        ),
     ],
 )
 @pytest.mark.parametrize("kronecker", [False, True])
 def test_a_new_model_that_is_not_a_correlation_is_refused(matrix, match, kronecker):
-    """#399: a subclass's matrix is checked as one given to ``Covariance`` is, alone or as a Kronecker factor, so it cannot give negative posterior variances."""
+    """#399, #463: a subclass's matrix is checked as one given to ``Covariance`` is, alone or as a Kronecker factor, so it cannot give negative posterior variances."""
     model = _Given(matrix=matrix)
     index = pd.Index([0, 1, 2], name="x")
     if kronecker:
