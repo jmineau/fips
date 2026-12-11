@@ -470,6 +470,76 @@ def test_a_model_on_labels_in_another_order_gives_the_same_mode():
     assert_mode(permuted, arrays)
 
 
+class FrameExp(ExpModel):
+    """``ExpModel`` whose Jacobian is built with ``Operator.from_frame`` in another order of its rows and columns (a cycle), or with a column missing."""
+
+    def __init__(self, H: Operator, missing: bool = False):
+        super().__init__(H)
+        self.missing = missing
+
+    def jacobian(self, x):
+        J = super().jacobian(x).to_frame()
+        J = J.iloc[np.roll(np.arange(len(J)), 1), np.roll(np.arange(J.shape[1]), 1)]
+        if self.missing:
+            J = J.iloc[:, 1:]
+        return Operator.from_frame(J)
+
+
+def test_a_jacobian_labeled_in_another_order_gives_the_same_mode():
+    """A Jacobian built from a frame, its rows and columns in their own order, is aligned to the model's, and one with a label missing is refused (#474)."""
+    arrays = Arrays.random(6, 7, 11)
+    same = fips.solve(arrays.problem(), "gauss_newton", **TIGHT)
+    framed = fips.solve(arrays.problem(model=FrameExp), "gauss_newton", **TIGHT)
+    np.testing.assert_allclose(
+        framed.estimate.values, same.estimate.values, rtol=0, atol=1e-12
+    )
+    missing = arrays.problem(model=lambda H: FrameExp(H, missing=True))
+    with pytest.raises(ValueError, match="Jacobian of FrameExp"):
+        fips.solve(missing, "gauss_newton")
+
+
+class LimitedExp(ForwardModel):
+    """``F(x) = exp(x)`` elementwise, which fails where any ``x`` is above 100, by raising or (with `raises` False) by giving infinity, and counts the failures."""
+
+    def __init__(self, rows: Space, cols: Space, raises: bool):
+        super().__init__(rows, cols)
+        self.raises = raises
+        self.failures = 0
+
+    def __call__(self, x):
+        if (x.values > 100.0).any():
+            self.failures += 1
+            if self.raises:
+                raise FloatingPointError("overflow in exp")
+            return Vector(np.full(len(self.rows), np.inf), self.rows)
+        return Vector(np.exp(x.values), self.rows)
+
+    def jacobian(self, x):
+        return Operator(np.diag(np.exp(x.values)), self.rows, self.cols)
+
+
+@pytest.mark.parametrize("raises", [True, False])
+@pytest.mark.parametrize("starts", [1, 6])
+def test_a_step_the_model_cannot_take_is_halved(raises, starts, caplog):
+    """A first step to about 3000 takes the model where it fails, by an exception or an infinity: the step is halved until the model can take it, the mode is ``ln 3000``, and a start from a prior draw where it fails is dropped (#474)."""
+    state = Space({"x": pd.RangeIndex(2, name="i")})
+    obs = Space({"z": pd.RangeIndex(2, name="j")})
+    model = LimitedExp(obs, state, raises)
+    problem = Problem(
+        prior=Vector([0.0, 0.0], state),
+        prior_cov=fips.Independent().with_std(1000.0 if starts > 1 else 30.0),
+        obs=Vector([3e3, 3e3], obs),
+        obs_cov=fips.Independent().with_std(1.0),
+        forward=model,
+    )
+    with caplog.at_level(logging.INFO, logger="fips.methods.gauss_newton"):
+        post = fips.solve(problem, "gauss_newton", starts=starts)
+    assert model.failures >= 1
+    np.testing.assert_allclose(post.estimate.values, np.log(3e3), atol=1e-3)
+    dropped = any("did not end at a mode" in r.message for r in caplog.records)
+    assert dropped == (starts > 1)
+
+
 @pytest.mark.usefixtures("analytic_form")
 def test_a_kronecker_prior_gives_the_mode_of_the_dense_prior():
     """A Kronecker prior through the iterations gives the mode of the same prior written dense."""
