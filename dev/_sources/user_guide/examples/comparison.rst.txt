@@ -11,6 +11,8 @@ one synthetic problem by all four, with one prior written four ways, on many
 sets of synthetic data from several worlds (:doc:`../synthetic`), and scores
 each answer against the truth that made the data.
 
+.. _comparison-findings:
+
 What it finds, for this problem:
 
 - **In its own world, every method is right.** Its intervals hold the truth

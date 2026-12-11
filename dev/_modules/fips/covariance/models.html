@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../../../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -505,7 +505,7 @@
 <span class="sd">    levels it reads in :attr:`levels` and implements :meth:`correlation`.</span>
 <span class="sd">    Its matrix is checked when a covariance is built from it, as a matrix</span>
 <span class="sd">    given to :class:`~fips.Covariance` is: it must be symmetric and positive</span>
-<span class="sd">    semidefinite.</span>
+<span class="sd">    semidefinite, and have ones on its diagonal.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -553,6 +553,13 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="si">!r}</span><span class="s2">.correlation is not symmetric: entry (</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">j</span><span class="si">}</span><span class="s2">) is "</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a_ij</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2"> and entry (</span><span class="si">{</span><span class="n">j</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">) is </span><span class="si">{</span><span class="n">a_ji</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="n">off</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">array</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">off</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="si">!r}</span><span class="s2">.correlation is not a correlation matrix: the diagonal is "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">form</span><span class="o">.</span><span class="n">array</span><span class="p">[</span><span class="n">off</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">off</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2">, not 1, at the label "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">coords</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">off</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span>
             <span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">_</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">_root</span>  <span class="c1"># an eigenvalue below zero past roundoff raises</span>

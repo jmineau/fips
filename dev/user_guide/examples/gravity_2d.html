@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -681,7 +681,7 @@ diagnostics of the solve.</p>
     <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">,</span> <span class="n">prior_cov</span><span class="o">=</span><span class="n">prior_cov</span><span class="p">,</span> <span class="n">obs</span><span class="o">=</span><span class="n">obs</span><span class="p">,</span> <span class="n">obs_cov</span><span class="o">=</span><span class="n">obs_cov</span><span class="p">,</span> <span class="n">forward</span><span class="o">=</span><span class="n">forward</span>
 <span class="p">)</span>
 <span class="n">post</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">problem</span><span class="p">)</span>
-<span class="n">post</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<span class="n">post</span><span class="o">.</span><span class="n">summary</span>
 </pre></div>
 </div>
 </div>
@@ -810,13 +810,13 @@ estimate predicts (<code class="docutils literal notranslate"><span class="pre">
 <section id="how-much-to-trust-the-data">
 <h2>How much to trust the data<a class="headerlink" href="#how-much-to-trust-the-data" title="Link to this heading">#</a></h2>
 <p>The regularization factor <code class="docutils literal notranslate"><span class="pre">gamma</span></code> divides the observation covariance: above
-1 the solve trusts the data more, below 1 the prior. The posterior keeps its
-factorization, so <code class="docutils literal notranslate"><span class="pre">with_gamma</span></code> gives each gamma’s posterior without solving
-again, and the rows of <code class="docutils literal notranslate"><span class="pre">summary()</span></code> stack into a table.</p>
+1 the solve trusts the data more, below 1 the prior. The first <code class="docutils literal notranslate"><span class="pre">with_gamma</span></code>
+costs about one solve and every later gamma a few products, and the rows of
+<code class="docutils literal notranslate"><span class="pre">summary</span></code> stack into a table.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
-    <span class="p">[</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">)],</span>
+    <span class="p">[</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">)],</span>
     <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>

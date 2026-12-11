@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -567,7 +567,7 @@ regularization factor (below).</p>
 <a class="reference internal" href="../reference/api/fips.Vector.html#fips.Vector" title="fips.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a> on the prior’s labels. <a class="reference internal" href="../reference/api/fips.Posterior.variances.html#fips.Posterior.variances" title="fips.Posterior.variances"><code class="xref py py-attr docutils literal notranslate"><span class="pre">variances</span></code></a>
 is the diagonal of the posterior covariance, and <code class="docutils literal notranslate"><span class="pre">post.cov()</span></code> the whole
 <span class="math notranslate nohighlight">\(\hat{S}\)</span>, formed only when asked for. <a class="reference internal" href="../reference/api/fips.Posterior.modeled_obs.html#fips.Posterior.modeled_obs" title="fips.Posterior.modeled_obs"><code class="xref py py-attr docutils literal notranslate"><span class="pre">modeled_obs</span></code></a>
-is <span class="math notranslate nohighlight">\(H \hat{x} + c\)</span>, and <a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a> puts the scalars
+is <span class="math notranslate nohighlight">\(H \hat{x} + c\)</span>, and <a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-attr docutils literal notranslate"><span class="pre">summary</span></code></a> puts the scalars
 in one row (DOFS, chi-squared, <span class="math notranslate nohighlight">\(R^2\)</span>, RMSE, …):</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [11]: </span><span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 <span class="gh">Out[11]: </span>
@@ -589,7 +589,7 @@ in one row (DOFS, chi-squared, <span class="math notranslate nohighlight">\(R^2\
 <span class="go">       2024-01-08  0.5  0.5    0.096131</span>
 <span class="go">Name: variance, dtype: float64</span>
 
-<span class="gp">In [13]: </span><span class="n">post</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<span class="gp">In [13]: </span><span class="n">post</span><span class="o">.</span><span class="n">summary</span>
 <span class="gh">Out[13]: </span>
 <span class="go">   gamma  n_state  n_obs      dofs  information_content       chi2  reduced_chi2  data_misfit  state_misfit  \</span>
 <span class="go">0    1.0       16     15  4.368735             4.788313  26.441975      1.762798     15.12471     11.317265   </span>
@@ -736,13 +736,14 @@ come from the solve’s factors, without forming the <span class="math notransla
 <p><strong>gamma scales the observation covariance</strong>: the solve uses <span class="math notranslate nohighlight">\(S_z /
 \gamma\)</span>, so a gamma above 1 trusts the observations more and below 1 the
 prior more. It is 1 by default.</p>
-<p><strong>Another gamma or other observations reuse the analytic factors.</strong> The analytic
-factors depend neither on gamma nor on the observations’ values, so
+<p><strong>Another gamma or other observations reuse the analytic factors.</strong>
+<code class="docutils literal notranslate"><span class="pre">fips.solve</span></code> factors the analytic method’s matrix by Cholesky at its gamma.
 <code class="docutils literal notranslate"><span class="pre">post.with_gamma(g)</span></code> is <code class="docutils literal notranslate"><span class="pre">fips.solve(problem,</span> <span class="pre">gamma=g)</span></code>: the first other
-gamma costs about one solve (an eigendecomposition), every gamma after it a few
-products. <code class="docutils literal notranslate"><span class="pre">post.with_data(obs)</span></code> is the posterior of other
-observations at the same labels (a bootstrap, or <a class="reference internal" href="synthetic.html"><span class="doc">synthetic data</span></a>). The rows of <a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a> stack:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [27]: </span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+gamma costs about one solve (an eigendecomposition) whose factors depend
+neither on gamma nor on the observations’ values, so every gamma after it costs
+a few products. <code class="docutils literal notranslate"><span class="pre">post.with_data(obs)</span></code> is the posterior of other
+observations at the same labels (a bootstrap, or <a class="reference internal" href="synthetic.html"><span class="doc">synthetic data</span></a>). The rows of <a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-attr docutils literal notranslate"><span class="pre">summary</span></code></a> stack:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [27]: </span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="gh">Out[27]: </span>
 <span class="go">   gamma  n_state  n_obs      dofs  information_content       chi2  reduced_chi2  data_misfit  state_misfit  \</span>
 <span class="go">0   0.25       16     15  2.270880             2.556931  12.483128      0.832209    24.112966      6.454887   </span>
@@ -764,8 +765,8 @@ prior, <span class="math notranslate nohighlight">\((\hat{x} - x_0)^T S_0^{-1} (
 first falls and the second rises; the corner of the curve (Hansen, 1992) is
 the gamma past which fitting the observations more closely costs much more
 departure from the prior. Both are columns of
-<a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a>, with <a class="reference internal" href="../reference/api/fips.Posterior.log_evidence.html#fips.Posterior.log_evidence" title="fips.Posterior.log_evidence"><code class="xref py py-attr docutils literal notranslate"><span class="pre">log_evidence</span></code></a>:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [28]: </span><span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]</span>
+<a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-attr docutils literal notranslate"><span class="pre">summary</span></code></a>, with <a class="reference internal" href="../reference/api/fips.Posterior.log_evidence.html#fips.Posterior.log_evidence" title="fips.Posterior.log_evidence"><code class="xref py py-attr docutils literal notranslate"><span class="pre">log_evidence</span></code></a>:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [28]: </span><span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]</span>
 
 <span class="gp">In [29]: </span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)[[</span><span class="s2">"gamma"</span><span class="p">,</span> <span class="s2">"data_misfit"</span><span class="p">,</span> <span class="s2">"state_misfit"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[29]: </span>
@@ -790,7 +791,7 @@ departure from the prior. Both are columns of
 <ul class="simple">
 <li><p><a class="reference internal" href="../reference/api/fips.Posterior.reduced_chi2.html#fips.Posterior.reduced_chi2" title="fips.Posterior.reduced_chi2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">reduced_chi2</span></code></a> is near 1 when the covariances fit the
 observations.</p></li>
-<li><p><a class="reference internal" href="../reference/api/fips.Posterior.chi2_tests.html#fips.Posterior.chi2_tests" title="fips.Posterior.chi2_tests"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chi2_tests()</span></code></a> makes that a test, with degrees of
+<li><p><a class="reference internal" href="../reference/api/fips.Posterior.chi2_tests.html#fips.Posterior.chi2_tests" title="fips.Posterior.chi2_tests"><code class="xref py py-attr docutils literal notranslate"><span class="pre">chi2_tests</span></code></a> makes that a test, with degrees of
 freedom and a p-value (Rodgers, 2000, chapter 12), and tests three more
 vectors against their own covariances. A small p-value says the vector is
 larger than its covariance allows; one near 1, smaller.</p></li>
@@ -811,7 +812,7 @@ modeled increment’s gives the increment’s; they differ for a method whose
 estimate is not (<code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code>). Here the state has more
 elements than the 15 observations, which constrain 15 directions of it, so all
 four rows are the same:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [30]: </span><span class="n">post</span><span class="o">.</span><span class="n">chi2_tests</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [30]: </span><span class="n">post</span><span class="o">.</span><span class="n">chi2_tests</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[30]: </span>
 <span class="go">                     chi2  dof  reduced_chi2  p_value</span>
 <span class="go">test                                                 </span>
@@ -915,7 +916,7 @@ hyperparameters, then <a class="reference internal" href="../reference/api/fips.
 <span class="w">    </span><span class="sd">"""Load the observations and the prior, build H and the covariances."""</span>
     <span class="o">...</span>
 
-<span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">build_problem</span><span class="p">(</span><span class="n">config</span><span class="p">))</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span> <span class="k">for</span> <span class="n">config</span> <span class="ow">in</span> <span class="n">configs</span><span class="p">]</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">build_problem</span><span class="p">(</span><span class="n">config</span><span class="p">))</span><span class="o">.</span><span class="n">summary</span> <span class="k">for</span> <span class="n">config</span> <span class="ow">in</span> <span class="n">configs</span><span class="p">]</span>
 <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -955,12 +956,12 @@ read. <strong>A pickle is for the same version of fips</strong>: it holds fips�
 classes and their fields, which change between releases, so one written by
 one version may not load under another.</p>
 <p>To keep a result past an upgrade, save the numbers, not the objects:
-<a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a> and <a class="reference internal" href="../reference/api/fips.Posterior.uncertainty.html#fips.Posterior.uncertainty" title="fips.Posterior.uncertainty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">uncertainty()</span></code></a> are
+<a class="reference internal" href="../reference/api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-attr docutils literal notranslate"><span class="pre">summary</span></code></a> and <a class="reference internal" href="../reference/api/fips.Posterior.uncertainty.html#fips.Posterior.uncertainty" title="fips.Posterior.uncertainty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">uncertainty()</span></code></a> are
 <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a>s, and a <a class="reference internal" href="../reference/api/fips.Vector.html#fips.Vector" title="fips.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a> (<code class="docutils literal notranslate"><span class="pre">post.estimate</span></code>,
 <code class="docutils literal notranslate"><span class="pre">problem.prior</span></code>) becomes a <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.Series</span></code></a> with <a class="reference internal" href="../reference/api/fips.Vector.to_series.html#fips.Vector.to_series" title="fips.Vector.to_series"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_series()</span></code></a>,
 or an xarray object with <a class="reference internal" href="../reference/api/fips.Vector.to_xarray.html#fips.Vector.to_xarray" title="fips.Vector.to_xarray"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_xarray()</span></code></a> (the <code class="docutils literal notranslate"><span class="pre">xarray</span></code>
 extra), which any format pandas or xarray writes can hold:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">post</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"summary.csv"</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">post</span><span class="o">.</span><span class="n">summary</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"summary.csv"</span><span class="p">)</span>
 <span class="n">post</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">()</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"uncertainty.csv"</span><span class="p">)</span>
 <span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"estimate.csv"</span><span class="p">)</span>
 <span class="n">post</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">to_xarray</span><span class="p">()</span><span class="o">.</span><span class="n">to_netcdf</span><span class="p">(</span><span class="s2">"estimate.nc"</span><span class="p">)</span>

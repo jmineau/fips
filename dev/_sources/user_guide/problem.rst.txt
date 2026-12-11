@@ -44,7 +44,7 @@ estimate. Build one from a Series (one block) or from several (one per block):
 .. ipython:: python
    :suppress:
 
-   pd.set_option("display.max_columns", None)  # show every column of a summary() table
+   pd.set_option("display.max_columns", None)  # show every column of a summary table
    pd.set_option("display.width", 110)
 
 The blocks together are one :class:`pandas.MultiIndex` whose first level is
@@ -448,7 +448,7 @@ have a ``concentration`` block (any names will do), solved like any other:
    post.cov()["flux", "flux"]  # their posterior covariance
    post.modeled_obs["concentration"]  # H x̂ + c
    problem.predict(problem.prior)  # H x₀ + c
-   post.summary()  # DOFS, chi-squared, R², RMSE, ... as one row
+   post.summary  # DOFS, chi-squared, R², RMSE, ... as one row
 
 A transport model's Jacobian often has columns only for the cells its
 footprints touched, while a problem needs the forward operator on exactly the

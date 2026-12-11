@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1010,7 +1010,7 @@ have a <code class="docutils literal notranslate"><span class="pre">concentratio
 <span class="n">post</span><span class="o">.</span><span class="n">cov</span><span class="p">()[</span><span class="s2">"flux"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">]</span>  <span class="c1"># their posterior covariance</span>
 <span class="n">post</span><span class="o">.</span><span class="n">modeled_obs</span><span class="p">[</span><span class="s2">"concentration"</span><span class="p">]</span>  <span class="c1"># H x̂ + c</span>
 <span class="n">problem</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="p">)</span>  <span class="c1"># H x₀ + c</span>
-<span class="n">post</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>  <span class="c1"># DOFS, chi-squared, R², RMSE, ... as one row</span>
+<span class="n">post</span><span class="o">.</span><span class="n">summary</span>  <span class="c1"># DOFS, chi-squared, R², RMSE, ... as one row</span>
 </pre></div>
 </div>
 <p>A transport model’s Jacobian often has columns only for the cells its

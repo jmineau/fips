@@ -40,7 +40,7 @@ time and space, and 15 observations.
 .. ipython:: python
    :suppress:
 
-   pd.set_option("display.max_columns", None)  # show every column of a summary() table
+   pd.set_option("display.max_columns", None)  # show every column of a summary table
    pd.set_option("display.width", 110)
 
 .. ipython:: python
@@ -74,14 +74,14 @@ The estimate and its uncertainty
 :class:`~fips.Vector` on the prior's labels. :attr:`~fips.Posterior.variances`
 is the diagonal of the posterior covariance, and ``post.cov()`` the whole
 :math:`\hat{S}`, formed only when asked for. :attr:`~fips.Posterior.modeled_obs`
-is :math:`H \hat{x} + c`, and :meth:`~fips.Posterior.summary` puts the scalars
+is :math:`H \hat{x} + c`, and :attr:`~fips.Posterior.summary` puts the scalars
 in one row (DOFS, chi-squared, :math:`R^2`, RMSE, ...):
 
 .. ipython:: python
 
    post.estimate.to_series().head()
    post.variances.to_series().head()
-   post.summary()
+   post.summary
 
 
 Aggregates of the state
@@ -186,17 +186,18 @@ Gamma, other data, and the L-curve
 \gamma`, so a gamma above 1 trusts the observations more and below 1 the
 prior more. It is 1 by default.
 
-**Another gamma or other observations reuse the analytic factors.** The analytic
-factors depend neither on gamma nor on the observations' values, so
+**Another gamma or other observations reuse the analytic factors.**
+``fips.solve`` factors the analytic method's matrix by Cholesky at its gamma.
 ``post.with_gamma(g)`` is ``fips.solve(problem, gamma=g)``: the first other
-gamma costs about one solve (an eigendecomposition), every gamma after it a few
-products. ``post.with_data(obs)`` is the posterior of other
+gamma costs about one solve (an eigendecomposition) whose factors depend
+neither on gamma nor on the observations' values, so every gamma after it costs
+a few products. ``post.with_data(obs)`` is the posterior of other
 observations at the same labels (a bootstrap, or :doc:`synthetic data
-<synthetic>`). The rows of :meth:`~fips.Posterior.summary` stack:
+<synthetic>`). The rows of :attr:`~fips.Posterior.summary` stack:
 
 .. ipython:: python
 
-   pd.concat([post.with_gamma(g).summary() for g in (0.25, 1.0, 4.0)], ignore_index=True)
+   pd.concat([post.with_gamma(g).summary for g in (0.25, 1.0, 4.0)], ignore_index=True)
 
 **An L-curve** plots the two terms of :attr:`~fips.Posterior.chi2` against
 each other over a sweep of gamma. :attr:`~fips.Posterior.data_misfit` is how
@@ -207,11 +208,11 @@ prior, :math:`(\hat{x} - x_0)^T S_0^{-1} (\hat{x} - x_0)`. As gamma grows the
 first falls and the second rises; the corner of the curve (Hansen, 1992) is
 the gamma past which fitting the observations more closely costs much more
 departure from the prior. Both are columns of
-:meth:`~fips.Posterior.summary`, with :attr:`~fips.Posterior.log_evidence`:
+:attr:`~fips.Posterior.summary`, with :attr:`~fips.Posterior.log_evidence`:
 
 .. ipython:: python
 
-   rows = [post.with_gamma(g).summary() for g in np.logspace(-2, 2, 9)]
+   rows = [post.with_gamma(g).summary for g in np.logspace(-2, 2, 9)]
    pd.concat(rows, ignore_index=True)[["gamma", "data_misfit", "state_misfit"]].round(3)
 
 To choose gamma, or any other covariance hyperparameter, from the data instead, see
@@ -225,7 +226,7 @@ Checking the covariances
 
 - :attr:`~fips.Posterior.reduced_chi2` is near 1 when the covariances fit the
   observations.
-- :meth:`~fips.Posterior.chi2_tests` makes that a test, with degrees of
+- :attr:`~fips.Posterior.chi2_tests` makes that a test, with degrees of
   freedom and a p-value (Rodgers, 2000, chapter 12), and tests three more
   vectors against their own covariances. A small p-value says the vector is
   larger than its covariance allows; one near 1, smaller.
@@ -249,7 +250,7 @@ four rows are the same:
 
 .. ipython:: python
 
-   post.chi2_tests().round(3)
+   post.chi2_tests.round(3)
 
 :attr:`~fips.Posterior.log_evidence`, the log probability of the observations
 given the covariances, is the measure to maximize when fitting them:
@@ -362,7 +363,7 @@ hyperparameters, then :func:`fips.solve`:
        """Load the observations and the prior, build H and the covariances."""
        ...
 
-   rows = [fips.solve(build_problem(config)).summary() for config in configs]
+   rows = [fips.solve(build_problem(config)).summary for config in configs]
    table = pd.concat(rows, ignore_index=True)
 
 .. _warnings:
@@ -410,7 +411,7 @@ classes and their fields, which change between releases, so one written by
 one version may not load under another.
 
 To keep a result past an upgrade, save the numbers, not the objects:
-:meth:`~fips.Posterior.summary` and :meth:`~fips.Posterior.uncertainty` are
+:attr:`~fips.Posterior.summary` and :meth:`~fips.Posterior.uncertainty` are
 :class:`~pandas.DataFrame`\ s, and a :class:`~fips.Vector` (``post.estimate``,
 ``problem.prior``) becomes a :class:`pandas.Series` with :meth:`~fips.Vector.to_series`,
 or an xarray object with :meth:`~fips.Vector.to_xarray` (the ``xarray``
@@ -418,7 +419,7 @@ extra), which any format pandas or xarray writes can hold:
 
 .. code-block:: python
 
-   post.summary().to_csv("summary.csv")
+   post.summary.to_csv("summary.csv")
    post.uncertainty().to_csv("uncertainty.csv")
    post.estimate.to_series().to_csv("estimate.csv")
    post.estimate.to_xarray().to_netcdf("estimate.nc")

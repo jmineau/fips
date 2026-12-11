@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -727,6 +727,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="fips.Posterior.html">fips.Posterior</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.at_bound.html">fips.Posterior.at_bound</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.chi2.html">fips.Posterior.chi2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fips.Posterior.chi2_tests.html">fips.Posterior.chi2_tests</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.data_misfit.html">fips.Posterior.data_misfit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.dofs.html">fips.Posterior.dofs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.dofs_per_element.html">fips.Posterior.dofs_per_element</a></li>
@@ -746,12 +747,12 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.rmse.html">fips.Posterior.rmse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.sample_stats.html">fips.Posterior.sample_stats</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.state_misfit.html">fips.Posterior.state_misfit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fips.Posterior.summary.html">fips.Posterior.summary</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.uncertainty_reduction.html">fips.Posterior.uncertainty_reduction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.variances.html">fips.Posterior.variances</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.averaging_kernel.html">fips.Posterior.averaging_kernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.candidate_worth.html">fips.Posterior.candidate_worth</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.chains.html">fips.Posterior.chains</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fips.Posterior.chi2_tests.html">fips.Posterior.chi2_tests</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.cov.html">fips.Posterior.cov</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.data_worth.html">fips.Posterior.data_worth</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.desroziers.html">fips.Posterior.desroziers</a></li>
@@ -759,7 +760,6 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.leverage.html">fips.Posterior.leverage</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.recovery.html">fips.Posterior.recovery</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.sample.html">fips.Posterior.sample</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fips.Posterior.summary.html">fips.Posterior.summary</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.to_inference_data.html">fips.Posterior.to_inference_data</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.trials.html">fips.Posterior.trials</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.uncertainty.html">fips.Posterior.uncertainty</a></li>
@@ -1081,6 +1081,13 @@
 <span class="sig-prename descclassname"><span class="pre">DiagonalOperator.</span></span><span class="sig-name descname"><span class="pre">solve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">B</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fips/linalg/forms.html#DiagonalOperator.solve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.linalg.DiagonalOperator.solve" title="Link to this definition">#</a></dt>
 <dd><p>Solve <code class="docutils literal notranslate"><span class="pre">self</span> <span class="pre">&#64;</span> <span class="pre">X</span> <span class="pre">=</span> <span class="pre">B</span></code> by dividing each row of <cite>B</cite> by the diagonal.</p>
 <dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>B</strong> (<em>array-like</em><em>, </em><em>SciPy sparse matrix</em><em> or </em><a class="reference internal" href="fips.linalg.LinearOperator.html#fips.linalg.LinearOperator" title="fips.linalg.LinearOperator"><em>LinearOperator</em></a>) – The right-hand side: a vector, or a matrix with as many rows as the
+form.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">X</span></code>, dense, with the shape of <cite>B</cite>.</p>
+</dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a></span></p>
 </dd>

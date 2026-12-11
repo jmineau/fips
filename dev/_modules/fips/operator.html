@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -444,7 +444,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Container</span><span class="p">,</span> <span class="n">Hashable</span><span class="p">,</span> <span class="n">Mapping</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Self</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Self</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -460,6 +460,7 @@
     <span class="n">SparseOperator</span><span class="p">,</span>
     <span class="n">as_linear_operator</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.block</span><span class="w"> </span><span class="kn">import</span> <span class="n">_block_diagonal</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_DENSE_FILL</span><span class="p">,</span> <span class="n">_adopt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span><span class="p">,</span> <span class="n">_check_space</span><span class="p">,</span> <span class="n">_in_levels_of</span><span class="p">,</span> <span class="n">_listed</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.vector</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vector</span>
@@ -706,6 +707,9 @@
     <span class="n">__array_ufunc__</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="w">    </span><span class="sd">"""NumPy defers to the operator's own arithmetic, which checks labels."""</span>
 
+    <span class="n">_blocks_apart</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="w">    </span><span class="sd">"""Whether :meth:`from_blocks` keeps blocks on the diagonal apart, each in its own form (a covariance's independent blocks), not in one sparse or dense matrix."""</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">data</span><span class="p">:</span> <span class="n">LinearOperatorLike</span><span class="p">,</span>
@@ -874,6 +878,9 @@
 <span class="sd">            labeled block keeps its form</span>
 <span class="sd">            when it covers its blocks' labels (a pandas-sparse frame is</span>
 <span class="sd">            sparse); a single block that covers both spaces keeps its form.</span>
+<span class="sd">            A :class:`~fips.Covariance` of blocks given only on the diagonal</span>
+<span class="sd">            (``(b, b)`` for every block) keeps each in its own form, as</span>
+<span class="sd">            :meth:`~fips.Covariance.block_diag` does.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1027,6 +1034,14 @@
                     <span class="n">entries</span> <span class="o">=</span> <span class="p">(</span><span class="n">coo</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="n">coo</span><span class="o">.</span><span class="n">row</span> <span class="o">+</span> <span class="n">rs</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">coo</span><span class="o">.</span><span class="n">col</span> <span class="o">+</span> <span class="n">cs</span><span class="o">.</span><span class="n">start</span><span class="p">))</span>
                     <span class="n">placed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_adopt</span><span class="p">(</span><span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">entries</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">)))</span>
             <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">placed</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">placed</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">row_space</span><span class="p">,</span> <span class="n">col_space</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="bp">cls</span><span class="o">.</span><span class="n">_blocks_apart</span>
+            <span class="ow">and</span> <span class="n">row_space</span> <span class="o">==</span> <span class="n">col_space</span>
+            <span class="ow">and</span> <span class="nb">set</span><span class="p">(</span><span class="n">forms</span><span class="p">)</span> <span class="o">==</span> <span class="p">{(</span><span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">row_space</span><span class="o">.</span><span class="n">names</span><span class="p">}</span>
+        <span class="p">):</span>
+            <span class="c1"># independent blocks keep their own forms, as Covariance.block_diag's do</span>
+            <span class="n">diagonal</span> <span class="o">=</span> <span class="n">_block_diagonal</span><span class="p">([</span><span class="n">forms</span><span class="p">[(</span><span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="p">)]</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">row_space</span><span class="o">.</span><span class="n">names</span><span class="p">])</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="n">diagonal</span><span class="p">,</span> <span class="n">row_space</span><span class="p">,</span> <span class="n">col_space</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
         <span class="n">parts</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">form</span><span class="o">.</span><span class="n">_csr</span><span class="p">()</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">forms</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
         <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">part</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
             <span class="c1"># a dense block (a bias column beside a sparse Jacobian) keeps the</span>

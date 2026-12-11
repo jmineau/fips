@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../../../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -791,6 +791,7 @@
         <span class="n">state</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_root"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># a cache, built again by the next draw</span>
         <span class="n">state</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_root_singular"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set with it</span>
         <span class="n">state</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_upper_factor"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># a cache, built again by the next solve</span>
+        <span class="n">state</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_lu"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># a cache, built again by the next solve</span>
         <span class="k">return</span> <span class="n">state</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__setstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -920,8 +921,8 @@
 <span class="sd">        positive-definite. A diagonal one divides, and raises</span>
 <span class="sd">        :class:`~numpy.linalg.LinAlgError` on a zero. A sparse one uses SuperLU</span>
 <span class="sd">        (:func:`scipy.sparse.linalg.splu`): SciPy has no sparse Cholesky, and</span>
-<span class="sd">        LU keeps the factors sparse, solves every column of `B` with one</span>
-<span class="sd">        factorization, and does not need positive-definiteness. A block</span>
+<span class="sd">        LU keeps the factors sparse and solves every column of `B` with one</span>
+<span class="sd">        factorization, made once and kept. A block</span>
 <span class="sd">        diagonal one solves block by block, and a Kronecker one through its</span>
 <span class="sd">        factors. A singular form raises :class:`~numpy.linalg.LinAlgError` in</span>
 <span class="sd">        every form.</span>
@@ -947,11 +948,11 @@
 <span class="sd">        A form that factors inside :meth:`solve` (dense, sparse, block</span>
 <span class="sd">        diagonal) factors here, and the function it returns only substitutes,</span>
 <span class="sd">        so a loop over groups of columns pays for one factorization and holds</span>
-<span class="sd">        no more than the right-hand side of the group at hand. The factor</span>
-<span class="sd">        lives as long as the function: the form itself keeps none. A form</span>
-<span class="sd">        that already keeps its factors (diagonal, Kronecker, and dense, whose</span>
-<span class="sd">        Cholesky factor is made once and shared by every solver, ``solve``,</span>
-<span class="sd">        ``logdet`` and condition number) factors nothing here.</span>
+<span class="sd">        no more than the right-hand side of the group at hand. A form that</span>
+<span class="sd">        keeps its factors (diagonal, Kronecker, dense and sparse, whose</span>
+<span class="sd">        Cholesky or LU factor is made once and shared by every solver,</span>
+<span class="sd">        ``solve`` and ``logdet``) factors nothing here; a block diagonal one</span>
+<span class="sd">        has each block keep its own.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">solve</span>
 
@@ -1285,7 +1286,20 @@
 <div class="viewcode-block" id="DenseOperator.solve">
 <a class="viewcode-back" href="../../../reference/api/fips.linalg.DenseOperator.solve.html#fips.linalg.DenseOperator.solve">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Solve ``self @ X = B`` through the kept Cholesky factor (see :meth:`LinearOperator.solve`), or by ``LDL^T`` with a logged warning when there is none."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Solve ``self @ X = B`` through the kept Cholesky factor (see :meth:`LinearOperator.solve`), or by ``LDL^T`` with a logged warning when there is none.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        B : array-like, SciPy sparse matrix or LinearOperator</span>
+<span class="sd">            The right-hand side: a vector, or a matrix with as many rows as the</span>
+<span class="sd">            form.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.ndarray</span>
+<span class="sd">            ``X``, dense, with the shape of `B`.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_upper_factor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="p">()(</span><span class="n">B</span><span class="p">)</span></div>
@@ -1413,13 +1427,30 @@
 <span class="w">        </span><span class="sd">"""Return the matrix as a CSR array."""</span>
         <span class="k">return</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">matrix</span><span class="p">)</span>
 
+    <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_lu</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Return the SuperLU factorization, raising LinAlgError if the matrix is singular."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The SuperLU factorization, kept: ``solve``, ``_solver`` and ``logdet`` read it, so a form is factored once.</span>
+
+<span class="sd">        It is the symmetric one: the rows and columns are permuted alike and</span>
+<span class="sd">        pivots are taken on the diagonal, so it is ``P A P^T = L D L^T`` with</span>
+<span class="sd">        ``U = D L^T`` and the matrix is positive-definite when every pivot is</span>
+<span class="sd">        positive. ``__getstate__`` leaves it out.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        numpy.linalg.LinAlgError</span>
+<span class="sd">            If the matrix is singular.</span>
+<span class="sd">        """</span>
         <span class="c1"># SciPy has no sparse Cholesky (CHOLMOD is in scikit-sparse, not a</span>
-        <span class="c1"># dependency). SuperLU keeps the factors sparse, and an LU does not</span>
-        <span class="c1"># need the matrix to be positive-definite.</span>
+        <span class="c1"># dependency). SuperLU keeps the factors sparse.</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">splu</span><span class="p">(</span><span class="n">sp</span><span class="o">.</span><span class="n">csc_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">matrix</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">splu</span><span class="p">(</span>
+                <span class="n">sp</span><span class="o">.</span><span class="n">csc_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">matrix</span><span class="p">),</span>
+                <span class="n">permc_spec</span><span class="o">=</span><span class="s2">"MMD_AT_PLUS_A"</span><span class="p">,</span>
+                <span class="n">diag_pivot_thresh</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+                <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"SymmetricMode"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
+            <span class="p">)</span>
         <span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>  <span class="c1"># SuperLU's "Factor is exactly singular"</span>
             <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"The sparse matrix is singular: its LU factorization failed (</span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">)."</span>
@@ -1520,41 +1551,41 @@
 <div class="viewcode-block" id="SparseOperator.solve">
 <a class="viewcode-back" href="../../../reference/api/fips.linalg.SparseOperator.solve.html#fips.linalg.SparseOperator.solve">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Solve ``self @ X = B`` by a sparse LU factorization (see :meth:`LinearOperator.solve`)."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lu</span><span class="p">()</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">_as_array</span><span class="p">(</span><span class="n">B</span><span class="p">))</span></div>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Solve ``self @ X = B`` by a sparse LU factorization (see :meth:`LinearOperator.solve`).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        B : array-like, SciPy sparse matrix or LinearOperator</span>
+<span class="sd">            The right-hand side: a vector, or a matrix with as many rows as the</span>
+<span class="sd">            form.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.ndarray</span>
+<span class="sd">            ``X``, dense, with the shape of `B`.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lu</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">_as_array</span><span class="p">(</span><span class="n">B</span><span class="p">))</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_solver</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the LU factorization's substitution (see :meth:`LinearOperator._solver`)."""</span>
-        <span class="n">lu</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lu</span><span class="p">()</span>
+<span class="w">        </span><span class="sd">"""Return the kept LU factorization's substitution (see :meth:`LinearOperator._solver`)."""</span>
+        <span class="n">lu</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lu</span>
         <span class="k">return</span> <span class="k">lambda</span> <span class="n">B</span><span class="p">:</span> <span class="n">lu</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">_as_array</span><span class="p">(</span><span class="n">B</span><span class="p">))</span>
 
 <div class="viewcode-block" id="SparseOperator.logdet">
 <a class="viewcode-back" href="../../../reference/api/fips.linalg.SparseOperator.logdet.html#fips.linalg.SparseOperator.logdet">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">logdet</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the log-determinant from a symmetric sparse LU factorization.</span>
-
-<span class="sd">        The rows and columns are permuted alike and pivots are taken on the</span>
-<span class="sd">        diagonal, so the factorization is ``P A P^T = L D L^T`` with ``U = D</span>
-<span class="sd">        L^T``: the matrix is positive-definite when every pivot is positive.</span>
+<span class="sd">        Return the log-determinant from the kept symmetric LU factorization.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        numpy.linalg.LinAlgError</span>
-<span class="sd">            If a pivot is zero or negative: the matrix is not positive-definite.</span>
+<span class="sd">            If the matrix is singular or a pivot is not positive: it is not</span>
+<span class="sd">            positive-definite.</span>
 <span class="sd">        """</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">lu</span> <span class="o">=</span> <span class="n">splu</span><span class="p">(</span>
-                <span class="n">sp</span><span class="o">.</span><span class="n">csc_matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">matrix</span><span class="p">),</span>
-                <span class="n">permc_spec</span><span class="o">=</span><span class="s2">"MMD_AT_PLUS_A"</span><span class="p">,</span>
-                <span class="n">diag_pivot_thresh</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-                <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"SymmetricMode"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
-            <span class="p">)</span>
-        <span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>  <span class="c1"># a zero pivot</span>
-            <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"The sparse matrix is not positive-definite (</span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">)."</span>
-            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
+        <span class="n">lu</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lu</span>
         <span class="n">pivots</span> <span class="o">=</span> <span class="n">lu</span><span class="o">.</span><span class="n">U</span><span class="o">.</span><span class="n">diagonal</span><span class="p">()</span>
         <span class="c1"># SuperLU pivots off the diagonal only on a zero diagonal entry, which a</span>
         <span class="c1"># positive-definite matrix never has: the permutations then differ</span>
@@ -1669,7 +1700,20 @@
 <div class="viewcode-block" id="DiagonalOperator.solve">
 <a class="viewcode-back" href="../../../reference/api/fips.linalg.DiagonalOperator.solve.html#fips.linalg.DiagonalOperator.solve">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Solve ``self @ X = B`` by dividing each row of `B` by the diagonal."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Solve ``self @ X = B`` by dividing each row of `B` by the diagonal.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        B : array-like, SciPy sparse matrix or LinearOperator</span>
+<span class="sd">            The right-hand side: a vector, or a matrix with as many rows as the</span>
+<span class="sd">            form.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.ndarray</span>
+<span class="sd">            ``X``, dense, with the shape of `B`.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">):</span>
             <span class="k">raise</span> <span class="n">LinAlgError</span><span class="p">(</span><span class="s2">"The diagonal has a zero, so the operator is singular."</span><span class="p">)</span>
         <span class="n">B</span> <span class="o">=</span> <span class="n">_as_array</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>

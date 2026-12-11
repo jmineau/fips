@@ -89,7 +89,7 @@
     "    offset=1.9,\n",
     ")\n",
     "post = fips.solve(problem)\n",
-    "post.summary()[[\"n_state\", \"n_obs\", \"dofs\"]]"
+    "post.summary[[\"n_state\", \"n_obs\", \"dofs\"]]"
    ]
   },
   {

@@ -2,4 +2,5 @@ fips.Posterior.summary
 ======================
 
 .. currentmodule:: fips
-.. automethod:: Posterior.summary
+
+.. autoproperty:: Posterior.summary

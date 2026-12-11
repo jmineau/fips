@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,8 +58,8 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="fips.Posterior.to_inference_data" href="fips.Posterior.to_inference_data.html" />
-    <link rel="prev" title="fips.Posterior.sample" href="fips.Posterior.sample.html" />
+    <link rel="next" title="fips.Posterior.uncertainty_reduction" href="fips.Posterior.uncertainty_reduction.html" />
+    <link rel="prev" title="fips.Posterior.state_misfit" href="fips.Posterior.state_misfit.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -727,6 +727,7 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="fips.Posterior.html">fips.Posterior</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.at_bound.html">fips.Posterior.at_bound</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.chi2.html">fips.Posterior.chi2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fips.Posterior.chi2_tests.html">fips.Posterior.chi2_tests</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.data_misfit.html">fips.Posterior.data_misfit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.dofs.html">fips.Posterior.dofs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.dofs_per_element.html">fips.Posterior.dofs_per_element</a></li>
@@ -746,12 +747,12 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.rmse.html">fips.Posterior.rmse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.sample_stats.html">fips.Posterior.sample_stats</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.state_misfit.html">fips.Posterior.state_misfit</a></li>
+<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">fips.Posterior.summary</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.uncertainty_reduction.html">fips.Posterior.uncertainty_reduction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.variances.html">fips.Posterior.variances</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.averaging_kernel.html">fips.Posterior.averaging_kernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.candidate_worth.html">fips.Posterior.candidate_worth</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.chains.html">fips.Posterior.chains</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fips.Posterior.chi2_tests.html">fips.Posterior.chi2_tests</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.cov.html">fips.Posterior.cov</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.data_worth.html">fips.Posterior.data_worth</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.desroziers.html">fips.Posterior.desroziers</a></li>
@@ -759,7 +760,6 @@
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.leverage.html">fips.Posterior.leverage</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.recovery.html">fips.Posterior.recovery</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.sample.html">fips.Posterior.sample</a></li>
-<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">fips.Posterior.summary</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.to_inference_data.html">fips.Posterior.to_inference_data</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.trials.html">fips.Posterior.trials</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fips.Posterior.uncertainty.html">fips.Posterior.uncertainty</a></li>
@@ -1076,9 +1076,9 @@
                   
   <section id="fips-posterior-summary">
 <h1>fips.Posterior.summary<a class="headerlink" href="#fips-posterior-summary" title="Link to this heading">#</a></h1>
-<dl class="py method">
+<dl class="py property">
 <dt class="sig sig-object py" id="fips.Posterior.summary">
-<span class="sig-prename descclassname"><span class="pre">Posterior.</span></span><span class="sig-name descname"><span class="pre">summary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fips/posterior.html#Posterior.summary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fips.Posterior.summary" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Posterior.</span></span><span class="sig-name descname"><span class="pre">summary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><span class="pre">DataFrame</span></a></span><a class="headerlink" href="#fips.Posterior.summary" title="Link to this definition">#</a></dt>
 <dd><p>Return the diagnostics of the solve as a table of one row.</p>
 <p>Nothing is printed: the numbers are returned, and the row of one
 posterior stacks with those of others (<code class="docutils literal notranslate"><span class="pre">pd.concat</span></code>), as in a sweep
@@ -1096,7 +1096,7 @@ A scalar the method cannot give is NaN (the log evidence of an
 ensemble solve).</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
+<dd class="field-even"><p><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)">pandas.DataFrame</a></p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -1133,7 +1133,7 @@ ensemble solve).</p>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">post</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">problem</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="p">[</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">)],</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">)],</span>
 <span class="gp">... </span>    <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">table</span><span class="p">[[</span><span class="s2">"gamma"</span><span class="p">,</span> <span class="s2">"dofs"</span><span class="p">,</span> <span class="s2">"reduced_chi2"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
@@ -1158,20 +1158,20 @@ ensemble solve).</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="fips.Posterior.sample.html"
+       href="fips.Posterior.state_misfit.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">fips.Posterior.sample</p>
+        <p class="prev-next-title">fips.Posterior.state_misfit</p>
       </div>
     </a>
     <a class="right-next"
-       href="fips.Posterior.to_inference_data.html"
+       href="fips.Posterior.uncertainty_reduction.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">fips.Posterior.to_inference_data</p>
+        <p class="prev-next-title">fips.Posterior.uncertainty_reduction</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -1194,7 +1194,7 @@ ensemble solve).</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fips.Posterior.summary"><code class="docutils literal notranslate"><span class="pre">Posterior.summary()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fips.Posterior.summary"><code class="docutils literal notranslate"><span class="pre">Posterior.summary</span></code></a></li>
 </ul>
   </nav></div>
 

@@ -19,6 +19,7 @@
 
    ~Posterior.at_bound
    ~Posterior.chi2
+   ~Posterior.chi2_tests
    ~Posterior.data_misfit
    ~Posterior.dofs
    ~Posterior.dofs_per_element
@@ -38,6 +39,7 @@
    ~Posterior.rmse
    ~Posterior.sample_stats
    ~Posterior.state_misfit
+   ~Posterior.summary
    ~Posterior.uncertainty_reduction
    ~Posterior.variances
 
@@ -51,7 +53,6 @@
    ~Posterior.averaging_kernel
    ~Posterior.candidate_worth
    ~Posterior.chains
-   ~Posterior.chi2_tests
    ~Posterior.cov
    ~Posterior.data_worth
    ~Posterior.desroziers
@@ -59,7 +60,6 @@
    ~Posterior.leverage
    ~Posterior.recovery
    ~Posterior.sample
-   ~Posterior.summary
    ~Posterior.to_inference_data
    ~Posterior.trials
    ~Posterior.uncertainty

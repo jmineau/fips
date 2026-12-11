@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -642,14 +642,9 @@ large and bends to stay positive near zero, so the uncertainty is additive
 them (<code class="docutils literal notranslate"><span class="pre">prior_for</span></code>), and draw the posterior exactly.</p></li>
 </ul>
 <p><a class="reference internal" href="examples/comparison.html"><span class="doc">Comparing ways to keep a quantity positive</span></a> runs all four on one synthetic problem, in worlds
-that match each prior and in one that matches only the lognormal. Its
-conclusions, for that problem: every method’s intervals hold the truth about
-as often as they claim in its own world; the analytic posterior’s aggregate is
-unbiased wherever the truth is correlated as the priors say, and its interval
-covers in every world tried; the lognormal transform gives the best element
-estimates when the truth is a factor of the reference; and the bounded
-method’s draws put an aggregate well above a truth whose mean is the prior’s.
-Run the same comparison on your own problem with <a class="reference internal" href="synthetic.html"><span class="doc">Synthetic experiments</span></a>.</p>
+that match each prior and in one that matches only the lognormal;
+<a class="reference internal" href="examples/comparison.html#comparison-findings"><span class="std std-ref">what it finds</span></a> is for that problem. Run the same
+comparison on your own problem with <a class="reference internal" href="synthetic.html"><span class="doc">Synthetic experiments</span></a>.</p>
 </section>
 <section id="reading-a-transformed-state">
 <span id="methods-transformed"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Reading a transformed state</a><a class="headerlink" href="#reading-a-transformed-state" title="Link to this heading">#</a></h2>

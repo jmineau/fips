@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../../../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -452,7 +452,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">eigh</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">gammaln</span><span class="p">,</span> <span class="n">kve</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">_positive</span><span class="p">,</span> <span class="n">warn</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.covariance.distances</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_chord</span><span class="p">,</span>
     <span class="n">_great_circle</span><span class="p">,</span>
@@ -622,10 +622,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_set_rtol</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rtol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Check and set :attr:`rtol`."""</span>
         <span class="k">if</span> <span class="n">rtol</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">rtol</span><span class="p">)</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">rtol</span> <span class="o">=</span> <span class="n">_positive</span><span class="p">(</span><span class="n">rtol</span><span class="p">,</span> <span class="s2">"rtol"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">rtol</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"rtol must be in (0, 1), got </span><span class="si">{</span><span class="n">rtol</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
-            <span class="n">rtol</span> <span class="o">=</span> <span class="n">value</span>
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"rtol"</span><span class="p">,</span> <span class="n">rtol</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_set_within</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">within</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -784,6 +783,15 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_number</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return whether `text` reads as a plain number, which a time scale must not (pandas would read it as nanoseconds)."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="kc">True</span>
+
+
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">_Decay</span><span class="p">(</span><span class="n">_Kernel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""A correlation that decays with the distance along some levels."""</span>
@@ -829,15 +837,19 @@
                 <span class="s2">"is not positive-definite; use metric='chordal'."</span>
             <span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">timedelta64</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_is_number</span><span class="p">(</span><span class="n">scale</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"scale </span><span class="si">{</span><span class="n">scale</span><span class="si">!r}</span><span class="s2"> has no unit: give one, as '</span><span class="si">{</span><span class="n">scale</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="si">}</span><span class="s2">D'."</span>
+                <span class="p">)</span>
             <span class="n">value</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">scale</span><span class="p">)</span>
-            <span class="n">positive</span> <span class="o">=</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">metric</span> <span class="o">!=</span> <span class="s2">"euclidean"</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"metric=</span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2"> takes a scale in km, not a time."</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="mi">0</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"The scale must be positive and finite, got </span><span class="si">{</span><span class="n">scale</span><span class="si">!r}</span><span class="s2">."</span>
+                <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">scale</span><span class="p">)</span>
-            <span class="n">positive</span> <span class="o">=</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">positive</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The scale must be positive and finite, got </span><span class="si">{</span><span class="n">scale</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">_positive</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="s2">"The scale"</span><span class="p">)</span>
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"levels"</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"scale"</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"metric"</span><span class="p">,</span> <span class="n">metric</span><span class="p">)</span>
@@ -980,7 +992,8 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If the scale is not positive, a level is named twice, the metric</span>
+<span class="sd">        If the scale is not a positive number or a time (a string needs a</span>
+<span class="sd">        unit, as ``'30D'``), a level is named twice, the metric</span>
 <span class="sd">        is unknown or on the Earth with other than two levels, a time, or two</span>
 <span class="sd">        levels both named for latitude or both for longitude, or `rtol` is</span>
 <span class="sd">        not in (0, 1). Building the model on a space also raises one if a</span>
@@ -1139,8 +1152,8 @@
         <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"euclidean"</span><span class="p">,</span>
         <span class="n">rtol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="n">nu</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">nu</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">nu</span> <span class="o">&lt;=</span> <span class="mi">50</span><span class="p">:</span>
+        <span class="n">nu</span> <span class="o">=</span> <span class="n">_positive</span><span class="p">(</span><span class="n">nu</span><span class="p">,</span> <span class="s2">"nu"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">nu</span> <span class="o">&gt;</span> <span class="mi">50</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"nu must be in (0, 50] (Gaussian is the limit), got </span><span class="si">{</span><span class="n">nu</span><span class="si">}</span><span class="s2">."</span>
             <span class="p">)</span>

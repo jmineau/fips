@@ -379,7 +379,7 @@ posterior that no chain reached:
 - **A wrong model, prior or error covariance.** The draws are of the
   posterior the problem states. Whether that posterior is right is a
   question for the data: :doc:`synthetic` tests an inversion where the truth
-  is known, and :meth:`~fips.Posterior.chi2_tests` tests the covariances
+  is known, and :attr:`~fips.Posterior.chi2_tests` tests the covariances
   against the data.
 
 Calls to :meth:`~fips.Posterior.sample` continue the chains from where their

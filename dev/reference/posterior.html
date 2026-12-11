@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=f698576f"></script>
+    <script src="../_static/documentation_options.js?v=8169a64e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -729,6 +729,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.Posterior.html">fips.Posterior</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.at_bound.html">fips.Posterior.at_bound</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.chi2.html">fips.Posterior.chi2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.chi2_tests.html">fips.Posterior.chi2_tests</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.data_misfit.html">fips.Posterior.data_misfit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.dofs.html">fips.Posterior.dofs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.dofs_per_element.html">fips.Posterior.dofs_per_element</a></li>
@@ -748,12 +749,12 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.rmse.html">fips.Posterior.rmse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.sample_stats.html">fips.Posterior.sample_stats</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.state_misfit.html">fips.Posterior.state_misfit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.summary.html">fips.Posterior.summary</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.uncertainty_reduction.html">fips.Posterior.uncertainty_reduction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.variances.html">fips.Posterior.variances</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.averaging_kernel.html">fips.Posterior.averaging_kernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.candidate_worth.html">fips.Posterior.candidate_worth</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.chains.html">fips.Posterior.chains</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.chi2_tests.html">fips.Posterior.chi2_tests</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.cov.html">fips.Posterior.cov</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.data_worth.html">fips.Posterior.data_worth</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.desroziers.html">fips.Posterior.desroziers</a></li>
@@ -761,7 +762,6 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.leverage.html">fips.Posterior.leverage</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.recovery.html">fips.Posterior.recovery</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.sample.html">fips.Posterior.sample</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.summary.html">fips.Posterior.summary</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.to_inference_data.html">fips.Posterior.to_inference_data</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.trials.html">fips.Posterior.trials</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.uncertainty.html">fips.Posterior.uncertainty</a></li>
@@ -1292,8 +1292,8 @@ iterative method that stops at its limit before it converges raises
 <tr class="row-even"><td><p><a class="reference internal" href="api/fips.Posterior.log_evidence.html#fips.Posterior.log_evidence" title="fips.Posterior.log_evidence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Posterior.log_evidence</span></code></a></p></td>
 <td><p>the probability density of the observations given the problem's hyperparameters, with the state integrated out.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Posterior.chi2_tests.html#fips.Posterior.chi2_tests" title="fips.Posterior.chi2_tests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Posterior.chi2_tests</span></code></a>()</p></td>
-<td><p>Test whether the innovation, the residual and the increment are as large as the covariances say: Rodgers' four chi-squared tests.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Posterior.chi2_tests.html#fips.Posterior.chi2_tests" title="fips.Posterior.chi2_tests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Posterior.chi2_tests</span></code></a></p></td>
+<td><p>Rodgers' four chi-squared tests.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="api/fips.Posterior.r2.html#fips.Posterior.r2" title="fips.Posterior.r2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Posterior.r2</span></code></a></p></td>
 <td><p>The R² of the observations less the offset, <span class="math notranslate nohighlight">\(\operatorname{corr}(z - c, H\hat{x})^2\)</span>.</p></td>
@@ -1304,7 +1304,7 @@ iterative method that stops at its limit before it converges raises
 <tr class="row-even"><td><p><a class="reference internal" href="api/fips.Posterior.uncertainty_reduction.html#fips.Posterior.uncertainty_reduction" title="fips.Posterior.uncertainty_reduction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Posterior.uncertainty_reduction</span></code></a></p></td>
 <td><p>One minus the ratio of the posterior to the prior total error.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Posterior.summary</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Posterior.summary.html#fips.Posterior.summary" title="fips.Posterior.summary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Posterior.summary</span></code></a></p></td>
 <td><p>Return the diagnostics of the solve as a table of one row.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="api/fips.Posterior.iterations.html#fips.Posterior.iterations" title="fips.Posterior.iterations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Posterior.iterations</span></code></a></p></td>
