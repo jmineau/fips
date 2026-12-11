@@ -306,7 +306,9 @@ class Covariance(Operator):
         Build a diagonal covariance from its variances.
 
         The covariance is kept as its diagonal, so it costs one number per
-        label whatever the size.
+        label whatever the size. This is a constructor: to read the diagonal
+        of a covariance, use :attr:`variances` (``S.diagonal()`` on an
+        instance calls this one and fails).
 
         Parameters
         ----------

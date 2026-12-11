@@ -484,22 +484,22 @@ class Ensemble(_Pickled):
             "increment": (increment, rank),
         }
 
-    def sample(self, N: int, rng: np.random.Generator) -> np.ndarray:
+    def sample(self, n: int, rng: np.random.Generator) -> np.ndarray:
         """
-        Return `N` of the updated members (``n x N``), chosen without replacement by `rng`, in the members' order.
+        Return `n` of the updated members (``state x n``), chosen without replacement by `rng`, in the members' order.
 
         Raises
         ------
         ValueError
-            If `N` is more than the members.
+            If `n` is more than the members.
         """
         members = self.deviations.shape[1]
-        if members < N:
+        if members < n:
             raise ValueError(
                 f"The ensemble has {members} members, and its draws are its "
-                f"members: ask for at most {members}, not {N}."
+                f"members: ask for at most {members}, not {n}."
             )
-        chosen = np.sort(rng.choice(members, size=N, replace=False))
+        chosen = np.sort(rng.choice(members, size=n, replace=False))
         scale = math.sqrt(members - 1)
         return self.estimate()[:, None] + scale * self._updated()[:, chosen]
 
