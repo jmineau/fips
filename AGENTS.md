@@ -21,7 +21,7 @@ The **Flexible Inverse Problem Solver**: the posterior of an inverse problem
 with a Gaussian prior and Gaussian errors, `z = H x + c + e` (or `F(x)`, a
 `ForwardModel` the caller writes with its Jacobian), whose state and
 observations are labeled by pandas indexes in named blocks. The methods
-(`docs/user_guide/methods.rst`) cover linear, bounded, nonlinear, hierarchical,
+(`docs/guides/methods.rst`) cover linear, bounded, nonlinear, hierarchical,
 ensemble and matrix-free problems, and fips samples the posteriors it cannot
 give in closed form. Labels are matched, never positions; each matrix is kept in
 its cheapest form (dense, sparse, diagonal, Kronecker factors). Beta: the API

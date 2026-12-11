@@ -12,7 +12,7 @@ state's draws are those of the posterior mixed over the hyperparameters. Given a
 :class:`Problem` instead of a function, with hyperparameters named
 ``"prior_scale"`` and ``"obs_scale"`` (or ``"gamma"``), it takes the fast
 path: one eigendecomposition for the whole run. The guide is
-:doc:`/user_guide/hierarchical`.
+:doc:`/guides/hierarchical`.
 
 :func:`sweep` solves the problem at every combination of a grid of the
 hyperparameters' values instead: a :class:`Sweep` holds each member's

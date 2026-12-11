@@ -317,7 +317,7 @@ one:
 The tight inversion has no bias on average, but it claims much less spread
 than it has, so its interval holds the truth far less often than it claims:
 the prior it trusts is not the one the world drew from.
-:doc:`examples/comparison` pairs four methods this way.
+:doc:`/tutorials/comparison` pairs four methods this way.
 
 
 .. _other-state-labels:

@@ -11,13 +11,13 @@ it as ``forward=``; :meth:`Problem.linearized` is the linear problem at a
 state, and ``fips.solve(problem, "gauss_newton")`` finds the mode of the
 posterior (:class:`~fips.methods.gauss_newton.GaussNewtonOptions`). A
 model solved with ``"ensemble"`` needs only ``__call__``
-(:doc:`/user_guide/ensemble`). A model with a tangent linear and an adjoint
+(:doc:`/guides/ensemble`). A model with a tangent linear and an adjoint
 writes :meth:`ForwardModel.jvp` and :meth:`ForwardModel.vjp` in place of the
 Jacobian, and ``"variational"`` solves with those products alone
-(:doc:`/user_guide/variational`).
+(:doc:`/guides/variational`).
 :func:`taylortest` checks the Jacobian against the model, and its transpose
 against it, as :func:`fips.linalg.dottest` checks an operator's transpose. The
-guide is :doc:`/user_guide/nonlinear`.
+guide is :doc:`/guides/nonlinear`.
 
 .. ipython:: python
 
@@ -86,7 +86,7 @@ Values that stay positive
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 Two models that solve for a variable :math:`u` whose transform, on one block,
 is a positive value; the other blocks pass through. The guide is
-:doc:`/user_guide/positive`.
+:doc:`/guides/positive`.
 
 .. autosummary::
    :toctree: api/

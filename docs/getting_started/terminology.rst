@@ -38,7 +38,7 @@ The estimate :math:`\hat{x}` is the point where the cost
 
 is least. When :math:`F` is not linear, or the state is held to bounds, the
 posterior is not Gaussian, and fips's other methods answer it
-(:doc:`/user_guide/methods`).
+(:doc:`/guides/methods`).
 
 The letters follow one convention: lowercase for vectors, uppercase for
 matrices, a subscript :math:`0` for the prior, a subscript :math:`z` for the
@@ -82,7 +82,7 @@ The words
        :math:`J(x) = \partial F / \partial x`, the forward operator of the
        problem linearized at :math:`x` (:meth:`Problem.linearized
        <fips.Problem.linearized>`). A forward operator is the forward model
-       whose Jacobian is itself. :doc:`/user_guide/nonlinear`.
+       whose Jacobian is itself. :doc:`/guides/nonlinear`.
    * - **offset**
      - :math:`c`
      - ``offset``
@@ -179,8 +179,8 @@ The words
      - your own function's arguments
      - The numbers the covariances are built from: the prior's standard
        deviation and correlation length, the observation error's standard
-       deviation. :doc:`/user_guide/hyperparameters` fits them;
-       :doc:`/user_guide/hierarchical` carries their uncertainty.
+       deviation. :doc:`/guides/hyperparameters` fits them;
+       :doc:`/guides/hierarchical` carries their uncertainty.
    * - **evidence**
      - :math:`p(z)`
      - ``post.log_evidence``
@@ -232,7 +232,7 @@ The posterior also has these statistics:
        the error of each aggregate is read as its bias, spread and coverage.
        Called an observing system simulation experiment (OSSE) in atmospheric
        science, a twin experiment in oceanography and a simulation study in
-       statistics; :doc:`/user_guide/synthetic` is the guide.
+       statistics; :doc:`/guides/synthetic` is the guide.
 
 .. _synthetic-terms:
 
@@ -240,7 +240,7 @@ The parts of a synthetic experiment
 -----------------------------------
 
 Every synthetic experiment has the same four parts, and fips uses the names
-statistics gives them (:doc:`/user_guide/synthetic` is the guide):
+statistics gives them (:doc:`/guides/synthetic` is the guide):
 
 .. list-table::
    :header-rows: 1
@@ -311,7 +311,7 @@ fips's own words
 **method**
    How :func:`fips.solve` solves a problem: ``"analytic"`` (the default, the
    exact Gaussian posterior), ``"bounded"``, ``"gauss_newton"``,
-   ``"ensemble"`` or ``"variational"`` (:doc:`/user_guide/methods`).
+   ``"ensemble"`` or ``"variational"`` (:doc:`/guides/methods`).
 
 **kind of answer**
    What a posterior can give, which follows from its method: *Gaussian* (the
@@ -323,7 +323,7 @@ fips's own words
    A forward model that solves for a variable :math:`u` and makes the
    quantity a positive function of it (:class:`~fips.LogNormalForward`,
    :class:`~fips.SoftplusForward`); ``model.transform`` maps :math:`u` to the
-   value. :doc:`/user_guide/positive`.
+   value. :doc:`/guides/positive`.
 
 **the Gaussian at the mode**
    The analytic posterior of the problem linearized at the mode,
@@ -333,5 +333,5 @@ fips's own words
 .. seealso::
 
    - :doc:`first_problem`: a first problem, step by step
-   - :doc:`/user_guide/index`: each object in more depth
+   - :doc:`/guides/index`: each object in more depth
    - :doc:`/reference/posterior`: the solve and the posterior it returns

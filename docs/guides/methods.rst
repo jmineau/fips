@@ -149,7 +149,7 @@ not the same answer: each puts a different prior on the state.
   ("10 ± 2"). Both keep the prior's mean and standard deviation as you give
   them (``prior_for``), and draw the posterior exactly.
 
-:doc:`examples/comparison` runs all four on one synthetic problem, in worlds
+:doc:`/tutorials/comparison` runs all four on one synthetic problem, in worlds
 that match each prior and in one that matches only the lognormal;
 :ref:`what it finds <comparison-findings>` is for that problem. Run the same
 comparison on your own problem with :doc:`synthetic`.
@@ -167,7 +167,7 @@ estimate, or each draw, to the value. **An aggregate of the value comes from
 the draws**: transform the draws, then aggregate. ``post.sample(n, W=W)``
 aggregates :math:`u`, which is not an aggregate of the value. The same holds
 for :meth:`~fips.Posterior.trials`, which aggregates the state: write the loop
-over draws yourself, as :doc:`examples/comparison` does.
+over draws yourself, as :doc:`/tutorials/comparison` does.
 
 
 .. _randomness:

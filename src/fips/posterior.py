@@ -2724,7 +2724,7 @@ class Posterior:
         (Michalak et al., 2005). Write a function that builds the problem from
         the hyperparameters and maximize this over them, with
         :func:`scipy.optimize.minimize` on its negative
-        (:doc:`/user_guide/hyperparameters`). The difference between two hyperparameters'
+        (:doc:`/guides/hyperparameters`). The difference between two hyperparameters'
         values is the log of their Bayes factor. It is a density of the
         observations, so it depends on their units: compare only problems of
         the same observations.

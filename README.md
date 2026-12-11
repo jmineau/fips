@@ -114,8 +114,8 @@ The prior and the observations are `Vector`s, the forward operator is an `Operat
 More in the [documentation](https://jmineau.github.io/fips/stable/):
 
 - [A first problem](https://jmineau.github.io/fips/stable/getting_started/first_problem.html), step by step, with a state of two blocks.
-- [The user guide](https://jmineau.github.io/fips/stable/user_guide/index.html): building a problem (correlated covariances, sparse Jacobians, offsets, aggregated observations), reading the posterior, and choosing a method for bounds, nonlinear models and large problems.
-- [A regional flux inversion](https://jmineau.github.io/fips/stable/user_guide/examples/flux_regional.html), worked from start to finish.
+- [The user guide](https://jmineau.github.io/fips/stable/guides/index.html): building a problem (correlated covariances, sparse Jacobians, offsets, aggregated observations), reading the posterior, and choosing a method for bounds, nonlinear models and large problems.
+- [A regional flux inversion](https://jmineau.github.io/fips/stable/tutorials/flux_regional.html), worked from start to finish.
 
 ## Documentation
 

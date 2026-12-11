@@ -43,7 +43,7 @@ words.
    * - test an inversion on data whose answer you know
      - :doc:`synthetic`
    * - see whole problems worked from start to finish
-     - :doc:`examples/index`
+     - :doc:`/tutorials/index`
 
 .. toctree::
    :maxdepth: 1
@@ -72,8 +72,3 @@ words.
    hyperparameters
    hierarchical
    synthetic
-
-.. toctree::
-   :maxdepth: 1
-
-   examples/index

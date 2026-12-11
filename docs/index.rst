@@ -30,8 +30,10 @@ fips |release|
    :hidden:
 
    getting_started/index
-   user_guide/index
+   guides/index
+   tutorials/index
    reference/index
+   development/index
 
 ----
 

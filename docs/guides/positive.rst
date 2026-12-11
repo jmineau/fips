@@ -43,7 +43,7 @@ When to use it
   aggregate of many elements: it ignores the bound, but its aggregate is
   often close to Gaussian, and it costs least.
 
-Each puts a different prior on the state; :ref:`methods-positive` compares them, and :doc:`examples/comparison` runs them
+Each puts a different prior on the state; :ref:`methods-positive` compares them, and :doc:`/tutorials/comparison` runs them
 on one problem.
 
 
