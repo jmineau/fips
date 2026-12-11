@@ -13,14 +13,13 @@ one set of hyperparameters.
 """
 
 import logging
-import math
-import numbers
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
+from fips._errors import _positive
 from fips.covariance import Covariance
 from fips.methods import solve
 from fips.posterior import Posterior
@@ -121,14 +120,8 @@ def _check_scales(members: pd.Index) -> None:
     names = _names(members)
     _check_scale_names(names, "sweep varies")
     for name in names:
-        values = members.get_level_values(name).unique()
-        bad = [
-            v
-            for v in values
-            if not isinstance(v, numbers.Real) or not 0.0 < float(v) < math.inf
-        ]
-        if bad:
-            raise ValueError(f"{name} takes positive numbers, got {bad}.")
+        for v in members.get_level_values(name).unique():
+            _positive(v, name)
 
 
 def _member_posterior(build: Any, values: dict[str, Any]) -> Posterior:
