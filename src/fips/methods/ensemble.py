@@ -100,15 +100,10 @@ from typing import Any, ClassVar
 
 import numpy as np
 import pandas as pd
-from numpy.linalg import LinAlgError
 from scipy.linalg import eigh, svd
 
 from fips._errors import _count, _positive
-from fips.linalg import (
-    BlockDiagonalOperator,
-    DiagonalOperator,
-    LinearOperator,
-)
+from fips.linalg import LinearOperator
 from fips.linalg.forms import _read_only
 from fips.methods._shared import (
     _above_roundoff,
@@ -526,33 +521,6 @@ class Ensemble(_Pickled):
         return super().__getstate__() | {"shared": {}}
 
 
-def _obs_root(S_z: LinearOperator) -> LinearOperator:
-    """
-    Return a square root of the observation covariance, in a form that keeps its structure (:meth:`~fips.linalg.LinearOperator.sqrt`).
-
-    Raises
-    ------
-    numpy.linalg.LinAlgError
-        If the observation covariance is not positive-definite.
-    """
-    if isinstance(S_z, DiagonalOperator):
-        if not np.all(S_z.values > 0):
-            raise LinAlgError(
-                "The observation covariance has a variance that is not positive, so "
-                "it cannot whiten the observations."
-            )
-        return S_z.sqrt()
-    if isinstance(S_z, BlockDiagonalOperator):
-        return BlockDiagonalOperator([_obs_root(form) for form in S_z.blocks])
-    try:
-        return S_z.sqrt()
-    except LinAlgError as err:
-        raise LinAlgError(
-            "The observation covariance is not positive-definite, so it cannot "
-            "whiten the observations."
-        ) from err
-
-
 def _ensemble_innovation(
     problem: Problem, predicted_mean: np.ndarray, root: LinearOperator, Q: np.ndarray
 ) -> tuple[np.ndarray, float]:
@@ -663,7 +631,7 @@ def _ensemble_factor(problem: Problem, options: EnsembleOptions) -> Ensemble:
     x_bar, y_bar = X.mean(axis=1), Y.mean(axis=1)
     A = (X - x_bar[:, None]) / scale
     B = (Y - y_bar[:, None]) / scale
-    root = _obs_root(problem.obs_cov.data)
+    root = problem.obs_cov.data.sqrt()
     B_white = root._whiten(B)  # L^{-1} B, m x N
     if options.localization is None:
         # The thin SVD of L^{-1} B: M = U S^2 U^T, P_xy L^{-T} U = A V S

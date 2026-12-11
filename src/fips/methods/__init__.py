@@ -42,7 +42,7 @@ from dataclasses import dataclass, field, fields
 from types import MappingProxyType
 from typing import Any
 
-from fips.methods._shared import _warn_if_ill_conditioned
+from fips.methods._shared import _refuse_indefinite, _warn_if_ill_conditioned
 from fips.methods.analytic import AnalyticOptions, _analytic
 from fips.methods.bounded import BoundedOptions, _bounded
 from fips.methods.ensemble import EnsembleOptions, _ensemble
@@ -128,6 +128,9 @@ def solve(problem: Problem, method: str = "analytic", **options: Any) -> Posteri
         method or has a value it refuses; the message lists what it knows.
     TypeError
         If `problem` is not a :class:`~fips.Problem`.
+    numpy.linalg.LinAlgError
+        If the observation covariance is not positive-definite, which no
+        method accepts.
 
     See Also
     --------
@@ -178,8 +181,8 @@ def solve(problem: Problem, method: str = "analytic", **options: Any) -> Posteri
             f"its options are: {', '.join(known)}."
         )
     chosen = registered.options(**options)
-    # before the solve, so one the conditioning breaks fails with the reason said;
-    # inf: no Cholesky factor, which every method refuses with its own error
+    # before the solve, so one the conditioning breaks fails with the reason said
+    _refuse_indefinite(problem.obs_cov.data)
     condition = problem.obs_cov.data._correlation_condition()
     if math.isfinite(condition):
         _warn_if_ill_conditioned(condition)

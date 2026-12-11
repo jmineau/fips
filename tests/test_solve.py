@@ -3,9 +3,11 @@
 import numpy as np
 import pandas as pd
 import pytest
+import scipy.sparse
 
 import fips
 from fips import Covariance, Operator, Posterior, Problem, Space, Vector
+from fips.linalg import DiagonalOperator
 from fips.methods.analytic import AnalyticOptions
 from fips.methods.ensemble import EnsembleOptions
 
@@ -178,25 +180,42 @@ def test_a_roundoff_indefinite_problem_solves():
     assert np.isfinite(post.cov().dense()).all()
 
 
+def _singular_obs_cov(form: str, space: Space) -> Covariance:
+    """An observation covariance on `space` that is not positive-definite: a dense one of rank 3, or a diagonal one (dense or sparse) with a zero variance."""
+    if form == "dense":
+        A = np.random.default_rng(1).standard_normal((len(space), 3))
+        return Covariance(A @ A.T, space)
+    variances = np.ones(len(space))
+    variances[0] = 0.0
+    if form == "diagonal":
+        return Covariance(DiagonalOperator(variances), space)
+    return Covariance(scipy.sparse.csr_array(np.diag(variances)), space)
+
+
+@pytest.mark.parametrize("form", ["dense", "diagonal", "sparse"])
 @pytest.mark.parametrize(
     "method", ["analytic", "bounded", "gauss_newton", "ensemble", "variational"]
 )
 def test_every_method_refuses_an_observation_covariance_that_is_not_positive_definite(
-    method,
+    method, form
 ):
-    """A dense ``S_z`` of rank 3 for 6 observations is refused, not solved through a fallback factorization."""
-    rng = np.random.default_rng(1)
-    A = rng.standard_normal((6, 3))
+    """Whatever its form, such an ``S_z`` is refused with one message, not solved through a fallback factorization (#471)."""
     problem = _problem(m=6)
     problem = Problem(
         prior=problem.prior,
         prior_cov=problem.prior_cov,
         obs=problem.obs,
-        obs_cov=Covariance(A @ A.T, problem.obs.space),
-        forward=problem.forward,
+        obs_cov=_singular_obs_cov(form, problem.obs.space),
+        # a model, which "gauss_newton" and "variational" solve themselves where an operator goes to the analytic method
+        forward=problem.forward
+        if method in ("analytic", "bounded")
+        else fips.LogNormalForward(problem.forward, 1.0),
     )
     options = {"members": 20} if method == "ensemble" else {}
-    with pytest.raises(np.linalg.LinAlgError, match="not positive-definite"):
+    with pytest.raises(
+        np.linalg.LinAlgError,
+        match=r"^The observation covariance is not positive-definite, so it cannot weight",
+    ):
         fips.solve(problem, method, **options)
 
 
