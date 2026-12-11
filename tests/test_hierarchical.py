@@ -508,6 +508,28 @@ def test_refusals(build, hyperparameters, error, match):
         fips.hierarchical(build, hyperparameters, draws=10, burn_in=0)
 
 
+def test_a_covariance_that_is_not_positive_semidefinite_has_zero_density():
+    """#469: a hyperparameter whose prior reaches past the correlation's bound is never kept where `build` makes a matrix that is not a covariance."""
+    state = fips.Space({"x": pd.Index(["a", "b"], name="cell")})
+    obs = fips.Space({"z": pd.RangeIndex(3, name="obs")})
+    H = fips.Operator(np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]), obs, state)
+
+    def build(h):
+        rho = h["rho"]
+        return fips.Problem(
+            fips.Vector(np.zeros(2), state),
+            fips.Covariance(np.array([[1.0, rho], [rho, 1.0]]), state),
+            fips.Vector([0.5, -0.3, 0.4], obs),
+            fips.Independent().with_std(0.3),
+            H,
+        )
+
+    result = fips.hierarchical(
+        build, {"rho": Uniform(-1.5, 1.5)}, draws=200, burn_in=100, seed=0
+    )
+    assert (result.hyperparameters["rho"].abs() < 1.0).all()
+
+
 @pytest.mark.parametrize(
     ("name", "value"), [("draws", 0), ("burn_in", -1), ("chains", 0), ("seed", 1.5)]
 )

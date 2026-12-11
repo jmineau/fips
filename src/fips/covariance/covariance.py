@@ -92,7 +92,7 @@ def _check_symmetric(form: LinearOperator, space: Space, start: int = 0) -> None
 
 def _check_positive_semidefinite(form: LinearOperator) -> None:
     """
-    Raise a ValueError if a form fips holds is not positive semidefinite.
+    Raise a LinAlgError (a ValueError) if a form fips holds is not positive semidefinite.
 
     The check is the form's draw root (``form._root``), built the way the form
     makes cheapest: the square roots of a diagonal, the Cholesky factor of
@@ -109,7 +109,8 @@ def _check_positive_semidefinite(form: LinearOperator) -> None:
     try:
         _ = form._root  # built, and kept for sample
     except LinAlgError as err:
-        raise ValueError(
+        # a LinAlgError, so hierarchical's search treats it as zero density
+        raise LinAlgError(
             f"{err} A covariance estimated or tapered by hand can have negative "
             "eigenvalues: build it from a correlation model, or set its negative "
             "eigenvalues to zero before giving it."
@@ -152,7 +153,9 @@ class Covariance(Operator):
         Kronecker form is symmetric by construction, and a block diagonal one
         is checked block by block. Also if the matrix is not positive
         semidefinite: an eigenvalue is below zero by more than roundoff,
-        ``n * eps`` times the largest (the message names the smallest).
+        ``n * eps`` times the largest (the message names the smallest): a
+        :class:`numpy.linalg.LinAlgError`, a ValueError that
+        :func:`~fips.hierarchical` takes for zero density at those values.
 
     Notes
     -----
