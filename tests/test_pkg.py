@@ -12,6 +12,9 @@ from pathlib import Path
 import pytest
 
 import fips
+import fips.covariance.distances
+import fips.linalg
+import fips.visualization
 from fips.methods import _METHODS
 
 
@@ -48,8 +51,16 @@ def test_no_blanket_type_ignore():
 
 
 def _public_callables():
-    """Yield ``(name, callable)`` for each public function, class, ``__init__`` and public method of ``fips.__all__``, ``fips.distributions``, ``fips.aggregate`` and each registered method's options class."""
-    modules = [fips, fips.distributions, fips.aggregate]
+    """Yield ``(name, callable)`` for each public function, class, ``__init__`` and public method of ``fips.__all__``, ``fips.distributions``, ``fips.aggregate``, ``fips.linalg``, ``fips.covariance`` (and its ``distances``), ``fips.visualization`` and each registered method's options class."""
+    modules = [
+        fips,
+        fips.distributions,
+        fips.aggregate,
+        fips.linalg,
+        fips.covariance,
+        fips.covariance.distances,
+        fips.visualization,
+    ]
     named = []
     for module in modules:
         for name in getattr(module, "__all__", None) or [
