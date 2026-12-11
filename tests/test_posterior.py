@@ -476,6 +476,20 @@ class TestDesroziers:
                 table["ratio"], expected["diagnosed"] / expected["specified"]
             )
 
+    def test_by_means_what_it_means_to_data_worth(self, post):
+        """#466: an array, a function and a Series on a block's own labels."""
+        per_obs = post.desroziers()
+        labels = per_obs.index
+        half = np.arange(len(labels)) % 2
+        expected = per_obs.groupby(["block", half])[["diagnosed", "specified"]].mean()
+        for by in (half, lambda label: label[2] != "S1"):
+            table = post.desroziers(by=by)
+            assert table.index.names == ["block", None] and len(table) == 2
+            np.testing.assert_allclose(table["diagnosed"], expected["diagnosed"])
+        own = pd.Series(1, index=post._problem.obs.space.select("concentration"))
+        with pytest.raises(ValueError, match="puts no observation in a group"):
+            post.desroziers(by=own)
+
     def test_by_a_grouper(self, post):
         monthly = post.desroziers(by=pd.Grouper(level="time", freq="MS"))
         assert monthly.index.names == ["block", "time"] and len(monthly) == 3

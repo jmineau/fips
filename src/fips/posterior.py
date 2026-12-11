@@ -2255,12 +2255,13 @@ class Posterior:
 
         Parameters
         ----------
-        by : str, list, pandas.Series or pandas.Grouper, optional
-            The levels of the observations' labels to group by, as
-            :meth:`pandas.DataFrame.groupby` takes them: ``"site"``,
-            ``["site", "month"]``, ``pd.Grouper(level="obs_time",
-            freq="MS")``, or a Series on the observations' labels (a group
-            for each of its values, named by the Series). A group never spans two blocks, whose variances may
+        by : str, list, array, callable, pandas.Series or pandas.Grouper, optional
+            What to group the observations by, as :meth:`data_worth` takes it
+            and as :meth:`pandas.DataFrame.groupby` takes it on the
+            observations' labels: ``"site"``, ``["site", "month"]``,
+            ``pd.Grouper(level="obs_time", freq="MS")``, an array of one
+            value per observation, a function of a label, or a Series on the
+            labels (a group for each of its values, named by the Series). A group never spans two blocks, whose variances may
             be in different units, so the result is indexed by ``block`` and
             then by these. Observations whose block lacks a level are left
             out of a grouping by it. By default, one row per observation.
@@ -2316,9 +2317,20 @@ class Posterior:
             index=problem.obs.index,
         )
         if by is not None:
-            keys = [by] if isinstance(by, (str, pd.Series, pd.Grouper)) else list(by)
-            keys = [k for k in keys if not (isinstance(k, str) and k == "block")]
-            frame = frame.groupby(["block", *keys]).mean()
+            groups, positions = _obs_groups(frame.index, by)
+            codes = np.full(len(frame), -1)
+            for code, position in enumerate(positions):
+                codes[position] = code
+            block, used = frame.index.get_level_values("block"), codes >= 0
+            frame = frame[used].groupby([block[used], codes[used]]).mean()
+            blocks, found = (frame.index.get_level_values(k) for k in (0, 1))
+            keys = [groups.get_level_values(k)[found] for k in range(groups.nlevels)]
+            if "block" in groups.names:  # a group is within one block already
+                frame.index = groups[found]
+            else:
+                frame.index = pd.MultiIndex.from_arrays(
+                    [blocks, *keys], names=["block", *groups.names]
+                )
         frame["ratio"] = frame["diagnosed"] / frame["specified"]
         return frame
 
