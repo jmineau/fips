@@ -18,6 +18,7 @@ on:
       - src/fips/**
       - "!src/fips/visualization.py"
       - tests/**
+      - "!tests/reference/**"
       - pyproject.toml
       - justfile
       - uv.lock

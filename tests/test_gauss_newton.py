@@ -1271,7 +1271,7 @@ def test_the_refitted_gaussian_is_exact_algebra_on_the_split():
     """
     On a curve, a refit from draws widens the sampler's Gaussian, ``S'' = S' + U U^T`` with ``U = S' B``, in directions where the draws spread more than ``_WIDENS`` times ``S'``: the remainder rises by ``dx^T (S'^-1 - S''^-1) dx / 2``, its gradient by that matrix times ``dx``, a kick is ``S''`` times the gradient, and the velocities have the covariance ``S''``, each checked against dense inverses.
     """
-    solution = fips.solve(two_cells(), "gauss_newton")._solution
+    solution = fips.solve(two_cells(), "gauss_newton", draws=400, burn_in=100)._solution
     kept = solution.kept()
     sampler, before = gauss_newton._Sampler(solution), gauss_newton._Sampler(solution)
     sampler.refit([[sampler.point(x) for x in kept[:, ::4].T]])
@@ -1337,7 +1337,7 @@ def test_the_draws_are_made_again_refitted_only_where_the_chains_disagree(
 
 def test_a_widening_carried_to_another_split_keeps_the_woodbury_exact():
     """A refit's directions carried to a trial's own split (``widen_like``) keep ``U = S' B`` and ``B^T S' B = diag(widths) - I`` for that split, so its remainder, kicks and velocities stay one Gaussian; the directions span the same space."""
-    post = fips.solve(two_cells(), "gauss_newton")
+    post = fips.solve(two_cells(), "gauss_newton", draws=400, burn_in=100)
     solution = post._solution
     parent = gauss_newton._Sampler(solution)
     parent.refit([[parent.point(x) for x in solution.kept()[:, ::4].T]])

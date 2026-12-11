@@ -180,7 +180,7 @@ CONTRIBUTING.md, "Development Workflow". `just test` skips `slow`, `reference`, 
 
 - `just test-slow`: the long statistical checks, among them
   `tests/test_outside_sampler.py` (the sampled methods against emcee). CI runs
-  them (`slow-tests.yml`) on a pull request that touches `src/fips/` (but the plotting module), `tests/`, `pyproject.toml`, the `justfile` or `uv.lock`.
+  them (`slow-tests.yml`) on a pull request that touches `src/fips/` (but the plotting module), `tests/` (but `tests/reference/`), `pyproject.toml`, the `justfile` or `uv.lock`.
 - `just test-reference`: `tests/reference/`, never in CI; hours of solves, so
   submit `tests/reference/run.sbatch` as a job.
 
