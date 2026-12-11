@@ -241,7 +241,7 @@ def test_at_gives_the_posterior_a_sweep_gives(values):
     label = tuple(values.values()) if len(values) > 1 else next(iter(values.values()))
     at, member = run.at(values), grid.at(label)
     assert at.options.gamma == member.options.gamma
-    assert at.summary()["gamma"].tolist() == member.summary()["gamma"].tolist()
+    assert at.summary["gamma"].tolist() == member.summary["gamma"].tolist()
     for name in ["data_misfit", "state_misfit", "chi2", "log_evidence"]:
         assert getattr(at, name) == pytest.approx(getattr(member, name), rel=1e-10)
     np.testing.assert_allclose(at.estimate.values, member.estimate.values, rtol=1e-10)

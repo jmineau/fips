@@ -96,7 +96,7 @@ problem = fips.Problem(
 post = fips.solve(problem)
 
 print(post.estimate.to_series("flux"))  # posterior fluxes, labeled by (time, lat, lon)
-print(post.summary())  # DOFS, chi-squared, R², RMSE, ... in one row
+print(post.summary)  # DOFS, chi-squared, R², RMSE, ... in one row
 
 # The monthly mean flux, prior and posterior, with one standard deviation (needs fips[viz])
 from fips.visualization import plot_comparison

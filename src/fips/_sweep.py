@@ -306,7 +306,7 @@ def sweep(
     variances: dict[Any, np.ndarray] = {}
     space: Space | None = None
     for label, post in _posteriors(build, members):
-        rows[label] = post.summary()
+        rows[label] = post.summary
         own = post.problem.prior.space
         if space is None:
             space = own
@@ -389,7 +389,7 @@ class Sweep:
         """
         The diagnostics of each member: one row a member, labeled by its hyperparameters.
 
-        Each row is the member's :meth:`Posterior.summary
+        Each row is the member's :attr:`Posterior.summary
         <fips.Posterior.summary>` without ``n_state`` and ``n_obs``:
         ``gamma``, ``dofs``, ``information_content``, ``chi2``,
         ``reduced_chi2``, ``data_misfit``, ``state_misfit``,

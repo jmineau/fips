@@ -149,7 +149,7 @@ SUMMARY = (
 def test_summary_is_nan_exactly_where_a_member_is_unavailable(case, posts):
     """``summary`` holds each member's value, and NaN only where the member raises UnavailableError (any other error would break it, and a sweep's table)."""
     post = posts[case]
-    row = post.summary().iloc[0]
+    row = post.summary.iloc[0]
     assert list(row.index[:3]) == ["gamma", "n_state", "n_obs"]
     for name in SUMMARY:
         try:

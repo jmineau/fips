@@ -163,7 +163,7 @@ a protocol both answer. A repeated inversion is a function that builds the `Prob
 - **Logging, not printing.** A warning goes through `_errors.warn(logger, msg,
   *args)`, which logs it and issues a `FipsWarning` at the user's line (never
   `logger.warning` alone). Tests check its log line with `caplog`. A report is
-  returned (`summary()` is a DataFrame); a plot returns its figure and axes.
+  returned (`summary` is a DataFrame); a plot returns its figure and axes.
 
 ## Adding a method
 

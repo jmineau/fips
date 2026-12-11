@@ -84,7 +84,7 @@ def test_observations_that_inform_still_reduce(name):
     post = fips.solve(problem, method, **options)
     assert post.uncertainty(total(problem))["reduction"].iloc[0] > 0.5
     assert post.uncertainty_reduction > 0.3
-    assert post.summary()["uncertainty_reduction"].iloc[0] == post.uncertainty_reduction
+    assert post.summary["uncertainty_reduction"].iloc[0] == post.uncertainty_reduction
 
 
 @pytest.mark.parametrize("distribution", ["truncated", "rectified"])

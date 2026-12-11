@@ -473,7 +473,7 @@ def test_chi2_tests_are_rodgers_four(method, gamma, n, m, rank):
         four = rodgers_four_tests(
             case.z, case.x_0, H, case.S_0, case.S_z / gamma, case.c
         )
-        table = solve_held(case.problem(), method, gamma=gamma).chi2_tests()
+        table = solve_held(case.problem(), method, gamma=gamma).chi2_tests
         assert list(table.index) == list(rows)
         assert table.index.name == "test"
         assert list(table.columns) == ["chi2", "dof", "reduced_chi2", "p_value"]

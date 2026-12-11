@@ -201,7 +201,7 @@ def test_each_chi2_test_averages_its_degrees_of_freedom(analytic_form):
     )  # every trial shares its eigendecomposition
     rng = np.random.default_rng(4)
     tables = [
-        post.with_data(problem.simulate(rng)[1]).chi2_tests() for _ in range(TRIALS)
+        post.with_data(problem.simulate(rng)[1]).chi2_tests for _ in range(TRIALS)
     ]
     dof = tables[0]["dof"].to_numpy()
     assert list(dof) == [M, M, N, N]
@@ -213,7 +213,7 @@ def test_each_chi2_test_averages_its_degrees_of_freedom(analytic_form):
     noisy = arrays.problem(noise_factor=4.0)
     rejected = np.mean(
         [
-            post.with_data(noisy.simulate(rng)[1]).chi2_tests()["p_value"].to_numpy()
+            post.with_data(noisy.simulate(rng)[1]).chi2_tests["p_value"].to_numpy()
             < 0.05
             for _ in range(200)
         ],

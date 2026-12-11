@@ -242,7 +242,7 @@ class Solution(Protocol):
         (:math:`z - H \hat{x} - c`), ``modeled_increment`` (:math:`H (\hat{x}
         - x_0)`) and ``increment`` (:math:`\hat{x} - x_0`): for each,
         :math:`v^T C^{+} v` and the rank of :math:`C`, its covariance
-        (:meth:`Posterior.chi2_tests`, which adds the p-values). A method
+        (:attr:`Posterior.chi2_tests`, which adds the p-values). A method
         whose estimate is linear in the observations gives two pairs of the
         same numbers.
         """
@@ -2657,7 +2657,7 @@ class Posterior:
         distribution with :math:`m` degrees of freedom: its mean is :math:`m`
         and its standard deviation :math:`\sqrt{2m}`, so this is 1 within
         about :math:`\sqrt{2/m}`. It is the first test of
-        :meth:`chi2_tests`, which gives its p-value (Rodgers, 2000, chapter
+        :attr:`chi2_tests`, which gives its p-value (Rodgers, 2000, chapter
         12). Used, for example, by Kunik et al. (2019),
         https://doi.org/10.1525/elementa.375.
 
@@ -2813,6 +2813,7 @@ class Posterior:
             + m * np.log(2.0 * np.pi)
         )
 
+    @property
     def chi2_tests(self) -> pd.DataFrame:
         r"""
         Test whether the innovation, the residual and the increment are as large as the covariances say: Rodgers' four chi-squared tests.
@@ -2934,7 +2935,7 @@ class Posterior:
         ...         prior.space,
         ...     ),
         ... )
-        >>> fips.solve(problem).chi2_tests().round(3).reset_index()
+        >>> fips.solve(problem).chi2_tests.round(3).reset_index()
                         test    chi2  dof  reduced_chi2  p_value
         0         innovation  10.293    3         3.431    0.016
         1           residual  10.293    3         3.431    0.016
@@ -3061,6 +3062,7 @@ class Posterior:
         prior = self._problem.prior_cov.data.trace() if own is None else own().sum()
         return float(1 - np.sqrt(self.variances.values.sum()) / np.sqrt(prior))
 
+    @property
     def summary(self) -> pd.DataFrame:
         """
         Return the diagnostics of the solve as a table of one row.
@@ -3112,7 +3114,7 @@ class Posterior:
         ... )
         >>> post = fips.solve(problem)
         >>> table = pd.concat(
-        ...     [post.with_gamma(g).summary() for g in (0.1, 1.0, 10.0)],
+        ...     [post.with_gamma(g).summary for g in (0.1, 1.0, 10.0)],
         ...     ignore_index=True,
         ... )
         >>> table[["gamma", "dofs", "reduced_chi2"]].round(3)

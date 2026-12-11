@@ -204,7 +204,7 @@ The posterior also has these statistics:
        ``post.reduced_chi2`` divides it by :math:`m`, and is near 1 when the
        covariances are right. ``post.data_misfit`` and ``post.state_misfit``
        are its two terms (the first on :math:`S_z` as given, without
-       :math:`\gamma`), the two axes of an L-curve. ``post.chi2_tests()``
+       :math:`\gamma`), the two axes of an L-curve. ``post.chi2_tests``
        turns it into a test with degrees of freedom and a p-value, beside
        the same test of the residual :math:`z - F(\hat{x}) - c`, the
        increment :math:`\hat{x} - x_0`, and the modeled increment
