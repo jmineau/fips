@@ -7,6 +7,65 @@ file alone: the entries are written at release (`just changelog` drafts them).
 
 ## [Unreleased]
 
+## [0.2.0b3] - 2026-12-11
+
+### Added
+
+- **Solvers beyond the analytic one.** `"bounded"` finds the posterior mode under bounds on the state and draws the truncated posterior, or with `distribution="rectified"` solves the bounded problem again for each draw of the prior and the data; it warns when the prior is wide against the bounds. `"gauss_newton"` finds the posterior mode of a problem with a forward model (`fips.ForwardModel`, `Problem.linearized`, `fips.taylortest`), takes Newton's step for a transform, runs from draws of the prior as well as its mean, and draws the posterior exactly by Hamiltonian Monte Carlo on four chains. `"variational"` solves a problem too large to factor with conjugate gradients and a low-rank posterior from products alone (`tol` stops the outer steps, `cg_tol` the conjugate gradients). `"ensemble"` is a square-root ensemble Kalman update for a forward model that can only be run. `gauss_newton` and `variational` raise `fips.ConvergenceError`, a `RuntimeError`, when they stop at an iteration limit. (#184, #185, #186, #188, #189, #193, #194, #196, #200, #201)
+- **Forward models that keep a block positive.** `fips.LogNormalForward` and `fips.SoftplusForward(H, scale, block=None)`; an `Operator` is a forward model, so `Problem.forward` has one type. (#187, #199, #204)
+- **Hyperparameters.** `fips.hierarchical` draws the covariance hyperparameters from their posterior (priors from `fips.distributions`: `LogNormal`, `HalfNormal`, `Uniform`) and the state at each draw. `fips.sweep` solves the problem on a grid of hyperparameters, with each member's diagnostics and the spread of their estimates. `Posterior.log_evidence` is the evidence of the observations given the hyperparameters: exact for the analytic method, Laplace's for `gauss_newton`. (#191, #192, #333)
+- **Sampled posteriors.** `Posterior.sample` draws from the posterior by perturbing the prior and the data. A sampled answer's mean is its draws' mean and its intervals their quantiles; `uncertainty` shows the mean beside the mode. `Posterior.chains`, `sample_stats`, `to_inference_data` and `diagnostics` give ArviZ the draws and its checks; an interval read from too few tail draws, or an aggregate the chains disagree on, warns. (#184, #198, #333)
+- **Checking the answer.** `Posterior.data_misfit` and `state_misfit`, the two terms of `chi2` and the axes of an L-curve, also in `summary`. `Posterior.recovery` works across state labels (`W` on the posterior's state, `W_world` on the world's), and `Posterior.trials` is its sampled twin: one row per trial and total for any world. (#175, #178, #20, #370)
+- **Screening observations.** `Problem.normalized_innovations` and `Problem.keep_obs`. (#287)
+- `Vector` arithmetic (`+`, `-`, `*`, `/`, NumPy functions) aligned by label. (#179)
+- `rtol=` on a kernel raises its correlation's smallest eigenvalues, and a solve warns when the model-data mismatch is nearly singular. (#171)
+- fips's warnings are also Python warnings (`fips.FipsWarning`), so they show without configuring logging.
+- A kernel on latitude and longitude levels with the default metric warns that its scale is in degrees. (#428)
+
+### Changed
+
+- **Breaking:** `fips.offset_block` is renamed `bias_block`, so an offset is only the known term of a `Problem`. (#343)
+- **Breaking:** `Posterior.summary` and `Posterior.chi2_tests` are properties, not methods. (#494)
+- **Breaking:** one spelling for each argument: `W` is keyword-only in `Posterior.data_worth` and `Posterior.candidate_worth`, `truth` is keyword-only in `Problem.simulate`, and `Posterior.uncertainty` starts with an `estimate` column.
+- **Breaking:** `fips.linalg.dottest` takes `rng=` instead of `seed=`, and its default is `None` (a new random stream each call) instead of 0. (#196)
+- **Breaking:** `Space.offsets` is private, and `fips.covariance.distances.time_diff_matrix` is deleted. (#335)
+- **Breaking:** `fips.methods.analytic.Whitened` and `Information` are removed; they had no reference page. (#384)
+- **Breaking:** fips requires NumPy 2.0.2 or later, and the first pandas, SciPy, xarray and matplotlib that support NumPy 2. (#286)
+- **Breaking:** a level the labels lack is a `ValueError`, and a block the space lacks a `KeyError`, everywhere. (#332)
+- **Breaking:** an interval bin closed on the right is labeled by its right edge. (#342)
+- **Breaking:** a positive number is checked once, so `gamma="0.5"`, `gamma=True` and `scale="2"` are refused as `sigma="2"` already was. (#442)
+- **Breaking:** a kernel's `scale`, `nu` and `rtol` are checked as numbers, and a time scale needs a unit. (#487)
+- **Breaking:** a `Space` refuses blocks whose shared level has different time zones or no common dtype. (#492)
+- xarray is an optional dependency, needed only by `Vector.to_xarray`. (#281)
+- A prior error covariance that is zero everywhere raises. (#173)
+- The reduction in `Posterior.uncertainty` compares with the prior the method used, so observations that tell nothing reduce nothing.
+- The errors for an offset that is not a `Vector` and for an unnamed index level say how to fix them.
+- Every covariance form but a matrix-free one is checked for positive semidefiniteness. (#373)
+- A dense covariance is factored once for its log-determinant, condition number and solvers, kept once, and an ill-conditioned one warns once; a sparse one keeps its LU. (#352, #441, #496)
+- `Covariance.from_blocks` of blocks on the diagonal keeps each block's form, as `block_diag` does. (#497)
+
+### Fixed
+
+- A covariance that is not positive semidefinite raises `LinAlgError`. (#501)
+- A correlation model written outside fips is checked symmetric and positive semidefinite when a covariance is built from it, and a custom `CorrelationModel` with a diagonal other than one is refused. (#425, #486)
+- The negation, a negative multiple and the difference of covariances are plain operators, not covariances that skip the positive-semidefinite check.
+- Block-diagonal, Kronecker and matrix-free forms stay structured when selected, nested, placed in `from_blocks`, added to a diagonal form or multiplied by zero, and `from_blocks` stays sparse when its dense blocks leave it at most a quarter full. (#268, #269, #349, #354)
+- The analytic information form factors a dense `S_z` once for every output and every trial. (#273)
+- `Posterior.recovery` builds no n × n identity and keeps a sparse `W` sparse, and refuses a level that is not a probability with a `ValueError`. (#267, #328)
+- `Posterior.leverage` projects onto `H x` without the offset, and a state that models nothing raises a `ValueError` that says so. (#348, #455)
+- `Posterior.desroziers(by=)` never groups observations of different blocks together and groups them as `data_worth` and `candidate_worth` do. (#339, #499)
+- `bias_block` makes a `pd.Grouper`'s bins once for every block, and `blocks=` names each block once, as the space keeps it. (#261, #263)
+- `sum` and `mean` bin a multi-day `Grouper` over all the blocks together, and aggregating by time-zone-aware intervals works when the labels and the bins have different time units. (#426, #489)
+- `series + vector` is refused, as `vector + series` is, instead of combining by position. (#262)
+- An `Operator` refuses an infinite value, as it does a NaN, in every form, and a `Problem` refuses a NaN or infinite prior, observation or offset. (#279, #284)
+- `Covariance.diagonal` reads a `Series` of variances by label. (#323)
+- `fips.linalg` forms refuse a `DataFrame` or `Series` and complex data. (#325)
+- Latitude and longitude levels are read by name, and impossible latitudes are rejected. (#330)
+- Subtracting a number from an `Operator` is Python's `TypeError`, as adding one is, and `sum()` adds operators and covariance models. (#347)
+- A pandas `Index` where a `Space` belongs raises one `TypeError` that says what a `Space` is. (#443)
+- `plot_comparison` raises when `x` does not identify the rows, draws series that share a name each with its own values and error, and calls an unnamed series "series 1". (#264)
+- `typing.get_type_hints` resolves every public annotation, and `fips.distributions` has an `__all__`.
+
 ## [0.2.0b2] - 2026-11-03
 
 ### Added
