@@ -116,6 +116,7 @@ from scipy.sparse.linalg import ArpackNoConvergence, eigsh
 from fips._errors import ConvergenceError, UnavailableError, _count, _positive, warn
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _read_only
+from fips.methods._shared import _innovation, _residual_chi2
 from fips.methods.gauss_newton import _descend, _Taken
 from fips.operator import Operator
 from fips.posterior import Posterior, _Pickled
@@ -249,11 +250,6 @@ class _System:
     def weighted_norm(self, Y: np.ndarray) -> float:
         r"""Return :math:`y^T S_z^{-1} y` for an observation-space vector `y`."""
         return float(Y @ np.asarray(self.solve_S_z(Y), dtype=float))
-
-    def innovation(self) -> np.ndarray:
-        """Return the innovation :math:`d = z - H x_0 - c` of the problem."""
-        problem = self.problem
-        return problem.obs.values - problem.predict(problem.prior).values
 
 
 class _Hessian(LinearOperator):
@@ -610,7 +606,7 @@ class Variational(_Pickled):
             system, gamma = self._system(), self.gamma
             problem = self.problem
             z = problem.obs.values
-            d = z - problem.predict(problem.prior).values
+            d = _innovation(problem)
             b = system.whiten(d[:, None])[:, 0]
             options = self.options
             solved, _ = _cg(
@@ -619,9 +615,7 @@ class Variational(_Pickled):
             innovation = gamma * system.weighted_norm(d) - float(b @ solved)
             r = z - problem._apply(self.mode) - problem._offset_values()
             u = gamma * np.asarray(system.solve_S_z(r), dtype=float)
-            RJu = np.asarray(system.R_T @ (system.H_T @ u), dtype=float)
-            S_z = problem.obs_cov.data
-            residual = float(RJu @ RJu) + float(u @ np.asarray(S_z @ u)) / gamma
+            residual = _residual_chi2(problem, np.asarray(system.H_T @ u), u, gamma)
         return {
             "innovation": (innovation, m),
             "residual": (residual, m),
@@ -681,7 +675,7 @@ def _linear(
     """Return the solution of a linear problem: one CG solve from the prior, and the eigenpairs (those of `keep`, a solution of the same problem with other data or gamma, when given)."""
     gamma = options.gamma
     system = _System(problem, gamma)
-    d = system.innovation()
+    d = _innovation(system.problem)
     b = system.whiten(d[:, None])[:, 0]
     xi, iterations = _cg(
         system, b, np.zeros_like(b), options.cg_tol, options.max_cg_iterations
@@ -749,7 +743,7 @@ def _iterate(
         """Return the step from `here` to the CG solve of the problem linearized there (from `here`'s whitened state) with its d2, no Newton step, and that problem with its products."""
         linear = problem._linearized(here.x, here.modeled)
         system = _System(linear, gamma)
-        b = system.whiten(system.innovation()[:, None])[:, 0]
+        b = system.whiten(_innovation(system.problem)[:, None])[:, 0]
         new, iterations = _cg(
             system, b, here.y, options.cg_tol, options.max_cg_iterations
         )
