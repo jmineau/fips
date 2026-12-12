@@ -123,22 +123,15 @@ class _Built:
 
     def posterior(self, values: dict[str, float]) -> Posterior:
         """Return the posterior at `values`: the built problem solved, or the posterior the function gave."""
-        made = self.build(dict(values))
-        if isinstance(made, Problem):
-            return solve(made)
-        if isinstance(made, Posterior):
-            if not isinstance(made.options, AnalyticOptions):
-                raise TypeError(
-                    "hierarchical needs the exact evidence and exact draws of the "
-                    "analytic method, and the function gave a posterior of "
-                    f"another method ({type(made.options).__name__}). Return the "
-                    "Problem, or fips.solve(problem, gamma=...)."
-                )
-            return made
-        raise TypeError(
-            "The function hierarchical takes builds a Problem (or its analytic "
-            f"Posterior) from a dict of hyperparameters; it returned {type(made).__name__}."
-        )
+        post = _member_posterior(self.build, values)
+        if not isinstance(post.options, AnalyticOptions):
+            raise TypeError(
+                "hierarchical needs the exact evidence and exact draws of the "
+                "analytic method, and the function gave a posterior of "
+                f"another method ({type(post.options).__name__}). Return the "
+                "Problem, or fips.solve(problem, gamma=...)."
+            )
+        return post
 
     def evaluate(self, values: dict[str, float]) -> tuple[float, Any]:
         """Return the log evidence at `values` and the posterior there (``-inf`` and None where a covariance is not positive-definite)."""
