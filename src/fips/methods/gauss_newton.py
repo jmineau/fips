@@ -129,7 +129,13 @@ from fips._draws import (
 from fips._errors import ConvergenceError, _count, _positive, _quietly, warn
 from fips.linalg import LinearOperator
 from fips.linalg.forms import _read_only
-from fips.methods._shared import Information, Whitened, _factor
+from fips.methods._shared import (
+    Information,
+    Whitened,
+    _factor,
+    _innovation,
+    _residual_chi2,
+)
 from fips.operator import Operator
 from fips.posterior import Posterior, _Pickled
 from fips.problem import Problem
@@ -589,16 +595,12 @@ class GaussNewton(_Pickled):
         problem, analytic = self.problem, self.analytic
         gamma, m = analytic.gamma, len(problem.obs)
         z = problem.obs.values
-        d = z - problem.predict(problem.prior).values
+        d = _innovation(problem)
         innovation = float(d @ analytic._precision_times(d[:, None])[:, 0])
         r = z - problem.predict(Vector(self.mode, problem.prior.space)).values
-        S_z = problem.obs_cov.data
-        u = gamma * np.asarray(S_z.solve(r), dtype=float)
+        u = gamma * np.asarray(problem.obs_cov.data.solve(r), dtype=float)
         Jtu = np.asarray(analytic.problem._operator.data._transpose() @ u)
-        residual = (
-            float(Jtu @ np.asarray(problem.prior_cov.data @ Jtu))
-            + float(u @ np.asarray(S_z @ u)) / gamma
-        )
+        residual = _residual_chi2(problem, Jtu, u, gamma)
         increment, rank = analytic._increment_chi2_at(self.mode_y)
         return {
             "innovation": (innovation, m),

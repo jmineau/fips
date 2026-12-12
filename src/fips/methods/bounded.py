@@ -76,7 +76,7 @@ from fips._draws import _BLOCK, _covariance, _variances, _warn_if_imprecise
 from fips._errors import ConvergenceError, _count, _positive, warn
 from fips.linalg import DenseOperator, LinearOperator
 from fips.linalg.forms import _read_only
-from fips.methods._shared import Information, Whitened, _factor
+from fips.methods._shared import Information, Whitened, _factor, _residual_chi2
 from fips.operator import Operator
 from fips.posterior import Posterior, _Pickled
 from fips.problem import Problem
@@ -1311,10 +1311,7 @@ class Bounded(_Pickled):
         m = len(problem.obs)
         u = self._residual_weights()
         Htu = np.asarray(problem._operator.data._transpose() @ u)
-        residual = (
-            float(Htu @ np.asarray(problem.prior_cov.data @ Htu))
-            + float(u @ np.asarray(problem.obs_cov.data @ u)) / gamma
-        )
+        residual = _residual_chi2(problem, Htu, u, gamma)
         increment, rank = self.analytic._increment_chi2_at(Htu + self.multipliers)
         return {
             "innovation": (self.analytic.chi2(), m),

@@ -206,8 +206,8 @@ class _Factors(_Pickled):
         raise NotImplementedError
 
     def _gain_times(self, D: np.ndarray) -> np.ndarray:
-        r"""Return :math:`K D` for a block of ``N`` innovations `D` (``m x N``), as ``n x N`` (each form defines it)."""
-        raise NotImplementedError
+        r"""Return :math:`K D` for a block of ``N`` innovations `D` (``m x N``), as ``n x N``: the weighted innovations, carried, through the factor."""
+        return self._factor_times(self.weights()[:, None] * self._carry(D))
 
     def _cov_times(self, V: np.ndarray) -> np.ndarray:
         r"""Return :math:`\hat{S} V` for a block `V` (``n x k``), as ``n x k``, through the factors (each form defines it)."""
@@ -678,10 +678,6 @@ class Whitened(_Factors):
             SP = np.einsum("ik,k,ki->i", np.asarray(S_z @ B.T), w, B)
         return 1.0 - SP / self.gamma
 
-    def _gain_times(self, D: np.ndarray) -> np.ndarray:
-        r"""Return :math:`K D = W^T (w \circ (B D))`: ``with_data``'s product for a block of innovations."""
-        return self.W.T @ (self.weights()[:, None] * (self.whitener @ D))
-
     def _chi2_at(self, gammas: np.ndarray, weights: np.ndarray) -> np.ndarray:
         r"""Return :math:`\sum_k w_k e_k^2` at each gamma (:meth:`chi2`), :math:`O(m)` each."""
         return weights @ self.innovation**2
@@ -1002,13 +998,6 @@ class Information(_Factors):
         HG, Z = self._weighted_obs()
         return np.einsum("ik,k,ik->i", HG, self.weights(), Z)
 
-    def _gain_times(self, D: np.ndarray) -> np.ndarray:
-        r"""Return :math:`K D = G (w \circ (G^T H^T S_z^{-1} D))`: ``with_data``'s product (``_carried``) for a block of innovations."""
-        problem = self.problem
-        Y = np.asarray(self._solve_obs(D))
-        HtY = np.asarray(problem._operator.data._transpose() @ Y)
-        return self.G @ (self.weights()[:, None] * (self.G.T @ HtY))
-
     def _chi2_at(self, gammas: np.ndarray, weights: np.ndarray) -> np.ndarray:
         r"""
         Return the chi-squared at each gamma, :math:`\gamma q - \gamma \sum_k w_k b_k^2` with :math:`q = d^T S_z^{-1} d`: :math:`O(n)` each.
@@ -1099,6 +1088,17 @@ class _NoSquareRoot(LinAlgError):
 def _innovation(problem: Problem) -> np.ndarray:
     """Return the innovation :math:`d = z - H x_0 - c`, through ``problem.predict``."""
     return problem.obs.values - problem.predict(problem.prior).values
+
+
+def _residual_chi2(
+    problem: Problem, Jtu: np.ndarray, u: np.ndarray, gamma: float
+) -> float:
+    r"""Return the residual's chi-squared :math:`(J^T u)^T S_0 (J^T u) + u^T S_z u / \gamma`, given :math:`J^T u`."""
+    S_z = problem.obs_cov.data
+    return (
+        float(Jtu @ np.asarray(problem.prior_cov.data @ Jtu))
+        + float(u @ np.asarray(S_z @ u)) / gamma
+    )
 
 
 def _carried(
