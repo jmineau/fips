@@ -1,0 +1,35 @@
+﻿fips.distributions.HalfNormal
+=============================
+
+.. currentmodule:: fips.distributions
+
+.. autoclass:: HalfNormal
+   :no-members:
+   :show-inheritance:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~HalfNormal.median
+   ~HalfNormal.sigma
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~HalfNormal.logpdf
+   ~HalfNormal.sample
+
+
+

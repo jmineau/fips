@@ -1,0 +1,6 @@
+fips.Sweep.member\_estimates
+============================
+
+.. currentmodule:: fips
+
+.. autoproperty:: Sweep.member_estimates

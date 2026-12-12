@@ -1,0 +1,6 @@
+fips.distributions.HalfNormal.sigma
+===================================
+
+.. currentmodule:: fips.distributions
+
+.. autoattribute:: HalfNormal.sigma

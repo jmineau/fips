@@ -1,0 +1,6 @@
+fips.Sweep.member\_variances
+============================
+
+.. currentmodule:: fips
+
+.. autoproperty:: Sweep.member_variances

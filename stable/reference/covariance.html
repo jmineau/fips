@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Covariances &#8212; fips 0.2.0b2 documentation</title>
+    <title>Covariances &#8212; fips 0.2.0b3</title>
   
   
   
@@ -26,23 +26,23 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=4b8357b6" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=f47294b6" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=0ffc5a95"></script>
+    <script src="../_static/documentation_options.js?v=ab84de8c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -51,9 +51,9 @@
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'reference/covariance';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/fips/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0b2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0b3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -61,7 +61,8 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="fips.Covariance" href="api/fips.Covariance.html" />
-    <link rel="prev" title="fips.Operator.__neg__" href="api/fips.Operator.__neg__.html" />
+    <link rel="prev" title="fips.SoftplusForward.transform" href="api/fips.SoftplusForward.transform.html" />
+  
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -72,6 +73,11 @@
     <script src="../_static/language_data.js"></script>
     <script src="../searchindex.js"></script>
   
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="fips">
+  <meta property="og:title" content="Covariances">
+  <meta property="og:description" content="Flexible Inverse Problem Solver (FIPS)">
+
   </head>
   <body data-default-mode="">
   
@@ -113,7 +119,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -137,8 +143,8 @@
       
     
     
-    <img src="../_static/logo.png" class="logo__image only-light" alt="fips 0.2.0b2 documentation - Home"/>
-    <img src="../_static/logo_dark.png" class="logo__image only-dark pst-js-only" alt="fips 0.2.0b2 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-light" alt="fips 0.2.0b3 - Home"/>
+    <img src="../_static/logo_dark.png" class="logo__image only-dark pst-js-only" alt="fips 0.2.0b3 - Home"/>
   
   
 </a></div>
@@ -161,8 +167,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -170,6 +183,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
   </a>
 </li>
 
@@ -216,14 +236,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -258,7 +278,7 @@
   
 
   
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -272,7 +292,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -296,8 +316,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -305,6 +332,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
   </a>
 </li>
 
@@ -342,14 +376,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -391,7 +425,6 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Space.index.html">fips.Space.index</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Space.levels.html">fips.Space.levels</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Space.names.html">fips.Space.names</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/fips.Space.offsets.html">fips.Space.offsets</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Space.align.html">fips.Space.align</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Space.from_index.html">fips.Space.from_index</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Space.round_labels.html">fips.Space.round_labels</a></li>
@@ -403,7 +436,6 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Space.names.html">fips.Space.names</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Space.levels.html">fips.Space.levels</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Space.index.html">fips.Space.index</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/fips.Space.offsets.html">fips.Space.offsets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Space.select.html">fips.Space.select</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Space.slice.html">fips.Space.slice</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Space.align.html">fips.Space.align</a></li>
@@ -444,10 +476,12 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.rows.html">fips.Operator.rows</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.shape.html">fips.Operator.shape</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.T.html">fips.Operator.T</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.__call__.html">fips.Operator.__call__</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.align.html">fips.Operator.align</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.dense.html">fips.Operator.dense</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.from_blocks.html">fips.Operator.from_blocks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.from_frame.html">fips.Operator.from_frame</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.jacobian.html">fips.Operator.jacobian</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.round_labels.html">fips.Operator.round_labels</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.sparse.html">fips.Operator.sparse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Operator.to_frame.html">fips.Operator.to_frame</a></li>
@@ -465,6 +499,8 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.align.html">fips.Operator.align</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.round_labels.html">fips.Operator.round_labels</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.__matmul__.html">fips.Operator.__matmul__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.__call__.html">fips.Operator.__call__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.jacobian.html">fips.Operator.jacobian</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.__add__.html">fips.Operator.__add__</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.__sub__.html">fips.Operator.__sub__</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.__mul__.html">fips.Operator.__mul__</a></li>
@@ -473,6 +509,70 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.dense.html">fips.Operator.dense</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.sparse.html">fips.Operator.sparse</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Operator.to_frame.html">fips.Operator.to_frame</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="forward.html">Forward models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.ForwardModel.html">fips.ForwardModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.ForwardModel.cols.html">fips.ForwardModel.cols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.ForwardModel.rows.html">fips.ForwardModel.rows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.ForwardModel.__call__.html">fips.ForwardModel.__call__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.ForwardModel.jacobian.html">fips.ForwardModel.jacobian</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.ForwardModel.jvp.html">fips.ForwardModel.jvp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.ForwardModel.vjp.html">fips.ForwardModel.vjp</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.ForwardModel.rows.html">fips.ForwardModel.rows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.ForwardModel.cols.html">fips.ForwardModel.cols</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.ForwardModel.__call__.html">fips.ForwardModel.__call__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.ForwardModel.jacobian.html">fips.ForwardModel.jacobian</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.ForwardModel.jvp.html">fips.ForwardModel.jvp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.ForwardModel.vjp.html">fips.ForwardModel.vjp</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.forward.Forward.html">fips.forward.Forward</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.forward.Forward.cols.html">fips.forward.Forward.cols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.forward.Forward.rows.html">fips.forward.Forward.rows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.forward.Forward.__call__.html">fips.forward.Forward.__call__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.forward.Forward.jacobian.html">fips.forward.Forward.jacobian</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.forward.Forward.rows.html">fips.forward.Forward.rows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.forward.Forward.cols.html">fips.forward.Forward.cols</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.forward.Forward.__call__.html">fips.forward.Forward.__call__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.forward.Forward.jacobian.html">fips.forward.Forward.jacobian</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.taylortest.html">fips.taylortest</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.LogNormalForward.html">fips.LogNormalForward</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.LogNormalForward.block.html">fips.LogNormalForward.block</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.LogNormalForward.H.html">fips.LogNormalForward.H</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.LogNormalForward.reference.html">fips.LogNormalForward.reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.LogNormalForward.__call__.html">fips.LogNormalForward.__call__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.LogNormalForward.jacobian.html">fips.LogNormalForward.jacobian</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.LogNormalForward.prior_for.html">fips.LogNormalForward.prior_for</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.LogNormalForward.transform.html">fips.LogNormalForward.transform</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.LogNormalForward.H.html">fips.LogNormalForward.H</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.LogNormalForward.block.html">fips.LogNormalForward.block</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.LogNormalForward.reference.html">fips.LogNormalForward.reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.LogNormalForward.__call__.html">fips.LogNormalForward.__call__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.LogNormalForward.jacobian.html">fips.LogNormalForward.jacobian</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.LogNormalForward.transform.html">fips.LogNormalForward.transform</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.LogNormalForward.prior_for.html">fips.LogNormalForward.prior_for</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.SoftplusForward.html">fips.SoftplusForward</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.SoftplusForward.block.html">fips.SoftplusForward.block</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.SoftplusForward.H.html">fips.SoftplusForward.H</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.SoftplusForward.scale.html">fips.SoftplusForward.scale</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.SoftplusForward.__call__.html">fips.SoftplusForward.__call__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.SoftplusForward.jacobian.html">fips.SoftplusForward.jacobian</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.SoftplusForward.prior_for.html">fips.SoftplusForward.prior_for</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.SoftplusForward.transform.html">fips.SoftplusForward.transform</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.SoftplusForward.H.html">fips.SoftplusForward.H</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.SoftplusForward.block.html">fips.SoftplusForward.block</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.SoftplusForward.scale.html">fips.SoftplusForward.scale</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.SoftplusForward.__call__.html">fips.SoftplusForward.__call__</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.SoftplusForward.jacobian.html">fips.SoftplusForward.jacobian</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.SoftplusForward.transform.html">fips.SoftplusForward.transform</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.SoftplusForward.prior_for.html">fips.SoftplusForward.prior_for</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Covariances</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -501,6 +601,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Covariance.sample.html">fips.Covariance.sample</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.Exponential.html">fips.Exponential</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Exponential.metric.html">fips.Exponential.metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Exponential.rtol.html">fips.Exponential.rtol</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Exponential.scale.html">fips.Exponential.scale</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Exponential.within.html">fips.Exponential.within</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Exponential.correlation.html">fips.Exponential.correlation</a></li>
@@ -508,6 +609,7 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.Gaussian.html">fips.Gaussian</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Gaussian.metric.html">fips.Gaussian.metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Gaussian.rtol.html">fips.Gaussian.rtol</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Gaussian.scale.html">fips.Gaussian.scale</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Gaussian.within.html">fips.Gaussian.within</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Gaussian.correlation.html">fips.Gaussian.correlation</a></li>
@@ -516,6 +618,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.Matern.html">fips.Matern</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Matern.metric.html">fips.Matern.metric</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Matern.nu.html">fips.Matern.nu</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Matern.rtol.html">fips.Matern.rtol</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Matern.scale.html">fips.Matern.scale</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Matern.within.html">fips.Matern.within</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Matern.correlation.html">fips.Matern.correlation</a></li>
@@ -523,6 +626,7 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.Constant.html">fips.Constant</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Constant.levels.html">fips.Constant.levels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Constant.rtol.html">fips.Constant.rtol</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Constant.within.html">fips.Constant.within</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Constant.correlation.html">fips.Constant.correlation</a></li>
 </ul>
@@ -542,8 +646,10 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Exponential.scale.html">fips.Exponential.scale</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Exponential.metric.html">fips.Exponential.metric</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Exponential.within.html">fips.Exponential.within</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Exponential.rtol.html">fips.Exponential.rtol</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Matern.nu.html">fips.Matern.nu</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Constant.within.html">fips.Constant.within</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Constant.rtol.html">fips.Constant.rtol</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Kronecker.factors.html">fips.Kronecker.factors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Kronecker.levels.html">fips.Kronecker.levels</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.covariance.CorrelationModel.html">fips.covariance.CorrelationModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -563,7 +669,6 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.covariance.CovarianceModel.__add__.html">fips.covariance.CovarianceModel.__add__</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.covariance.distances.haversine_matrix.html">fips.covariance.distances.haversine_matrix</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.covariance.distances.chordal_matrix.html">fips.covariance.distances.chordal_matrix</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/fips.covariance.distances.time_diff_matrix.html">fips.covariance.distances.time_diff_matrix</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="problem.html">Problem</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -575,6 +680,10 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Problem.prior.html">fips.Problem.prior</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Problem.prior_cov.html">fips.Problem.prior_cov</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Problem.aggregate.html">fips.Problem.aggregate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Problem.ensemble.html">fips.Problem.ensemble</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Problem.keep_obs.html">fips.Problem.keep_obs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Problem.linearized.html">fips.Problem.linearized</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Problem.normalized_innovations.html">fips.Problem.normalized_innovations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Problem.predict.html">fips.Problem.predict</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Problem.restrict.html">fips.Problem.restrict</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Problem.simulate.html">fips.Problem.simulate</a></li>
@@ -587,9 +696,13 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Problem.forward.html">fips.Problem.forward</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Problem.offset.html">fips.Problem.offset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Problem.predict.html">fips.Problem.predict</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Problem.normalized_innovations.html">fips.Problem.normalized_innovations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Problem.simulate.html">fips.Problem.simulate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Problem.ensemble.html">fips.Problem.ensemble</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Problem.linearized.html">fips.Problem.linearized</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Problem.aggregate.html">fips.Problem.aggregate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Problem.restrict.html">fips.Problem.restrict</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Problem.keep_obs.html">fips.Problem.keep_obs</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="posterior.html">Solving and Posterior</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -599,14 +712,62 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.methods.analytic.AnalyticOptions.gamma.html">fips.methods.analytic.AnalyticOptions.gamma</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.methods.bounded.BoundedOptions.html">fips.methods.bounded.BoundedOptions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.bounded.BoundedOptions.burn_in.html">fips.methods.bounded.BoundedOptions.burn_in</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.bounded.BoundedOptions.distribution.html">fips.methods.bounded.BoundedOptions.distribution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.bounded.BoundedOptions.draws.html">fips.methods.bounded.BoundedOptions.draws</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.bounded.BoundedOptions.gamma.html">fips.methods.bounded.BoundedOptions.gamma</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.bounded.BoundedOptions.lower.html">fips.methods.bounded.BoundedOptions.lower</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.bounded.BoundedOptions.seed.html">fips.methods.bounded.BoundedOptions.seed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.bounded.BoundedOptions.upper.html">fips.methods.bounded.BoundedOptions.upper</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.methods.gauss_newton.GaussNewtonOptions.html">fips.methods.gauss_newton.GaussNewtonOptions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.gauss_newton.GaussNewtonOptions.burn_in.html">fips.methods.gauss_newton.GaussNewtonOptions.burn_in</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.gauss_newton.GaussNewtonOptions.chains.html">fips.methods.gauss_newton.GaussNewtonOptions.chains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.gauss_newton.GaussNewtonOptions.draws.html">fips.methods.gauss_newton.GaussNewtonOptions.draws</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.gauss_newton.GaussNewtonOptions.gamma.html">fips.methods.gauss_newton.GaussNewtonOptions.gamma</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.gauss_newton.GaussNewtonOptions.max_iterations.html">fips.methods.gauss_newton.GaussNewtonOptions.max_iterations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.gauss_newton.GaussNewtonOptions.seed.html">fips.methods.gauss_newton.GaussNewtonOptions.seed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.gauss_newton.GaussNewtonOptions.starts.html">fips.methods.gauss_newton.GaussNewtonOptions.starts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.gauss_newton.GaussNewtonOptions.tol.html">fips.methods.gauss_newton.GaussNewtonOptions.tol</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.methods.ensemble.EnsembleOptions.html">fips.methods.ensemble.EnsembleOptions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.ensemble.EnsembleOptions.gamma.html">fips.methods.ensemble.EnsembleOptions.gamma</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.ensemble.EnsembleOptions.localization.html">fips.methods.ensemble.EnsembleOptions.localization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.ensemble.EnsembleOptions.members.html">fips.methods.ensemble.EnsembleOptions.members</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.ensemble.EnsembleOptions.obs_localization.html">fips.methods.ensemble.EnsembleOptions.obs_localization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.ensemble.EnsembleOptions.predicted.html">fips.methods.ensemble.EnsembleOptions.predicted</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.ensemble.EnsembleOptions.seed.html">fips.methods.ensemble.EnsembleOptions.seed</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.methods.variational.VariationalOptions.html">fips.methods.variational.VariationalOptions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.variational.VariationalOptions.cg_tol.html">fips.methods.variational.VariationalOptions.cg_tol</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.variational.VariationalOptions.gamma.html">fips.methods.variational.VariationalOptions.gamma</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.variational.VariationalOptions.max_cg_iterations.html">fips.methods.variational.VariationalOptions.max_cg_iterations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.variational.VariationalOptions.max_iterations.html">fips.methods.variational.VariationalOptions.max_iterations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.variational.VariationalOptions.rank.html">fips.methods.variational.VariationalOptions.rank</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.variational.VariationalOptions.seed.html">fips.methods.variational.VariationalOptions.seed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.methods.variational.VariationalOptions.tol.html">fips.methods.variational.VariationalOptions.tol</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.FipsWarning.html">fips.FipsWarning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.ConvergenceError.html">fips.ConvergenceError</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.Posterior.html">fips.Posterior</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.at_bound.html">fips.Posterior.at_bound</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.chi2.html">fips.Posterior.chi2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.chi2_tests.html">fips.Posterior.chi2_tests</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.data_misfit.html">fips.Posterior.data_misfit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.dofs.html">fips.Posterior.dofs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.dofs_per_element.html">fips.Posterior.dofs_per_element</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.eigenvalues.html">fips.Posterior.eigenvalues</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.estimate.html">fips.Posterior.estimate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.information_content.html">fips.Posterior.information_content</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.innovation_cov.html">fips.Posterior.innovation_cov</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.iterations.html">fips.Posterior.iterations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.kalman_gain.html">fips.Posterior.kalman_gain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.log_evidence.html">fips.Posterior.log_evidence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.mean.html">fips.Posterior.mean</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.modeled_obs.html">fips.Posterior.modeled_obs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.options.html">fips.Posterior.options</a></li>
@@ -614,17 +775,23 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.r2.html">fips.Posterior.r2</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.reduced_chi2.html">fips.Posterior.reduced_chi2</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.rmse.html">fips.Posterior.rmse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.sample_stats.html">fips.Posterior.sample_stats</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.state_misfit.html">fips.Posterior.state_misfit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.summary.html">fips.Posterior.summary</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.uncertainty_reduction.html">fips.Posterior.uncertainty_reduction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.variances.html">fips.Posterior.variances</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.averaging_kernel.html">fips.Posterior.averaging_kernel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.candidate_worth.html">fips.Posterior.candidate_worth</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.chi2_tests.html">fips.Posterior.chi2_tests</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.chains.html">fips.Posterior.chains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.cov.html">fips.Posterior.cov</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.data_worth.html">fips.Posterior.data_worth</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.desroziers.html">fips.Posterior.desroziers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.diagnostics.html">fips.Posterior.diagnostics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.leverage.html">fips.Posterior.leverage</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.recovery.html">fips.Posterior.recovery</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.summary.html">fips.Posterior.summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.sample.html">fips.Posterior.sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.to_inference_data.html">fips.Posterior.to_inference_data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.trials.html">fips.Posterior.trials</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.uncertainty.html">fips.Posterior.uncertainty</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.with_data.html">fips.Posterior.with_data</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.Posterior.with_gamma.html">fips.Posterior.with_gamma</a></li>
@@ -637,6 +804,12 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.variances.html">fips.Posterior.variances</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.cov.html">fips.Posterior.cov</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.uncertainty.html">fips.Posterior.uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.diagnostics.html">fips.Posterior.diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.chains.html">fips.Posterior.chains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.sample_stats.html">fips.Posterior.sample_stats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.to_inference_data.html">fips.Posterior.to_inference_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.sample.html">fips.Posterior.sample</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.at_bound.html">fips.Posterior.at_bound</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.modeled_obs.html">fips.Posterior.modeled_obs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.innovation_cov.html">fips.Posterior.innovation_cov</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.desroziers.html">fips.Posterior.desroziers</a></li>
@@ -647,17 +820,24 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.dofs_per_element.html">fips.Posterior.dofs_per_element</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.information_content.html">fips.Posterior.information_content</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.chi2.html">fips.Posterior.chi2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.data_misfit.html">fips.Posterior.data_misfit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.state_misfit.html">fips.Posterior.state_misfit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.reduced_chi2.html">fips.Posterior.reduced_chi2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.log_evidence.html">fips.Posterior.log_evidence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.chi2_tests.html">fips.Posterior.chi2_tests</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.r2.html">fips.Posterior.r2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.rmse.html">fips.Posterior.rmse</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.uncertainty_reduction.html">fips.Posterior.uncertainty_reduction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.summary.html">fips.Posterior.summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.iterations.html">fips.Posterior.iterations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.eigenvalues.html">fips.Posterior.eigenvalues</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.with_gamma.html">fips.Posterior.with_gamma</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.with_data.html">fips.Posterior.with_data</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.recovery.html">fips.Posterior.recovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.trials.html">fips.Posterior.trials</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.data_worth.html">fips.Posterior.data_worth</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.Posterior.candidate_worth.html">fips.Posterior.candidate_worth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.UnavailableError.html">fips.UnavailableError</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.posterior.Solution.html">fips.posterior.Solution</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.posterior.Solution.chi2.html">fips.posterior.Solution.chi2</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.posterior.Solution.chi2_tests.html">fips.posterior.Solution.chi2_tests</a></li>
@@ -667,6 +847,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.posterior.Solution.estimate.html">fips.posterior.Solution.estimate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.posterior.Solution.gain.html">fips.posterior.Solution.gain</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.posterior.Solution.information.html">fips.posterior.Solution.information</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.posterior.Solution.misfits.html">fips.posterior.Solution.misfits</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.posterior.Solution.variances.html">fips.posterior.Solution.variances</a></li>
 </ul>
 </details></li>
@@ -678,6 +859,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.posterior.Solution.dofs_per_element.html">fips.posterior.Solution.dofs_per_element</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.posterior.Solution.information.html">fips.posterior.Solution.information</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.posterior.Solution.chi2.html">fips.posterior.Solution.chi2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.posterior.Solution.misfits.html">fips.posterior.Solution.misfits</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.posterior.Solution.chi2_tests.html">fips.posterior.Solution.chi2_tests</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.posterior.Options.html">fips.posterior.Options</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.posterior.Options.gamma.html">fips.posterior.Options.gamma</a></li>
@@ -686,10 +868,94 @@
 <li class="toctree-l2"><a class="reference internal" href="api/fips.posterior.Options.gamma.html">fips.posterior.Options.gamma</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="aggregate.html">Aggregation and Offsets</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="hierarchical.html">The covariance hyperparameters</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.hierarchical.html">fips.hierarchical</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.Hierarchical.html">fips.Hierarchical</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.acceptance.html">fips.Hierarchical.acceptance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.estimate.html">fips.Hierarchical.estimate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.hyperparameter_diagnostics.html">fips.Hierarchical.hyperparameter_diagnostics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.hyperparameters.html">fips.Hierarchical.hyperparameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.mean.html">fips.Hierarchical.mean</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.mode.html">fips.Hierarchical.mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.variances.html">fips.Hierarchical.variances</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.at.html">fips.Hierarchical.at</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.chains.html">fips.Hierarchical.chains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.cov.html">fips.Hierarchical.cov</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.diagnostics.html">fips.Hierarchical.diagnostics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.sample.html">fips.Hierarchical.sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Hierarchical.uncertainty.html">fips.Hierarchical.uncertainty</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.hyperparameters.html">fips.Hierarchical.hyperparameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.mode.html">fips.Hierarchical.mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.acceptance.html">fips.Hierarchical.acceptance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.hyperparameter_diagnostics.html">fips.Hierarchical.hyperparameter_diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.diagnostics.html">fips.Hierarchical.diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.chains.html">fips.Hierarchical.chains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.estimate.html">fips.Hierarchical.estimate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.mean.html">fips.Hierarchical.mean</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.variances.html">fips.Hierarchical.variances</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.cov.html">fips.Hierarchical.cov</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.uncertainty.html">fips.Hierarchical.uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.sample.html">fips.Hierarchical.sample</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Hierarchical.at.html">fips.Hierarchical.at</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.sweep.html">fips.sweep</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.Sweep.html">fips.Sweep</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Sweep.member_estimates.html">fips.Sweep.member_estimates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Sweep.member_variances.html">fips.Sweep.member_variances</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Sweep.table.html">fips.Sweep.table</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Sweep.at.html">fips.Sweep.at</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.Sweep.uncertainty.html">fips.Sweep.uncertainty</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Sweep.table.html">fips.Sweep.table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Sweep.member_estimates.html">fips.Sweep.member_estimates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Sweep.member_variances.html">fips.Sweep.member_variances</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Sweep.uncertainty.html">fips.Sweep.uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.Sweep.at.html">fips.Sweep.at</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.distributions.LogNormal.html">fips.distributions.LogNormal</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.LogNormal.median.html">fips.distributions.LogNormal.median</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.LogNormal.mu.html">fips.distributions.LogNormal.mu</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.LogNormal.sigma.html">fips.distributions.LogNormal.sigma</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.LogNormal.logpdf.html">fips.distributions.LogNormal.logpdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.LogNormal.sample.html">fips.distributions.LogNormal.sample</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.LogNormal.mu.html">fips.distributions.LogNormal.mu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.LogNormal.sigma.html">fips.distributions.LogNormal.sigma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.LogNormal.median.html">fips.distributions.LogNormal.median</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.LogNormal.logpdf.html">fips.distributions.LogNormal.logpdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.LogNormal.sample.html">fips.distributions.LogNormal.sample</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.distributions.HalfNormal.html">fips.distributions.HalfNormal</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.HalfNormal.median.html">fips.distributions.HalfNormal.median</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.HalfNormal.sigma.html">fips.distributions.HalfNormal.sigma</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.HalfNormal.logpdf.html">fips.distributions.HalfNormal.logpdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.HalfNormal.sample.html">fips.distributions.HalfNormal.sample</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.HalfNormal.sigma.html">fips.distributions.HalfNormal.sigma</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.HalfNormal.median.html">fips.distributions.HalfNormal.median</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.HalfNormal.logpdf.html">fips.distributions.HalfNormal.logpdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.HalfNormal.sample.html">fips.distributions.HalfNormal.sample</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.distributions.Uniform.html">fips.distributions.Uniform</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.Uniform.high.html">fips.distributions.Uniform.high</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.Uniform.low.html">fips.distributions.Uniform.low</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.Uniform.median.html">fips.distributions.Uniform.median</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.Uniform.logpdf.html">fips.distributions.Uniform.logpdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.distributions.Uniform.sample.html">fips.distributions.Uniform.sample</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.Uniform.low.html">fips.distributions.Uniform.low</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.Uniform.high.html">fips.distributions.Uniform.high</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.Uniform.median.html">fips.distributions.Uniform.median</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.Uniform.logpdf.html">fips.distributions.Uniform.logpdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.distributions.Uniform.sample.html">fips.distributions.Uniform.sample</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="aggregate.html">Aggregation and Biases</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.aggregate.sum.html">fips.aggregate.sum</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.aggregate.mean.html">fips.aggregate.mean</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/fips.offset_block.html">fips.offset_block</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.bias_block.html">fips.bias_block</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="visualization.html">Visualization</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -710,8 +976,8 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.linalg.DenseOperator.html">fips.linalg.DenseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.array.html">fips.linalg.DenseOperator.array</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.dense.html">fips.linalg.DenseOperator.dense</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.logdet.html">fips.linalg.DenseOperator.logdet</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.solve.html">fips.linalg.DenseOperator.solve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DenseOperator.trace.html">fips.linalg.DenseOperator.trace</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.linalg.SparseOperator.html">fips.linalg.SparseOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -728,7 +994,6 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DiagonalOperator.diagonal.html">fips.linalg.DiagonalOperator.diagonal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DiagonalOperator.logdet.html">fips.linalg.DiagonalOperator.logdet</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DiagonalOperator.solve.html">fips.linalg.DiagonalOperator.solve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.DiagonalOperator.sqrt.html">fips.linalg.DiagonalOperator.sqrt</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/fips.linalg.BlockDiagonalOperator.html">fips.linalg.BlockDiagonalOperator</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -740,6 +1005,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.BlockDiagonalOperator.sqrt.html">fips.linalg.BlockDiagonalOperator.sqrt</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.linalg.MatrixFreeOperator.html">fips.linalg.MatrixFreeOperator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.linalg.as_linear_operator.html">fips.linalg.as_linear_operator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.linalg.LinearOperator.dot.html">fips.linalg.LinearOperator.dot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.linalg.LinearOperator.solve.html">fips.linalg.LinearOperator.solve</a></li>
@@ -761,7 +1027,6 @@
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.KroneckerOperator.diagonal.html">fips.linalg.KroneckerOperator.diagonal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.KroneckerOperator.logdet.html">fips.linalg.KroneckerOperator.logdet</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.KroneckerOperator.solve.html">fips.linalg.KroneckerOperator.solve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/fips.linalg.KroneckerOperator.sqrt.html">fips.linalg.KroneckerOperator.sqrt</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.linalg.KroneckerOperator.solve.html">fips.linalg.KroneckerOperator.solve</a></li>
@@ -810,7 +1075,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -847,6 +1112,8 @@ A matrix given to it must also be positive semidefinite, to roundoff: one with
 a clearly negative eigenvalue raises, naming the smallest. The check builds
 the square root <a class="reference internal" href="api/fips.Covariance.sample.html#fips.Covariance.sample" title="fips.Covariance.sample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Covariance.sample()</span></code></a> draws with, and keeps it. A
 covariance a model builds is not checked.</p>
+<p>Read the diagonal with <a class="reference internal" href="api/fips.Covariance.variances.html#fips.Covariance.variances" title="fips.Covariance.variances"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Covariance.variances</span></code></a>. <a class="reference internal" href="api/fips.Covariance.diagonal.html#fips.Covariance.diagonal" title="fips.Covariance.diagonal"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Covariance.diagonal()</span></code></a>
+is the constructor, so <code class="docutils literal notranslate"><span class="pre">S.diagonal()</span></code> on a covariance is not the diagonal.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="gp">In [2]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">fips</span>
@@ -963,31 +1230,51 @@ and <a class="reference internal" href="api/fips.Covariance.block_diag.html#fips
 <span class="gp">   ...: </span>
 
 <span class="gp">In [10]: </span><span class="n">prior</span>
-<span class="gh">Out[10]: </span><span class="go">Kronecker(factors=(Exponential(levels=('time',), within=(), scale=Timedelta('30 days 00:00:00'), metric='euclidean'), Exponential(levels=('lat', 'lon'), within=(), scale=20.0, metric='haversine')))</span>
+<span class="gh">Out[10]: </span><span class="go">Kronecker(factors=(Exponential(levels=('time',), within=(), rtol=None, scale=Timedelta('30 days 00:00:00'), metric='euclidean'), Exponential(levels=('lat', 'lon'), within=(), rtol=None, scale=20.0, metric='haversine')))</span>
 
-<span class="gp">In [11]: </span><span class="n">mdm</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span> <span class="o">+</span> <span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">(</span>
+<span class="gp">In [11]: </span><span class="n">obs_cov</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span> <span class="o">+</span> <span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="s2">"obs_time"</span><span class="p">,</span> <span class="s2">"2.8h"</span><span class="p">,</span> <span class="n">within</span><span class="o">=</span><span class="p">[</span><span class="s2">"site"</span><span class="p">,</span> <span class="s2">"obs_time.date"</span><span class="p">]</span>
 <span class="gp">   ....: </span><span class="p">)</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="mf">0.02</span><span class="p">)</span>
 <span class="gp">   ....: </span>
 
-<span class="gp">In [12]: </span><span class="n">mdm</span>
-<span class="gh">Out[12]: </span><span class="go">Independent().with_std(0.01) + Exponential(levels=('obs_time',), within=('site', 'obs_time.date'), scale=Timedelta('0 days 02:48:00'), metric='euclidean').with_std(0.02)</span>
+<span class="gp">In [12]: </span><span class="n">obs_cov</span>
+<span class="gh">Out[12]: </span><span class="go">Independent().with_std(0.01) + Exponential(levels=('obs_time',), within=('site', 'obs_time.date'), rtol=None, scale=Timedelta('0 days 02:48:00'), metric='euclidean').with_std(0.02)</span>
+</pre></div>
+</div>
+<p>A smooth kernel on points close together for its scale is nearly singular:
+its smallest eigenvalues are roundoff. A prior covariance may be
+singular, but an observation covariance must be positive definite, and a solve with
+one loses about as many digits as the condition number of its correlation has:
+<a class="reference internal" href="api/fips.solve.html#fips.solve" title="fips.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.solve()</span></code></a> warns (<a class="reference internal" href="api/fips.FipsWarning.html#fips.FipsWarning" title="fips.FipsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">FipsWarning</span></code></a>) when that is above
+<code class="docutils literal notranslate"><span class="pre">1e10</span></code>. <code class="docutils literal notranslate"><span class="pre">rtol=</span></code> on the kernel raises the eigenvalues below <code class="docutils literal notranslate"><span class="pre">rtol</span></code> times the largest to that value
+and scales the matrix back to ones on the diagonal, so the condition number
+stays near <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">rtol</span></code>. It acts on each matrix the kernel builds: the whole
+correlation, each group’s with <code class="docutils literal notranslate"><span class="pre">within=</span></code>, and the factor’s own in a
+<a class="reference internal" href="api/fips.Kronecker.html#fips.Kronecker" title="fips.Kronecker"><code class="xref py py-class docutils literal notranslate"><span class="pre">Kronecker</span></code></a> model. Keep <code class="docutils literal notranslate"><span class="pre">rtol</span></code> small: a large one shrinks the
+correlations too, and a warning says so past 1%. Adding an independent error
+(<code class="docutils literal notranslate"><span class="pre">+</span> <span class="pre">Independent().with_std(...)</span></code>) is the other remedy.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [13]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="gp">In [14]: </span><span class="n">times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"time"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">100.0</span><span class="p">)})</span>
+
+<span class="gp">In [15]: </span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cond</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">Gaussian</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="n">times</span><span class="p">))</span>
+<span class="gh">Out[15]: </span><span class="go">np.float64(100000000.4460426)</span>
 </pre></div>
 </div>
 <section id="kernels">
 <h3>Kernels<a class="headerlink" href="#kernels" title="Link to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Exponential.html#fips.Exponential" title="fips.Exponential"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Exponential</span></code></a>(levels, scale, *[, within, metric])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Exponential.html#fips.Exponential" title="fips.Exponential"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Exponential</span></code></a>(levels, scale, *[, within, ...])</p></td>
 <td><p>An exponential correlation, <span class="math notranslate nohighlight">\(\exp(-d / \ell)\)</span> at a distance <span class="math notranslate nohighlight">\(d\)</span>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="api/fips.Gaussian.html#fips.Gaussian" title="fips.Gaussian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Gaussian</span></code></a>(levels, scale, *[, within, metric])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="api/fips.Gaussian.html#fips.Gaussian" title="fips.Gaussian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Gaussian</span></code></a>(levels, scale, *[, within, metric, ...])</p></td>
 <td><p>A Gaussian correlation, <span class="math notranslate nohighlight">\(\exp(-d^2 / (2 \ell^2))\)</span> at a distance <span class="math notranslate nohighlight">\(d\)</span>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Matern.html#fips.Matern" title="fips.Matern"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Matern</span></code></a>(levels, scale[, nu, within, metric])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Matern.html#fips.Matern" title="fips.Matern"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Matern</span></code></a>(levels, scale[, nu, within, metric, rtol])</p></td>
 <td><p>A Matérn correlation, of smoothness <span class="math notranslate nohighlight">\(\nu\)</span>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="api/fips.Constant.html#fips.Constant" title="fips.Constant"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Constant</span></code></a>(*[, within])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="api/fips.Constant.html#fips.Constant" title="fips.Constant"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Constant</span></code></a>(*[, within, rtol])</p></td>
 <td><p>A correlation of one between every two labels (of a group, with <cite>within</cite>).</p></td>
 </tr>
 </tbody>
@@ -1024,11 +1311,17 @@ and <a class="reference internal" href="api/fips.Covariance.block_diag.html#fips
 <tr class="row-even"><td><p><a class="reference internal" href="api/fips.Exponential.within.html#fips.Exponential.within" title="fips.Exponential.within"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Exponential.within</span></code></a></p></td>
 <td><p>The levels on which two labels must be the same to be correlated (<code class="docutils literal notranslate"><span class="pre">&quot;time.hour&quot;</span></code> is an attribute of a datetime level).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Matern.nu.html#fips.Matern.nu" title="fips.Matern.nu"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Matern.nu</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Exponential.rtol.html#fips.Exponential.rtol" title="fips.Exponential.rtol"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Exponential.rtol</span></code></a></p></td>
+<td><p>Eigenvalues of the correlation below this times the largest are raised to it; None keeps the correlation as the kernel gives it.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/fips.Matern.nu.html#fips.Matern.nu" title="fips.Matern.nu"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Matern.nu</span></code></a></p></td>
 <td><p>The smoothness, 1/2 for the exponential and smoother as it grows.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="api/fips.Constant.within.html#fips.Constant.within" title="fips.Constant.within"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Constant.within</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Constant.within.html#fips.Constant.within" title="fips.Constant.within"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Constant.within</span></code></a></p></td>
 <td><p>The levels on which two labels must be the same to be correlated (<code class="docutils literal notranslate"><span class="pre">&quot;time.hour&quot;</span></code> is an attribute of a datetime level).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/fips.Constant.rtol.html#fips.Constant.rtol" title="fips.Constant.rtol"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Constant.rtol</span></code></a></p></td>
+<td><p>Eigenvalues of the correlation below this times the largest are raised to it; None keeps the correlation as the kernel gives it.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="api/fips.Kronecker.factors.html#fips.Kronecker.factors" title="fips.Kronecker.factors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Kronecker.factors</span></code></a></p></td>
 <td><p>The factors, each a model on its own levels.</p></td>
@@ -1079,8 +1372,8 @@ and <a class="reference internal" href="api/fips.Covariance.block_diag.html#fips
 </section>
 <section id="distances">
 <h3>Distances<a class="headerlink" href="#distances" title="Link to this heading">#</a></h3>
-<p>The kernels measure distance with these functions of
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.covariance.distances</span></code>. Points on the Earth are latitude and
+<p>These functions of <code class="xref py py-mod docutils literal notranslate"><span class="pre">fips.covariance.distances</span></code> give the distances the
+kernels measure with <code class="docutils literal notranslate"><span class="pre">metric=&quot;haversine&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;chordal&quot;</span></code>. Points on the Earth are latitude and
 longitude in degrees, and their distances are in kilometers on a sphere of
 radius 6371 km.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1090,9 +1383,6 @@ radius 6371 km.</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="api/fips.covariance.distances.chordal_matrix.html#fips.covariance.distances.chordal_matrix" title="fips.covariance.distances.chordal_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chordal_matrix</span></code></a>(lats, lons)</p></td>
 <td><p>Calculate the pairwise chordal distance matrix between points on the Earth.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="api/fips.covariance.distances.time_diff_matrix.html#fips.covariance.distances.time_diff_matrix" title="fips.covariance.distances.time_diff_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_diff_matrix</span></code></a>(times)</p></td>
-<td><p>Calculate the absolute time difference between each pair of times.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1112,12 +1402,12 @@ radius 6371 km.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="api/fips.Operator.__neg__.html"
+       href="api/fips.SoftplusForward.transform.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">fips.Operator.__neg__</p>
+        <p class="prev-next-title">fips.SoftplusForward.transform</p>
       </div>
     </a>
     <a class="right-next"
@@ -1136,7 +1426,7 @@ radius 6371 km.</p>
             
             
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -1189,8 +1479,8 @@ radius 6371 km.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1223,7 +1513,7 @@ radius 6371 km.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.23.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

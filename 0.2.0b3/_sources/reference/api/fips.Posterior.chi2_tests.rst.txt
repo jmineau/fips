@@ -1,0 +1,6 @@
+fips.Posterior.chi2\_tests
+==========================
+
+.. currentmodule:: fips
+
+.. autoproperty:: Posterior.chi2_tests

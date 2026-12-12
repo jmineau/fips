@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>fips.problem &#8212; fips 0.2.0b2 documentation</title>
+    <title>fips.problem &#8212; fips 0.2.0b3</title>
   
   
   
@@ -25,38 +25,39 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
     <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=4b8357b6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=f47294b6" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=0ffc5a95"></script>
+    <script src="../../_static/documentation_options.js?v=ab84de8c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/fips/problem';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/fips/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0b2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0b3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
+  
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -67,6 +68,11 @@
     <script src="../../_static/language_data.js"></script>
     <script src="../../searchindex.js"></script>
   
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="fips">
+  <meta property="og:title" content="fips.problem">
+  <meta property="og:description" content="Flexible Inverse Problem Solver (FIPS)">
+
   </head>
   <body data-default-mode="">
   
@@ -108,7 +114,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -132,8 +138,8 @@
       
     
     
-    <img src="../../_static/logo.png" class="logo__image only-light" alt="fips 0.2.0b2 documentation - Home"/>
-    <img src="../../_static/logo_dark.png" class="logo__image only-dark pst-js-only" alt="fips 0.2.0b2 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-light" alt="fips 0.2.0b3 - Home"/>
+    <img src="../../_static/logo_dark.png" class="logo__image only-dark pst-js-only" alt="fips 0.2.0b3 - Home"/>
   
   
 </a></div>
@@ -156,8 +162,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -165,6 +178,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -211,14 +231,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -265,7 +285,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -289,8 +309,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -298,6 +325,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -335,14 +369,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -397,7 +431,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -424,32 +458,51 @@
 <span></span><span class="sd">"""</span>
 <span class="sd">Inverse problems: the inputs of a solve, on their labels.</span>
 
-<span class="sd">A :class:`Problem` holds the prior, the observations, the forward operator,</span>
-<span class="sd">the two covariances and an optional offset of a linear inverse problem,</span>
-<span class="sd">``obs = forward @ state + offset + error``. It checks their labels once,</span>
-<span class="sd">when it is built, and puts every input on the prior's and the observations'</span>
-<span class="sd">spaces: :func:`fips.solve` then computes by position.</span>
+<span class="sd">A :class:`Problem` holds the prior, the observations, the forward map, the</span>
+<span class="sd">two covariances and an optional offset of an inverse problem,</span>
+<span class="sd">``obs = forward(state) + offset + error``. The forward map is an</span>
+<span class="sd">:class:`~fips.Operator` (a linear problem, ``forward @ state``) or a</span>
+<span class="sd">:class:`~fips.ForwardModel` the caller writes, with its Jacobian. It checks</span>
+<span class="sd">their labels once, when it is built, and puts every input on the prior's and</span>
+<span class="sd">the observations' spaces: :func:`fips.solve` then computes by position.</span>
 
 <span class="sd">The problem is the question, and the :class:`~fips.Posterior` that</span>
 <span class="sd">:func:`fips.solve` returns is the answer. The problem holds what needs no</span>
 <span class="sd">solve and no ``m x m`` matrix (:meth:`Problem.predict`, and</span>
-<span class="sd">:meth:`Problem.simulate` for a synthetic truth and its observations), and makes other</span>
-<span class="sd">problems from itself (:meth:`Problem.aggregate`, :meth:`Problem.restrict`);</span>
+<span class="sd">:meth:`Problem.simulate` for a synthetic truth and its observations,</span>
+<span class="sd">:meth:`Problem.ensemble` for members drawn from the prior), and makes other</span>
+<span class="sd">problems from itself (:meth:`Problem.aggregate`, :meth:`Problem.restrict`,</span>
+<span class="sd">:meth:`Problem.keep_obs`); :meth:`Problem.normalized_innovations` compares each</span>
+<span class="sd">observation with the prior;</span>
 <span class="sd">the posterior holds what depends on the solve or on the ``m x m`` matrix it</span>
 <span class="sd">factors.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">_count</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.covariance</span><span class="w"> </span><span class="kn">import</span> <span class="n">Covariance</span><span class="p">,</span> <span class="n">CovarianceModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.forward</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Forward</span><span class="p">,</span>
+    <span class="n">ForwardModel</span><span class="p">,</span>
+    <span class="n">_Aggregated</span><span class="p">,</span>
+    <span class="n">_differentiated</span><span class="p">,</span>
+    <span class="n">_evaluated</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiagonalOperator</span><span class="p">,</span> <span class="n">LinearOperator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">Operator</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips.space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span><span class="p">,</span> <span class="n">_check_space</span><span class="p">,</span> <span class="n">_listed</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.vector</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vector</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="c1"># Entries of the n x block matrix of H's rows that normalized_innovations holds at once</span>
+<span class="n">_INNOVATION_CHUNK</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="mi">22</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_vector</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
@@ -460,6 +513,17 @@
             <span class="s2">"Vector.from_series(series, block=...) or Vector.from_blocks({...})."</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_finite</span><span class="p">(</span><span class="n">vector</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return `vector`; raise a ValueError naming its labels if a value is NaN or infinite."""</span>
+    <span class="n">bad</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">vector</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">bad</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> is not finite (NaN or infinite) at </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">bad</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> labels: "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_listed</span><span class="p">(</span><span class="n">vector</span><span class="o">.</span><span class="n">space</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">bad</span><span class="p">])</span><span class="si">}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">vector</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_covariance</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="n">Space</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">of</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Covariance</span><span class="p">:</span>
@@ -487,15 +551,20 @@
 <a class="viewcode-back" href="../../reference/api/fips.Problem.html#fips.Problem">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Problem</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">    A linear inverse problem: what is known before the observations, and the observations.</span>
+<span class="sd">    An inverse problem: what is known before the observations, and the observations.</span>
 
 <span class="sd">    The state is :math:`x \sim N(x_0, S_0)` (the prior), and the observations</span>
-<span class="sd">    are :math:`z = H x + c + e` with :math:`e \sim N(0, S_z)`. Every input is</span>
-<span class="sd">    labeled, and the labels are checked once, here, by an exact join: the</span>
-<span class="sd">    forward operator, the covariances and the offset must have exactly the</span>
-<span class="sd">    labels of the prior or of the observations, in any order. Each is then put</span>
-<span class="sd">    in the order of the prior's and the observations' spaces. A problem is not</span>
-<span class="sd">    changed after it is built; :func:`fips.solve` solves it.</span>
+<span class="sd">    are :math:`z = H x + c + e` with :math:`e \sim N(0, S_z)`: a linear</span>
+<span class="sd">    problem, whose forward operator :math:`H` is an</span>
+<span class="sd">    :class:`~fips.Operator`. With a forward model, a</span>
+<span class="sd">    :class:`~fips.ForwardModel` :math:`F` the caller writes with its Jacobian,</span>
+<span class="sd">    they are :math:`z = F(x) + c + e`. Every input is labeled, and the labels</span>
+<span class="sd">    are checked once, here, by an exact join: the forward operator or the</span>
+<span class="sd">    model, the covariances and the offset must have exactly the labels of the</span>
+<span class="sd">    prior or of the observations, in any order. Each is then put in the order</span>
+<span class="sd">    of the prior's and the observations' spaces (a model is kept as it is,</span>
+<span class="sd">    and its inputs and outputs are put in its order when it is called). A</span>
+<span class="sd">    problem is not changed after it is built; :func:`fips.solve` solves it.</span>
 
 <span class="sd">    The problem is the question: it holds what needs no solve and no</span>
 <span class="sd">    ``m x m`` matrix, such as :meth:`predict`, and it makes other questions</span>
@@ -508,17 +577,21 @@
 <span class="sd">    prior : Vector</span>
 <span class="sd">        The prior state :math:`x_0`. Its space labels the state.</span>
 <span class="sd">    prior_cov : Covariance or CovarianceModel</span>
-<span class="sd">        The prior error covariance :math:`S_0`. A covariance model (such as</span>
+<span class="sd">        The prior covariance :math:`S_0`. A covariance model (such as</span>
 <span class="sd">        ``Kronecker(...).with_std(std)``) is built on the prior's space.</span>
 <span class="sd">    obs : Vector</span>
 <span class="sd">        The observations :math:`z`. Its space labels the observations.</span>
 <span class="sd">    obs_cov : Covariance or CovarianceModel</span>
-<span class="sd">        The model-data mismatch :math:`S_z`, the covariance of the</span>
+<span class="sd">        The observation covariance :math:`S_z`, the covariance of the</span>
 <span class="sd">        observation error; a model is built on the observations' space. It</span>
 <span class="sd">        must be positive-definite.</span>
-<span class="sd">    forward : Operator</span>
+<span class="sd">    forward : Operator or ForwardModel</span>
 <span class="sd">        The forward operator :math:`H`, from the state (its columns) to the</span>
-<span class="sd">        observations (its rows).</span>
+<span class="sd">        observations (its rows); or a forward model :math:`F` with its</span>
+<span class="sd">        Jacobian (:class:`~fips.ForwardModel`), whose rows have the</span>
+<span class="sd">        observations' labels and whose columns the prior's. A problem with a</span>
+<span class="sd">        model is solved by ``"gauss_newton"``, ``"variational"`` or</span>
+<span class="sd">        ``"ensemble"``.</span>
 <span class="sd">    offset : Vector or float, optional</span>
 <span class="sd">        The part of the observations the state does not explain, :math:`c`</span>
 <span class="sd">        (a background): a vector on the observations' labels, or one value</span>
@@ -529,20 +602,28 @@
 <span class="sd">    TypeError</span>
 <span class="sd">        If an input is not of a type named above.</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If the forward operator, a covariance or the offset does not have</span>
-<span class="sd">        exactly the labels of the space it is put on: a block or a label on</span>
-<span class="sd">        one side and not the other. The message names them.</span>
+<span class="sd">        If the forward operator or model, a covariance or the offset does not</span>
+<span class="sd">        have exactly the labels of the space it is put on: a block or a label</span>
+<span class="sd">        on one side and not the other. The message names them. Also if every</span>
+<span class="sd">        variance of the prior covariance is zero (some may be: an</span>
+<span class="sd">        element known exactly, a bias block given as 0). Also if a value of</span>
+<span class="sd">        the prior, the observations or the offset is not finite (NaN or</span>
+<span class="sd">        infinite); the message names the labels. (A :class:`~fips.Vector`</span>
+<span class="sd">        itself accepts infinity, which the bounds of ``"bounded"`` use for</span>
+<span class="sd">        "no bound".)</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    fips.solve : Solve a problem; it returns a :class:`~fips.Posterior`.</span>
+<span class="sd">    fips.ForwardModel : A forward map that is not linear, with its Jacobian.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    A forward operator that covers only part of the state (a transport</span>
-<span class="sd">    Jacobian has columns only for the cells a footprint touched) is placed on</span>
-<span class="sd">    the whole state by :meth:`Operator.from_blocks &lt;fips.Operator.from_blocks&gt;`,</span>
-<span class="sd">    which puts a labeled block by its labels: a cell the Jacobian lacks is a</span>
+<span class="sd">    A forward operator that covers only part of the state (a Jacobian with</span>
+<span class="sd">    columns only for the elements the observations are sensitive to) is</span>
+<span class="sd">    placed on the whole</span>
+<span class="sd">    state by :meth:`Operator.from_blocks &lt;fips.Operator.from_blocks&gt;`, which</span>
+<span class="sd">    puts a labeled block by its labels: an element the Jacobian lacks is a</span>
 <span class="sd">    column of zeros, and a label the space lacks raises. With ``J`` the</span>
 <span class="sd">    labeled Jacobian (a DataFrame, dense or pandas-sparse, or a tuple</span>
 <span class="sd">    ``(matrix, row_labels, col_labels)``)::</span>
@@ -583,26 +664,53 @@
         <span class="n">prior_cov</span><span class="p">:</span> <span class="s2">"Covariance | CovarianceModel"</span><span class="p">,</span>
         <span class="n">obs</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span>
         <span class="n">obs_cov</span><span class="p">:</span> <span class="s2">"Covariance | CovarianceModel"</span><span class="p">,</span>
-        <span class="n">forward</span><span class="p">:</span> <span class="n">Operator</span><span class="p">,</span>
+        <span class="n">forward</span><span class="p">:</span> <span class="n">Forward</span><span class="p">,</span>
         <span class="n">offset</span><span class="p">:</span> <span class="s2">"Vector | float | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span> <span class="o">=</span> <span class="n">_vector</span><span class="p">(</span><span class="n">prior</span><span class="p">,</span> <span class="s2">"prior"</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span> <span class="o">=</span> <span class="n">_vector</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="s2">"obs"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span> <span class="o">=</span> <span class="n">_finite</span><span class="p">(</span><span class="n">_vector</span><span class="p">(</span><span class="n">prior</span><span class="p">,</span> <span class="s2">"prior"</span><span class="p">),</span> <span class="s2">"The prior"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span> <span class="o">=</span> <span class="n">_finite</span><span class="p">(</span><span class="n">_vector</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="s2">"obs"</span><span class="p">),</span> <span class="s2">"The observations"</span><span class="p">)</span>
         <span class="n">state</span><span class="p">,</span> <span class="n">observed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">space</span>
 
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"forward must be an Operator, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">forward</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">. Build "</span>
-                <span class="s2">"one with Operator(matrix, rows, cols), Operator.from_blocks or "</span>
-                <span class="s2">"Operator.from_frame."</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span><span class="p">:</span> <span class="n">Forward</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span> <span class="o">=</span> <span class="n">Operator</span><span class="p">(</span>
+                <span class="n">forward</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span>
+                    <span class="n">observed</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="s2">"forward"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"the observations"</span><span class="p">,</span> <span class="s2">"the prior"</span><span class="p">)</span>
+                <span class="p">),</span>
+                <span class="n">observed</span><span class="p">,</span>
+                <span class="n">state</span><span class="p">,</span>
+                <span class="n">name</span><span class="o">=</span><span class="n">forward</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span> <span class="o">=</span> <span class="n">Operator</span><span class="p">(</span>
-            <span class="n">forward</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="s2">"forward"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"the observations"</span><span class="p">,</span> <span class="s2">"the prior"</span><span class="p">)),</span>
-            <span class="n">observed</span><span class="p">,</span>
-            <span class="n">state</span><span class="p">,</span>
-            <span class="n">name</span><span class="o">=</span><span class="n">forward</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">ForwardModel</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">forward</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">forward</span><span class="o">.</span><span class="n">cols</span>
+            <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"The forward model </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">forward</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> has no rows or "</span>
+                    <span class="s2">"cols: its __init__ must call super().__init__(rows, cols)."</span>
+                <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+            <span class="n">observed</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span>
+                <span class="n">rows</span><span class="p">,</span> <span class="s2">"the rows of forward"</span><span class="p">,</span> <span class="s2">"The rows of forward and the observations"</span>
+            <span class="p">)</span>
+            <span class="n">state</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span>
+                <span class="n">cols</span><span class="p">,</span> <span class="s2">"the columns of forward"</span><span class="p">,</span> <span class="s2">"The columns of forward and the prior"</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span> <span class="o">=</span> <span class="n">forward</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"forward must be an Operator or a ForwardModel, got "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">forward</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">. Build an operator with Operator(matrix, "</span>
+                <span class="s2">"rows, cols), Operator.from_blocks or Operator.from_frame; a map "</span>
+                <span class="s2">"that is not linear is a subclass of fips.ForwardModel."</span>
+            <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_prior_cov</span> <span class="o">=</span> <span class="n">_covariance</span><span class="p">(</span><span class="n">prior_cov</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="s2">"prior_cov"</span><span class="p">,</span> <span class="s2">"the prior"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">diagonal</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"Every variance of prior_cov is zero, which says every state "</span>
+                <span class="s2">"element is known exactly: no observation could change the prior. "</span>
+                <span class="s2">"Check its standard deviations and their units. Some zero "</span>
+                <span class="s2">"variances are fine; to fix the whole state, use Problem.predict."</span>
+            <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_obs_cov</span> <span class="o">=</span> <span class="n">_covariance</span><span class="p">(</span><span class="n">obs_cov</span><span class="p">,</span> <span class="n">observed</span><span class="p">,</span> <span class="s2">"obs_cov"</span><span class="p">,</span> <span class="s2">"the observations"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">offset</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -616,8 +724,12 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">_offset</span> <span class="o">=</span> <span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">observed</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">offset</span><span class="p">)),</span> <span class="n">observed</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"offset must be a Vector, a number or None, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span>
+                <span class="sa">f</span><span class="s2">"offset must be a Vector, a number or None, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">. "</span>
+                <span class="s2">"Build a Vector with Vector.from_series(series, block=...) or "</span>
+                <span class="s2">"Vector.from_blocks({...})."</span>
             <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_offset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_finite</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_offset</span><span class="p">,</span> <span class="s2">"The offset"</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">prior</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
@@ -626,7 +738,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">prior_cov</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Covariance</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The prior error covariance, :math:`S_0`, on the prior's space."""</span>
+<span class="w">        </span><span class="sd">"""The prior covariance, :math:`S_0`, on the prior's space."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior_cov</span>
 
     <span class="nd">@property</span>
@@ -636,13 +748,41 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">obs_cov</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Covariance</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The model-data mismatch, :math:`S_z`, on the observations' space."""</span>
+<span class="w">        </span><span class="sd">"""The observation covariance, :math:`S_z`, on the observations' space."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs_cov</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The forward operator, :math:`H`: rows on the observations, columns on the prior."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Forward</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The forward map: the forward operator, :math:`H` (rows on the observations, columns on the prior), or the forward model, :math:`F`, as given.</span>
+
+<span class="sd">        Either is a forward model (:class:`fips.forward.Forward`):</span>
+<span class="sd">        ``problem.forward(x)`` is :math:`H x` or :math:`F(x)`, and</span>
+<span class="sd">        ``problem.forward.jacobian(x)`` is :math:`H` or :math:`J(x)`. An</span>
+<span class="sd">        operator also multiplies, ``problem.forward @ x``, and gives its</span>
+<span class="sd">        matrix (``.data``, ``.dense()``).</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_operator</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The forward operator, for what needs a linear forward.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If the forward is a model.</span>
+<span class="sd">        """</span>
+        <span class="n">forward</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">forward</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="s2">"This needs a linear forward operator, and the problem's forward is a "</span>
+            <span class="sa">f</span><span class="s2">"model, </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">forward</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">. Solve the problem with "</span>
+            <span class="s1">'fips.solve(problem, "gauss_newton"), or linearize it at a state x '</span>
+            <span class="s2">"with problem.linearized(x)."</span>
+        <span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">offset</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -653,7 +793,7 @@
 <a class="viewcode-back" href="../../reference/api/fips.Problem.predict.html#fips.Problem.predict">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">        Return the observations the state `x` models, :math:`H x + c`.</span>
+<span class="sd">        Return the observations the state `x` models, :math:`H x + c` (:math:`F(x) + c` with a forward model).</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -664,8 +804,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        Vector</span>
-<span class="sd">            :math:`H x + c` (with the offset :math:`c`, if any) on the</span>
-<span class="sd">            observations' space.</span>
+<span class="sd">            :math:`H x + c` (with the offset :math:`c`, if any), or</span>
+<span class="sd">            :math:`F(x) + c` with a forward model, on the observations' space.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -701,28 +841,135 @@
 <span class="sd">        &gt;&gt;&gt; problem.predict(problem.prior).values</span>
 <span class="sd">        array([1.5, 1.5, 2.5])</span>
 <span class="sd">        """</span>
-        <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">space</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">_vector</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
-        <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">space</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">state</span><span class="p">:</span>
-            <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">state</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"x and the prior"</span><span class="p">)]</span>
-        <span class="n">predicted</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span><span class="o">.</span><span class="n">data</span> <span class="o">@</span> <span class="n">values</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_offset_values</span><span class="p">()</span>
+        <span class="n">predicted</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_state_values</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">))</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_offset_values</span><span class="p">()</span>
         <span class="k">return</span> <span class="n">Vector</span><span class="p">(</span><span class="n">predicted</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">space</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="Problem.linearized">
+<a class="viewcode-back" href="../../reference/api/fips.Problem.linearized.html#fips.Problem.linearized">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">linearized</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Problem"</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the linear problem at the state `x`: the forward model replaced by its tangent there.</span>
+
+<span class="sd">        With a forward model :math:`F` and its Jacobian :math:`J = J(x)`,</span>
+<span class="sd">        :math:`F(x') \approx F(x) + J (x' - x)`, so the problem linearized at</span>
+<span class="sd">        `x` has the forward operator :math:`J` and the offset :math:`c + F(x)</span>
+<span class="sd">        - J x`. It predicts what the model does at `x` itself, and near `x` to</span>
+<span class="sd">        first order. Its analytic solve, ``fips.solve(problem.linearized(x))``,</span>
+<span class="sd">        is one Gauss-Newton step from `x`; ``fips.solve(problem,</span>
+<span class="sd">        "gauss_newton")`` repeats the step from the prior until the step is</span>
+<span class="sd">        small (its ``tol``).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        x : Vector</span>
+<span class="sd">            The state to linearize at, on the prior's labels (in any order).</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Problem</span>
+<span class="sd">            The linear problem (of the same class), with the same prior,</span>
+<span class="sd">            observations and covariances. A problem whose forward is an</span>
+<span class="sd">            operator is linear already, and is returned itself.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If `x` is not a Vector, or the model's Jacobian is not an</span>
+<span class="sd">            Operator.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If `x` does not have exactly the prior's labels, or what the model</span>
+<span class="sd">            returns does not have exactly its labels.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        fips.ForwardModel : The model and its Jacobian.</span>
+<span class="sd">        fips.taylortest : Check the Jacobian against the model.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">        &gt;&gt;&gt; import fips</span>
+<span class="sd">        &gt;&gt;&gt; from fips.linalg import DiagonalOperator</span>
+<span class="sd">        &gt;&gt;&gt; class Square(fips.ForwardModel):</span>
+<span class="sd">        ...     def __call__(self, x):</span>
+<span class="sd">        ...         return fips.Vector(x.values**2, self.rows)</span>
+<span class="sd">        ...</span>
+<span class="sd">        ...     def jacobian(self, x):</span>
+<span class="sd">        ...         form = DiagonalOperator(2 * x.values)</span>
+<span class="sd">        ...         return fips.Operator(form, self.rows, x.space)</span>
+<span class="sd">        &gt;&gt;&gt; state = fips.Space({"flux": pd.Index(["a", "b"], name="cell")})</span>
+<span class="sd">        &gt;&gt;&gt; observed = fips.Space({"co2": pd.Index(["o1", "o2"], name="obs_id")})</span>
+<span class="sd">        &gt;&gt;&gt; problem = fips.Problem(</span>
+<span class="sd">        ...     prior=fips.Vector([1.0, 2.0], state),</span>
+<span class="sd">        ...     prior_cov=fips.Independent().with_std(1.0),</span>
+<span class="sd">        ...     obs=fips.Vector([1.5, 3.0], observed),</span>
+<span class="sd">        ...     obs_cov=fips.Independent().with_std(0.1),</span>
+<span class="sd">        ...     forward=Square(observed, state),</span>
+<span class="sd">        ...     offset=10.0,</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; linear = problem.linearized(problem.prior)</span>
+<span class="sd">        &gt;&gt;&gt; linear.forward.dense()</span>
+<span class="sd">        array([[2., 0.],</span>
+<span class="sd">               [0., 4.]])</span>
+<span class="sd">        &gt;&gt;&gt; linear.offset.values  # c + F(x) - J x</span>
+<span class="sd">        array([9., 6.])</span>
+<span class="sd">        &gt;&gt;&gt; linear.predict(problem.prior).values  # F(x) + c at x itself</span>
+<span class="sd">        array([11., 14.])</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_forward</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_linearized</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_state_values</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">))</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_linearized</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">modeled</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Problem"</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the problem linearized at the state `values` (in the prior's order); `modeled` is :math:`F(x)` when it is known.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If the forward is an operator.</span>
+<span class="sd">        """</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ForwardModel</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Only a problem with a forward model is linearized."</span><span class="p">)</span>
+        <span class="n">state</span><span class="p">,</span> <span class="n">observed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">space</span>
+        <span class="k">if</span> <span class="n">modeled</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">modeled</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="n">form</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_jacobian</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="n">offset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_offset_values</span><span class="p">()</span> <span class="o">+</span> <span class="n">modeled</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">form</span> <span class="o">@</span> <span class="n">values</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)(</span>
+            <span class="n">prior</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="p">,</span>
+            <span class="n">prior_cov</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior_cov</span><span class="p">,</span>
+            <span class="n">obs</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="p">,</span>
+            <span class="n">obs_cov</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_obs_cov</span><span class="p">,</span>
+            <span class="n">forward</span><span class="o">=</span><span class="n">Operator</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">observed</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">),</span>
+            <span class="n">offset</span><span class="o">=</span><span class="n">Vector</span><span class="p">(</span>
+                <span class="n">offset</span><span class="p">,</span>
+                <span class="n">observed</span><span class="p">,</span>
+                <span class="n">name</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_offset</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_offset</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
 
 <div class="viewcode-block" id="Problem.simulate">
 <a class="viewcode-back" href="../../reference/api/fips.Problem.simulate.html#fips.Problem.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">rng</span><span class="p">:</span> <span class="s2">"int | np.random.Generator | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
         <span class="n">truth</span><span class="p">:</span> <span class="s2">"Vector | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Vector</span><span class="p">,</span> <span class="n">Vector</span><span class="p">]:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">        Return a truth and the observations it would give, :math:`H x + c + e`.</span>
+<span class="sd">        Return a truth and the observations it would give, :math:`F(x) + c + e` (:math:`H x + c + e` for a forward operator).</span>
 
 <span class="sd">        The problem as a world that makes data: the truth is drawn from the</span>
 <span class="sd">        prior, :math:`x \sim N(x_0, S_0)`, and the observations are its</span>
 <span class="sd">        noise-free prediction (:meth:`predict`) plus an error drawn from the</span>
-<span class="sd">        model-data mismatch, :math:`e \sim N(0, S_z)`. Solving the problem on</span>
+<span class="sd">        observation covariance, :math:`e \sim N(0, S_z)`. Solving the problem on</span>
 <span class="sd">        these observations, ``post.with_data(obs)``, and comparing the estimate</span>
 <span class="sd">        with the truth tests an inversion on data whose answer is known; a</span>
 <span class="sd">        loop of them over one generator is a Monte Carlo of how often the</span>
@@ -739,7 +986,7 @@
 <span class="sd">            `truth` draws the error alone.</span>
 <span class="sd">        truth : Vector, optional</span>
 <span class="sd">            A state to use as the truth instead of drawing one, on the prior's</span>
-<span class="sd">            labels in any order: another inventory, 1.5 times the prior. Its</span>
+<span class="sd">            labels in any order (for example 1.5 times the prior). Its</span>
 <span class="sd">            observations still carry the error.</span>
 
 <span class="sd">        Returns</span>
@@ -812,15 +1059,11 @@
             <span class="n">draw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior_cov</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>
             <span class="n">truth</span> <span class="o">=</span> <span class="n">Vector</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">values</span> <span class="o">+</span> <span class="n">draw</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">values</span> <span class="o">=</span> <span class="n">_vector</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="s2">"truth"</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
-            <span class="k">if</span> <span class="n">truth</span><span class="o">.</span><span class="n">space</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">state</span><span class="p">:</span>
-                <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span>
-                    <span class="n">state</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span><span class="n">truth</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="s2">"truth"</span><span class="p">,</span> <span class="s2">"The truth and the prior"</span><span class="p">)</span>
-                <span class="p">]</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state_values</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="s2">"truth"</span><span class="p">,</span> <span class="s2">"The truth and the prior"</span><span class="p">)</span>
             <span class="n">truth</span> <span class="o">=</span> <span class="n">Vector</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">truth</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
         <span class="n">noise</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs_cov</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>
         <span class="n">obs</span> <span class="o">=</span> <span class="n">Vector</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span><span class="o">.</span><span class="n">data</span> <span class="o">@</span> <span class="n">truth</span><span class="o">.</span><span class="n">values</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_offset_values</span><span class="p">()</span> <span class="o">+</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="n">truth</span><span class="o">.</span><span class="n">values</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_offset_values</span><span class="p">()</span> <span class="o">+</span> <span class="n">noise</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
             <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
         <span class="p">)</span>
@@ -833,12 +1076,12 @@
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Return the problem on part of the state, the rest held at its prior.</span>
 
-<span class="sd">        Use it to solve for some of the state only, such as the cells the</span>
+<span class="sd">        Use it to solve for some of the state only, such as the elements the</span>
 <span class="sd">        observations see well, and keep every other element at its prior</span>
-<span class="sd">        value. Which elements to keep is your choice: for example, the cells</span>
-<span class="sd">        whose total sensitivity is above a percentile of all cells'</span>
-<span class="sd">        (:func:`fips.aggregate.sum` of the forward operator's absolute column</span>
-<span class="sd">        sums, grouped by cell, gives that total).</span>
+<span class="sd">        value. Which elements to keep is your choice: for example, the</span>
+<span class="sd">        elements whose sensitivity (the sum of the absolute values in their</span>
+<span class="sd">        column of the forward operator) is above a percentile of all</span>
+<span class="sd">        elements'.</span>
 
 <span class="sd">        The dropped elements still add to the observations, at their prior</span>
 <span class="sd">        values: :math:`H_r x_{0,r}` (the forward operator's columns for them</span>
@@ -846,7 +1089,7 @@
 <span class="sd">        covariance and the forward operator are cut to the kept labels; the</span>
 <span class="sd">        covariance keeps its form, so a Kronecker covariance stays as its</span>
 <span class="sd">        factors. The dropped elements' prior uncertainty is not added to the</span>
-<span class="sd">        model-data mismatch: they are held exactly at the prior.</span>
+<span class="sd">        observation covariance: they are held exactly at the prior.</span>
 
 <span class="sd">        After solving, ``post.estimate.combine_first(problem.prior)`` puts</span>
 <span class="sd">        the estimate back on the whole state, with the prior for the dropped</span>
@@ -870,6 +1113,10 @@
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If the forward is a model: holding elements at their prior puts</span>
+<span class="sd">            what they add to the observations into the offset, which is a</span>
+<span class="sd">            constant only when the forward is linear.</span>
 <span class="sd">        ValueError</span>
 <span class="sd">            If `keep` has a block or a label that the prior lacks.</span>
 
@@ -905,8 +1152,17 @@
 <span class="sd">        &gt;&gt;&gt; post.estimate.combine_first(problem.prior).values.round(3)</span>
 <span class="sd">        array([0.034, 4.207, 3.   ])</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="n">Space</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"keep must be a Space, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="s2">"keep"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_forward</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="s2">"restrict needs a linear forward operator, and this problem's "</span>
+                <span class="sa">f</span><span class="s2">"forward is a model, </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_forward</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: holding "</span>
+                <span class="s2">"elements at their prior puts what they add to the observations "</span>
+                <span class="s2">"into the offset, which is a constant only when the forward is "</span>
+                <span class="s2">"linear. Restrict the problem linearized at a state, "</span>
+                <span class="s2">"problem.linearized(x).restrict(keep), or write the model on the "</span>
+                <span class="s2">"elements to keep."</span>
+            <span class="p">)</span>
         <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">space</span>
         <span class="n">kept</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">_subset</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="s2">"The space to keep"</span><span class="p">)</span>
         <span class="n">left_out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
@@ -945,9 +1201,11 @@
 
 <span class="sd">        Each input on the observations goes through the same aggregation</span>
 <span class="sd">        :math:`W`: the observations :math:`W z`, the forward operator</span>
-<span class="sd">        :math:`W H`, the model-data mismatch :math:`W S_z W^T` and the offset</span>
+<span class="sd">        :math:`W H`, the observation covariance :math:`W S_z W^T` and the offset</span>
 <span class="sd">        :math:`W c`. Each keeps the cheapest form (a sparse :math:`W` and a</span>
-<span class="sd">        diagonal :math:`S_z` give a sparse mismatch).</span>
+<span class="sd">        diagonal :math:`S_z` give a sparse observation covariance). A forward model</span>
+<span class="sd">        :math:`F` is followed by the aggregation: the new problem's model is</span>
+<span class="sd">        :math:`W F(x)`, with the Jacobian :math:`W J(x)`.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1009,20 +1267,477 @@
         <span class="n">offset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_offset</span>
         <span class="k">if</span> <span class="n">offset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">offset</span> <span class="o">=</span> <span class="n">Vector</span><span class="p">(</span><span class="n">form</span> <span class="o">@</span> <span class="n">offset</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">offset</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="n">forward</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+            <span class="n">forward</span> <span class="o">=</span> <span class="n">Operator</span><span class="p">(</span>
+                <span class="n">form</span> <span class="o">@</span> <span class="n">forward</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">forward</span><span class="o">.</span><span class="n">name</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">ForwardModel</span><span class="p">)</span>  <span class="c1"># the other kind Problem takes</span>
+            <span class="n">forward</span> <span class="o">=</span> <span class="n">_Aggregated</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">Operator</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">observed</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">W</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
         <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)(</span>
             <span class="n">prior</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="p">,</span>
             <span class="n">prior_cov</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior_cov</span><span class="p">,</span>
             <span class="n">obs</span><span class="o">=</span><span class="n">Vector</span><span class="p">(</span><span class="n">form</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">name</span><span class="p">),</span>
             <span class="n">obs_cov</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_obs_cov</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span><span class="n">W</span><span class="p">),</span>
-            <span class="n">forward</span><span class="o">=</span><span class="n">Operator</span><span class="p">(</span>
-                <span class="n">form</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span><span class="o">.</span><span class="n">data</span><span class="p">,</span>
-                <span class="n">rows</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
-                <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_forward</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-            <span class="p">),</span>
+            <span class="n">forward</span><span class="o">=</span><span class="n">forward</span><span class="p">,</span>
             <span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">,</span>
         <span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="Problem.normalized_innovations">
+<a class="viewcode-back" href="../../reference/api/fips.Problem.normalized_innovations.html#fips.Problem.normalized_innovations">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">normalized_innovations</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return each observation's departure from the prior over the spread it is expected to have, before any solve.</span>
+
+<span class="sd">        The innovation of observation :math:`i` is :math:`d_i = z_i - (H</span>
+<span class="sd">        x_0)_i - c_i`, what the observation says that the prior did not</span>
+<span class="sd">        predict (:math:`F(x_0)` with a forward model). If the prior and both</span>
+<span class="sd">        covariances are right, :math:`d` has the covariance :math:`H S_0 H^T +</span>
+<span class="sd">        S_z`, so each is divided by the square root of the</span>
+<span class="sd">        :math:`i`-th diagonal entry of that matrix:</span>
+
+<span class="sd">        .. math::</span>
+
+<span class="sd">            \frac{z_i - (H x_0)_i - c_i}</span>
+<span class="sd">                 {\sqrt{(H S_0 H^T)_{ii} + (S_z)_{ii}}}</span>
+
+<span class="sd">        Only the diagonal is computed, as the row sums of</span>
+<span class="sd">        :math:`(H S_0) \circ H`, a block of rows at a time through the</span>
+<span class="sd">        prior covariance's own product (a Kronecker one through its</span>
+<span class="sd">        factors): no :math:`m \times m` matrix is formed and nothing is</span>
+<span class="sd">        factored, so it asks about the problem, not about a solve.</span>
+
+<span class="sd">        It returns numbers and rejects nothing, and fips sets no threshold:</span>
+<span class="sd">        which observations to look at or leave out is the caller's choice</span>
+<span class="sd">        (:meth:`keep_obs` solves without the ones left out). A large value</span>
+<span class="sd">        says that the observation, the prior and the two covariances</span>
+<span class="sd">        disagree, not which of them is wrong; a prior covariance that is too</span>
+<span class="sd">        small gives large values everywhere. An observation with no expected</span>
+<span class="sd">        spread (zero in both covariances' diagonals) gives infinity, or 0 when its</span>
+<span class="sd">        departure is zero too.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Vector</span>
+<span class="sd">            The normalized innovations, on the observations' space.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        keep_obs : The problem on some of the observations.</span>
+<span class="sd">        Posterior.innovation_cov : The full innovation covariance of a solve.</span>
+<span class="sd">        Posterior.desroziers : The check on the observation covariance after a solve.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        With a forward model, :math:`F(x_0)` and the Jacobian at the prior</span>
+<span class="sd">        stand in for :math:`H x_0` and :math:`H`.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        The third observation is more than 4 spreads from what the prior predicts:</span>
+
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">        &gt;&gt;&gt; import fips</span>
+<span class="sd">        &gt;&gt;&gt; cells = pd.Index(["a", "b"], name="cell")</span>
+<span class="sd">        &gt;&gt;&gt; obs_id = pd.Index(["o1", "o2", "o3"], name="obs_id")</span>
+<span class="sd">        &gt;&gt;&gt; prior = fips.Vector.from_series(pd.Series(0.0, index=cells), block="flux")</span>
+<span class="sd">        &gt;&gt;&gt; obs = fips.Vector.from_series(</span>
+<span class="sd">        ...     pd.Series([0.5, -1.0, 8.0], index=obs_id), block="co2"</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; problem = fips.Problem(</span>
+<span class="sd">        ...     prior=prior,</span>
+<span class="sd">        ...     prior_cov=fips.Independent().with_std(1.0),</span>
+<span class="sd">        ...     obs=obs,</span>
+<span class="sd">        ...     obs_cov=fips.Independent().with_std(1.0),</span>
+<span class="sd">        ...     forward=fips.Operator(</span>
+<span class="sd">        ...         np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]),</span>
+<span class="sd">        ...         obs.space,</span>
+<span class="sd">        ...         prior.space,</span>
+<span class="sd">        ...     ),</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; problem.normalized_innovations().values.round(2)</span>
+<span class="sd">        array([ 0.35, -0.71,  4.62])</span>
+<span class="sd">        """</span>
+        <span class="n">linear</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">linearized</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="p">)</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="n">linear</span><span class="o">.</span><span class="n">_operator</span><span class="o">.</span><span class="n">data</span>
+        <span class="n">m</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">shape</span>
+        <span class="n">variance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">diagonal</span><span class="p">()</span>
+        <span class="n">columns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+        <span class="n">step</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">_INNOVATION_CHUNK</span> <span class="o">//</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">step</span><span class="p">):</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">step</span><span class="p">,</span> <span class="n">m</span><span class="p">))</span>
+            <span class="n">Ht</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">_select</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">_transpose</span><span class="p">()</span><span class="o">.</span><span class="n">dense</span><span class="p">()</span>  <span class="c1"># n x block</span>
+            <span class="n">SHt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">matmat</span><span class="p">(</span><span class="n">Ht</span><span class="p">))</span>
+            <span class="n">variance</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">Ht</span> <span class="o">*</span> <span class="n">SHt</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">departure</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="n">linear</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
+        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">departure</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">departure</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variance</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">Vector</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"normalized innovation"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Problem.keep_obs">
+<a class="viewcode-back" href="../../reference/api/fips.Problem.keep_obs.html#fips.Problem.keep_obs">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">keep_obs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">keep</span><span class="p">:</span> <span class="n">Space</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Problem"</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the problem on some of the observations, the rest left out.</span>
+
+<span class="sd">        The mirror of :meth:`restrict`, which keeps part of the state. Use it</span>
+<span class="sd">        to solve without the observations you chose to leave out, such as</span>
+<span class="sd">        those whose :meth:`normalized_innovations` are large. The</span>
+<span class="sd">        observations, the rows of the forward operator, the offset and the</span>
+<span class="sd">        observation covariance are cut to the kept labels. For a correlated</span>
+<span class="sd">        covariance the kept rows and columns are the marginal covariance of</span>
+<span class="sd">        the kept observations, which is the right one, and it keeps its form</span>
+<span class="sd">        where it can (a block-diagonal covariance stays block diagonal, a</span>
+<span class="sd">        Kronecker one stays as its factors). A forward model is followed by</span>
+<span class="sd">        the selection: the new problem's model is the old one's rows at the</span>
+<span class="sd">        kept labels. The prior and the prior covariance are unchanged.</span>
+
+<span class="sd">        Observations picked by their innovation are no longer a random sample:</span>
+<span class="sd">        screening removes the large departures, so the screened problem's</span>
+<span class="sd">        ``reduced_chi2`` and chi-squared tests read low.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        keep : Space</span>
+<span class="sd">            The observations of the new problem: blocks of the observations'</span>
+<span class="sd">            space, each with some of its labels (in any order; the new problem</span>
+<span class="sd">            has them in this order). A block of the observations not in `keep`</span>
+<span class="sd">            is left out whole.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Problem</span>
+<span class="sd">            The problem (of the same class) on the kept observations, with the</span>
+<span class="sd">            same prior and prior covariance.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If `keep` is not a Space.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If `keep` has a block or a label that the observations lack.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        restrict : The problem on part of the state.</span>
+<span class="sd">        normalized_innovations : Each observation against the prior.</span>
+<span class="sd">        aggregate : The observations combined, not left out.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        Leave out the observation whose innovation is largest:</span>
+
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">        &gt;&gt;&gt; import fips</span>
+<span class="sd">        &gt;&gt;&gt; cells = pd.Index(["a", "b"], name="cell")</span>
+<span class="sd">        &gt;&gt;&gt; obs_id = pd.Index(["o1", "o2", "o3"], name="obs_id")</span>
+<span class="sd">        &gt;&gt;&gt; prior = fips.Vector.from_series(pd.Series(0.0, index=cells), block="flux")</span>
+<span class="sd">        &gt;&gt;&gt; obs = fips.Vector.from_series(</span>
+<span class="sd">        ...     pd.Series([0.5, -1.0, 8.0], index=obs_id), block="co2"</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; problem = fips.Problem(</span>
+<span class="sd">        ...     prior=prior,</span>
+<span class="sd">        ...     prior_cov=fips.Independent().with_std(1.0),</span>
+<span class="sd">        ...     obs=obs,</span>
+<span class="sd">        ...     obs_cov=fips.Independent().with_std(1.0),</span>
+<span class="sd">        ...     forward=fips.Operator(</span>
+<span class="sd">        ...         np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]),</span>
+<span class="sd">        ...         obs.space,</span>
+<span class="sd">        ...         prior.space,</span>
+<span class="sd">        ...     ),</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; d = problem.normalized_innovations().to_series()</span>
+<span class="sd">        &gt;&gt;&gt; screened = problem.keep_obs(fips.Space.from_index(d[d.abs() &lt; 3].index))</span>
+<span class="sd">        &gt;&gt;&gt; screened.obs.values</span>
+<span class="sd">        array([ 0.5, -1. ])</span>
+<span class="sd">        &gt;&gt;&gt; fips.solve(screened).estimate.values.round(3)</span>
+<span class="sd">        array([ 0.25, -0.5 ])</span>
+<span class="sd">        """</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="s2">"keep"</span><span class="p">)</span>
+        <span class="n">observed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">space</span>
+        <span class="n">kept</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">_subset</span><span class="p">(</span><span class="n">keep</span><span class="p">,</span> <span class="s2">"The space to keep"</span><span class="p">)</span>
+        <span class="n">forward</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+            <span class="n">forward</span> <span class="o">=</span> <span class="n">Operator</span><span class="p">(</span>
+                <span class="n">forward</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">_select</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="p">))),</span>
+                <span class="n">keep</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span>
+                <span class="n">name</span><span class="o">=</span><span class="n">forward</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">ForwardModel</span><span class="p">)</span>  <span class="c1"># the other kind Problem takes</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="n">DiagonalOperator</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">observed</span><span class="p">)))</span><span class="o">.</span><span class="n">_select</span><span class="p">(</span>
+                <span class="n">kept</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">observed</span><span class="p">))</span>
+            <span class="p">)</span>
+            <span class="n">forward</span> <span class="o">=</span> <span class="n">_Aggregated</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">Operator</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">keep</span><span class="p">,</span> <span class="n">observed</span><span class="p">))</span>
+        <span class="n">offset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_offset</span>
+        <span class="k">if</span> <span class="n">offset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">offset</span> <span class="o">=</span> <span class="n">Vector</span><span class="p">(</span><span class="n">offset</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">kept</span><span class="p">],</span> <span class="n">keep</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">offset</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="n">obs_cov</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs_cov</span>
+        <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)(</span>
+            <span class="n">prior</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="p">,</span>
+            <span class="n">prior_cov</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior_cov</span><span class="p">,</span>
+            <span class="n">obs</span><span class="o">=</span><span class="n">Vector</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">kept</span><span class="p">],</span> <span class="n">keep</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">name</span><span class="p">),</span>
+            <span class="n">obs_cov</span><span class="o">=</span><span class="n">Covariance</span><span class="o">.</span><span class="n">_computed</span><span class="p">(</span>
+                <span class="n">obs_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">_select</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">kept</span><span class="p">),</span> <span class="n">keep</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">obs_cov</span><span class="o">.</span><span class="n">name</span>
+            <span class="p">),</span>
+            <span class="n">forward</span><span class="o">=</span><span class="n">forward</span><span class="p">,</span>
+            <span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Problem.ensemble">
+<a class="viewcode-back" href="../../reference/api/fips.Problem.ensemble.html#fips.Problem.ensemble">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ensemble</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="s2">"int | np.random.Generator | None"</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return `n` members drawn from the prior, one column each: the first stage of the ensemble method.</span>
+
+<span class="sd">        Each member is :math:`x_0 + \delta_j - \bar{\delta}`, with</span>
+<span class="sd">        :math:`\delta_j \sim N(0, S_0)` drawn through the prior</span>
+<span class="sd">        covariance's root and their mean :math:`\bar{\delta}` taken out, so</span>
+<span class="sd">        the members' mean is the prior exactly and their sample covariance,</span>
+<span class="sd">        :math:`\sum_j (x_j - x_0)(x_j - x_0)^T / (n - 1)`, has the mean</span>
+<span class="sd">        :math:`S_0`. Run the forward model on each member (the second stage,</span>
+<span class="sd">        outside fips: on a cluster, one run a member), then give both to</span>
+<span class="sd">        ``fips.solve(problem, "ensemble", members=members,</span>
+<span class="sd">        predicted=modeled)``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        n : int</span>
+<span class="sd">            The number of members, at least 2.</span>
+<span class="sd">        rng : int, numpy.random.Generator or None, default None</span>
+<span class="sd">            A seed, or the generator to draw from, as :meth:`simulate` takes</span>
+<span class="sd">            it. The standard normals are drawn as one ``columns x n`` array.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pandas.DataFrame</span>
+<span class="sd">            One row per state element, labeled as ``problem.prior.index``, and</span>
+<span class="sd">            one column per member, a ``RangeIndex`` named ``member``.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If `n` is not an integer of at least 2.</span>
+<span class="sd">        numpy.linalg.LinAlgError</span>
+<span class="sd">            If the prior covariance has a clearly negative eigenvalue.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        fips.methods.ensemble.EnsembleOptions : The second stage's options.</span>
+<span class="sd">        simulate : One draw of a truth and its observations.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">        &gt;&gt;&gt; import fips</span>
+<span class="sd">        &gt;&gt;&gt; cells = pd.Index(["a", "b"], name="cell")</span>
+<span class="sd">        &gt;&gt;&gt; prior = fips.Vector.from_series(pd.Series(1.0, index=cells), block="flux")</span>
+<span class="sd">        &gt;&gt;&gt; obs = fips.Vector(</span>
+<span class="sd">        ...     [1.5, 0.5, 1.8], fips.Space({"co2": pd.RangeIndex(3, name="obs_id")})</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; H = fips.Operator(</span>
+<span class="sd">        ...     np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]), obs.space, prior.space</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; problem = fips.Problem(</span>
+<span class="sd">        ...     prior=prior,</span>
+<span class="sd">        ...     prior_cov=fips.Independent().with_std(0.5),</span>
+<span class="sd">        ...     obs=obs,</span>
+<span class="sd">        ...     obs_cov=fips.Independent().with_std(0.2),</span>
+<span class="sd">        ...     forward=H,</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; members = problem.ensemble(100, rng=0)</span>
+<span class="sd">        &gt;&gt;&gt; members.shape</span>
+<span class="sd">        (2, 100)</span>
+<span class="sd">        &gt;&gt;&gt; members.mean(axis=1).round(12).tolist()  # the prior, exactly</span>
+<span class="sd">        [1.0, 1.0]</span>
+<span class="sd">        &gt;&gt;&gt; modeled = pd.DataFrame(</span>
+<span class="sd">        ...     H.data @ members.to_numpy(), index=obs.index, columns=members.columns</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; post = fips.solve(problem, "ensemble", members=members, predicted=modeled)</span>
+<span class="sd">        &gt;&gt;&gt; post.estimate.values.round(2)  # the analytic one is [1.37, 0.51]</span>
+<span class="sd">        array([1.36, 0.51])</span>
+<span class="sd">        """</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">_count</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior_cov</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">_root</span>
+        <span class="n">draws</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">root</span> <span class="o">@</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="n">root</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">n</span><span class="p">)))</span>
+        <span class="n">draws</span> <span class="o">-=</span> <span class="n">draws</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">values</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">draws</span><span class="p">,</span>
+            <span class="n">index</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+            <span class="n">columns</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"member"</span><span class="p">),</span>
+        <span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_state_values</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pair</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the values of the state `x` in the prior's order; `what` names it in the errors."""</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">space</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">_vector</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">what</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
+        <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">space</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">state</span><span class="p">:</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span>
+                <span class="n">state</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">what</span><span class="p">,</span> <span class="n">pair</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> and the prior"</span><span class="p">)</span>
+            <span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span>
+
+    <span class="nd">@cached_property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_obs_logdet</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        :math:`\ln \lvert S_z \rvert`, from the form's own factors, computed once.</span>
+
+<span class="sd">        :attr:`Posterior.log_evidence &lt;fips.Posterior.log_evidence&gt;` needs it</span>
+<span class="sd">        at every gamma, and the posteriors of a sweep share their problem. Not</span>
+<span class="sd">        pickled: a problem read back computes it again.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs_cov</span><span class="o">.</span><span class="n">logdet</span><span class="p">()</span>
+
+    <span class="nd">@cached_property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_model_order</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The positions that put the forward model's labels in the problem's order, found once (None where the orders are the same).</span>
+
+<span class="sd">        The state's position of each of the model's columns (for</span>
+<span class="sd">        :meth:`_to_model`), the model's row of each observation (for</span>
+<span class="sd">        :meth:`_apply` and :meth:`_jacobian`), and the model's column of each</span>
+<span class="sd">        state element (for :meth:`_jacobian`). Not pickled: a problem read</span>
+<span class="sd">        back finds them again.</span>
+<span class="sd">        """</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span>
+        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ForwardModel</span><span class="p">)</span>  <span class="c1"># called for a model only</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">kept</span><span class="p">(</span><span class="n">positions</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">            </span><span class="sd">"""Return `positions`, or None if they keep the order."""</span>
+            <span class="n">same</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">)))</span>
+            <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">same</span> <span class="k">else</span> <span class="n">positions</span>
+
+        <span class="n">state</span><span class="p">,</span> <span class="n">observed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">space</span>
+        <span class="n">to_model</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">to_state</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">state</span><span class="p">:</span>
+            <span class="n">positions</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="s2">"the prior"</span><span class="p">,</span> <span class="s2">"The model's columns"</span><span class="p">)</span>
+            <span class="n">to_model</span> <span class="o">=</span> <span class="n">kept</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+            <span class="n">to_state</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">to_model</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">model</span><span class="o">.</span><span class="n">rows</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">observed</span><span class="p">:</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="n">kept</span><span class="p">(</span>
+                <span class="n">observed</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"the model's rows"</span><span class="p">,</span> <span class="s2">"The model's rows"</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">to_model</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">to_state</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_to_model</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the state `values` (in the prior's order) in the order of the forward model's columns."""</span>
+        <span class="n">to_model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model_order</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">values</span> <span class="k">if</span> <span class="n">to_model</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">values</span><span class="p">[</span><span class="n">to_model</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_apply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return :math:`H x`, or :math:`F(x)` with a forward model, for the state values `x` (in the prior's order), without the offset.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError, ValueError</span>
+<span class="sd">            If the model does not return a Vector with exactly its rows' labels.</span>
+<span class="sd">        """</span>
+        <span class="n">forward</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">forward</span><span class="o">.</span><span class="n">data</span> <span class="o">@</span> <span class="n">values</span>
+        <span class="n">modeled</span> <span class="o">=</span> <span class="n">_evaluated</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_model</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model_order</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">modeled</span> <span class="k">if</span> <span class="n">rows</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">modeled</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_modeled_start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">at</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return :math:`F(x)` for the state values `x` where an iterative solve starts, `at` the place it names.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError, ValueError</span>
+<span class="sd">            If the model does not return a Vector with exactly its rows'</span>
+<span class="sd">            labels, or its value is not finite (NaN or infinite) at some</span>
+<span class="sd">            observations, which it names.</span>
+<span class="sd">        """</span>
+        <span class="n">modeled</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="n">bad</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">modeled</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">bad</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"The forward model is not finite (NaN or infinite) at </span><span class="si">{</span><span class="n">at</span><span class="si">}</span><span class="s2">, at "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">bad</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> labels of the observations: "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_listed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_obs</span><span class="o">.</span><span class="n">space</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">bad</span><span class="p">])</span><span class="si">}</span><span class="s2">. Move the prior mean or fix the model."</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">modeled</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_gradient</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return :math:`J(x)^T v` for the state values `x` (in the prior's order) and `v` on the observations, in the prior's order.</span>
+
+<span class="sd">        Through the model's ``_gradient``, which a model with a cheaper</span>
+<span class="sd">        product than its Jacobian's has.</span>
+<span class="sd">        """</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span>
+        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ForwardModel</span><span class="p">)</span>  <span class="c1"># called for a model only</span>
+        <span class="n">gradient</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">_gradient</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_model</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_model_rows</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+        <span class="n">to_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model_order</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">gradient</span> <span class="k">if</span> <span class="n">to_state</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">gradient</span><span class="p">[</span><span class="n">to_state</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_curvature</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the diagonal of :math:`\sum_k v_k \nabla^2 F_k(x)` for the state values `x` (in the prior's order) and `v` on the observations, in the prior's order; None if the model has no diagonal one.</span>
+
+<span class="sd">        Through the model's ``_curvature`` (a transform's; None for any other</span>
+<span class="sd">        model, whose steps are then Gauss-Newton's).</span>
+<span class="sd">        """</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span>
+        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ForwardModel</span><span class="p">)</span>  <span class="c1"># called for a model only</span>
+        <span class="n">curvature</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">_curvature</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_to_model</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_model_rows</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+        <span class="n">to_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model_order</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">curvature</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">to_state</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">curvature</span>
+        <span class="k">return</span> <span class="n">curvature</span><span class="p">[</span><span class="n">to_state</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_to_model_rows</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return `v`, on the observations, in the order of the forward model's rows."""</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model_order</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">rows</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">v</span>
+        <span class="n">on_rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+        <span class="n">on_rows</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
+        <span class="k">return</span> <span class="n">on_rows</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_jacobian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">LinearOperator</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the Jacobian of the forward model at the state `values` (in the prior's order), its rows and columns in the problem's order, and its name.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError, ValueError</span>
+<span class="sd">            If the model's ``jacobian`` does not return an Operator with</span>
+<span class="sd">            exactly the model's labels.</span>
+<span class="sd">        """</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_forward</span>
+        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ForwardModel</span><span class="p">)</span>  <span class="c1"># called for a model only</span>
+        <span class="n">J</span> <span class="o">=</span> <span class="n">_differentiated</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_model</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+        <span class="n">form</span> <span class="o">=</span> <span class="n">J</span><span class="o">.</span><span class="n">data</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model_order</span>
+        <span class="k">if</span> <span class="n">rows</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">cols</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">m</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">shape</span>
+            <span class="n">form</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">_select</span><span class="p">(</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="k">if</span> <span class="n">rows</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">rows</span><span class="p">,</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">if</span> <span class="n">cols</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">cols</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">form</span><span class="p">,</span> <span class="n">J</span><span class="o">.</span><span class="n">name</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_offset_values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the offset's values, zeros where there is none."""</span>
@@ -1083,8 +1798,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1117,7 +1832,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.23.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

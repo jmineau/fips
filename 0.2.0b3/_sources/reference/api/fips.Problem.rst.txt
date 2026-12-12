@@ -1,0 +1,44 @@
+﻿fips.Problem
+============
+
+.. currentmodule:: fips
+
+.. autoclass:: Problem
+   :no-members:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~Problem.forward
+   ~Problem.obs
+   ~Problem.obs_cov
+   ~Problem.offset
+   ~Problem.prior
+   ~Problem.prior_cov
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~Problem.aggregate
+   ~Problem.ensemble
+   ~Problem.keep_obs
+   ~Problem.linearized
+   ~Problem.normalized_innovations
+   ~Problem.predict
+   ~Problem.restrict
+   ~Problem.simulate
+
+
+

@@ -1,0 +1,26 @@
+﻿fips.posterior.Options
+======================
+
+.. currentmodule:: fips.posterior
+
+.. autoclass:: Options
+   :no-members:
+   :show-inheritance:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~Options.gamma
+
+
+
+
+

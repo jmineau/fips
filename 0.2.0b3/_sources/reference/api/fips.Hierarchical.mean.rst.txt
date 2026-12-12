@@ -1,0 +1,6 @@
+fips.Hierarchical.mean
+======================
+
+.. currentmodule:: fips
+
+.. autoproperty:: Hierarchical.mean

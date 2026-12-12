@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>fips.forward &#8212; fips 0.2.0b3</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=f47294b6" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../_static/documentation_options.js?v=ab84de8c"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/fips/forward';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/fips/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0b3';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="fips">
+  <meta property="og:title" content="fips.forward">
+  <meta property="og:description" content="Flexible Inverse Problem Solver (FIPS)">
+
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/logo.png" class="logo__image only-light" alt="fips 0.2.0b3 - Home"/>
+    <img src="../../_static/logo_dark.png" class="logo__image only-dark pst-js-only" alt="fips 0.2.0b3 - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/jmineau/fips" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/jmineau/fips" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">fips.forward</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for fips.forward</h1><div class="highlight"><pre>
+<span></span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">Forward models: a map from the state to the observations that is not linear.</span>
+
+<span class="sd">A :class:`~fips.Problem` takes its forward map (a :class:`Forward`) as an</span>
+<span class="sd">:class:`~fips.Operator`, the matrix :math:`H` of a linear map and its own</span>
+<span class="sd">Jacobian, or as a :class:`ForwardModel`, a class</span>
+<span class="sd">the caller writes with two methods: the model itself, :math:`F(x)`, and its</span>
+<span class="sd">Jacobian, :math:`J(x) = \partial F / \partial x` at a state, as an</span>
+<span class="sd">:class:`~fips.Operator` (or, for a model with an adjoint, its products</span>
+<span class="sd">:math:`J v` and :math:`J^T w`, :meth:`ForwardModel.jvp` and</span>
+<span class="sd">:meth:`ForwardModel.vjp`). The observations are then :math:`z = F(x) + c + e`.</span>
+<span class="sd">For a model the caller writes, fips builds no Jacobian: it calls the</span>
+<span class="sd">caller's (:class:`~fips.LogNormalForward` and :class:`~fips.SoftplusForward`</span>
+<span class="sd">bring their own). :meth:`Problem.linearized</span>
+<span class="sd">&lt;fips.Problem.linearized&gt;` is the linear problem at a state, and</span>
+<span class="sd">``fips.solve(problem, "gauss_newton")`` finds the mode of the posterior by</span>
+<span class="sd">solving it again at each estimate (``"variational"`` does the same with</span>
+<span class="sd">products only). :func:`taylortest` checks a model's Jacobian against the</span>
+<span class="sd">model, and its transpose against the Jacobian.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearOperator</span><span class="p">,</span> <span class="n">MatrixFreeOperator</span><span class="p">,</span> <span class="n">dottest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">Operator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span><span class="p">,</span> <span class="n">_check_space</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.vector</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vector</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="Forward">
+<a class="viewcode-back" href="../../reference/api/fips.forward.Forward.html#fips.Forward">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Forward</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    A problem's forward map, linear or not: what :attr:`Problem.forward &lt;fips.Problem.forward&gt;` is.</span>
+
+<span class="sd">    Two kinds of object answer it. An :class:`~fips.Operator` :math:`H` is a</span>
+<span class="sd">    forward model whose Jacobian is constant: ``H(x)`` is ``H @ x`` and</span>
+<span class="sd">    ``H.jacobian(x)`` is ``H``. A :class:`ForwardModel` :math:`F` is one the</span>
+<span class="sd">    caller writes. Code that reads a problem's forward through these four</span>
+<span class="sd">    members holds for both; what needs the matrix (``@``, ``.data``,</span>
+<span class="sd">    ``.dense()``) is an operator's own, and :class:`~fips.Problem` takes</span>
+<span class="sd">    only these two kinds as ``forward=``.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    ForwardModel : A forward map that is not linear, written by the caller.</span>
+<span class="sd">    fips.Operator : A linear one.</span>
+<span class="sd">    """</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rows</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Space</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The labels of the observations the map makes."""</span>
+        <span class="o">...</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cols</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Space</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The labels of the state it takes."""</span>
+        <span class="o">...</span>
+
+<div class="viewcode-block" id="Forward.__call__">
+<a class="viewcode-back" href="../../reference/api/fips.forward.Forward.__call__.html#fips.Forward.__call__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Return the observations the state `x` models, without the offset: :math:`F(x)`, or :math:`H x`, on :attr:`rows`."""</span>
+        <span class="o">...</span></div>
+
+
+<div class="viewcode-block" id="Forward.jacobian">
+<a class="viewcode-back" href="../../reference/api/fips.forward.Forward.jacobian.html#fips.Forward.jacobian">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">jacobian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Return the Jacobian at `x`, :math:`J(x)`, an Operator on :attr:`rows` and :attr:`cols` (for an operator, itself)."""</span>
+        <span class="o">...</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ForwardModel">
+<a class="viewcode-back" href="../../reference/api/fips.ForwardModel.html#fips.ForwardModel">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ForwardModel</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    A forward model: the map :math:`F` from the state to the observations, and its Jacobian.</span>
+
+<span class="sd">    Subclass it and write two methods (only the first for the ensemble</span>
+<span class="sd">    method, ``fips.solve(problem, "ensemble", ...)``, which runs the model</span>
+<span class="sd">    and needs no Jacobian), then pass an instance to :class:`~fips.Problem`</span>
+<span class="sd">    as ``forward=``:</span>
+
+<span class="sd">    - ``__call__(x)``: the observations the state `x` models, without the</span>
+<span class="sd">      offset, :math:`F(x)`, a :class:`~fips.Vector` on :attr:`rows`;</span>
+<span class="sd">    - ``jacobian(x)``: the derivatives of :math:`F` at `x`, :math:`J_{ij} =</span>
+<span class="sd">      \partial F_i / \partial x_j`, an :class:`~fips.Operator` with</span>
+<span class="sd">      :attr:`rows` as its rows and :attr:`cols` as its columns (in any</span>
+<span class="sd">      order, and in any form: dense, sparse, the product of a matrix and a</span>
+<span class="sd">      diagonal).</span>
+
+<span class="sd">    A model whose Jacobian is too large to hold, but which has a tangent</span>
+<span class="sd">    linear and an adjoint (a model run forward and backward),</span>
+<span class="sd">    writes :meth:`jvp` and :meth:`vjp` instead of ``jacobian``: its Jacobian</span>
+<span class="sd">    is then those products (a :class:`~fips.linalg.MatrixFreeOperator`), and</span>
+<span class="sd">    ``fips.solve(problem, "variational")`` solves with them alone.</span>
+
+<span class="sd">    Call ``super().__init__(rows, cols)`` with the two spaces in the</span>
+<span class="sd">    subclass's ``__init__``. fips calls both methods with a vector on</span>
+<span class="sd">    :attr:`cols` itself, so ``self.H @ x`` with ``self.H`` on the same columns</span>
+<span class="sd">    needs no reordering. A model with a linear map is an</span>
+<span class="sd">    :class:`~fips.Operator`, and needs no class: an operator is a forward</span>
+<span class="sd">    model whose Jacobian is itself (both answer :class:`Forward`).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    rows : Space</span>
+<span class="sd">        The labels of the observations the model makes: those of the</span>
+<span class="sd">        problem's observations, in any order.</span>
+<span class="sd">    cols : Space</span>
+<span class="sd">        The labels of the state it takes: those of the problem's prior, in</span>
+<span class="sd">        any order.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If `rows` or `cols` is not a Space.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    taylortest : Check the Jacobian against the model.</span>
+<span class="sd">    fips.Problem.linearized : The linear problem at a state.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    A problem with a model pickles when its model does: a class defined at</span>
+<span class="sd">    the top level of a module, holding data that pickles (an</span>
+<span class="sd">    :class:`~fips.Operator`, arrays). A class defined inside a function, or</span>
+<span class="sd">    one holding an open file, does not, and ``pickle`` says which.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The observations of the exponential of the state, :math:`F(x) = H</span>
+<span class="sd">    e^{x}`, whose Jacobian is :math:`H \operatorname{diag}(e^{x})`:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">    &gt;&gt;&gt; import fips</span>
+<span class="sd">    &gt;&gt;&gt; from fips.linalg import DiagonalOperator</span>
+<span class="sd">    &gt;&gt;&gt; class Exp(fips.ForwardModel):</span>
+<span class="sd">    ...     def __init__(self, H):</span>
+<span class="sd">    ...         super().__init__(H.rows, H.cols)</span>
+<span class="sd">    ...         self.H = H</span>
+<span class="sd">    ...</span>
+<span class="sd">    ...     def __call__(self, x):</span>
+<span class="sd">    ...         return self.H @ np.exp(x)</span>
+<span class="sd">    ...</span>
+<span class="sd">    ...     def jacobian(self, x):</span>
+<span class="sd">    ...         scale = fips.Operator(</span>
+<span class="sd">    ...             DiagonalOperator(np.exp(x.values)), x.space, x.space</span>
+<span class="sd">    ...         )</span>
+<span class="sd">    ...         return self.H @ scale</span>
+<span class="sd">    &gt;&gt;&gt; state = fips.Space({"flux": pd.Index(["a", "b"], name="cell")})</span>
+<span class="sd">    &gt;&gt;&gt; observed = fips.Space({"co2": pd.RangeIndex(3, name="obs_id")})</span>
+<span class="sd">    &gt;&gt;&gt; H = fips.Operator(</span>
+<span class="sd">    ...     np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]), observed, state</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; model = Exp(H)</span>
+<span class="sd">    &gt;&gt;&gt; model(fips.Vector(np.zeros(2), state)).values</span>
+<span class="sd">    array([1., 1., 2.])</span>
+<span class="sd">    &gt;&gt;&gt; fips.taylortest(model, fips.Vector(np.zeros(2), state))</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="n">Space</span><span class="p">,</span> <span class="n">cols</span><span class="p">:</span> <span class="n">Space</span><span class="p">):</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"rows"</span><span class="p">)</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="s2">"cols"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span> <span class="o">=</span> <span class="n">rows</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span> <span class="o">=</span> <span class="n">cols</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rows</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Space</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The labels of the observations the model makes."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cols</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Space</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The labels of the state the model takes."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span>
+
+<div class="viewcode-block" id="ForwardModel.__call__">
+<a class="viewcode-back" href="../../reference/api/fips.ForwardModel.__call__.html#fips.ForwardModel.__call__">[docs]</a>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the observations the state `x` models, without the offset: :math:`F(x)`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        x : Vector</span>
+<span class="sd">            A state on :attr:`cols`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Vector</span>
+<span class="sd">            :math:`F(x)`, on :attr:`rows` (its labels in any order).</span>
+<span class="sd">        """</span></div>
+
+
+<div class="viewcode-block" id="ForwardModel.jacobian">
+<a class="viewcode-back" href="../../reference/api/fips.ForwardModel.jacobian.html#fips.ForwardModel.jacobian">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">jacobian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the Jacobian of the model at `x`: :math:`J_{ij} = \partial F_i / \partial x_j`.</span>
+
+<span class="sd">        ``"gauss_newton"``, ``"variational"`` and :func:`taylortest` need it;</span>
+<span class="sd">        the ensemble method only runs the model, so a model solved with it</span>
+<span class="sd">        need not write one. This one gives the products of :meth:`jvp` and</span>
+<span class="sd">        :meth:`vjp` at `x`, a :class:`~fips.linalg.MatrixFreeOperator`, when</span>
+<span class="sd">        the subclass writes both, and raises otherwise.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        x : Vector</span>
+<span class="sd">            A state on :attr:`cols`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Operator</span>
+<span class="sd">            :math:`J(x)`, its rows the labels of :attr:`rows` and its columns</span>
+<span class="sd">            those of :attr:`cols` (in any order).</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        NotImplementedError</span>
+<span class="sd">            Unless the subclass writes it, or both :meth:`jvp` and :meth:`vjp`.</span>
+<span class="sd">        """</span>
+        <span class="bp">cls</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">jvp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">ForwardModel</span><span class="o">.</span><span class="n">jvp</span> <span class="ow">and</span> <span class="bp">cls</span><span class="o">.</span><span class="n">vjp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">ForwardModel</span><span class="o">.</span><span class="n">vjp</span><span class="p">:</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">_on</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">_Linearization</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cols</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> has no jacobian: write one (or both jvp and vjp, its "</span>
+            <span class="s1">'products) to solve with "gauss_newton" or "variational" or check it '</span>
+            <span class="s1">'with taylortest, or solve with "ensemble", which only runs the model.'</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ForwardModel.jvp">
+<a class="viewcode-back" href="../../reference/api/fips.ForwardModel.jvp.html#fips.ForwardModel.jvp">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">jvp</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the Jacobian at `x` times `v`, :math:`J(x)\, v`: a run of the tangent linear model.</span>
+
+<span class="sd">        Write it, with :meth:`vjp`, for a model whose Jacobian is known only</span>
+<span class="sd">        by its products. This one multiplies by :meth:`jacobian`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        x : Vector</span>
+<span class="sd">            A state on :attr:`cols`, where the model is linearized.</span>
+<span class="sd">        v : Vector</span>
+<span class="sd">            A change of the state, on :attr:`cols`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Vector</span>
+<span class="sd">            :math:`J(x)\, v`, on :attr:`rows` (its labels in any order).</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        NotImplementedError</span>
+<span class="sd">            If the subclass writes neither this nor :meth:`jacobian`.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">jacobian</span> <span class="ow">is</span> <span class="n">ForwardModel</span><span class="o">.</span><span class="n">jacobian</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> writes neither jacobian nor jvp."</span>
+            <span class="p">)</span>
+        <span class="n">J</span> <span class="o">=</span> <span class="n">_differentiated</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_on</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">))</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">_on</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">J</span><span class="o">.</span><span class="n">data</span> <span class="o">@</span> <span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ForwardModel.vjp">
+<a class="viewcode-back" href="../../reference/api/fips.ForwardModel.vjp.html#fips.ForwardModel.vjp">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vjp</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span> <span class="n">w</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the transpose of the Jacobian at `x` times `w`, :math:`J(x)^T w`: a run of the adjoint model.</span>
+
+<span class="sd">        Write it, with :meth:`jvp`, for a model whose Jacobian is known only</span>
+<span class="sd">        by its products. This one multiplies by the transpose of</span>
+<span class="sd">        :meth:`jacobian` (or by a cheaper product the model has, as a</span>
+<span class="sd">        transform does).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        x : Vector</span>
+<span class="sd">            A state on :attr:`cols`, where the model is linearized.</span>
+<span class="sd">        w : Vector</span>
+<span class="sd">            Weights of the observations, on :attr:`rows`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Vector</span>
+<span class="sd">            :math:`J(x)^T w`, on :attr:`cols` (its labels in any order).</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        NotImplementedError</span>
+<span class="sd">            If the subclass writes neither this nor :meth:`jacobian`.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">jacobian</span> <span class="ow">is</span> <span class="n">ForwardModel</span><span class="o">.</span><span class="n">jacobian</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> writes neither jacobian nor vjp."</span>
+            <span class="p">)</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">_on</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">)</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="n">_on</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="s2">"the model's rows"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Vector</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_gradient</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">weights</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">cols</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_gradient</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return :math:`J(x)^T v`, for the state values `x` in the order of :attr:`cols` and `v` in the order of :attr:`rows`, in the order of :attr:`cols`.</span>
+
+<span class="sd">        A product with the transpose of the Jacobian, for a sampler's</span>
+<span class="sd">        gradient. This one forms the Jacobian (the products of :meth:`vjp`,</span>
+<span class="sd">        for a model that writes them); a model with a cheaper product</span>
+<span class="sd">        overrides it.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">_differentiated</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">_transpose</span><span class="p">()</span> <span class="o">@</span> <span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_curvature</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the diagonal of :math:`\sum_k v_k \nabla^2 F_k(x)` when that matrix is diagonal, else None; `x` and the result in the order of :attr:`cols`, `v` in that of :attr:`rows`.</span>
+
+<span class="sd">        The second-order term of the cost's Hessian, which Gauss-Newton leaves</span>
+<span class="sd">        out: with it, ``"gauss_newton"`` takes Newton steps. A model whose</span>
+<span class="sd">        second derivatives are not diagonal (any model fips did not write)</span>
+<span class="sd">        returns None, and its steps are Gauss-Newton's.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the class and the two spaces."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">(rows: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="si">!r}</span><span class="s2">, cols: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_cols</span><span class="si">!r}</span><span class="s2">)"</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_Aggregated</span><span class="p">(</span><span class="n">ForwardModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    A model followed by an aggregation of its observations, :math:`W F(x)`; its Jacobian is :math:`W J(x)`.</span>
+
+<span class="sd">    :meth:`Problem.aggregate &lt;fips.Problem.aggregate&gt;` makes one from a</span>
+<span class="sd">    problem whose forward is a model, and :meth:`Problem.keep_obs</span>
+<span class="sd">    &lt;fips.Problem.keep_obs&gt;` one whose aggregation selects rows. It pickles</span>
+<span class="sd">    when the model does.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">ForwardModel</span><span class="p">,</span> <span class="n">aggregation</span><span class="p">:</span> <span class="n">Operator</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">aggregation</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+<span class="w">        </span><span class="sd">"""The model whose observations are aggregated."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">aggregation</span> <span class="o">=</span> <span class="n">aggregation</span>
+<span class="w">        </span><span class="sd">"""The aggregation :math:`W`, its columns on the model's rows."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Return :math:`W F(x)`."""</span>
+        <span class="n">modeled</span> <span class="o">=</span> <span class="n">_evaluated</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">_on</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">))</span>
+        <span class="n">W</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aggregation</span>
+        <span class="n">form</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span><span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"the aggregation"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Vector</span><span class="p">(</span><span class="n">form</span> <span class="o">@</span> <span class="n">modeled</span><span class="p">,</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">jacobian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Return :math:`W J(x)`."""</span>
+        <span class="n">J</span> <span class="o">=</span> <span class="n">_differentiated</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">_on</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">))</span>
+        <span class="n">W</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aggregation</span>
+        <span class="n">form</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span><span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">J</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"the aggregation"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">form</span> <span class="o">@</span> <span class="n">J</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">J</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">J</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_gradient</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Return :math:`(W J(x))^T v = J(x)^T (W^T v)`: the model's own product, so :math:`W J(x)` is never formed."""</span>
+        <span class="n">W</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aggregation</span>
+        <span class="n">form</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span><span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"the aggregation"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">_gradient</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">_transpose</span><span class="p">()</span> <span class="o">@</span> <span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_curvature</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Return the model's curvature with the weights :math:`W^T v`: :math:`\sum_k v_k \nabla^2 (W F)_k = \sum_j (W^T v)_j \nabla^2 F_j`."""</span>
+        <span class="n">W</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aggregation</span>
+        <span class="n">form</span> <span class="o">=</span> <span class="n">W</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span><span class="n">W</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"the aggregation"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">_curvature</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">_transpose</span><span class="p">()</span> <span class="o">@</span> <span class="n">v</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the model and the aggregation's rows."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"_Aggregated(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="si">!r}</span><span class="s2">, rows: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="si">!r}</span><span class="s2">)"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_Linearization</span><span class="p">(</span><span class="n">MatrixFreeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    The Jacobian of a model at a state as its products (:meth:`ForwardModel.jvp`, and :meth:`ForwardModel.vjp` for its transpose), on the model's rows and columns in their order.</span>
+
+<span class="sd">    A product with a block of vectors is one call of the model's product per</span>
+<span class="sd">    column. It pickles when the model does.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">ForwardModel</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">transposed</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_model</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_values</span> <span class="o">=</span> <span class="n">values</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_transposed</span> <span class="o">=</span> <span class="n">transposed</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">))</span>
+        <span class="n">LinearOperator</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shape</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">transposed</span> <span class="k">else</span> <span class="n">shape</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_matmat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return ``J @ X`` (``J^T @ X`` for the transpose), a column at a time."""</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">Vector</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_values</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">)</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="s2">"toarray"</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_transposed</span><span class="p">:</span>
+                <span class="n">product</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">vjp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">Vector</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="n">j</span><span class="p">],</span> <span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">))</span>
+                <span class="n">out</span><span class="p">[:,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">_returned</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">product</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="s2">"vjp"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">product</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">jvp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">Vector</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="n">j</span><span class="p">],</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">))</span>
+                <span class="n">out</span><span class="p">[:,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">_returned</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">product</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"jvp"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_transpose</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the transpose: the other product."""</span>
+        <span class="k">return</span> <span class="n">_Linearization</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_model</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_values</span><span class="p">,</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_transposed</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_on</span><span class="p">(</span><span class="n">space</span><span class="p">:</span> <span class="n">Space</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the values of the Vector `v` in the order of `space`, which must have exactly its labels."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">Vector</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> must be a Vector, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">space</span> <span class="ow">is</span> <span class="n">space</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">v</span><span class="o">.</span><span class="n">values</span>
+    <span class="k">return</span> <span class="n">v</span><span class="o">.</span><span class="n">values</span><span class="p">[</span>
+        <span class="n">space</span><span class="o">.</span><span class="n">_align</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">what</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}{</span><span class="n">what</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_returned</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">Forward</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="n">Space</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return what the model's `method` returned, a Vector on `space`, in the order of `space`."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">Vector</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> must return a Vector, got "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">_on</span><span class="p">(</span><span class="n">space</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"what </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> returns"</span><span class="p">,</span> <span class="s2">"its labels"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_evaluated</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">Forward</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the model's observations of the state `values` (in the order of its columns), in the order of its rows.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If the model does not return a Vector.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the vector it returns does not have exactly the labels of its rows.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_returned</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">model</span><span class="p">(</span><span class="n">Vector</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">)),</span> <span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"__call__"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_differentiated</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">ForwardModel</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the model's Jacobian at the state `values` (in the order of its columns), on its rows and columns.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If the model's ``jacobian`` does not return an Operator.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If that operator does not have exactly the labels of the model's rows</span>
+<span class="sd">        and columns.</span>
+<span class="sd">    """</span>
+    <span class="n">J</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="n">Vector</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">.jacobian must return an Operator, got "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">J</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">J</span><span class="o">.</span><span class="n">rows</span> <span class="ow">is</span> <span class="n">model</span><span class="o">.</span><span class="n">rows</span> <span class="ow">and</span> <span class="n">J</span><span class="o">.</span><span class="n">cols</span> <span class="ow">is</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">:</span>  <span class="c1"># already checked when built</span>
+        <span class="k">return</span> <span class="n">J</span>
+    <span class="n">form</span> <span class="o">=</span> <span class="n">J</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"the Jacobian of </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="p">(</span><span class="s2">"the model's rows"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">J</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+
+<span class="n">_STEPS</span> <span class="o">=</span> <span class="mi">30</span>
+<span class="sd">"""The number of halvings of the step :func:`taylortest` takes, from 1/2 to about 1e-9."""</span>
+
+<span class="n">_ORDER</span> <span class="o">=</span> <span class="mf">1.8</span>
+<span class="sd">"""The order of the remainder :func:`taylortest` asks for at its smallest steps: 2 for a right Jacobian, 1 for a wrong one."""</span>
+
+<span class="n">_SEEN</span> <span class="o">=</span> <span class="mf">1e6</span>
+<span class="sd">"""How many times its roundoff the model's output must change at :func:`taylortest`'s largest step for a remainder at roundoff to pass: a Jacobian off by a millionth of the change or more would have shown."""</span>
+
+<span class="n">_ADJOINT</span> <span class="o">=</span> <span class="mf">1e-10</span>
+<span class="sa">r</span><span class="sd">"""How far :math:`\langle J v, w \rangle` and :math:`\langle v, J^T w \rangle` may differ in :func:`taylortest`, relative to the size of their terms: roundoff of an exact discrete adjoint, far below a wrong one's."""</span>
+
+
+<div class="viewcode-block" id="taylortest">
+<a class="viewcode-back" href="../../reference/api/fips.taylortest.html#fips.taylortest">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">taylortest</span><span class="p">(</span>
+    <span class="n">model</span><span class="p">:</span> <span class="n">ForwardModel</span><span class="p">,</span>
+    <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">,</span>
+    <span class="n">dx</span><span class="p">:</span> <span class="n">Vector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">rng</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Check that a model's Jacobian is the derivative of the model, by a Taylor test, and that its transpose is its adjoint.</span>
+
+<span class="sd">    For a step :math:`\epsilon` along a direction :math:`\delta x`, the</span>
+<span class="sd">    remainder :math:`r(\epsilon) = \lVert F(x + \epsilon\, \delta x) - F(x) -</span>
+<span class="sd">    \epsilon J(x)\, \delta x \rVert` falls as :math:`\epsilon^2` when</span>
+<span class="sd">    :math:`J` is the Jacobian of :math:`F`, and only as :math:`\epsilon` when</span>
+<span class="sd">    it is not (a sign flipped, a term missing). The test halves</span>
+<span class="sd">    :math:`\epsilon` from 1/2 to about :math:`10^{-9}` and passes when the</span>
+<span class="sd">    remainder falls by at least :math:`2^{1.8}` per halving at its three</span>
+<span class="sd">    smallest steps above roundoff (:math:`10^3` times the machine epsilon of</span>
+<span class="sd">    :math:`\lVert F \rVert`). A remainder at roundoff from the start (a model</span>
+<span class="sd">    whose Jacobian is exact, such as a linear one) passes, if the output moved</span>
+<span class="sd">    by a million times its roundoff at the largest step; with a `dx` too small</span>
+<span class="sd">    for that, any Jacobian would pass, and the test raises. The orders are</span>
+<span class="sd">    logged at DEBUG.</span>
+
+<span class="sd">    The Jacobian is the one fips solves with: ``jacobian(x)``, or for a model</span>
+<span class="sd">    that writes only its products, :meth:`~ForwardModel.jvp` and</span>
+<span class="sd">    :meth:`~ForwardModel.vjp`. Its transpose must be its adjoint too:</span>
+<span class="sd">    :math:`\langle J v, w \rangle = \langle v, J^T w \rangle` for random</span>
+<span class="sd">    :math:`v` and :math:`w`, to within :math:`10^{-10}` of the size of the</span>
+<span class="sd">    terms (:func:`fips.linalg.dottest`), which an adjoint model with a term</span>
+<span class="sd">    missing or transposed wrong fails at order one. A failure of either</span>
+<span class="sd">    check is logged at INFO.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    model : ForwardModel</span>
+<span class="sd">        The model to check.</span>
+<span class="sd">    x : Vector</span>
+<span class="sd">        The state to check it at, on the model's columns (in any order): the</span>
+<span class="sd">        prior, an estimate.</span>
+<span class="sd">    dx : Vector, optional</span>
+<span class="sd">        The direction of the steps, on the model's columns. By default normal</span>
+<span class="sd">        draws, each scaled by its element's size in `x` (where an element is</span>
+<span class="sd">        zero, by the mean size of `x`; 1 if `x` is zero).</span>
+<span class="sd">    rng : int, numpy.random.Generator or None, default None</span>
+<span class="sd">        A seed, or the generator to draw from (used as given, so a generator</span>
+<span class="sd">        passed on is advanced; None, the default, draws from fresh entropy), as</span>
+<span class="sd">        :meth:`fips.Posterior.sample` takes it: the default direction, then</span>
+<span class="sd">        the vectors of the adjoint check. A solve has a ``seed``, a draw takes</span>
+<span class="sd">        an ``rng``; this check draws.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    bool</span>
+<span class="sd">        True if the remainder falls as the square of the step and the</span>
+<span class="sd">        transpose is the adjoint.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If `model` is not a ForwardModel, or it returns other than a Vector</span>
+<span class="sd">        and an Operator.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If `x` or `dx` does not have exactly the model's columns' labels, or</span>
+<span class="sd">        what the model returns does not have exactly its labels; `dx` is zero</span>
+<span class="sd">        everywhere or not finite; or the remainder is at roundoff while the</span>
+<span class="sd">        model's output changes by less than a million times roundoff at the</span>
+<span class="sd">        largest step along `dx` (a step far too small, or a direction the</span>
+<span class="sd">        observations do not see), where any Jacobian would pass.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    fips.linalg.dottest : Check that an operator's transpose is its adjoint.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The test checks the Jacobian in one direction. A term wrong in some</span>
+<span class="sd">    elements only shows when the direction moves them, which a random one</span>
+<span class="sd">    does. It cannot see an error of the Jacobian below about the square root</span>
+<span class="sd">    of the roundoff of the model (a relative error near :math:`10^{-6}`).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    :math:`F(x) = x^2`, with a right and a wrong Jacobian:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">    &gt;&gt;&gt; import fips</span>
+<span class="sd">    &gt;&gt;&gt; from fips.linalg import DiagonalOperator</span>
+<span class="sd">    &gt;&gt;&gt; class Square(fips.ForwardModel):</span>
+<span class="sd">    ...     def __init__(self, space, factor=2.0):</span>
+<span class="sd">    ...         super().__init__(space, space)</span>
+<span class="sd">    ...         self.factor = factor</span>
+<span class="sd">    ...</span>
+<span class="sd">    ...     def __call__(self, x):</span>
+<span class="sd">    ...         return x * x</span>
+<span class="sd">    ...</span>
+<span class="sd">    ...     def jacobian(self, x):</span>
+<span class="sd">    ...         form = DiagonalOperator(self.factor * x.values)</span>
+<span class="sd">    ...         return fips.Operator(form, x.space, x.space)</span>
+<span class="sd">    &gt;&gt;&gt; space = fips.Space({"s": pd.RangeIndex(3, name="i")})</span>
+<span class="sd">    &gt;&gt;&gt; x = fips.Vector([1.0, -2.0, 0.5], space)</span>
+<span class="sd">    &gt;&gt;&gt; fips.taylortest(Square(space), x)</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; fips.taylortest(Square(space, factor=1.0), x)</span>
+<span class="sd">    False</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ForwardModel</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"model must be a ForwardModel, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">; an "</span>
+            <span class="s2">"Operator's transpose is checked with fips.linalg.dottest."</span>
+        <span class="p">)</span>
+    <span class="n">point</span> <span class="o">=</span> <span class="n">_on</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">)</span>
+    <span class="n">draw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">dx</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">point</span><span class="p">)</span>
+        <span class="n">size</span><span class="p">[</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">size</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">if</span> <span class="n">size</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="k">else</span> <span class="mf">1.0</span>
+        <span class="n">direction</span> <span class="o">=</span> <span class="n">draw</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">point</span><span class="p">))</span> <span class="o">*</span> <span class="n">size</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">direction</span> <span class="o">=</span> <span class="n">_on</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cols</span><span class="p">,</span> <span class="n">dx</span><span class="p">,</span> <span class="s2">"dx"</span><span class="p">,</span> <span class="s2">"the model's columns"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">direction</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">direction</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"dx must be finite and not zero everywhere: it is the direction "</span>
+                <span class="s2">"of the steps, and a zero step leaves nothing to test."</span>
+            <span class="p">)</span>
+    <span class="n">F0</span> <span class="o">=</span> <span class="n">_evaluated</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">point</span><span class="p">)</span>
+    <span class="n">J</span> <span class="o">=</span> <span class="n">_differentiated</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">point</span><span class="p">)</span><span class="o">.</span><span class="n">data</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">dottest</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">_ADJOINT</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">draw</span><span class="p">):</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"Taylor test: the transpose of </span><span class="si">%s</span><span class="s2">'s Jacobian is not its adjoint (vjp "</span>
+            <span class="s2">"is not the transpose of jvp)."</span><span class="p">,</span>
+            <span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">Jdx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">J</span> <span class="o">@</span> <span class="n">direction</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">eps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">**</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">_STEPS</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">remainders</span><span class="p">,</span> <span class="n">floors</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="n">changes</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+        <span class="n">F</span> <span class="o">=</span> <span class="n">_evaluated</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">point</span> <span class="o">+</span> <span class="n">step</span> <span class="o">*</span> <span class="n">direction</span><span class="p">)</span>
+        <span class="n">remainders</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">F</span> <span class="o">-</span> <span class="n">F0</span> <span class="o">-</span> <span class="n">step</span> <span class="o">*</span> <span class="n">Jdx</span><span class="p">)))</span>
+        <span class="n">floors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">1e3</span> <span class="o">*</span> <span class="n">eps</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">F</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">F0</span><span class="p">)))</span>
+        <span class="n">changes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">F</span> <span class="o">-</span> <span class="n">F0</span><span class="p">)))</span>
+    <span class="n">r</span><span class="p">,</span> <span class="n">floor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">remainders</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">floors</span><span class="p">)</span>
+    <span class="n">above</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">r</span> <span class="o">&gt;</span> <span class="n">floor</span><span class="p">)</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">above</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">above</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">):</span>
+        <span class="n">exact</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">r</span><span class="p">)]</span> <span class="o">&lt;=</span> <span class="n">floor</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">r</span><span class="p">)]))</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Taylor test: the remainder is at roundoff (</span><span class="si">%s</span><span class="s2">)."</span><span class="p">,</span> <span class="n">exact</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">exact</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Taylor test: the remainder is not at roundoff."</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="c1"># a remainder at roundoff says the Jacobian is right only if the</span>
+        <span class="c1"># output moved well above roundoff, where a wrong one would show</span>
+        <span class="n">finite</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+        <span class="n">first</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">finite</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">finite</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="ow">and</span> <span class="n">changes</span><span class="p">[</span><span class="n">first</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">_SEEN</span> <span class="o">*</span> <span class="n">floor</span><span class="p">[</span><span class="n">first</span><span class="p">]):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"The model's output barely changes along dx, even at the largest "</span>
+                <span class="sa">f</span><span class="s2">"step that it models (by </span><span class="si">{</span><span class="n">changes</span><span class="p">[</span><span class="n">first</span><span class="p">]</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">, against a roundoff "</span>
+                <span class="sa">f</span><span class="s2">"of </span><span class="si">{</span><span class="n">floor</span><span class="p">[</span><span class="n">first</span><span class="p">]</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">), so the remainder is at roundoff whatever "</span>
+                <span class="s2">"the Jacobian: the test cannot tell a right one from a wrong one. "</span>
+                <span class="s2">"Give a dx that moves the observations, such as one of the size of "</span>
+                <span class="s2">"x (the default)."</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="n">orders</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log2</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">pairs</span><span class="p">]</span> <span class="o">/</span> <span class="n">r</span><span class="p">[</span><span class="n">pairs</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+        <span class="s2">"Taylor test: the remainder's order at each halving of the step, from the "</span>
+        <span class="s2">"largest step: </span><span class="si">%s</span><span class="s2">."</span><span class="p">,</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array2string</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">passed</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">:]</span> <span class="o">&gt;</span> <span class="n">_ORDER</span><span class="p">))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">passed</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"Taylor test: the remainder falls as the step to the power </span><span class="si">%s</span><span class="s2"> at the "</span>
+            <span class="s2">"smallest steps, not 2: the Jacobian is not the derivative of the model."</span><span class="p">,</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">array2string</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">:],</span> <span class="n">precision</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">passed</span></div>
+
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2025-2026, James Mineau.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

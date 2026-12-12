@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>fips.operator &#8212; fips 0.2.0b2 documentation</title>
+    <title>fips.operator &#8212; fips 0.2.0b3</title>
   
   
   
@@ -25,38 +25,39 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
     <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=4b8357b6" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=f47294b6" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=0ffc5a95"></script>
+    <script src="../../_static/documentation_options.js?v=ab84de8c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/fips/operator';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/fips/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0b2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0b3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
+  
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -67,6 +68,11 @@
     <script src="../../_static/language_data.js"></script>
     <script src="../../searchindex.js"></script>
   
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="fips">
+  <meta property="og:title" content="fips.operator">
+  <meta property="og:description" content="Flexible Inverse Problem Solver (FIPS)">
+
   </head>
   <body data-default-mode="">
   
@@ -108,7 +114,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -132,8 +138,8 @@
       
     
     
-    <img src="../../_static/logo.png" class="logo__image only-light" alt="fips 0.2.0b2 documentation - Home"/>
-    <img src="../../_static/logo_dark.png" class="logo__image only-dark pst-js-only" alt="fips 0.2.0b2 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-light" alt="fips 0.2.0b3 - Home"/>
+    <img src="../../_static/logo_dark.png" class="logo__image only-dark pst-js-only" alt="fips 0.2.0b3 - Home"/>
   
   
 </a></div>
@@ -156,8 +162,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -165,6 +178,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -211,14 +231,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -265,7 +285,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -289,8 +309,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -298,6 +325,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -335,14 +369,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -397,7 +431,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -438,7 +472,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Container</span><span class="p">,</span> <span class="n">Hashable</span><span class="p">,</span> <span class="n">Mapping</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Self</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Self</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -450,11 +484,13 @@
     <span class="n">DiagonalOperator</span><span class="p">,</span>
     <span class="n">LinearOperator</span><span class="p">,</span>
     <span class="n">LinearOperatorLike</span><span class="p">,</span>
+    <span class="n">MatrixFreeOperator</span><span class="p">,</span>
     <span class="n">SparseOperator</span><span class="p">,</span>
     <span class="n">as_linear_operator</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_adopt</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fips.space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span><span class="p">,</span> <span class="n">_listed</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.block</span><span class="w"> </span><span class="kn">import</span> <span class="n">_block_diagonal</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_DENSE_FILL</span><span class="p">,</span> <span class="n">_adopt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips.space</span><span class="w"> </span><span class="kn">import</span> <span class="n">Space</span><span class="p">,</span> <span class="n">_check_space</span><span class="p">,</span> <span class="n">_in_levels_of</span><span class="p">,</span> <span class="n">_listed</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.vector</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vector</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
@@ -573,8 +609,7 @@
             <span class="sa">f</span><span class="s2">"The </span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> of block </span><span class="si">{</span><span class="n">block</span><span class="si">!r}</span><span class="s2"> have levels </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">given</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">; the "</span>
             <span class="sa">f</span><span class="s2">"block has </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="p">)</span> <span class="ow">and</span> <span class="n">given</span><span class="o">.</span><span class="n">names</span> <span class="o">!=</span> <span class="n">target</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>
-        <span class="n">given</span> <span class="o">=</span> <span class="n">given</span><span class="o">.</span><span class="n">reorder_levels</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">names</span><span class="p">))</span>
+    <span class="n">given</span> <span class="o">=</span> <span class="n">_in_levels_of</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
     <span class="n">found</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">given</span><span class="p">)</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">found</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -586,8 +621,7 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_difference</span><span class="p">(</span><span class="n">first</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return the labels only in `first` and those only in `other`, two labelings of one block with the same levels (in any order)."""</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="p">)</span> <span class="ow">and</span> <span class="n">other</span><span class="o">.</span><span class="n">names</span> <span class="o">!=</span> <span class="n">first</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>
-        <span class="n">other</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">reorder_levels</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">names</span><span class="p">))</span>
+    <span class="n">other</span> <span class="o">=</span> <span class="n">_in_levels_of</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">first</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">first</span><span class="p">[</span><span class="o">~</span><span class="n">first</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">other</span><span class="p">)],</span> <span class="n">other</span><span class="p">[</span><span class="o">~</span><span class="n">other</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">first</span><span class="p">)]</span>
 
 
@@ -674,7 +708,8 @@
 <span class="sd">        If `data` is a pandas object or an :class:`Operator`, or `rows` or</span>
 <span class="sd">        `cols` is not a Space.</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If the shape of `data` does not match the spaces, or it stores a NaN.</span>
+<span class="sd">        If the shape of `data` does not match the spaces, or it stores a value</span>
+<span class="sd">        that is not finite (NaN or infinite).</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -700,6 +735,9 @@
     <span class="n">__array_ufunc__</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="w">    </span><span class="sd">"""NumPy defers to the operator's own arithmetic, which checks labels."""</span>
 
+    <span class="n">_blocks_apart</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="w">    </span><span class="sd">"""Whether :meth:`from_blocks` keeps blocks on the diagonal apart, each in its own form (a covariance's independent blocks), not in one sparse or dense matrix."""</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">data</span><span class="p">:</span> <span class="n">LinearOperatorLike</span><span class="p">,</span>
@@ -720,17 +758,18 @@
                 <span class="s2">"operator on other labels (in any order), use op.align(rows, "</span>
                 <span class="s2">"cols); for its matrix by position, op.data."</span>
             <span class="p">)</span>
-        <span class="k">for</span> <span class="n">space</span><span class="p">,</span> <span class="n">what</span> <span class="ow">in</span> <span class="p">((</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"rows"</span><span class="p">),</span> <span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="s2">"cols"</span><span class="p">)):</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">space</span><span class="p">,</span> <span class="n">Space</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> must be a Space, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">space</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"rows"</span><span class="p">)</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="s2">"cols"</span><span class="p">)</span>
         <span class="n">form</span> <span class="o">=</span> <span class="n">as_linear_operator</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">form</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols</span><span class="p">)):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"The matrix has shape </span><span class="si">{</span><span class="n">form</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">, but the spaces have "</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="si">}</span><span class="s2"> rows and </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">cols</span><span class="p">)</span><span class="si">}</span><span class="s2"> columns."</span>
             <span class="p">)</span>
-        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">_stored_values</span><span class="p">(</span><span class="n">form</span><span class="p">))</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The matrix has NaN entries."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">_stored_values</span><span class="p">(</span><span class="n">form</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"The matrix has entries that are not finite (NaN or infinite)."</span>
+            <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="n">form</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span> <span class="o">=</span> <span class="n">rows</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span> <span class="o">=</span> <span class="n">cols</span>
@@ -785,7 +824,7 @@
 <span class="sd">            If an axis with a ``block`` level is given its block name too, or</span>
 <span class="sd">            one without is not; its labels cannot make a :class:`Space`; a</span>
 <span class="sd">            sparse column has a fill value other than 0 or NaN; or an entry</span>
-<span class="sd">            is NaN.</span>
+<span class="sd">            is not finite (NaN or infinite).</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -828,7 +867,8 @@
 
 <span class="sd">        A pair of blocks that is not given is zero. A labeled block is placed</span>
 <span class="sd">        by its labels: it may cover part of its blocks' labels (the rest is</span>
-<span class="sd">        zero), as a transport Jacobian covers the cells a footprint touched.</span>
+<span class="sd">        zero), as a Jacobian covers only the elements some observations</span>
+<span class="sd">        depend on.</span>
 <span class="sd">        A :class:`~fips.Covariance` may not (see ``Raises``): its variances</span>
 <span class="sd">        are the diagonal of the blocks' own pairs, so each of those must</span>
 <span class="sd">        cover its block's labels.</span>
@@ -860,12 +900,20 @@
 <span class="sd">        -------</span>
 <span class="sd">        Operator</span>
 <span class="sd">            The assembled matrix: sparse if every block is sparse (or</span>
-<span class="sd">            diagonal), dense otherwise. A labeled block keeps its form</span>
+<span class="sd">            diagonal), or if its dense blocks leave it at most a quarter full</span>
+<span class="sd">            (a bias column beside a sparse Jacobian); products only if a</span>
+<span class="sd">            block is a :class:`~fips.linalg.MatrixFreeOperator`; dense otherwise. A</span>
+<span class="sd">            labeled block keeps its form</span>
 <span class="sd">            when it covers its blocks' labels (a pandas-sparse frame is</span>
 <span class="sd">            sparse); a single block that covers both spaces keeps its form.</span>
+<span class="sd">            A :class:`~fips.Covariance` of blocks given only on the diagonal</span>
+<span class="sd">            (``(b, b)`` for every block) keeps each in its own form, as</span>
+<span class="sd">            :meth:`~fips.Covariance.block_diag` does.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
+<span class="sd">        KeyError</span>
+<span class="sd">            If `rows` or `cols` does not have a block a pair names.</span>
 <span class="sd">        ValueError</span>
 <span class="sd">            If a pair is given twice, a block's labels are found nowhere, two</span>
 <span class="sd">            labeled matrices of a block have different labels and `rows` or</span>
@@ -994,7 +1042,49 @@
 
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">forms</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">row_space</span><span class="o">.</span><span class="n">names</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">col_space</span><span class="o">.</span><span class="n">names</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">forms</span><span class="o">.</span><span class="n">values</span><span class="p">())),</span> <span class="n">row_space</span><span class="p">,</span> <span class="n">col_space</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">MatrixFreeOperator</span><span class="p">)</span> <span class="k">for</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">forms</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+            <span class="c1"># a block of products stays products: it is placed by its selection,</span>
+            <span class="c1"># every other block by its entries, and the placed blocks are added</span>
+            <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">row_space</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">col_space</span><span class="p">))</span>
+            <span class="n">placed</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">forms</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">rs</span><span class="p">,</span> <span class="n">cs</span> <span class="o">=</span> <span class="n">row_space</span><span class="o">.</span><span class="n">slice</span><span class="p">(</span><span class="n">r</span><span class="p">),</span> <span class="n">col_space</span><span class="o">.</span><span class="n">slice</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">MatrixFreeOperator</span><span class="p">):</span>
+                    <span class="n">at_rows</span><span class="p">,</span> <span class="n">at_cols</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+                    <span class="n">at_rows</span><span class="p">[</span><span class="n">rs</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">rs</span><span class="o">.</span><span class="n">stop</span> <span class="o">-</span> <span class="n">rs</span><span class="o">.</span><span class="n">start</span><span class="p">)</span>
+                    <span class="n">at_cols</span><span class="p">[</span><span class="n">cs</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">cs</span><span class="o">.</span><span class="n">stop</span> <span class="o">-</span> <span class="n">cs</span><span class="o">.</span><span class="n">start</span><span class="p">)</span>
+                    <span class="n">placed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">_select</span><span class="p">(</span><span class="n">at_rows</span><span class="p">,</span> <span class="n">at_cols</span><span class="p">))</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">csr</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">_csr</span><span class="p">()</span>
+                    <span class="n">coo</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">coo_array</span><span class="p">(</span>
+                        <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">dense</span><span class="p">())</span> <span class="k">if</span> <span class="n">csr</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">csr</span>
+                    <span class="p">)</span>
+                    <span class="n">entries</span> <span class="o">=</span> <span class="p">(</span><span class="n">coo</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="n">coo</span><span class="o">.</span><span class="n">row</span> <span class="o">+</span> <span class="n">rs</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">coo</span><span class="o">.</span><span class="n">col</span> <span class="o">+</span> <span class="n">cs</span><span class="o">.</span><span class="n">start</span><span class="p">))</span>
+                    <span class="n">placed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_adopt</span><span class="p">(</span><span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">entries</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">)))</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">placed</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">placed</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">row_space</span><span class="p">,</span> <span class="n">col_space</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="bp">cls</span><span class="o">.</span><span class="n">_blocks_apart</span>
+            <span class="ow">and</span> <span class="n">row_space</span> <span class="o">==</span> <span class="n">col_space</span>
+            <span class="ow">and</span> <span class="nb">set</span><span class="p">(</span><span class="n">forms</span><span class="p">)</span> <span class="o">==</span> <span class="p">{(</span><span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">row_space</span><span class="o">.</span><span class="n">names</span><span class="p">}</span>
+        <span class="p">):</span>
+            <span class="c1"># independent blocks keep their own forms, as Covariance.block_diag's do</span>
+            <span class="n">diagonal</span> <span class="o">=</span> <span class="n">_block_diagonal</span><span class="p">([</span><span class="n">forms</span><span class="p">[(</span><span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="p">)]</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">row_space</span><span class="o">.</span><span class="n">names</span><span class="p">])</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="n">diagonal</span><span class="p">,</span> <span class="n">row_space</span><span class="p">,</span> <span class="n">col_space</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
         <span class="n">parts</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">form</span><span class="o">.</span><span class="n">_csr</span><span class="p">()</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">forms</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">part</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+            <span class="c1"># a dense block (a bias column beside a sparse Jacobian) keeps the</span>
+            <span class="c1"># whole sparse while it is at most a quarter full, as a product does</span>
+            <span class="n">stored</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">forms</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">part</span> <span class="o">=</span> <span class="n">parts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+                <span class="n">stored</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">dense</span><span class="p">())</span> <span class="k">if</span> <span class="n">part</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">part</span><span class="o">.</span><span class="n">nnz</span>
+            <span class="k">if</span> <span class="n">stored</span> <span class="o">&lt;=</span> <span class="n">_DENSE_FILL</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">row_space</span><span class="p">)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">col_space</span><span class="p">):</span>
+                <span class="n">parts</span> <span class="o">=</span> <span class="p">{</span>
+                    <span class="n">key</span><span class="p">:</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">dense</span><span class="p">())</span>
+                    <span class="k">if</span> <span class="n">parts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span>
+                    <span class="k">else</span> <span class="n">parts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+                    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">forms</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="p">}</span>
         <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">part</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
             <span class="n">grid</span> <span class="o">=</span> <span class="p">[</span>
                 <span class="p">[</span><span class="n">parts</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">col_space</span><span class="o">.</span><span class="n">names</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">row_space</span><span class="o">.</span><span class="n">names</span>
@@ -1154,10 +1244,14 @@
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If `rows` or `cols` is not a Space.</span>
 <span class="sd">        ValueError</span>
 <span class="sd">            If a space does not have the same labels as the operator's; the</span>
 <span class="sd">            message names those missing from either.</span>
 <span class="sd">        """</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"rows"</span><span class="p">)</span>
+        <span class="n">_check_space</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="s2">"cols"</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">),</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">)</span></div>
 
 
@@ -1229,18 +1323,102 @@
         <span class="p">)</span></div>
 
 
+<div class="viewcode-block" id="Operator.__call__">
+<a class="viewcode-back" href="../../reference/api/fips.Operator.__call__.html#fips.Operator.__call__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vector</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the observations the state `x` models: the product :math:`H x`.</span>
+
+<span class="sd">        An operator is a forward model whose Jacobian is constant: as a</span>
+<span class="sd">        problem's ``forward``, ``H(x)`` is what a</span>
+<span class="sd">        :class:`~fips.ForwardModel`'s ``F(x)`` is, the same as ``H @ x``.</span>
+<span class="sd">        Code that reads a problem's forward through ``forward(x)`` and</span>
+<span class="sd">        ``forward.jacobian(x)`` (:class:`fips.forward.Forward`) holds for a</span>
+<span class="sd">        linear problem and for a model.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        x : Vector</span>
+<span class="sd">            A vector with exactly the labels of :attr:`cols`, in any order.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Vector</span>
+<span class="sd">            :math:`H x`, on :attr:`rows`.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If `x` is not a Vector.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If its labels are not exactly those of :attr:`cols`.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        __matmul__ : The same product, ``H @ x``.</span>
+<span class="sd">        jacobian : The operator itself, the Jacobian of :math:`H x`.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">        &gt;&gt;&gt; import fips</span>
+<span class="sd">        &gt;&gt;&gt; state = fips.Space({"flux": pd.Index(["a", "b"], name="cell")})</span>
+<span class="sd">        &gt;&gt;&gt; observed = fips.Space({"co2": pd.RangeIndex(2, name="obs_id")})</span>
+<span class="sd">        &gt;&gt;&gt; H = fips.Operator(np.array([[1.0, 2.0], [0.0, 1.0]]), observed, state)</span>
+<span class="sd">        &gt;&gt;&gt; x = fips.Vector([1.0, 1.0], state)</span>
+<span class="sd">        &gt;&gt;&gt; H(x).values</span>
+<span class="sd">        array([3., 1.])</span>
+<span class="sd">        &gt;&gt;&gt; H.jacobian(x) is H</span>
+<span class="sd">        True</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">Vector</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"An Operator as a forward model takes a Vector on its columns, "</span>
+                <span class="sa">f</span><span class="s2">"not </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">Vector</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">@</span> <span class="n">x</span><span class="o">.</span><span class="n">align</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cols</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Operator.jacobian">
+<a class="viewcode-back" href="../../reference/api/fips.Operator.jacobian.html#fips.Operator.jacobian">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">jacobian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">Vector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Operator"</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">        Return the Jacobian of :math:`H x` at `x`: the operator itself, at every state.</span>
+
+<span class="sd">        A linear forward model's derivatives do not depend on the state, so</span>
+<span class="sd">        `x` is not read. With :meth:`__call__`, this makes an operator a</span>
+<span class="sd">        forward model (:class:`fips.forward.Forward`), as a</span>
+<span class="sd">        :class:`~fips.ForwardModel` is.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        x : Vector</span>
+<span class="sd">            A state; not read.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Operator</span>
+<span class="sd">            This operator.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        __call__ : The product :math:`H x`.</span>
+<span class="sd">        fips.ForwardModel.jacobian : A model's Jacobian, which depends on the state.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span></div>
+
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_combine</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="s2">"Operator"</span><span class="p">,</span> <span class="n">sign</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Operator"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return ``self + sign * other``, with `other` aligned to this operator's labels."""</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"An Operator adds an Operator, not </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">other</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">."</span>
-            <span class="p">)</span>
         <span class="n">theirs</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">_on</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span><span class="p">)</span>
         <span class="n">total</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">+</span> <span class="n">theirs</span> <span class="k">if</span> <span class="n">sign</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">-</span> <span class="n">theirs</span>
-        <span class="c1"># two covariances sum to a covariance; a covariance and any other operator, to an operator</span>
+        <span class="c1"># two covariances sum to a covariance; a difference, or a covariance and</span>
+        <span class="c1"># any other operator, is an operator (a difference need not be positive</span>
+        <span class="c1"># semidefinite)</span>
         <span class="n">summed</span> <span class="o">=</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_like</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span><span class="p">)</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">sign</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
             <span class="k">else</span> <span class="n">Operator</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span><span class="p">)</span>
         <span class="p">)</span>
         <span class="n">summed</span><span class="o">.</span><span class="n">_name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_name</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_name</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">name</span> <span class="k">else</span> <span class="kc">None</span>
@@ -1249,7 +1427,11 @@
 <div class="viewcode-block" id="Operator.__add__">
 <a class="viewcode-back" href="../../reference/api/fips.Operator.__add__.html#fips.Operator.__add__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="s2">"Operator"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Operator"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the sum with an operator on the same labels (in any order)."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the sum with an operator on the same labels (in any order).</span>
+
+<span class="sd">        The sum of two covariances is a covariance.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
             <span class="c1"># a covariance model adds itself (CovarianceModel.__radd__); for</span>
             <span class="c1"># anything else Python raises a TypeError</span>
@@ -1260,17 +1442,35 @@
 <div class="viewcode-block" id="Operator.__sub__">
 <a class="viewcode-back" href="../../reference/api/fips.Operator.__sub__.html#fips.Operator.__sub__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__sub__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="s2">"Operator"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Operator"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the difference with an operator on the same labels (in any order)."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the difference with an operator on the same labels (in any order).</span>
+
+<span class="sd">        The difference of two covariances is a plain operator, since it need</span>
+<span class="sd">        not be positive semidefinite.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">NotImplemented</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_combine</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span></div>
 
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__radd__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Operator"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the operator for the ``0`` that :func:`sum` starts from."""</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">and</span> <span class="n">other</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span>
+        <span class="k">return</span> <span class="bp">NotImplemented</span>
 
 <div class="viewcode-block" id="Operator.__mul__">
 <a class="viewcode-back" href="../../reference/api/fips.Operator.__mul__.html#fips.Operator.__mul__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scalar</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Operator"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the operator times a scalar, in the same form."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the operator times a scalar, in the same form.</span>
+
+<span class="sd">        A covariance times a negative scalar is a plain operator, since it need</span>
+<span class="sd">        not be positive semidefinite.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">scalar</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"An Operator is multiplied by a scalar with '*'; use '@'."</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">scalar</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_scaled</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">scalar</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">scalar</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__rmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scalar</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Operator"</span><span class="p">:</span>
@@ -1283,15 +1483,26 @@
 <span class="w">        </span><span class="sd">"""Return the operator divided by a scalar."""</span>
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">scalar</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"An Operator can only be divided by a scalar."</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">scalar</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_scaled</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">scalar</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">scalar</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Operator.__neg__">
 <a class="viewcode-back" href="../../reference/api/fips.Operator.__neg__.html#fips.Operator.__neg__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__neg__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Operator"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``-self``."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_like</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span><span class="p">)</span></div>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return ``-self``.</span>
 
+<span class="sd">        The negation of a covariance is a plain operator, since it is not</span>
+<span class="sd">        positive semidefinite.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_scaled</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_scaled</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">LinearOperatorLike</span><span class="p">,</span> <span class="n">keeps_class</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Operator"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return `data` on this operator's labels: `_like` when scaling keeps the class, else a plain operator."""</span>
+        <span class="k">if</span> <span class="n">keeps_class</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_like</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cols</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Operator.dense">
 <a class="viewcode-back" href="../../reference/api/fips.Operator.dense.html#fips.Operator.dense">[docs]</a>
@@ -1411,8 +1622,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1445,7 +1656,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.23.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

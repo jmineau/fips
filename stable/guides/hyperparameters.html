@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Fitting the covariance hyperparameters &#8212; fips 0.2.0b3</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=f47294b6" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=ab84de8c"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'guides/hyperparameters';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/fips/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0b3';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="The uncertainty of the hyperparameters" href="hierarchical.html" />
+    <link rel="prev" title="Can I trust the draws?" href="diagnostics.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="fips">
+  <meta property="og:title" content="Fitting the covariance hyperparameters">
+  <meta property="og:description" content="Flexible Inverse Problem Solver (FIPS)">
+
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="fips 0.2.0b3 - Home"/>
+    <img src="../_static/logo_dark.png" class="logo__image only-dark pst-js-only" alt="fips 0.2.0b3 - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/jmineau/fips" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/jmineau/fips" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Every problem</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="problem.html">Building a problem</a></li>
+<li class="toctree-l1"><a class="reference internal" href="posterior.html">Reading the posterior</a></li>
+<li class="toctree-l1"><a class="reference internal" href="errors.html">Common errors</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Beyond the linear Gaussian problem</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="methods.html">Choosing a method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bounds.html">Bounds on the state</a></li>
+<li class="toctree-l1"><a class="reference internal" href="positive.html">Values that stay positive</a></li>
+<li class="toctree-l1"><a class="reference internal" href="nonlinear.html">A nonlinear forward model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ensemble.html">A model without a Jacobian: the ensemble method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="variational.html">A problem too large to factor: the variational method</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Checking and tuning an inversion</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="diagnostics.html">Can I trust the draws?</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Fitting the covariance hyperparameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hierarchical.html">The uncertainty of the hyperparameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="synthetic.html">Synthetic experiments</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">User Guide</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Fitting the covariance hyperparameters</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="fitting-the-covariance-hyperparameters">
+<span id="settings"></span><span id="hyperparameters"></span><h1>Fitting the covariance hyperparameters<a class="headerlink" href="#fitting-the-covariance-hyperparameters" title="Link to this heading">#</a></h1>
+<p>Every inversion rests on numbers someone chose: the prior covariance’s
+standard deviation and correlation length, the observation covariance’s
+standard deviation. These are the <em>hyperparameters</em>. <strong>The hyperparameters that make the
+observations most probable are their maximum-likelihood estimates, and</strong>
+<a class="reference internal" href="../reference/api/fips.Posterior.log_evidence.html#fips.Posterior.log_evidence" title="fips.Posterior.log_evidence"><code class="xref py py-attr docutils literal notranslate"><span class="pre">post.log_evidence</span></code></a> <strong>is the log of that
+probability</strong>, the <em>evidence</em>. Write a function that builds the problem from
+the hyperparameters, and maximize the evidence over them with <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/optimize.html#module-scipy.optimize" title="(in SciPy v1.18.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">scipy.optimize</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">log_hyperparameters</span><span class="p">):</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">build</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_hyperparameters</span><span class="p">)))</span><span class="o">.</span><span class="n">log_evidence</span>
+
+<span class="n">fit</span> <span class="o">=</span> <span class="n">scipy</span><span class="o">.</span><span class="n">optimize</span><span class="o">.</span><span class="n">minimize</span><span class="p">(</span><span class="n">cost</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">guess</span><span class="p">),</span> <span class="n">method</span><span class="o">=</span><span class="s2">"L-BFGS-B"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">np.exp(fit.x)</span></code> is the fitted hyperparameters, and <code class="docutils literal notranslate"><span class="pre">fips.solve(build(...))</span></code> at
+them is the posterior. fips has no fitting function of its own: the hyperparameters
+are yours, and so is the function that turns them into a problem (Michalak et
+al., 2005). To solve the problem at a grid of hyperparameters instead, and see
+how much the answer moves across them, use <a class="reference internal" href="../reference/api/fips.sweep.html#fips.sweep" title="fips.sweep"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.sweep()</span></code></a>
+(<a class="reference internal" href="#a-grid-of-hyperparameters">A grid of hyperparameters</a>).</p>
+<nav class="contents local" id="on-this-page">
+<p class="topic-title">On this page</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#when-to-use-it" id="id1">When to use it</a></p></li>
+<li><p><a class="reference internal" href="#an-example" id="id2">An example</a></p></li>
+<li><p><a class="reference internal" href="#how-well-the-data-decide-a-hyperparameter" id="id3">How well the data decide a hyperparameter</a></p></li>
+<li><p><a class="reference internal" href="#which-methods-give-the-evidence" id="id4">Which methods give the evidence</a></p></li>
+<li><p><a class="reference internal" href="#against-a-reduced-chi-squared-of-1" id="id5">Against a reduced chi-squared of 1</a></p></li>
+<li><p><a class="reference internal" href="#a-grid-of-hyperparameters" id="id6">A grid of hyperparameters</a></p></li>
+<li><p><a class="reference internal" href="#warnings-and-checks" id="id7">Warnings and checks</a></p></li>
+<li><p><a class="reference internal" href="#cost" id="id8">Cost</a></p></li>
+<li><p><a class="reference internal" href="#how-it-works" id="id9">How it works</a></p></li>
+<li><p><a class="reference internal" href="#references" id="id10">References</a></p></li>
+</ul>
+</nav>
+<section id="when-to-use-it">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">When to use it</a><a class="headerlink" href="#when-to-use-it" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Your hyperparameters are a judgment, and you want the data’s view of them.</strong>
+Fit the ones you are least sure of; hold the others.</p></li>
+<li><p><strong>The reduced chi-squared is far from 1.</strong> It says the covariances are too
+small or too large together, not which one is wrong; the evidence decides
+between them (<a class="reference internal" href="#against-a-reduced-chi-squared-of-1">Against a reduced chi-squared of 1</a>).</p></li>
+<li><p><strong>Only gamma, one factor on the observation covariance.</strong>
+<code class="docutils literal notranslate"><span class="pre">post.with_gamma(g).log_evidence</span></code> gives the evidence at another gamma: the
+first other gamma costs about one solve (an eigendecomposition), every gamma
+after it a few products, so a sweep
+(<code class="docutils literal notranslate"><span class="pre">fips.sweep(problem,</span> <span class="pre">{&quot;gamma&quot;:</span> <span class="pre">[...]})</span></code>) or
+<a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize_scalar.html#scipy.optimize.minimize_scalar" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.minimize_scalar()</span></code></a> over gamma is cheap. Gamma scales the
+observation covariance, so it is the same hyperparameter as the observation
+standard deviation: fit one or the other, not both.</p></li>
+<li><p><strong>The fitted hyperparameters are uncertain, and that matters to the answer.</strong> A
+posterior at fitted hyperparameters treats them as known. <a class="reference internal" href="hierarchical.html"><span class="doc">The uncertainty of the hyperparameters</span></a>
+draws the hyperparameters from their posterior instead, and carries their
+uncertainty into the state’s.</p></li>
+</ul>
+</section>
+<section id="an-example">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">An example</a><a class="headerlink" href="#an-example" title="Link to this heading">#</a></h2>
+<p>A quantity along a line: 150 state elements one unit apart, with a prior of
+2, and 200 observations, each a weighted sum of one to four neighboring
+elements.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="gp">In [2]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="gp">In [3]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">brentq</span><span class="p">,</span> <span class="n">minimize</span>
+
+<span class="gp">In [4]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">fips</span>
+
+<span class="gp">In [5]: </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="gp">In [6]: </span><span class="n">n</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">200</span>
+
+<span class="gp">In [7]: </span><span class="n">line</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"field"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"x"</span><span class="p">)})</span>
+
+<span class="gp">In [8]: </span><span class="n">observed</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Space</span><span class="p">({</span><span class="s2">"obs"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"obs_id"</span><span class="p">)})</span>
+</pre></div>
+</div>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [9]: </span><span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+
+<span class="gp">In [10]: </span><span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">4</span><span class="p">,</span> <span class="n">m</span><span class="p">)):</span>
+<span class="gp">   ....: </span>    <span class="n">weights</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">start</span> <span class="p">:</span> <span class="n">start</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)</span>
+<span class="gp">   ....: </span>
+
+<span class="gp">In [11]: </span><span class="n">H</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Operator</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">observed</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+
+<span class="gp">In [12]: </span><span class="n">prior</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span> <span class="n">line</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"prior"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The function from the hyperparameters to the problem is the one a
+<a class="reference internal" href="posterior.html#repeated-inversions"><span class="std std-ref">repeated inversion</span></a> already has. Here the
+hyperparameters are three numbers: the prior standard deviation, the correlation
+length, and the observation standard deviation.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [13]: </span><span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="n">hyperparameters</span><span class="p">,</span> <span class="n">obs</span><span class="p">):</span>
+<span class="gp">   ....: </span><span class="w">    </span><span class="sd">"""Return the problem at the hyperparameters (prior std, correlation length, observation std)."""</span>
+<span class="gp">   ....: </span>    <span class="n">std</span><span class="p">,</span> <span class="n">length</span><span class="p">,</span> <span class="n">noise</span> <span class="o">=</span> <span class="n">hyperparameters</span>
+<span class="gp">   ....: </span>    <span class="k">return</span> <span class="n">fips</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span>
+<span class="gp">   ....: </span>        <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">,</span>
+<span class="gp">   ....: </span>        <span class="n">prior_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Exponential</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">length</span><span class="p">)</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="n">std</span><span class="p">),</span>
+<span class="gp">   ....: </span>        <span class="n">obs</span><span class="o">=</span><span class="n">obs</span><span class="p">,</span>
+<span class="gp">   ....: </span>        <span class="n">obs_cov</span><span class="o">=</span><span class="n">fips</span><span class="o">.</span><span class="n">Independent</span><span class="p">()</span><span class="o">.</span><span class="n">with_std</span><span class="p">(</span><span class="n">noise</span><span class="p">),</span>
+<span class="gp">   ....: </span>        <span class="n">forward</span><span class="o">=</span><span class="n">H</span><span class="p">,</span>
+<span class="gp">   ....: </span>    <span class="p">)</span>
+<span class="gp">   ....: </span>
+</pre></div>
+</div>
+<p>To show that the fit finds the right hyperparameters, the observations here come from
+a world whose hyperparameters are known: the problem at the true hyperparameters, whose
+<a class="reference internal" href="../reference/api/fips.Problem.simulate.html#fips.Problem.simulate" title="fips.Problem.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a> draws a truth from its prior and the
+observations it gives (<a class="reference internal" href="synthetic.html"><span class="doc">Synthetic experiments</span></a>).</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [14]: </span><span class="n">true</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"std"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"length"</span><span class="p">:</span> <span class="mf">5.0</span><span class="p">,</span> <span class="s2">"noise"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">})</span>
+
+<span class="gp">In [15]: </span><span class="n">truth</span><span class="p">,</span> <span class="n">obs</span> <span class="o">=</span> <span class="n">build</span><span class="p">(</span><span class="n">true</span><span class="p">,</span> <span class="n">fips</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">m</span><span class="p">),</span> <span class="n">observed</span><span class="p">))</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Minimize the negative log evidence over the logarithms of the hyperparameters. The
+logarithm keeps each hyperparameter positive and puts a factor of two the same
+distance away on either side. L-BFGS-B estimates the gradient from
+differences, a few solves per step:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [16]: </span><span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">log_hyperparameters</span><span class="p">,</span> <span class="n">obs</span><span class="o">=</span><span class="n">obs</span><span class="p">):</span>
+<span class="gp">   ....: </span>    <span class="k">return</span> <span class="o">-</span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">build</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_hyperparameters</span><span class="p">),</span> <span class="n">obs</span><span class="p">))</span><span class="o">.</span><span class="n">log_evidence</span>
+<span class="gp">   ....: </span>
+
+<span class="gp">In [17]: </span><span class="n">guess</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"std"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"length"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"noise"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">})</span>
+
+<span class="gp">In [18]: </span><span class="n">fit</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">cost</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">guess</span><span class="p">),</span> <span class="n">method</span><span class="o">=</span><span class="s2">"L-BFGS-B"</span><span class="p">)</span>
+
+<span class="gp">In [19]: </span><span class="n">fitted</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">x</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">true</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+
+<span class="gp">In [20]: </span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"true"</span><span class="p">:</span> <span class="n">true</span><span class="p">,</span> <span class="s2">"guess"</span><span class="p">:</span> <span class="n">guess</span><span class="p">,</span> <span class="s2">"fitted"</span><span class="p">:</span> <span class="n">fitted</span><span class="p">})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="gh">Out[20]: </span>
+<span class="go">        true  guess  fitted</span>
+<span class="go">std      1.0    0.3   0.977</span>
+<span class="go">length   5.0    1.0   2.839</span>
+<span class="go">noise    0.5    2.0   0.475</span>
+</pre></div>
+</div>
+<p>From a guess off by a factor of three to five in each hyperparameter, the fit finds
+both standard deviations close to the truth. The correlation length it finds
+is shorter than the true one, and the next section shows why that is not a
+failure of the fit.</p>
+</section>
+<section id="how-well-the-data-decide-a-hyperparameter">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">How well the data decide a hyperparameter</a><a class="headerlink" href="#how-well-the-data-decide-a-hyperparameter" title="Link to this heading">#</a></h2>
+<p><strong>The evidence is a likelihood, so its curvature says how well the data
+decide a hyperparameter.</strong> Hold one hyperparameter at each of several values, fit the
+others, and read how far the evidence falls below its maximum (a <em>profile</em>).
+A fall of about 2 is the edge of a 95% interval: half of 3.84, the 95% point
+of a chi-squared with one degree of freedom.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [21]: </span><span class="k">def</span><span class="w"> </span><span class="nf">profile</span><span class="p">(</span><span class="n">length</span><span class="p">):</span>
+<span class="gp">   ....: </span><span class="w">    </span><span class="sd">"""Fit the two standard deviations with the length held, and return the evidence there."""</span>
+<span class="gp">   ....: </span>    <span class="n">best</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">cost</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">length</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">])])),</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]),</span> <span class="n">method</span><span class="o">=</span><span class="s2">"L-BFGS-B"</span><span class="p">)</span>
+<span class="gp">   ....: </span>    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"log_evidence"</span><span class="p">:</span> <span class="o">-</span><span class="n">best</span><span class="o">.</span><span class="n">fun</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">best</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"noise"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">best</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])})</span>
+<span class="gp">   ....: </span>
+
+<span class="gp">In [22]: </span><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">L</span><span class="p">:</span> <span class="n">profile</span><span class="p">(</span><span class="n">L</span><span class="p">)</span> <span class="k">for</span> <span class="n">L</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">)})</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"length"</span><span class="p">)</span>
+
+<span class="gp">In [23]: </span><span class="n">table</span><span class="p">[</span><span class="s2">"below_max"</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">fit</span><span class="o">.</span><span class="n">fun</span> <span class="o">-</span> <span class="n">table</span><span class="p">[</span><span class="s2">"log_evidence"</span><span class="p">]</span>
+
+<span class="gp">In [24]: </span><span class="n">table</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="gh">Out[24]: </span>
+<span class="go">        log_evidence    std  noise  below_max</span>
+<span class="go">length                                       </span>
+<span class="go">1.0         -276.411  0.946  0.447      7.912</span>
+<span class="go">2.0         -269.326  0.934  0.464      0.827</span>
+<span class="go">3.0         -268.517  0.987  0.476      0.018</span>
+<span class="go">5.0         -269.976  1.136  0.488      1.477</span>
+<span class="go">8.0         -272.282  1.364  0.494      3.783</span>
+<span class="go">12.0        -274.228  1.635  0.497      5.729</span>
+</pre></div>
+</div>
+<p>The data rule out the shortest and the longest lengths and leave the middle
+of the range about equally likely: a line of 150 elements holds only a few
+dozen correlation lengths, and its observations say little more about the
+length than that. A flat profile is the data’s answer, not the optimizer’s failure;
+when it matters to the answer, <a class="reference internal" href="hierarchical.html"><span class="doc">The uncertainty of the hyperparameters</span></a> carries it into the
+state’s uncertainty.</p>
+</section>
+<section id="which-methods-give-the-evidence">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Which methods give the evidence</a><a class="headerlink" href="#which-methods-give-the-evidence" title="Link to this heading">#</a></h2>
+<p>The evidence is exact for a Gaussian posterior, Laplace’s approximation for a
+posterior summarized at its mode, and refused where neither holds:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;analytic&quot;</span></code>: exact.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code> (<a class="reference internal" href="nonlinear.html"><span class="doc">A nonlinear forward model</span></a>, <a class="reference internal" href="positive.html"><span class="doc">Values that stay positive</span></a>): Laplace’s
+approximation, the same formula with the misfit at the mode and the
+information content of the Gaussian there. It is exact for a linear
+forward model. For a model that bends, it leaves out how the posterior
+departs from that Gaussian (its skew); for a lognormal state of a few
+elements that error is about 0.1, small next to the differences between
+hyperparameters, so fit the hyperparameters of a forward model with it as above.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code> (<a class="reference internal" href="variational.html"><span class="doc">A problem too large to factor: the variational method</span></a>): the same formula with the
+information content of its low-rank posterior (Laplace’s at the mode, with
+a forward model). It is exact at full rank. Below it, the evidence leaves
+out the information of the directions not kept and is too high, the more so
+for a larger prior, so a maximum would pick too large a prior. It raises
+while the last direction kept still has an eigenvalue above 1: raise
+<code class="docutils literal notranslate"><span class="pre">rank</span></code> until the last <a class="reference internal" href="../reference/api/fips.Posterior.eigenvalues.html#fips.Posterior.eigenvalues" title="fips.Posterior.eigenvalues"><code class="xref py py-attr docutils literal notranslate"><span class="pre">eigenvalues</span></code></a> are well below 1.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code> (<a class="reference internal" href="bounds.html"><span class="doc">Bounds on the state</span></a>): raises with a finite bound. The evidence
+with bounds needs the probability of the bounds under the prior and under
+the posterior, which fips does not compute. Fit the hyperparameters on the problem
+without bounds, with <code class="docutils literal notranslate"><span class="pre">&quot;analytic&quot;</span></code>. With no finite bound it is the
+analytic posterior, and gives the exact evidence.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;ensemble&quot;</span></code> (<a class="reference internal" href="ensemble.html"><span class="doc">A model without a Jacobian: the ensemble method</span></a>): raises. For a linear problem, the
+analytic solve of the same problem gives the exact evidence.</p></li>
+</ul>
+<p>A method that cannot give it raises <a class="reference internal" href="../reference/api/fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnavailableError</span></code></a>, saying
+why. The <a class="reference internal" href="../reference/posterior.html#posterior-members"><span class="std std-ref">members table</span></a> lists it with the rest.</p>
+</section>
+<section id="against-a-reduced-chi-squared-of-1">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">Against a reduced chi-squared of 1</a><a class="headerlink" href="#against-a-reduced-chi-squared-of-1" title="Link to this heading">#</a></h2>
+<p>The common alternative is to adjust a hyperparameter until the reduced chi-squared,
+<span class="math notranslate nohighlight">\(\chi^2 / m\)</span> (<a class="reference internal" href="../reference/api/fips.Posterior.reduced_chi2.html#fips.Posterior.reduced_chi2" title="fips.Posterior.reduced_chi2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">reduced_chi2</span></code></a>), is 1. <strong>It is one
+equation, so it picks one hyperparameter given the others</strong>: each guess of the
+length and the observation standard deviation has a prior standard deviation
+that passes it. Here are four guesses, each with the prior standard deviation
+that gives a reduced chi-squared of 1, and the evidence there:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [25]: </span><span class="k">def</span><span class="w"> </span><span class="nf">chi2_of_one</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">noise</span><span class="p">):</span>
+<span class="gp">   ....: </span><span class="w">    </span><span class="sd">"""Return the prior std at which the reduced chi-squared is 1, and the evidence there."""</span>
+<span class="gp">   ....: </span>    <span class="k">def</span><span class="w"> </span><span class="nf">excess</span><span class="p">(</span><span class="n">log_std</span><span class="p">):</span>
+<span class="gp">   ....: </span>        <span class="k">return</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">build</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_std</span><span class="p">),</span> <span class="n">length</span><span class="p">,</span> <span class="n">noise</span><span class="p">],</span> <span class="n">obs</span><span class="p">))</span><span class="o">.</span><span class="n">reduced_chi2</span> <span class="o">-</span> <span class="mf">1.0</span>
+<span class="gp">   ....: </span>    <span class="n">std</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">brentq</span><span class="p">(</span><span class="n">excess</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">0.01</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">100.0</span><span class="p">)))</span>
+<span class="gp">   ....: </span>    <span class="n">evidence</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">build</span><span class="p">([</span><span class="n">std</span><span class="p">,</span> <span class="n">length</span><span class="p">,</span> <span class="n">noise</span><span class="p">],</span> <span class="n">obs</span><span class="p">))</span><span class="o">.</span><span class="n">log_evidence</span>
+<span class="gp">   ....: </span>    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"length"</span><span class="p">:</span> <span class="n">length</span><span class="p">,</span> <span class="s2">"noise"</span><span class="p">:</span> <span class="n">noise</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">:</span> <span class="n">std</span><span class="p">,</span> <span class="s2">"log_evidence"</span><span class="p">:</span> <span class="n">evidence</span><span class="p">})</span>
+<span class="gp">   ....: </span>
+
+<span class="gp">In [26]: </span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">chi2_of_one</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">L</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">((</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">))])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="gh">Out[26]: </span>
+<span class="go">   length  noise    std  log_evidence</span>
+<span class="go">0     1.0    2.0  0.319      -431.390</span>
+<span class="go">1     2.0    1.0  0.485      -326.523</span>
+<span class="go">2     5.0    0.5  1.099      -270.060</span>
+<span class="go">3     5.0    0.3  3.126      -334.078</span>
+</pre></div>
+</div>
+<p>Every row passes the test, with prior standard deviations a factor of ten
+apart, so the test cannot say which guess is right. The evidence can: only
+the row at the true length and observation standard deviation comes near its
+maximum, and a difference in log evidence is the log of the odds between two
+rows. At the maximum of the evidence, the reduced chi-squared is 1 by itself:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [27]: </span><span class="nb">round</span><span class="p">(</span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">build</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">obs</span><span class="p">))</span><span class="o">.</span><span class="n">reduced_chi2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="gh">Out[27]: </span><span class="go">1.0</span>
+</pre></div>
+</div>
+<p>A reduced chi-squared of 1 is one condition the maximum satisfies, not a way
+to find it (<a class="reference internal" href="#how-it-works">How it works</a>).</p>
+</section>
+<section id="a-grid-of-hyperparameters">
+<span id="hyperparameters-grid"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">A grid of hyperparameters</a><a class="headerlink" href="#a-grid-of-hyperparameters" title="Link to this heading">#</a></h2>
+<p><strong>A sweep solves the problem at every combination of a few values of each
+hyperparameter</strong> (<a class="reference internal" href="../reference/api/fips.sweep.html#fips.sweep" title="fips.sweep"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.sweep()</span></code></a>), and keeps each member’s diagnostics in a
+table, with its estimate and its posterior variances. It takes the same
+function as a fit, with the hyperparameters by name:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [28]: </span><span class="n">grid</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"std"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="s2">"length"</span><span class="p">:</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">],</span> <span class="s2">"noise"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]}</span>
+
+<span class="gp">In [29]: </span><span class="n">result</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">build</span><span class="p">([</span><span class="n">s</span><span class="p">[</span><span class="s2">"std"</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="s2">"length"</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="s2">"noise"</span><span class="p">]],</span> <span class="n">obs</span><span class="p">),</span> <span class="n">grid</span><span class="p">)</span>
+
+<span class="gp">In [30]: </span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"reduced_chi2"</span><span class="p">,</span> <span class="s2">"state_misfit"</span><span class="p">,</span> <span class="s2">"log_evidence"</span><span class="p">]</span>
+
+<span class="gp">In [31]: </span><span class="n">result</span><span class="o">.</span><span class="n">table</span><span class="p">[</span><span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"log_evidence"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gh">Out[31]: </span>
+<span class="go">                  reduced_chi2  state_misfit  log_evidence</span>
+<span class="go">std length noise                                          </span>
+<span class="go">1.0 2.0    0.5            0.87         81.16       -270.30</span>
+<span class="go">    5.0    0.5            1.08         92.45       -270.87</span>
+<span class="go">2.0 10.0   0.5            0.79         61.25       -277.76</span>
+<span class="go">1.0 10.0   0.5            1.39        116.51       -283.13</span>
+<span class="go">2.0 5.0    0.5            0.62         45.74       -287.34</span>
+<span class="go">1.0 2.0    0.3            1.56        118.23       -289.27</span>
+</pre></div>
+</div>
+<p><strong>Which members to keep is a filter of the table.</strong> Here, the members within 2
+of the highest log evidence, and those whose reduced chi-squared is within 0.1
+of 1:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [32]: </span><span class="n">table</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">table</span>
+
+<span class="gp">In [33]: </span><span class="n">by_evidence</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">table</span><span class="p">[</span><span class="s2">"log_evidence"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">table</span><span class="p">[</span><span class="s2">"log_evidence"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="mf">2.0</span><span class="p">]</span>
+
+<span class="gp">In [34]: </span><span class="n">by_chi2</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="s2">"reduced_chi2"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">]</span>
+
+<span class="gp">In [35]: </span><span class="n">table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">by_evidence</span><span class="p">,</span> <span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gh">Out[35]: </span>
+<span class="go">                  reduced_chi2  state_misfit  log_evidence</span>
+<span class="go">std length noise                                          </span>
+<span class="go">1.0 2.0    0.5            0.87         81.16       -270.30</span>
+<span class="go">    5.0    0.5            1.08         92.45       -270.87</span>
+
+<span class="gp">In [36]: </span><span class="n">table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">by_chi2</span><span class="p">,</span> <span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gh">Out[36]: </span>
+<span class="go">                  reduced_chi2  state_misfit  log_evidence</span>
+<span class="go">std length noise                                          </span>
+<span class="go">0.5 2.0    1.0            0.96        111.48       -324.34</span>
+<span class="go">    5.0    1.0            0.95         86.95       -318.62</span>
+<span class="go">    10.0   1.0            1.09         83.25       -326.85</span>
+<span class="go">1.0 5.0    0.5            1.08         92.45       -270.87</span>
+<span class="go">2.0 2.0    0.3            1.03         43.26       -319.32</span>
+</pre></div>
+</div>
+<p>The evidence keeps the two members at the true standard deviations, a
+correlation length apart. The reduced chi-squared keeps five, with prior
+standard deviations a factor of four apart, as the last section showed.
+<a class="reference internal" href="../reference/api/fips.Sweep.uncertainty.html#fips.Sweep.uncertainty" title="fips.Sweep.uncertainty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">uncertainty()</span></code></a> gives, for each state element, the mean of
+the kept members’ estimates, their posterior standard deviation, and the
+<em>spread</em> of their estimates: how much the answer moves between hyperparameters
+the rule could not tell apart. Averaged over the line:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [37]: </span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+<span class="gp">   ....: </span>    <span class="s2">"by evidence"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">members</span><span class="o">=</span><span class="n">by_evidence</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+<span class="gp">   ....: </span>    <span class="s2">"by chi2"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">(</span><span class="n">members</span><span class="o">=</span><span class="n">by_chi2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+<span class="gp">   ....: </span><span class="p">})</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="s2">"posterior_std"</span><span class="p">,</span> <span class="s2">"spread"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">   ....: </span>
+<span class="gh">Out[37]: </span>
+<span class="go">               by evidence  by chi2</span>
+<span class="go">posterior_std        0.342    0.313</span>
+<span class="go">spread               0.043    0.207</span>
+</pre></div>
+</div>
+<p>A spread small next to the posterior standard deviation says the choice
+between the kept members does not matter; one as large says it does, and
+that the posterior standard deviation of any one member leaves it out. The
+members mixed with equal weights have a variance of <code class="docutils literal notranslate"><span class="pre">posterior_std**2</span> <span class="pre">+</span>
+<span class="pre">spread**2</span></code>. <a class="reference internal" href="../reference/api/fips.Sweep.at.html#fips.Sweep.at" title="fips.Sweep.at"><code class="xref py py-meth docutils literal notranslate"><span class="pre">at()</span></code></a> solves one member again for the rest of
+its posterior:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [38]: </span><span class="n">best</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="s2">"log_evidence"</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">())</span>
+
+<span class="gp">In [39]: </span><span class="nb">round</span><span class="p">(</span><span class="n">best</span><span class="o">.</span><span class="n">dofs</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gh">Out[39]: </span><span class="go">93.2</span>
+</pre></div>
+</div>
+<p>A grid costs one solve a member, so it suits two or three hyperparameters of
+a few values each. Given the problem itself instead of a function, with a
+grid of <code class="docutils literal notranslate"><span class="pre">&quot;prior_scale&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;obs_scale&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;gamma&quot;</span></code> (factors on the
+prior’s and the observation error’s standard deviations, and gamma), the
+members that differ only in gamma share one solve. The members are equally
+weighted; <a class="reference internal" href="hierarchical.html"><span class="doc">The uncertainty of the hyperparameters</span></a> weighs the hyperparameters by their posterior instead.</p>
+</section>
+<section id="warnings-and-checks">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Warnings and checks</a><a class="headerlink" href="#warnings-and-checks" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>The evidence is a density of the observations</strong>, so it depends on their
+units and their number. Compare it only between problems of the same
+observations.</p></li>
+<li><p><strong>A hyperparameter the data do not decide</strong> has a flat evidence, and the optimizer
+stops anywhere along the flat part. Check a fitted hyperparameter with a profile
+before trusting it.</p></li>
+<li><p><strong>The observation covariance must be positive definite</strong>: the evidence
+needs <span class="math notranslate nohighlight">\(\ln \lvert S_z \rvert\)</span>, and raises
+<a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.LinAlgError.html#scipy.linalg.LinAlgError" title="(in SciPy v1.18.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.linalg.LinAlgError</span></code></a> otherwise. A singular prior covariance is
+fine.</p></li>
+<li><p><strong>Gamma and the observation standard deviation are one hyperparameter.</strong> Fitting
+both leaves the optimizer a direction in which the evidence does not
+change.</p></li>
+</ul>
+</section>
+<section id="cost">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">Cost</a><a class="headerlink" href="#cost" title="Link to this heading">#</a></h2>
+<p>Each evaluation is one solve, and so is each member of a grid. L-BFGS-B with differences takes one more
+solve per hyperparameter at each step, so a fit of <span class="math notranslate nohighlight">\(p\)</span> hyperparameters costs a few
+dozen times <span class="math notranslate nohighlight">\(p + 1\)</span> solves. The evidence itself costs one
+<span class="math notranslate nohighlight">\(\ln \lvert S_z \rvert\)</span> beyond the solve, and
+<code class="docutils literal notranslate"><span class="pre">post.with_gamma(g).log_evidence</span></code> a few products, after one
+eigendecomposition that every gamma shares.</p>
+</section>
+<section id="how-it-works">
+<span id="settings-evidence"></span><span id="hyperparameters-evidence"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">How it works</a><a class="headerlink" href="#how-it-works" title="Link to this heading">#</a></h2>
+<p>With the state integrated out, the observations of a linear problem are
+Gaussian, <span class="math notranslate nohighlight">\(z \sim N(H x_0 + c, G)\)</span>, with <span class="math notranslate nohighlight">\(G = H S_0 H^T + S_z /
+\gamma\)</span> the covariance of the innovation
+(<a class="reference internal" href="../reference/api/fips.Posterior.innovation_cov.html#fips.Posterior.innovation_cov" title="fips.Posterior.innovation_cov"><code class="xref py py-attr docutils literal notranslate"><span class="pre">innovation_cov</span></code></a>). The evidence is the density of the
+observations under it:</p>
+<div class="math notranslate nohighlight">
+\[\ln p(z) = -\tfrac{1}{2} \left( \chi^2 + \ln \lvert G \rvert + m \ln 2\pi \right),\]</div>
+<p>with <span class="math notranslate nohighlight">\(\chi^2 = d^T G^{-1} d\)</span> (<a class="reference internal" href="../reference/api/fips.Posterior.chi2.html#fips.Posterior.chi2" title="fips.Posterior.chi2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">chi2</span></code></a>) and
+<span class="math notranslate nohighlight">\(d = z - H x_0 - c\)</span>. The two terms pull opposite ways: a wider prior or
+a larger observation error lowers <span class="math notranslate nohighlight">\(\chi^2\)</span> and raises
+<span class="math notranslate nohighlight">\(\ln \lvert G \rvert\)</span>, so the evidence is largest at covariances as
+large as the innovation needs and no larger.</p>
+<p>fips reads <span class="math notranslate nohighlight">\(\ln \lvert G \rvert\)</span> from what the solve computed:
+<span class="math notranslate nohighlight">\(\lvert G \rvert = \lvert S_z / \gamma \rvert \, \lvert I + \gamma
+S_z^{-1} H S_0 H^T \rvert\)</span>, and the log of the second factor is twice the
+<a class="reference internal" href="../reference/api/fips.Posterior.information_content.html#fips.Posterior.information_content" title="fips.Posterior.information_content"><code class="xref py py-attr docutils literal notranslate"><span class="pre">information_content</span></code></a>. So</p>
+<div class="math notranslate nohighlight">
+\[\ln p(z) = -\tfrac{1}{2} \left( \chi^2 + 2 \mathcal{H} + \ln \lvert S_z \rvert
+    - m \ln \gamma + m \ln 2\pi \right),\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathcal{H}\)</span> the information content: only <span class="math notranslate nohighlight">\(\ln \lvert S_z
+\rvert\)</span> is computed beyond the solve, once per problem. Laplace’s
+approximation, for a forward model, is the same formula with the misfit at
+the mode and the information content of the Gaussian there.</p>
+<p><strong>Why the reduced chi-squared is 1 at the maximum.</strong> Scaling the prior and
+the observation standard deviations together by <span class="math notranslate nohighlight">\(k\)</span> scales <span class="math notranslate nohighlight">\(G\)</span>
+by <span class="math notranslate nohighlight">\(k^2\)</span>, so the evidence along that direction is
+<span class="math notranslate nohighlight">\(-\tfrac{1}{2} (\chi^2 / k^2 + m \ln k^2) + \text{const}\)</span>. It is
+stationary in <span class="math notranslate nohighlight">\(k\)</span> exactly when <span class="math notranslate nohighlight">\(\chi^2 = m\)</span>. The maximum over all
+the hyperparameters is stationary in that direction too, so its reduced chi-squared
+is 1; the other directions (how the variance splits between the prior and the
+observations, the correlation length) the reduced chi-squared does not see.</p>
+</section>
+<section id="references">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<p>Michalak, A. M., Hirsch, A., Bruhwiler, L., Gurney, K. R., Peters, W., and
+Tans, P. P. (2005). Maximum likelihood estimation of covariance parameters for
+Bayesian atmospheric trace gas surface flux inversions. <em>Journal of
+Geophysical Research</em>, 110, D24107. <a class="reference external" href="https://doi.org/10.1029/2005JD005970">https://doi.org/10.1029/2005JD005970</a></p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="diagnostics.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Can I trust the draws?</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="hierarchical.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">The uncertainty of the hyperparameters</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-to-use-it">When to use it</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#an-example">An example</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-well-the-data-decide-a-hyperparameter">How well the data decide a hyperparameter</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-methods-give-the-evidence">Which methods give the evidence</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#against-a-reduced-chi-squared-of-1">Against a reduced chi-squared of 1</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-grid-of-hyperparameters">A grid of hyperparameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#warnings-and-checks">Warnings and checks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cost">Cost</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works">How it works</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/guides/hyperparameters.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2025-2026, James Mineau.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

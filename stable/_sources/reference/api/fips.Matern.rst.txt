@@ -10,13 +10,17 @@
 
 
 
+
+
 .. rubric:: Attributes
 
 .. autosummary::
    :toctree:
+   :nosignatures:
 
    ~Matern.metric
    ~Matern.nu
+   ~Matern.rtol
    ~Matern.scale
    ~Matern.within
 

@@ -1,0 +1,43 @@
+﻿fips.Hierarchical
+=================
+
+.. currentmodule:: fips
+
+.. autoclass:: Hierarchical
+   :no-members:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~Hierarchical.acceptance
+   ~Hierarchical.estimate
+   ~Hierarchical.hyperparameter_diagnostics
+   ~Hierarchical.hyperparameters
+   ~Hierarchical.mean
+   ~Hierarchical.mode
+   ~Hierarchical.variances
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~Hierarchical.at
+   ~Hierarchical.chains
+   ~Hierarchical.cov
+   ~Hierarchical.diagnostics
+   ~Hierarchical.sample
+   ~Hierarchical.uncertainty
+
+
+

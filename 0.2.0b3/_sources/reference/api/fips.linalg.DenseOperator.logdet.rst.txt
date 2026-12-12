@@ -1,0 +1,5 @@
+fips.linalg.DenseOperator.logdet
+================================
+
+.. currentmodule:: fips.linalg
+.. automethod:: DenseOperator.logdet

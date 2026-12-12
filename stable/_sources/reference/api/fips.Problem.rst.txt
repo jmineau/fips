@@ -9,10 +9,13 @@
 
 
 
+
+
 .. rubric:: Attributes
 
 .. autosummary::
    :toctree:
+   :nosignatures:
 
    ~Problem.forward
    ~Problem.obs
@@ -29,6 +32,10 @@
    :toctree:
 
    ~Problem.aggregate
+   ~Problem.ensemble
+   ~Problem.keep_obs
+   ~Problem.linearized
+   ~Problem.normalized_innovations
    ~Problem.predict
    ~Problem.restrict
    ~Problem.simulate

@@ -9,15 +9,17 @@
 
 
 
+
+
 .. rubric:: Attributes
 
 .. autosummary::
    :toctree:
+   :nosignatures:
 
    ~Space.index
    ~Space.levels
    ~Space.names
-   ~Space.offsets
 
 
 

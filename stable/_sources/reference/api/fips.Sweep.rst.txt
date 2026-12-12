@@ -1,0 +1,35 @@
+﻿fips.Sweep
+==========
+
+.. currentmodule:: fips
+
+.. autoclass:: Sweep
+   :no-members:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~Sweep.member_estimates
+   ~Sweep.member_variances
+   ~Sweep.table
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~Sweep.at
+   ~Sweep.uncertainty
+
+
+

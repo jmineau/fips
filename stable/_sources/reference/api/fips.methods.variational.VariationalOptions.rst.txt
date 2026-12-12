@@ -1,0 +1,31 @@
+﻿fips.methods.variational.VariationalOptions
+===========================================
+
+.. currentmodule:: fips.methods.variational
+
+.. autoclass:: VariationalOptions
+   :no-members:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~VariationalOptions.cg_tol
+   ~VariationalOptions.gamma
+   ~VariationalOptions.max_cg_iterations
+   ~VariationalOptions.max_iterations
+   ~VariationalOptions.rank
+   ~VariationalOptions.seed
+   ~VariationalOptions.tol
+
+
+
+
+

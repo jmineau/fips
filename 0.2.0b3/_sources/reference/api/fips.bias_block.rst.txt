@@ -1,0 +1,6 @@
+﻿fips.bias\_block
+================
+
+.. currentmodule:: fips
+
+.. autofunction:: bias_block

@@ -1,0 +1,5 @@
+fips.forward.Forward.jacobian
+=============================
+
+.. currentmodule:: fips.forward
+.. automethod:: Forward.jacobian

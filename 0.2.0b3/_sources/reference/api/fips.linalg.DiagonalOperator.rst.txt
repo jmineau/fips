@@ -1,0 +1,43 @@
+﻿fips.linalg.DiagonalOperator
+============================
+
+.. currentmodule:: fips.linalg
+
+.. autoclass:: DiagonalOperator
+   :no-members:
+   :show-inheritance:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~DiagonalOperator.values
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~DiagonalOperator.dense
+   ~DiagonalOperator.diagonal
+   ~DiagonalOperator.logdet
+   ~DiagonalOperator.solve
+
+
+
+
+.. rubric:: Inherited
+
+
+From :class:`~.LinearOperator`: :py:obj:`~.LinearOperator.dot`, :py:obj:`~.LinearOperator.sqrt`, :py:obj:`~.LinearOperator.trace`
+
+

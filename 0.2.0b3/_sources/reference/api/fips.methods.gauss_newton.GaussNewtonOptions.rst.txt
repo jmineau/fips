@@ -1,0 +1,32 @@
+﻿fips.methods.gauss\_newton.GaussNewtonOptions
+=============================================
+
+.. currentmodule:: fips.methods.gauss_newton
+
+.. autoclass:: GaussNewtonOptions
+   :no-members:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~GaussNewtonOptions.burn_in
+   ~GaussNewtonOptions.chains
+   ~GaussNewtonOptions.draws
+   ~GaussNewtonOptions.gamma
+   ~GaussNewtonOptions.max_iterations
+   ~GaussNewtonOptions.seed
+   ~GaussNewtonOptions.starts
+   ~GaussNewtonOptions.tol
+
+
+
+
+

@@ -1,0 +1,36 @@
+﻿fips.distributions.Uniform
+==========================
+
+.. currentmodule:: fips.distributions
+
+.. autoclass:: Uniform
+   :no-members:
+   :show-inheritance:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~Uniform.high
+   ~Uniform.low
+   ~Uniform.median
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~Uniform.logpdf
+   ~Uniform.sample
+
+
+

@@ -9,18 +9,27 @@
 
 
 
+
+
 .. rubric:: Attributes
 
 .. autosummary::
    :toctree:
+   :nosignatures:
 
+   ~Posterior.at_bound
    ~Posterior.chi2
+   ~Posterior.chi2_tests
+   ~Posterior.data_misfit
    ~Posterior.dofs
    ~Posterior.dofs_per_element
+   ~Posterior.eigenvalues
    ~Posterior.estimate
    ~Posterior.information_content
    ~Posterior.innovation_cov
+   ~Posterior.iterations
    ~Posterior.kalman_gain
+   ~Posterior.log_evidence
    ~Posterior.mean
    ~Posterior.modeled_obs
    ~Posterior.options
@@ -28,6 +37,9 @@
    ~Posterior.r2
    ~Posterior.reduced_chi2
    ~Posterior.rmse
+   ~Posterior.sample_stats
+   ~Posterior.state_misfit
+   ~Posterior.summary
    ~Posterior.uncertainty_reduction
    ~Posterior.variances
 
@@ -40,13 +52,16 @@
 
    ~Posterior.averaging_kernel
    ~Posterior.candidate_worth
-   ~Posterior.chi2_tests
+   ~Posterior.chains
    ~Posterior.cov
    ~Posterior.data_worth
    ~Posterior.desroziers
+   ~Posterior.diagnostics
    ~Posterior.leverage
    ~Posterior.recovery
-   ~Posterior.summary
+   ~Posterior.sample
+   ~Posterior.to_inference_data
+   ~Posterior.trials
    ~Posterior.uncertainty
    ~Posterior.with_data
    ~Posterior.with_gamma

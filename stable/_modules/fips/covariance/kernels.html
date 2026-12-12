@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>fips.covariance.kernels &#8212; fips 0.2.0b2 documentation</title>
+    <title>fips.covariance.kernels &#8212; fips 0.2.0b3</title>
   
   
   
@@ -25,38 +25,39 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
     <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=4b8357b6" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=f47294b6" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=0ffc5a95"></script>
+    <script src="../../../_static/documentation_options.js?v=ab84de8c"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/fips/covariance/kernels';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/fips/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0b2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0b3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
+  
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -67,6 +68,11 @@
     <script src="../../../_static/language_data.js"></script>
     <script src="../../../searchindex.js"></script>
   
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="fips">
+  <meta property="og:title" content="fips.covariance.kernels">
+  <meta property="og:description" content="Flexible Inverse Problem Solver (FIPS)">
+
   </head>
   <body data-default-mode="">
   
@@ -108,7 +114,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -132,8 +138,8 @@
       
     
     
-    <img src="../../../_static/logo.png" class="logo__image only-light" alt="fips 0.2.0b2 documentation - Home"/>
-    <img src="../../../_static/logo_dark.png" class="logo__image only-dark pst-js-only" alt="fips 0.2.0b2 documentation - Home"/>
+    <img src="../../../_static/logo.png" class="logo__image only-light" alt="fips 0.2.0b3 - Home"/>
+    <img src="../../../_static/logo_dark.png" class="logo__image only-dark pst-js-only" alt="fips 0.2.0b3 - Home"/>
   
   
 </a></div>
@@ -156,8 +162,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -165,6 +178,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -211,14 +231,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -265,7 +285,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -289,8 +309,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+  <a class="nav-link nav-internal" href="../../../guides/index.html">
     User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../tutorials/index.html">
+    Examples
   </a>
 </li>
 
@@ -298,6 +325,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../reference/index.html">
     API Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../development/index.html">
+    Development
   </a>
 </li>
 
@@ -335,14 +369,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -397,7 +431,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -427,9 +461,15 @@
 <span class="sd">:class:`Exponential`, :class:`Gaussian` and :class:`Matern` fall from one</span>
 <span class="sd">with the distance along some levels (a time, a line, a distance on the</span>
 <span class="sd">Earth); :class:`Constant` is one at any distance. ``within=`` keeps any of</span>
-<span class="sd">them inside groups of labels (the same site and day): zero between groups.</span>
+<span class="sd">them inside groups of labels (the same site and day, say): zero between groups.</span>
+
+<span class="sd">A smooth kernel on close points is nearly singular: its smallest eigenvalues</span>
+<span class="sd">are roundoff, and a solve with it as the observation covariance keeps few digits.</span>
+<span class="sd">``rtol=`` raises its smallest eigenvalues so that the condition number stays</span>
+<span class="sd">near ``1 / rtol``.</span>
 <span class="sd">"""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">abstractmethod</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
@@ -437,8 +477,10 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">eigh</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">gammaln</span><span class="p">,</span> <span class="n">kve</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">fips._errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">_positive</span><span class="p">,</span> <span class="n">warn</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.covariance.distances</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_chord</span><span class="p">,</span>
     <span class="n">_great_circle</span><span class="p">,</span>
@@ -449,8 +491,43 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">DenseOperator</span><span class="p">,</span> <span class="n">LinearOperator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fips.linalg.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">_DENSE_FILL</span><span class="p">,</span> <span class="n">_adopt</span>
 
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
 <span class="n">_METRICS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"euclidean"</span><span class="p">,</span> <span class="s2">"haversine"</span><span class="p">,</span> <span class="s2">"chordal"</span><span class="p">)</span>
 <span class="sd">"""The distances a kernel can measure: a straight line, and two on the Earth (km)."""</span>
+
+<span class="n">_LATITUDE</span><span class="p">,</span> <span class="n">_LONGITUDE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_roles</span><span class="p">(</span><span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return ``"lat"``, ``"lon"`` or ``""`` for each name, by its spelling."""</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
+        <span class="s2">"lat"</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">_LATITUDE</span> <span class="k">else</span> <span class="s2">"lon"</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">_LONGITUDE</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_lat_lon_levels</span><span class="p">(</span><span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the (latitude, longitude) level of the two `names`.</span>
+
+<span class="sd">    A level named ``lat``/``latitude`` or ``lon``/``longitude`` (any case) is</span>
+<span class="sd">    read by name, in either order, and names the other one if only one is</span>
+<span class="sd">    named; otherwise the first is latitude. Two names for the same role</span>
+<span class="sd">    cannot be told apart and raise a ValueError.</span>
+<span class="sd">    """</span>
+    <span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">_roles</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">first</span> <span class="ow">and</span> <span class="n">first</span> <span class="o">==</span> <span class="n">second</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Levels </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2"> are both named for a </span><span class="si">{</span><span class="n">first</span><span class="si">}</span><span class="s2">itude; name one "</span>
+            <span class="s2">"'lat' and the other 'lon'."</span>
+        <span class="p">)</span>
+    <span class="n">swapped</span> <span class="o">=</span> <span class="n">first</span> <span class="o">==</span> <span class="s2">"lon"</span> <span class="ow">or</span> <span class="n">second</span> <span class="o">==</span> <span class="s2">"lat"</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">names</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">swapped</span> <span class="k">else</span> <span class="p">(</span><span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">names</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+
+<span class="n">_LARGE_SHRINK</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="sd">"""The fraction by which ``rtol`` may shrink a correlation without a warning."""</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_split</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
@@ -500,13 +577,14 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_within_pairs</span><span class="p">(</span>
     <span class="n">coords</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">within</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the positions of every pair of rows in the same group, as rows and columns.</span>
+<span class="sd">    Return the positions of every pair of rows in the same group, as rows and columns, and the size of each group.</span>
 
 <span class="sd">    A group is the rows that agree on every `within` entry. The pairs come group</span>
-<span class="sd">    by group (groups in order of first appearance), and in each group row by row:</span>
-<span class="sd">    the entries of one dense block of the group's members, in order.</span>
+<span class="sd">    by group (groups in order of first appearance, the order of the sizes), and</span>
+<span class="sd">    in each group row by row: the entries of one dense block of the group's</span>
+<span class="sd">    members, in order.</span>
 <span class="sd">    """</span>
     <span class="n">keys</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">_key</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">within</span><span class="p">})</span>
     <span class="n">groups</span> <span class="o">=</span> <span class="n">keys</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">within</span><span class="p">),</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">ngroup</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
@@ -520,7 +598,44 @@
     <span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span>  <span class="c1"># each member, once for each member of its group</span>
     <span class="c1"># in each run, the group's members in order: the position within the run, from the group's begin</span>
     <span class="n">cols</span> <span class="o">=</span> <span class="n">order</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">start</span> <span class="o">-</span> <span class="n">begin</span><span class="p">,</span> <span class="n">size</span><span class="p">)]</span>
-    <span class="k">return</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span>
+    <span class="k">return</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">sizes</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_groups</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sizes</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return each group's dense block of the pair values `data`, in the order :func:`_within_pairs` gives them."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">sizes</span><span class="p">):</span>  <span class="c1"># no labels</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">ends</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">sizes</span> <span class="o">*</span> <span class="n">sizes</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">block</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">block</span><span class="p">,</span> <span class="n">size</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">ends</span><span class="p">),</span> <span class="n">sizes</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_floored</span><span class="p">(</span><span class="n">C</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">rtol</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the correlation `C` with its eigenvalues below `rtol` times the largest raised to that, how many were, and the shrink.</span>
+
+<span class="sd">    The matrix is rebuilt from its eigendecomposition and scaled back to ones</span>
+<span class="sd">    on the diagonal, so it stays a correlation (the scaling moves each</span>
+<span class="sd">    eigenvalue by a factor of at most ``1 + rtol * max(w)``). The shrink is</span>
+<span class="sd">    the largest fraction by which that scaling reduces an entry of the</span>
+<span class="sd">    rebuilt matrix. A `C` with no eigenvalue below the floor is returned as</span>
+<span class="sd">    it is.</span>
+<span class="sd">    """</span>
+    <span class="n">w</span><span class="p">,</span> <span class="n">V</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">eigh</span><span class="p">(</span><span class="n">C</span><span class="p">))</span>  <span class="c1"># SciPy is not annotated</span>
+    <span class="n">floor</span> <span class="o">=</span> <span class="n">rtol</span> <span class="o">*</span> <span class="n">w</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">raised</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">w</span> <span class="o">&lt;</span> <span class="n">floor</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">raised</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">C</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.0</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="p">(</span><span class="n">V</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">floor</span><span class="p">))</span> <span class="o">@</span> <span class="n">V</span><span class="o">.</span><span class="n">T</span>
+    <span class="n">diagonal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="n">shrink</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">diagonal</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">diagonal</span><span class="p">)</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">d</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">A</span> <span class="o">*</span> <span class="n">d</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">A</span> <span class="o">+</span> <span class="n">A</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>  <span class="c1"># exactly symmetric</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">fill_diagonal</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">A</span><span class="p">,</span> <span class="n">raised</span><span class="p">,</span> <span class="n">shrink</span>
 
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -529,6 +644,16 @@
 
     <span class="n">within</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
 <span class="w">    </span><span class="sd">"""The levels on which two labels must be the same to be correlated (``"time.hour"`` is an attribute of a datetime level)."""</span>
+    <span class="n">rtol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+<span class="w">    </span><span class="sd">"""Eigenvalues of the correlation below this times the largest are raised to it; None keeps the correlation as the kernel gives it."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_rtol</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rtol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Check and set :attr:`rtol`."""</span>
+        <span class="k">if</span> <span class="n">rtol</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">rtol</span> <span class="o">=</span> <span class="n">_positive</span><span class="p">(</span><span class="n">rtol</span><span class="p">,</span> <span class="s2">"rtol"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">rtol</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"rtol must be in (0, 1), got </span><span class="si">{</span><span class="n">rtol</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"rtol"</span><span class="p">,</span> <span class="n">rtol</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_set_within</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">within</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Check and set :attr:`within`."""</span>
@@ -564,15 +689,57 @@
 <span class="w">        </span><span class="sd">"""Return the correlation between the rows of `coords`, zero between groups (see :meth:`CorrelationModel.correlation`)."""</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_form</span><span class="p">(</span><span class="n">coords</span><span class="p">))</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_conditioned</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the correlation's blocks (the whole matrix, or each group's) with :attr:`rtol` applied.</span>
+
+<span class="sd">        Each block's eigenvalues below :attr:`rtol` times the largest are</span>
+<span class="sd">        raised to that. One INFO line says how many; a warning says when the</span>
+<span class="sd">        rescaling shrank the correlations by more than ``_LARGE_SHRINK``.</span>
+<span class="sd">        """</span>
+        <span class="n">rtol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rtol</span>
+        <span class="k">if</span> <span class="n">rtol</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">blocks</span>
+        <span class="n">out</span><span class="p">,</span> <span class="n">raised</span><span class="p">,</span> <span class="n">shrink</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">C</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">C</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">C</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">by</span> <span class="o">=</span> <span class="n">_floored</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">rtol</span><span class="p">)</span>
+                <span class="n">raised</span> <span class="o">+=</span> <span class="n">count</span>
+                <span class="n">shrink</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">shrink</span><span class="p">,</span> <span class="n">by</span><span class="p">)</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">C</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">raised</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s2">"</span><span class="si">%r</span><span class="s2"> raised </span><span class="si">%d</span><span class="s2"> of the </span><span class="si">%d</span><span class="s2"> eigenvalues of its correlation to "</span>
+                <span class="s2">"rtol times the largest."</span><span class="p">,</span>
+                <span class="bp">self</span><span class="p">,</span>
+                <span class="n">raised</span><span class="p">,</span>
+                <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">C</span><span class="p">)</span> <span class="k">for</span> <span class="n">C</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">shrink</span> <span class="o">&gt;</span> <span class="n">_LARGE_SHRINK</span><span class="p">:</span>
+            <span class="n">warn</span><span class="p">(</span>
+                <span class="n">logger</span><span class="p">,</span>
+                <span class="s2">"rtol=</span><span class="si">%g</span><span class="s2"> is large for the correlation of </span><span class="si">%r</span><span class="s2">: scaling it back to "</span>
+                <span class="s2">"ones on the diagonal shrank its correlations by up to </span><span class="si">%.0f%%</span><span class="s2">, "</span>
+                <span class="s2">"which changes the model. A small rtol, such as 1e-8, keeps it "</span>
+                <span class="s2">"positive-definite without that."</span><span class="p">,</span>
+                <span class="n">rtol</span><span class="p">,</span>
+                <span class="bp">self</span><span class="p">,</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="n">shrink</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_form</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LinearOperator</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the correlation; with ``within``, sparse, with every pair of a group built at once."""</span>
+<span class="w">        </span><span class="sd">"""Return the correlation, conditioned (see :meth:`_conditioned`); with ``within``, sparse, with every pair of a group built at once."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">within</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">DenseOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_unmasked</span><span class="p">(</span><span class="n">coords</span><span class="p">))</span>
-        <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">_within_pairs</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">within</span><span class="p">)</span>
+            <span class="p">(</span><span class="n">matrix</span><span class="p">,)</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conditioned</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">_unmasked</span><span class="p">(</span><span class="n">coords</span><span class="p">)])</span>
+            <span class="k">return</span> <span class="n">DenseOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
+        <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">sizes</span> <span class="o">=</span> <span class="n">_within_pairs</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">within</span><span class="p">)</span>
         <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
-        <span class="n">matrix</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">(</span>
-            <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_paired</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">),</span> <span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">)),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
-        <span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_paired</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rtol</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">sizes</span><span class="p">):</span>
+            <span class="n">blocks</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conditioned</span><span class="p">(</span><span class="n">_groups</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">sizes</span><span class="p">))</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">C</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">C</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">])</span>
+        <span class="n">matrix</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">csr_array</span><span class="p">((</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">)),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">matrix</span><span class="o">.</span><span class="n">nnz</span> <span class="o">&gt;</span> <span class="n">_DENSE_FILL</span> <span class="o">*</span> <span class="n">n</span> <span class="o">*</span> <span class="n">n</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">DenseOperator</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">toarray</span><span class="p">())</span>
         <span class="k">return</span> <span class="n">_adopt</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
@@ -591,6 +758,17 @@
 <span class="sd">        Correlate only labels that are the same on these levels; labels of</span>
 <span class="sd">        different groups are independent. ``"level.attribute"`` groups by an</span>
 <span class="sd">        attribute of a datetime level (``"obs_time.date"``).</span>
+<span class="sd">    rtol : float, optional</span>
+<span class="sd">        Raise the eigenvalues of each group's correlation that are below</span>
+<span class="sd">        `rtol` times the largest to that value, and scale it back to ones on</span>
+<span class="sd">        the diagonal, which makes each group's rank-one block</span>
+<span class="sd">        positive-definite (see :class:`Exponential`). By default the blocks</span>
+<span class="sd">        are rank one, which is what the model says.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If `rtol` is not in (0, 1).</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -612,8 +790,14 @@
     <span class="n">levels</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="p">(),</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="w">    </span><span class="sd">"""No levels, since the correlation is one at any distance."""</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">within</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">within</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">rtol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_set_within</span><span class="p">(</span><span class="n">within</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_rtol</span><span class="p">(</span><span class="n">rtol</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_unmasked</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return a matrix of ones."""</span>
@@ -625,6 +809,15 @@
 <span class="w">        </span><span class="sd">"""Return a one for each pair."""</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_number</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return whether `text` reads as a plain number, which a time scale must not (pandas would read it as nanoseconds)."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="kc">True</span>
 
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -643,6 +836,7 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">within</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"euclidean"</span><span class="p">,</span>
+        <span class="n">rtol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="n">names</span> <span class="o">=</span> <span class="n">_names</span><span class="p">(</span><span class="n">levels</span><span class="p">,</span> <span class="s2">"levels"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
@@ -651,8 +845,19 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"metric must be one of </span><span class="si">{</span><span class="n">_METRICS</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">metric</span> <span class="o">!=</span> <span class="s2">"euclidean"</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"metric=</span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2"> reads two levels, latitude then longitude; "</span>
+                <span class="sa">f</span><span class="s2">"metric=</span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2"> reads two levels, latitude and longitude; "</span>
                 <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">metric</span> <span class="o">!=</span> <span class="s2">"euclidean"</span><span class="p">:</span>
+            <span class="n">_lat_lon_levels</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">_roles</span><span class="p">(</span><span class="n">names</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">]:</span>
+            <span class="n">warn</span><span class="p">(</span>
+                <span class="n">logger</span><span class="p">,</span>
+                <span class="s2">"Levels </span><span class="si">%s</span><span class="s2"> are latitude and longitude, measured in degrees with "</span>
+                <span class="s2">"metric='euclidean' (a degree of longitude is shorter than one of "</span>
+                <span class="s2">"latitude away from the equator); use metric='haversine' or "</span>
+                <span class="s2">"'chordal' for a scale in km."</span><span class="p">,</span>
+                <span class="nb">list</span><span class="p">(</span><span class="n">names</span><span class="p">),</span>
             <span class="p">)</span>
         <span class="k">if</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">"haversine"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_valid_on_sphere</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -660,19 +865,24 @@
                 <span class="s2">"is not positive-definite; use metric='chordal'."</span>
             <span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">timedelta64</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_is_number</span><span class="p">(</span><span class="n">scale</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"scale </span><span class="si">{</span><span class="n">scale</span><span class="si">!r}</span><span class="s2"> has no unit: give one, as '</span><span class="si">{</span><span class="n">scale</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="si">}</span><span class="s2">D'."</span>
+                <span class="p">)</span>
             <span class="n">value</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">scale</span><span class="p">)</span>
-            <span class="n">positive</span> <span class="o">=</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">metric</span> <span class="o">!=</span> <span class="s2">"euclidean"</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"metric=</span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2"> takes a scale in km, not a time."</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="mi">0</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"The scale must be positive and finite, got </span><span class="si">{</span><span class="n">scale</span><span class="si">!r}</span><span class="s2">."</span>
+                <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">scale</span><span class="p">)</span>
-            <span class="n">positive</span> <span class="o">=</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">positive</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The scale must be positive and finite, got </span><span class="si">{</span><span class="n">scale</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">_positive</span><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="s2">"The scale"</span><span class="p">)</span>
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"levels"</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"scale"</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"metric"</span><span class="p">,</span> <span class="n">metric</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_set_within</span><span class="p">(</span><span class="n">within</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_rtol</span><span class="p">(</span><span class="n">rtol</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_valid_on_sphere</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return whether a correlation of the great-circle distance is positive-definite."""</span>
@@ -708,11 +918,15 @@
 <span class="sd">        vector with the distance from row ``rows[p]`` to row ``cols[p]``.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">metric</span> <span class="o">!=</span> <span class="s2">"euclidean"</span><span class="p">:</span>
+            <span class="n">lat_level</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_lat_lon_levels</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">levels</span><span class="p">)</span>
             <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_numbers</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+            <span class="k">if</span> <span class="n">lat_level</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">levels</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="o">=</span> <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Level </span><span class="si">{</span><span class="n">lat_level</span><span class="si">!r}</span><span class="s2">"</span>
             <span class="k">if</span> <span class="n">rows</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">cols</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">term</span> <span class="o">=</span> <span class="n">_half_angle_term</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span>
+                <span class="n">term</span> <span class="o">=</span> <span class="n">_half_angle_term</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="n">term</span> <span class="o">=</span> <span class="n">_half_angle_pairs</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">)</span>
+                <span class="n">term</span> <span class="o">=</span> <span class="n">_half_angle_pairs</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
             <span class="n">measure</span> <span class="o">=</span> <span class="n">_great_circle</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">metric</span> <span class="o">==</span> <span class="s2">"haversine"</span> <span class="k">else</span> <span class="n">_chord</span>
             <span class="k">return</span> <span class="n">measure</span><span class="p">(</span><span class="n">term</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale</span>
         <span class="n">times</span> <span class="o">=</span> <span class="p">{</span><span class="n">lv</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">lv</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">levels</span> <span class="k">if</span> <span class="p">(</span><span class="n">k</span> <span class="o">:=</span> <span class="n">_time_kind</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="n">lv</span><span class="p">]))}</span>
@@ -782,18 +996,53 @@
 <span class="sd">    metric : {"euclidean", "haversine", "chordal"}, default "euclidean"</span>
 <span class="sd">        How the distance is measured. ``"haversine"`` (great-circle) and</span>
 <span class="sd">        ``"chordal"`` (through the Earth) read the levels as latitude and</span>
-<span class="sd">        longitude in degrees, in that order, and give kilometers.</span>
+<span class="sd">        longitude in degrees and give kilometers. Levels named ``lat`` and</span>
+<span class="sd">        ``lon`` (or ``latitude`` and ``longitude``, any case) are read by</span>
+<span class="sd">        name, in either order; otherwise the first is latitude. The default</span>
+<span class="sd">        on levels named for latitude and longitude measures in degrees, which</span>
+<span class="sd">        warns: a degree of longitude is shorter than one of latitude away from</span>
+<span class="sd">        the equator, and `scale` is not in km.</span>
+<span class="sd">    rtol : float, optional</span>
+<span class="sd">        Raise the eigenvalues of the correlation that are below `rtol` times</span>
+<span class="sd">        the largest to that value, then scale it back to ones on the</span>
+<span class="sd">        diagonal, so that its condition number is at most about</span>
+<span class="sd">        ``1 / rtol`` (``rtol=1e-8``: about ``1e8``). The correlation is each</span>
+<span class="sd">        group's with `within`, and the factor's (on the factor's own</span>
+<span class="sd">        coordinates) in a :class:`~fips.Kronecker`. The scaling divides each</span>
+<span class="sd">        eigenvalue by at most ``1 + rtol * max(w)``, with ``max(w)`` the</span>
+<span class="sd">        largest, and reduces the correlations by about as much, so keep</span>
+<span class="sd">        `rtol` small: a warning is logged when they shrink by more than 1%.</span>
+<span class="sd">        The floor follows the largest eigenvalue, so the same two labels can</span>
+<span class="sd">        get slightly different correlations among different labels. It costs</span>
+<span class="sd">        one eigendecomposition of each such matrix. By default the</span>
+<span class="sd">        correlation is the formula's.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If the scale is not positive, a level is named twice, or the metric</span>
-<span class="sd">        is unknown or on the Earth with other than two levels or a time.</span>
+<span class="sd">        If the scale is not a positive number or a time (a string needs a</span>
+<span class="sd">        unit, as ``'30D'``), a level is named twice, the metric</span>
+<span class="sd">        is unknown or on the Earth with other than two levels, a time, or two</span>
+<span class="sd">        levels both named for latitude or both for longitude, or `rtol` is</span>
+<span class="sd">        not in (0, 1). Building the model on a space also raises one if a</span>
+<span class="sd">        latitude is outside [-90, 90].</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    A correlation that decays smoothly, on points close together for its</span>
+<span class="sd">    scale, is nearly singular: its smallest eigenvalues are roundoff, and a</span>
+<span class="sd">    solve with it loses about as many digits as its condition number has (a</span>
+<span class="sd">    Cholesky factorization fails past about ``1e16``). A prior</span>
+<span class="sd">    covariance may be singular; an observation covariance must be</span>
+<span class="sd">    positive-definite, and the analytic method logs a warning when the correlation of</span>
+<span class="sd">    the observation covariance has a condition number above ``1e10``. Either of two things</span>
+<span class="sd">    fixes it: `rtol`, in the correlation, or an independent error added to</span>
+<span class="sd">    the covariance (``+ Independent().with_std(...)``).</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    A prior error correlated over 30 days in time and 20 km in space, kept as</span>
-<span class="sd">    the two factors:</span>
+<span class="sd">    A prior covariance with correlations over 30 days in time and 20 km in</span>
+<span class="sd">    space, kept as the two factors:</span>
 
 <span class="sd">    &gt;&gt;&gt; from fips import Exponential, Kronecker</span>
 <span class="sd">    &gt;&gt;&gt; model = Kronecker(</span>
@@ -833,6 +1082,9 @@
 <span class="sd">        Correlate only labels the same on these levels (see :class:`Exponential`).</span>
 <span class="sd">    metric : {"euclidean", "chordal"}, default "euclidean"</span>
 <span class="sd">        How the distance is measured (see :class:`Exponential`).</span>
+<span class="sd">    rtol : float, optional</span>
+<span class="sd">        Raise the correlation's eigenvalues below `rtol` times the largest to</span>
+<span class="sd">        that value (see :class:`Exponential`).</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -846,6 +1098,15 @@
 <span class="sd">    &gt;&gt;&gt; Gaussian("x", 1.0).correlation(pd.DataFrame({"x": [0.0, 1.0]})).round(4)</span>
 <span class="sd">    array([[1.    , 0.6065],</span>
 <span class="sd">           [0.6065, 1.    ]])</span>
+
+<span class="sd">    On points close together for the scale it is numerically singular, and</span>
+<span class="sd">    `rtol` keeps its condition number near ``1 / rtol``:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; coords = pd.DataFrame({"x": np.arange(100.0)})</span>
+<span class="sd">    &gt;&gt;&gt; C = Gaussian("x", 10.0, rtol=1e-8).correlation(coords)</span>
+<span class="sd">    &gt;&gt;&gt; bool(np.linalg.cond(C) &lt; 1.01e8)</span>
+<span class="sd">    True</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_valid_on_sphere</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -887,6 +1148,9 @@
 <span class="sd">    metric : {"euclidean", "haversine", "chordal"}, default "euclidean"</span>
 <span class="sd">        How the distance is measured (see :class:`Exponential`);</span>
 <span class="sd">        ``"haversine"`` only for :math:`\nu \le 1/2` (positive-definite there).</span>
+<span class="sd">    rtol : float, optional</span>
+<span class="sd">        Raise the correlation's eigenvalues below `rtol` times the largest to</span>
+<span class="sd">        that value (see :class:`Exponential`).</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -914,14 +1178,15 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">within</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">metric</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"euclidean"</span><span class="p">,</span>
+        <span class="n">rtol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="n">nu</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">nu</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">nu</span> <span class="o">&lt;=</span> <span class="mi">50</span><span class="p">:</span>
+        <span class="n">nu</span> <span class="o">=</span> <span class="n">_positive</span><span class="p">(</span><span class="n">nu</span><span class="p">,</span> <span class="s2">"nu"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">nu</span> <span class="o">&gt;</span> <span class="mi">50</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"nu must be in (0, 50] (Gaussian is the limit), got </span><span class="si">{</span><span class="n">nu</span><span class="si">}</span><span class="s2">."</span>
             <span class="p">)</span>
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"nu"</span><span class="p">,</span> <span class="n">nu</span><span class="p">)</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">levels</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span> <span class="n">within</span><span class="o">=</span><span class="n">within</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="n">metric</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">levels</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span> <span class="n">within</span><span class="o">=</span><span class="n">within</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="n">metric</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">rtol</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_valid_on_sphere</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return whether nu &lt;= 1/2, where the great-circle distance is allowed."""</span>
@@ -972,8 +1237,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1006,7 +1271,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.23.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

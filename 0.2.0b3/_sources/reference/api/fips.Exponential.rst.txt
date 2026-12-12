@@ -1,0 +1,43 @@
+﻿fips.Exponential
+================
+
+.. currentmodule:: fips
+
+.. autoclass:: Exponential
+   :no-members:
+   :show-inheritance:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~Exponential.metric
+   ~Exponential.rtol
+   ~Exponential.scale
+   ~Exponential.within
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~Exponential.correlation
+
+
+
+
+.. rubric:: Inherited
+
+
+From :class:`~.CorrelationModel`: :py:obj:`~.CorrelationModel.levels`, :py:obj:`~.CorrelationModel.with_std`
+
+

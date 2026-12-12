@@ -10,10 +10,13 @@
 
 
 
+
+
 .. rubric:: Attributes
 
 .. autosummary::
    :toctree:
+   :nosignatures:
 
    ~KroneckerOperator.factors
    ~KroneckerOperator.positions
@@ -30,7 +33,6 @@
    ~KroneckerOperator.diagonal
    ~KroneckerOperator.logdet
    ~KroneckerOperator.solve
-   ~KroneckerOperator.sqrt
 
 
 
@@ -38,6 +40,6 @@
 .. rubric:: Inherited
 
 
-From :class:`~.LinearOperator`: :py:obj:`~.LinearOperator.dot`, :py:obj:`~.LinearOperator.trace`
+From :class:`~.LinearOperator`: :py:obj:`~.LinearOperator.dot`, :py:obj:`~.LinearOperator.sqrt`, :py:obj:`~.LinearOperator.trace`
 
 

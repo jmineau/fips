@@ -10,12 +10,16 @@
 
 
 
+
+
 .. rubric:: Attributes
 
 .. autosummary::
    :toctree:
+   :nosignatures:
 
    ~Gaussian.metric
+   ~Gaussian.rtol
    ~Gaussian.scale
    ~Gaussian.within
 

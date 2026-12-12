@@ -1,0 +1,42 @@
+﻿fips.linalg.DenseOperator
+=========================
+
+.. currentmodule:: fips.linalg
+
+.. autoclass:: DenseOperator
+   :no-members:
+   :show-inheritance:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~DenseOperator.array
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~DenseOperator.dense
+   ~DenseOperator.logdet
+   ~DenseOperator.solve
+
+
+
+
+.. rubric:: Inherited
+
+
+From :class:`~.LinearOperator`: :py:obj:`~.LinearOperator.diagonal`, :py:obj:`~.LinearOperator.dot`, :py:obj:`~.LinearOperator.sqrt`, :py:obj:`~.LinearOperator.trace`
+
+

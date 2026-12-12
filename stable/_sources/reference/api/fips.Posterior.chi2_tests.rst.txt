@@ -3,4 +3,4 @@ fips.Posterior.chi2\_tests
 
 .. currentmodule:: fips
 
-.. automethod:: Posterior.chi2_tests
+.. autoproperty:: Posterior.chi2_tests

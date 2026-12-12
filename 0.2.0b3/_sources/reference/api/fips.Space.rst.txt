@@ -1,0 +1,38 @@
+﻿fips.Space
+==========
+
+.. currentmodule:: fips
+
+.. autoclass:: Space
+   :no-members:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~Space.index
+   ~Space.levels
+   ~Space.names
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~Space.align
+   ~Space.from_index
+   ~Space.round_labels
+   ~Space.select
+   ~Space.slice
+
+
+
