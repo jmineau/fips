@@ -23,7 +23,7 @@ fips |release|
 .. include:: ../README.md
    :parser: myst_parser.sphinx_
    :start-after: (https://pyrefly.org)
-   :end-before: ## Documentation
+   :end-before: More in the [documentation]
 
 .. toctree::
    :maxdepth: 1
