@@ -136,8 +136,8 @@ def _member_posterior(build: Any, values: dict[str, Any]) -> Posterior:
     if isinstance(made, Posterior):
         return made
     raise TypeError(
-        "The function sweep takes builds a Problem (or its Posterior) from a dict "
-        f"of hyperparameters; it returned {type(made).__name__}."
+        "build makes a Problem (or its Posterior) from a dict of "
+        f"hyperparameters; it returned {type(made).__name__}."
     )
 
 
