@@ -1,5 +1,5 @@
 """
-fips's warning class, its error for an iteration that did not converge, its error for a member a posterior cannot give, the one helper that logs a warning and issues it, and the checks of a method's options.
+fips's warning class, its error for an iteration that did not converge, its error for an attribute a posterior cannot give, the one helper that logs a warning and issues it, and the checks of a method's options.
 
 A warning that changes how far an answer can be trusted goes to both places:
 the ``fips`` logger, for a program that configures logging, and Python's
@@ -124,9 +124,9 @@ class ConvergenceError(RuntimeError):
 
 class UnavailableError(AttributeError, TypeError):
     """
-    Raised when a posterior is asked for a member the method that solved it cannot give.
+    Raised when a posterior is asked for an attribute the method that solved it cannot give.
 
-    A :class:`~fips.Posterior` has every member for every method except those that
+    A :class:`~fips.Posterior` has every attribute for every method except those that
     need more of the method than a :class:`~fips.posterior.Solution` gives (its docstring
     lists them, and which method has which): :attr:`~fips.Posterior.mean` of a
     method whose estimate is a mode it keeps no draws of,
@@ -139,7 +139,7 @@ class UnavailableError(AttributeError, TypeError):
 
     See Also
     --------
-    fips.Posterior : The members, and which method gives which.
+    fips.Posterior : The attributes, and which method gives which.
 
     Examples
     --------

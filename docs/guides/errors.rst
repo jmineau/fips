@@ -151,12 +151,12 @@ and the message lists them:
    fips.solve(toy, gama=2.0)
 
 
-A member the answer cannot give
--------------------------------
+An attribute the answer cannot give
+-----------------------------------
 
-A posterior member that its kind of answer cannot give raises
+A posterior attribute that its kind of answer cannot give raises
 :class:`~fips.UnavailableError`, which says which method can. It is both an
-:class:`AttributeError` and a :class:`TypeError`. The :ref:`members table
+:class:`AttributeError` and a :class:`TypeError`. The :ref:`attributes table
 <posterior-members>` lists what each kind gives:
 
 .. ipython:: python

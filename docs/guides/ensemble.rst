@@ -211,8 +211,8 @@ What the posterior reports
 --------------------------
 
 The ensemble's posterior is a Gaussian one, written from the updated members.
-The :ref:`members table <posterior-members>` lists every member for every kind
-of answer; for the ensemble:
+The :ref:`attributes table <posterior-members>` lists every attribute for every
+kind of answer; for the ensemble:
 
 - :attr:`~fips.Posterior.estimate` (and :attr:`~fips.Posterior.mean`) is the
   mean of the updated members. :attr:`~fips.Posterior.variances`,
@@ -281,7 +281,8 @@ It raises:
 Cost
 ----
 
-**The cost is the runs**: :math:`N` runs of the model, made by you, once.
+**The cost is the runs**: :math:`N` runs of the model, once, made by fips or,
+with ``predicted=``, by you.
 Everything fips does is small beside them. Without localization, the update
 is a thin SVD of the whitened runs, :math:`O(m N \min(m, N))`, and products
 with the :math:`n \times N` members. With localization, it eigendecomposes an

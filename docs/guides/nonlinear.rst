@@ -201,7 +201,7 @@ What the posterior reports
 --------------------------
 
 A ``"gauss_newton"`` posterior is a *sampled* one: the
-:ref:`members table <posterior-members>` lists what it gives. Its members
+:ref:`attributes table <posterior-members>` lists what it gives. Its attributes
 come from three places:
 
 - **the model at the mode.** :attr:`~fips.Posterior.estimate` is the mode.
@@ -291,7 +291,7 @@ It raises:
 - :class:`NotImplementedError` if the model has no ``jacobian``.
 
 ``fips.solve(problem)`` (the analytic method) and ``"bounded"`` raise
-:class:`TypeError` for a problem with a model. A member a sampled posterior
+:class:`TypeError` for a problem with a model. An attribute a sampled posterior
 cannot give raises :class:`~fips.UnavailableError`.
 
 

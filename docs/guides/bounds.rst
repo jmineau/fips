@@ -160,7 +160,7 @@ What the posterior reports
 --------------------------
 
 A bounded posterior is a *sampled* one: the
-:ref:`members table <posterior-members>` lists what it gives.
+:ref:`attributes table <posterior-members>` lists what it gives.
 
 - :attr:`~fips.Posterior.estimate` is the **mode**, and
   :attr:`~fips.Posterior.at_bound` says which elements sit on a bound there:
@@ -305,7 +305,7 @@ It raises:
 - :class:`~fips.ConvergenceError` (a :class:`RuntimeError`) if the active set
   does not end, or a truncated draw reflects off the bounds too often.
 
-A member a sampled posterior cannot give raises
+An attribute a sampled posterior cannot give raises
 :class:`~fips.UnavailableError` (:ref:`the table <posterior-members>`).
 
 

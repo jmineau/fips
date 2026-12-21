@@ -16,7 +16,7 @@ A posterior labels what its method computed: the method keeps what it needs
 from the solve (a :class:`~fips.posterior.Solution`), answers with unlabeled
 arrays, and the posterior puts the problem's labels on them and derives the
 rest (the averaging kernel, the innovation covariance, the diagnostics, the
-summary). So every method's posterior has the same members, and the table
+summary). So every method's posterior has the same attributes, and the table
 below says which each kind of answer can give.
 
 .. seealso::
@@ -195,11 +195,11 @@ without an :math:`n \times n` matrix.
 
 What a posterior can give
 ~~~~~~~~~~~~~~~~~~~~~~~~~
-A posterior's members belong to its kind of answer, not to its method. There
+A posterior's attributes belong to its kind of answer, not to its method. There
 are three kinds: a *Gaussian* posterior (``estimate`` is its mean and the
 covariance is known), a *sampled* one (``estimate`` is the mode, and the mean,
 the spread and the intervals come from kept draws) and a *low-rank* one (the
-covariance is kept as ``rank`` directions). A member a kind cannot give raises
+covariance is kept as ``rank`` directions). An attribute a kind cannot give raises
 :class:`UnavailableError`, which is both an :class:`AttributeError` and a
 :class:`TypeError`, so ``hasattr(post, "at_bound")`` is False where it would
 raise.
@@ -209,7 +209,7 @@ raise.
    :stub-columns: 1
    :widths: 16 28 28 28
 
-   * - Member
+   * - Attribute
      - Gaussian
      - Sampled
      - Low-rank

@@ -8,8 +8,8 @@ the answer. By default it uses the ``"analytic"`` method, the exact Gaussian
 posterior of a linear problem; :doc:`methods` covers the others. This page
 reads an analytic posterior: the estimate and its uncertainty, aggregates of
 the state, draws, how much the observations tell, and the checks of the
-covariances. Every method's posterior has the same members; the
-:ref:`members table <posterior-members>` says which each kind of answer gives.
+covariances. Every method's posterior has the same attributes; the
+:ref:`attributes table <posterior-members>` says which each kind of answer gives.
 
 .. contents:: On this page
    :local:
@@ -318,7 +318,7 @@ most" is one call:
    hourly_post.candidate_worth(H_new, fips.Independent().with_std(0.05), by="site", W=total).round(3)
 
 The data worth needs an estimate linear in the observations: the analytic
-method gives it, and the members table says which others do.
+method gives it, and the attributes table says which others do.
 
 
 .. _plotting:

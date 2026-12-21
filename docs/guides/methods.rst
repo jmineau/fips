@@ -113,10 +113,10 @@ method used**, so observations that tell nothing reduce nothing: for
 ``"bounded"`` the prior with the bounds (cut at them, or set to them for
 rectified draws), from draws of it made as the posterior's are; for
 ``"ensemble"`` the spread of its prior members; for the others the problem's
-prior. A member a kind cannot give raises
+prior. An attribute a kind cannot give raises
 :class:`~fips.UnavailableError`; for example, the data worth needs an
 estimate linear in the observations, which only the analytic method gives.
-The :ref:`members table <posterior-members>` lists every member for every
+The :ref:`attributes table <posterior-members>` lists every attribute for every
 kind.
 
 
@@ -213,7 +213,7 @@ the factors. ``"bounded"`` finds its mode for little more, but its draws, made
 the first time a spread is asked for, cost a step of the state's size for each
 time a draw meets a bound. ``"gauss_newton"`` costs a solve per iteration
 (typically a handful) and then its draws, each several runs of the model and
-its Jacobian's transpose. ``"ensemble"`` costs one run of the model per member,
-done by you. ``"variational"`` costs products with :math:`H` and its transpose:
-one per conjugate-gradient step, and ``rank`` more for the uncertainty. Each
-method's page says what it scales with.
+its Jacobian's transpose. ``"ensemble"`` costs one run of the model per member, made by fips or, with
+``predicted=``, by you. ``"variational"`` costs products with :math:`H` and its
+transpose: one per conjugate-gradient step, and ``rank`` more for the
+uncertainty. Each method's page says what it scales with.

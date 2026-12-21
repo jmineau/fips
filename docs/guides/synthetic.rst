@@ -186,7 +186,7 @@ prior it trusts, and recovers less of a change it did not expect:
 ``recovery`` needs a world whose forward map is an operator, with the
 posterior's observation labels, and a Gaussian or fixed truth. It needs an
 estimate linear in the observations, which only the analytic method gives
-(the :ref:`members table <posterior-members>`); any other method raises
+(the :ref:`attributes table <posterior-members>`); any other method raises
 :class:`~fips.UnavailableError`. A world whose state has other labels is
 compared on aggregates both states add up to (:ref:`other-state-labels`).
 Everything else is a loop of trials.

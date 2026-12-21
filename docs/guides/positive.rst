@@ -209,7 +209,7 @@ What the posterior reports
 
 The posterior is that of ``"gauss_newton"``, a *sampled* one, in the units of
 :math:`u` (:doc:`nonlinear`, "What the posterior reports"; the
-:ref:`members table <posterior-members>`). For the value:
+:ref:`attributes table <posterior-members>`). For the value:
 
 - ``model.transform(post.estimate)`` is the **value at the mode**, near each
   element's posterior median. The mean is higher: for the lognormal model,

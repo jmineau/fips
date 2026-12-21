@@ -100,7 +100,7 @@ the orientation file it should read.
 A module `methods/<name>.py` with three things: its options (a frozen dataclass
 with a `gamma` field, values checked in `__post_init__`, each field documented in the
 class), its solution (answers `posterior.Solution`, whose docstring is the contract: the
-members every solution has, and the optional ones a method adds only if it can; a member
+attributes every solution has, and the optional ones a method adds only if it can; an attribute
 it lacks raises `fips.UnavailableError`; `with_data` takes a `seed`, which `trials` gives
 each trial when the options have one, so every solution the method can return takes it,
 the analytic one too), and a function `(problem, options) -> Posterior`. Add a line to
@@ -109,9 +109,13 @@ and the name to the table in `docs/guides/methods.rst` (`tests/test_method_docs.
 fails until each is there). **A solve has a `seed` (an int, in its options), a draw takes an
 `rng`** (`int | Generator | None`, through `np.random.default_rng`): `sample`, `simulate`,
 `ensemble`, `trials`, `taylortest`, `dottest`, `Hierarchical.sample`. **The same kind of argument has one
-name, in one place**: a number of draws is `n` (always given), an aggregation `W` and a known `truth`
-are keyword-only (`W` is positional only where it is the one argument: `cov`, `averaging_kernel`,
-`uncertainty`). `tests/data/public_signatures.txt` holds the signature of each public name of `fips`, `fips.distributions` and `fips.aggregate` and each method's options class; a change to one
+name, in one place**: a number of draws is `n` (always given), an aggregation is `W` and a known
+`truth` is keyword-only. `W` is keyword-only where something else comes first (`n`, a world, `by`:
+`sample`, `trials`, `recovery`, `data_worth`, `candidate_worth`), and is the first positional argument of
+a method that has nothing before it (`cov`, `averaging_kernel`, `chains`, `diagnostics`, `to_inference_data`,
+`uncertainty`, `Covariance.aggregate`, `Problem.aggregate`, and `Hierarchical`'s `cov`, `chains`, `diagnostics`
+and `uncertainty`). `tests/data/public_signatures.txt` holds the signature of each public callable of `fips`, `fips.distributions`, `fips.aggregate`,
+`fips.linalg`, `fips.covariance` (and its `distances`) and `fips.visualization`, and each method's options class; a change to one
 regenerates it with `FIPS_WRITE_SIGNATURES=1 pytest tests/test_pkg.py`. **A method's default options on a linear, unbounded
 problem give the analytic posterior** (`"bounded"` with no finite bound and
 `"gauss_newton"` with an operator return the analytic solution itself):

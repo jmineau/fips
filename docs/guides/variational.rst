@@ -246,8 +246,8 @@ What the posterior reports
 --------------------------
 
 The variational posterior is a low-rank one, or a Gaussian one when ``rank``
-reaches the problem's rank. The :ref:`members table <posterior-members>` lists
-every member for every kind of answer; for this method:
+reaches the problem's rank. The :ref:`attributes table <posterior-members>` lists
+every attribute for every kind of answer; for this method:
 
 - :attr:`~fips.Posterior.estimate` is the posterior mean to ``cg_tol`` for a
   forward operator, and the mode for a forward model (whose
@@ -313,7 +313,7 @@ prior mean, where the first step starts: the message names the observations;
 move the prior mean or fix the model.
 
 It raises :class:`ValueError` for an option out of range (``cg_tol`` must be
-below 1, ``seed`` a nonnegative integer), and :class:`~fips.UnavailableError` for a member it cannot give
+below 1, ``seed`` a nonnegative integer), and :class:`~fips.UnavailableError` for an attribute it cannot give
 (above).
 
 
