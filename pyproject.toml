@@ -34,7 +34,7 @@ xarray = [
     "xarray>=2024.6.0",  # Vector.to_xarray; the first xarray release with NumPy 2 support
 ]
 viz = [
-    "matplotlib>=3.8.4",  # the first matplotlib that allows NumPy 2 (3.8.3 requires numpy<2)
+    "matplotlib>=3.10",  # 3.8 and 3.9 drop a legend label that starts with "_", as a run's name may in plot_taylor_diagram
 ]
 arviz = [
     "arviz>=1.1; python_version >= '3.12'",  # Posterior.to_inference_data; ArviZ 1 needs 3.12
@@ -106,7 +106,7 @@ filterwarnings = [
     # import); pytest's "error" filter would bring it back.
     "ignore:numpy.ndarray size changed:RuntimeWarning",
     # matplotlib before 3.10.7 calls pyparsing methods that pyparsing 3.3 deprecates;
-    # the floors job installs matplotlib 3.8.4.
+    # the floors job installs matplotlib 3.10.0.
     "ignore::pyparsing.warnings.PyparsingDeprecationWarning",
     # Name no fips class here: pytest imports it at startup, before pytest-cov
     # measures, and coverage then misses every module-level line of fips.
