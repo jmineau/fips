@@ -2,19 +2,22 @@
 Plotting of inverse problem results.
 
 :func:`plot_comparison` draws several series (a prior, a posterior, the
-observations) on one axes, with error bands or bars. It needs matplotlib,
-which the ``viz`` extra installs (``pip install "fips[viz]"``). For anything
-else, a :class:`~fips.Vector` gives pandas and xarray objects to plot
-(``post.estimate["flux"].to_series()``, ``.to_xarray()``).
+observations) on one axes, with error bands or bars;
+:func:`plot_taylor_diagram` compares how well several runs fit their
+observations. Both need matplotlib, which the ``viz`` extra installs
+(``pip install "fips[viz]"``). For anything else, a :class:`~fips.Vector`
+gives pandas and xarray objects to plot (``post.estimate["flux"].to_series()``,
+``.to_xarray()``).
 """
 
-from collections.abc import Hashable, Sequence
+from collections.abc import Hashable, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
 
 from fips.covariance import Covariance
 from fips.operator import Operator
+from fips.posterior import Posterior
 from fips.space import _listed
 from fips.vector import Vector
 
@@ -256,4 +259,237 @@ def plot_comparison(
     ax.legend()
     ax.set(xlabel=str(x), ylabel="value")
 
+    return fig, ax
+
+
+def _taylor_inputs(
+    name: Hashable, run: Posterior | tuple[pd.Series | Vector, pd.Series | Vector]
+) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
+    """
+    Return the observations, the prior's modeled observations (None for a pair) and the run's, each less the offset.
+
+    Raises
+    ------
+    TypeError
+        If `run` is neither a Posterior nor a pair.
+    ValueError
+        If a pair's two sides do not have the same labels, or a value is not finite.
+    """
+    if isinstance(run, Posterior):
+        problem = run.problem
+        c = 0.0 if problem.offset is None else problem.offset.values
+        return (
+            problem.obs.values - c,
+            problem.predict(problem.prior).values - c,
+            run.modeled_obs.values - c,
+        )
+    if not (isinstance(run, tuple) and len(run) == 2):
+        raise TypeError(
+            f"runs[{name!r}] is a {type(run).__name__}; give a Posterior or a pair "
+            "(observations, modeled observations) of Series or Vectors."
+        )
+    obs, modeled = (_unwrap(v) for v in run)
+    only_one = obs.index.symmetric_difference(modeled.index)
+    if len(only_one):
+        raise ValueError(
+            f"runs[{name!r}]: the observations and the modeled observations must "
+            f"have the same labels; on one side only: {_listed(only_one)}."
+        )
+    o = obs.to_numpy(dtype=float).ravel()
+    m = modeled.reindex(obs.index).to_numpy(dtype=float).ravel()
+    if not (np.isfinite(o).all() and np.isfinite(m).all()):
+        raise ValueError(f"runs[{name!r}] has values that are NaN or infinite.")
+    return o, None, m
+
+
+def _taylor_stats(
+    obs: np.ndarray, modeled: np.ndarray, scale: float
+) -> tuple[float, float, float]:
+    """Return the standard deviation of `modeled` over `scale`, its correlation with `obs` and the mean of `modeled - obs` over `scale`."""
+    o, m = obs - obs.mean(), modeled - modeled.mean()
+    s_o, s_m = np.sqrt(np.mean(o**2)), np.sqrt(np.mean(m**2))
+    # A constant model has no correlation; it sits at the origin, where the angle does not matter
+    r = float(np.mean(o * m) / (s_o * s_m)) if s_m > 0 else 0.0
+    bias = float(np.mean(modeled - obs))
+    return float(s_m) / scale, float(np.clip(r, -1.0, 1.0)), bias / scale
+
+
+def plot_taylor_diagram(
+    runs: Mapping[Hashable, Posterior | tuple[pd.Series | Vector, pd.Series | Vector]],
+    *,
+    normalize: bool = False,
+):
+    r"""
+    Compare how well several runs fit their observations, on a Taylor diagram.
+
+    Each run is a point at the standard deviation of its modeled
+    observations (the radius) and their correlation with the observations
+    (the angle, :math:`\arccos r`). The observations sit on the horizontal
+    axis at their own standard deviation, and a point's distance to them is
+    the centered RMS difference of the run,
+    :math:`\sqrt{s_m^2 + s_o^2 - 2 s_m s_o r}`, drawn as dashed arcs about
+    the observations when every run has the same observations' standard
+    deviation. Standard deviations are of the population (divided by the
+    number of observations).
+
+    A posterior gives two points: an open marker at the modeled observations
+    of its prior, ``problem.predict(problem.prior)``, and a filled one at
+    :attr:`~fips.Posterior.modeled_obs`, in one color. Both, and the
+    observations, are taken less the problem's offset, as
+    :attr:`~fips.Posterior.r2` takes them: an offset that varies (a
+    background) would otherwise put every run near the observations' point.
+
+    The diagram's statistics are centered, so a run that is low everywhere
+    can sit on the observations' point; the legend gives each run's mean
+    bias, the mean of the modeled minus the observed values, which the
+    offset does not change.
+
+    On the observations the runs assimilated, the diagram shows how well
+    each fits the data it was given, not whether its state is right: give
+    pairs of observations left out of the inversion and their modeled values
+    for that check.
+
+    Parameters
+    ----------
+    runs : Mapping of name to Posterior or (obs, modeled) pair
+        The runs, by the name the legend gives them, in the order drawn. A
+        Posterior gives its prior and its estimate. A pair of Series or
+        Vectors (observations, modeled observations), matched by label, is
+        drawn as given (take a background out first) with a filled marker.
+    normalize : bool, default False
+        Divide each run's standard deviations and its bias by the standard
+        deviation of its observations, so that the observations sit at 1.
+        Needed to compare runs on different observations; otherwise the
+        raw standard deviations are easier to read.
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax : matplotlib.projections.polar.PolarAxes
+        The axes object.
+
+    Raises
+    ------
+    TypeError
+        If a run is neither a Posterior nor a pair.
+    ValueError
+        If `runs` is empty, a pair's two sides do not have the same labels or
+        have a value that is NaN or infinite, or a run's observations (less
+        the offset) are constant.
+
+    See Also
+    --------
+    fips.Posterior.r2 : The squared correlation of one posterior's fit.
+    fips.Posterior.rmse : The root mean square of its residuals.
+
+    Notes
+    -----
+    It pools every observation block, as :attr:`~fips.Posterior.r2` does,
+    so it means something only when the blocks share units.
+    """
+    plt = _require_matplotlib()
+    from matplotlib.projections.polar import PolarAxes  # the viz extra, as plt is
+
+    if not runs:
+        raise ValueError("runs is empty; give at least one run.")
+
+    # (name, the observations' std, the prior's (std, r, bias) or None, the run's)
+    points = []
+    for name, run in runs.items():
+        obs, prior, modeled = _taylor_inputs(name, run)
+        s_o = float(np.sqrt(np.mean((obs - obs.mean()) ** 2)))
+        if s_o == 0:
+            raise ValueError(
+                f"runs[{name!r}]: the observations less the offset are constant, "
+                "so no correlation can be computed."
+            )
+        scale = s_o if normalize else 1.0
+        points.append(
+            (
+                name,
+                s_o / scale,
+                None if prior is None else _taylor_stats(obs, prior, scale),
+                _taylor_stats(obs, modeled, scale),
+            )
+        )
+
+    refs = np.array([p[1] for p in points])
+    shared = np.allclose(refs, refs[0])
+    stats = [s for p in points for s in p[2:] if s is not None]
+    rmax = 1.15 * max(refs.max(), *(s[0] for s in stats))
+    tmax = np.pi if any(s[1] < 0 for s in stats) else np.pi / 2
+
+    half = tmax > np.pi / 2
+    fig = plt.figure(figsize=(6.4, 3.6) if half else None, layout="constrained")
+    ax = PolarAxes(fig, 111)  # built here, not by add_subplot, to keep its type
+    fig.add_subplot(ax)
+    ax.set_thetamin(0)
+    ax.set_thetamax(np.degrees(tmax))
+    ax.set_ylim(0, rmax)
+    ax.yaxis.set_major_locator(plt.MaxNLocator(3 if half else 6))
+    ticks = [0.0, 0.2, 0.4, 0.6, 0.8, 0.9, 0.95, 0.99, 1.0]
+    if half:
+        ticks = [-t for t in ticks[:0:-1]] + ticks
+    ax.set_thetagrids(np.degrees(np.arccos(ticks)), [f"{t:g}" for t in ticks])
+    ax.annotate(
+        "correlation",
+        xy=(tmax / 2, rmax),
+        xytext=(0, 30) if half else (22, 22),
+        textcoords="offset points",
+        rotation=0 if half else -45,
+        ha="center",
+        va="center",
+    )
+    ax.annotate(
+        "normalized standard deviation" if normalize else "standard deviation",
+        xy=(0, rmax / 2),
+        xytext=(0, -22),
+        textcoords="offset points",
+        ha="center",
+        va="top",
+    )
+
+    if shared:
+        # The centered RMS difference, about the one observations' point
+        t, r = np.meshgrid(np.linspace(0, tmax, 200), np.linspace(0, rmax, 200))
+        rms = np.sqrt(r**2 + refs[0] ** 2 - 2 * r * refs[0] * np.cos(t))
+        arcs = ax.contour(
+            t, r, rms, levels=5, colors="0.6", linestyles="--", linewidths=0.8
+        )
+        ax.clabel(arcs, fontsize=8, fmt="%.2g")
+        ax.plot(0, refs[0], "*", color="k", markersize=12, label="observations")
+    else:
+        # A legend entry for the stars, one in each run's color
+        ax.plot([], [], "*", color="0.5", markersize=12, label="observations")
+
+    for name, ref, prior, run in points:
+        bias = f"{run[2]:+.2g}" if prior is None else f"{prior[2]:+.2g} → {run[2]:+.2g}"
+        (line,) = ax.plot(
+            np.arccos(run[1]), run[0], "o", markersize=8, label=f"{name} ({bias})"
+        )
+        if prior is not None:
+            ax.plot(
+                np.arccos(prior[1]),
+                prior[0],
+                "o",
+                markersize=8,
+                markerfacecolor="none",
+                color=line.get_color(),
+                label=f"_{name} prior",
+            )
+        if not shared:
+            ax.plot(
+                0,
+                ref,
+                "*",
+                color=line.get_color(),
+                markersize=12,
+                label=f"_{name} observations",
+            )
+
+    title = "mean bias" + (" (normalized)" if normalize else "")
+    if any(p[2] is not None for p in points):
+        title = f"open: prior, filled: posterior\n{title}, prior → posterior"
+    ax.legend(title=title, loc="upper left", bbox_to_anchor=(1.02, 1))
     return fig, ax

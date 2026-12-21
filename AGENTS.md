@@ -51,7 +51,7 @@ src/fips/
   _sweep.py         sweep, Sweep: a grid solved member by member; `_SCALES` and the check of their names
   _hierarchical.py  hierarchical, Hierarchical: Metropolis on the exact evidence, the state drawn at each kept
                     step (`_Built` the caller's function, `_Scales` the fast path)
-  visualization.py  plot_comparison, the one plot (the `viz` extra: matplotlib)
+  visualization.py  plot_comparison, plot_taylor_diagram (the `viz` extra: matplotlib)
   covariance/       Covariance and the models that write one down (public)
     covariance.py   Covariance: diagonal, block_diag, variances, solve, logdet, sqrt, sample, aggregate
     models.py       CorrelationModel, Independent, Kronecker, CovarianceModel (`with_std`: never an array)

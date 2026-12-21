@@ -321,14 +321,18 @@ The data worth needs an estimate linear in the observations: the analytic
 method gives it, and the members table says which others do.
 
 
+.. _plotting:
+
 Plotting
 --------
 
-fips draws one plot, :func:`~fips.visualization.plot_comparison` (the ``viz``
-extra): several vectors or Series on one axes, with a band of one standard
-deviation from each covariance, and an optional truth. Draw maps and anything
-else from :meth:`~fips.Vector.to_series` and :meth:`~fips.Vector.to_xarray`
-with pandas, xarray or matplotlib:
+fips draws two plots (the ``viz`` extra). Draw maps and anything else from
+:meth:`~fips.Vector.to_series` and :meth:`~fips.Vector.to_xarray` with pandas,
+xarray or matplotlib.
+
+:func:`~fips.visualization.plot_comparison` puts several vectors or Series on
+one axes, with a band of one standard deviation from each covariance, and an
+optional truth:
 
 .. ipython:: python
 
@@ -342,6 +346,32 @@ with pandas, xarray or matplotlib:
        (weekly @ post.estimate).to_series().droplevel("block").rename("posterior"),
        errors=[problem.prior_cov.aggregate(weekly), post.cov(weekly)],
    )
+
+:func:`~fips.visualization.plot_taylor_diagram` compares how well several runs
+fit their observations: each at the standard deviation of its modeled
+observations (the radius) and their correlation with the observations (the
+angle), so that its distance to the observations' point (the star) is the
+centered RMS difference (the dashed arcs). A posterior gives an open marker at
+its prior and a filled one at its estimate, both less the problem's offset, as
+:attr:`~fips.Posterior.r2` takes them. The statistics are centered, so the
+legend gives each run's mean bias. Here, the posterior at three values of
+gamma:
+
+.. ipython:: python
+
+   from fips.visualization import plot_taylor_diagram
+
+   @savefig usage_taylor_diagram.png width=5in
+   fig, ax = plot_taylor_diagram(
+       {f"gamma {g}": post.with_gamma(g) for g in (0.25, 1.0, 4.0)}
+   )
+
+On the observations a run assimilated, the diagram shows how well it fits the
+data it was given, not whether its state is right; for that, give pairs of
+observations left out of the inversion and their modeled values,
+``plot_taylor_diagram({"withheld": (obs, modeled)})``. ``normalize=True``
+divides by the observations' standard deviation, to compare runs on different
+observations.
 
 
 .. _repeated-inversions:

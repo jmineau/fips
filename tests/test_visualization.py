@@ -4,12 +4,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
+import fips
 from fips import aggregate as fips_aggregate
 from fips.covariance import Covariance
 from fips.operator import Operator
 from fips.space import Space
 from fips.vector import Vector
-from fips.visualization import plot_comparison
+from fips.visualization import plot_comparison, plot_taylor_diagram
 
 
 def _block(series):
@@ -573,3 +574,228 @@ class TestErrorsAreMatchedByLabel:
         band = self._band(ax)
         assert band[1.0] == pytest.approx((18.0, 22.0))
         assert band[2.0] == pytest.approx((27.0, 33.0))
+
+
+def _taylor_problem(offset=True, prior_value=1.0):
+    """A problem of 30 observations of 3 elements, with a background that varies from one observation to the next as its offset."""
+    rng = np.random.default_rng(0)
+    state = Space({"x": pd.Index(["a", "b", "c"], name="element")})
+    obs_space = Space({"z": pd.RangeIndex(30, name="obs_id")})
+    H = rng.uniform(0, 1, (30, 3))
+    background = 50 + np.cumsum(rng.normal(0, 1, 30))
+    z = H @ [1.0, 2.0, 0.5] + rng.normal(0, 0.3, 30)
+    return fips.Problem(
+        prior=Vector(np.full(3, prior_value), state),
+        prior_cov=Covariance.diagonal(1.0, state),
+        obs=Vector(z + background if offset else z, obs_space),
+        obs_cov=Covariance.diagonal(0.09, obs_space),
+        forward=Operator(H, obs_space, state),
+        offset=Vector(background, obs_space) if offset else None,
+    )
+
+
+def _centered(values):
+    """``values`` less their mean."""
+    return values - values.mean()
+
+
+class TestPlotTaylorDiagram:
+    """Tests for plot_taylor_diagram."""
+
+    @pytest.fixture(autouse=True)
+    def _close_figures(self):
+        """Close every figure after a test."""
+        plt = pytest.importorskip("matplotlib.pyplot")
+        yield
+        plt.close("all")
+
+    @staticmethod
+    def _points(ax):
+        """The (angle, radius) of each point on ``ax``, by label."""
+        return {
+            line.get_label(): (float(line.get_xdata()[0]), float(line.get_ydata()[0]))
+            for line in ax.lines
+            if len(line.get_xdata())
+        }
+
+    def test_distance_to_the_observations_is_the_centered_rms_difference(self):
+        """Each point's distance to the observations' point is its centered RMS difference, offset taken out."""
+        problem = _taylor_problem()
+        post = fips.solve(problem)
+        c = problem.offset.values
+        obs = problem.obs.values - c
+
+        _, ax = plot_taylor_diagram({"run": post})
+
+        points = self._points(ax)
+        ref = points["observations"]
+        assert ref[0] == 0.0
+        np.testing.assert_allclose(ref[1], _centered(obs).std())
+        for label, modeled in [
+            ("_run prior", problem.predict(problem.prior).values - c),
+            (
+                next(k for k in points if k.startswith("run (")),
+                post.modeled_obs.values - c,
+            ),
+        ]:
+            theta, radius = points[label]
+            distance = np.hypot(radius * np.cos(theta) - ref[1], radius * np.sin(theta))
+            rms = np.sqrt(np.mean((_centered(modeled) - _centered(obs)) ** 2))
+            np.testing.assert_allclose(distance, rms, rtol=1e-12)
+            np.testing.assert_allclose(radius, _centered(modeled).std())
+            np.testing.assert_allclose(
+                np.cos(theta), np.corrcoef(obs, modeled)[0, 1], rtol=1e-12
+            )
+
+    def test_the_offset_is_taken_out(self):
+        """With the background as the offset, the observations' point is the spread of the observations less it."""
+        with_offset = _taylor_problem(offset=True)
+        without = _taylor_problem(offset=False)
+
+        _, ax = plot_taylor_diagram({"run": fips.solve(with_offset)})
+        _, ax_without = plot_taylor_diagram({"run": fips.solve(without)})
+
+        points, expected = self._points(ax), self._points(ax_without)
+        assert points.keys() == expected.keys()
+        for label, point in points.items():
+            np.testing.assert_allclose(point, expected[label], rtol=1e-10)
+
+    def test_the_legend_gives_each_run_its_mean_bias(self):
+        """The legend gives the prior's and the posterior's mean bias, modeled minus observed."""
+        problem = _taylor_problem(prior_value=0.0)
+        post = fips.solve(problem)
+        before = np.mean(problem.predict(problem.prior).values - problem.obs.values)
+        after = np.mean(post.modeled_obs.values - problem.obs.values)
+
+        _, ax = plot_taylor_diagram({"run": post})
+
+        labels = [t.get_text() for t in ax.get_legend().get_texts()]
+        assert f"run ({before:+.2g} → {after:+.2g})" in labels
+        assert "open: prior" in ax.get_legend().get_title().get_text()
+
+    def test_a_prior_is_open_and_a_posterior_filled_in_one_color(self):
+        """The prior's marker is open, the posterior's filled, both in the run's color."""
+        _, ax = plot_taylor_diagram({"run": fips.solve(_taylor_problem())})
+
+        lines = {line.get_label(): line for line in ax.lines}
+        prior = lines["_run prior"]
+        post = next(v for k, v in lines.items() if k.startswith("run ("))
+        assert prior.get_markerfacecolor() == "none"
+        assert post.get_markerfacecolor() != "none"
+        assert prior.get_color() == post.get_color()
+
+    def test_normalize_puts_the_observations_at_one(self):
+        """Normalized, the observations sit at 1 and each radius and bias is divided by their standard deviation."""
+        problem = _taylor_problem()
+        post = fips.solve(problem)
+        c = problem.offset.values
+        s_o = (problem.obs.values - c).std()
+
+        _, raw = plot_taylor_diagram({"run": post})
+        _, ax = plot_taylor_diagram({"run": post}, normalize=True)
+
+        points, raw_points = self._points(ax), self._points(raw)
+        assert points["observations"][1] == pytest.approx(1.0)
+        assert points["_run prior"][1] == pytest.approx(
+            raw_points["_run prior"][1] / s_o
+        )
+        after = np.mean(post.modeled_obs.values - problem.obs.values) / s_o
+        assert any(f"→ {after:+.2g})" in k for k in points)
+
+    def test_a_pair_is_matched_by_label_and_has_no_prior(self):
+        """A pair (observations, modeled) is matched by label, in any order, and drawn with one filled marker."""
+        index = pd.Index(list("abcdef"), name="site")
+        obs = pd.Series([1.0, 3.0, 2.0, 5.0, 4.0, 6.0], index=index)
+        modeled = pd.Series([1.5, 2.5, 2.0, 4.0, 4.5, 7.0], index=index)
+
+        _, ax = plot_taylor_diagram({"withheld": (obs, modeled.iloc[::-1])})
+
+        points = self._points(ax)
+        label = f"withheld ({np.mean(modeled - obs):+.2g})"
+        assert set(points) == {"observations", label}
+        theta, radius = points[label]
+        assert np.cos(theta) == pytest.approx(np.corrcoef(obs, modeled)[0, 1])
+        assert radius == pytest.approx(modeled.std(ddof=0))
+
+    def test_a_pair_of_vectors(self):
+        """A pair of Vectors is drawn as its Series."""
+        index = pd.Index(list("abcd"), name="site")
+        obs = pd.Series([1.0, 3.0, 2.0, 5.0], index=index, name="z")
+        modeled = pd.Series([1.5, 2.5, 2.0, 4.0], index=index, name="z")
+
+        _, from_vectors = plot_taylor_diagram({"w": (_block(obs), _block(modeled))})
+        _, from_series = plot_taylor_diagram({"w": (obs, modeled)})
+
+        assert self._points(from_vectors) == self._points(from_series)
+
+    def test_a_constant_model_sits_at_the_origin(self):
+        """A modeled series with no spread (a zero prior) has no correlation and is drawn at radius 0."""
+        index = pd.RangeIndex(4, name="obs_id")
+        obs = pd.Series([1.0, 3.0, 2.0, 5.0], index=index)
+
+        _, ax = plot_taylor_diagram({"flat": (obs, pd.Series(0.0, index=index))})
+
+        assert self._points(ax)["flat (-2.8)"][1] == 0.0
+
+    def test_negative_correlation_opens_the_half_circle(self):
+        """A run correlated negatively with the observations is drawn on a half circle."""
+        index = pd.RangeIndex(4, name="obs_id")
+        obs = pd.Series([1.0, 3.0, 2.0, 5.0], index=index)
+
+        _, ax = plot_taylor_diagram({"anti": (obs, -obs)})
+
+        assert ax.get_thetamax() == pytest.approx(180.0)
+        assert np.cos(self._points(ax)["anti (-5.5)"][0]) == pytest.approx(-1.0)
+
+    def test_different_observations_get_a_point_each(self):
+        """Runs on observations of different spread each get their own observations' point and no RMS arcs, unless normalized."""
+        index = pd.RangeIndex(4, name="obs_id")
+        obs = pd.Series([1.0, 3.0, 2.0, 5.0], index=index)
+        runs = {"a": (obs, obs + 0.5), "b": (2 * obs, obs)}
+
+        _, ax = plot_taylor_diagram(runs)
+        _, normalized = plot_taylor_diagram(runs, normalize=True)
+
+        points = self._points(ax)
+        assert points["_a observations"][1] == pytest.approx(obs.std(ddof=0))
+        assert points["_b observations"][1] == pytest.approx(2 * obs.std(ddof=0))
+        assert not ax.collections
+        assert normalized.collections
+        assert self._points(normalized)["observations"][1] == pytest.approx(1.0)
+
+    @pytest.mark.parametrize(
+        ("runs", "error", "match"),
+        [
+            pytest.param({}, ValueError, "runs is empty", id="empty"),
+            pytest.param(
+                {"x": [1.0, 2.0]}, TypeError, "give a Posterior or a pair", id="list"
+            ),
+            pytest.param(
+                {
+                    "x": (
+                        pd.Series([1.0, 2.0], index=["a", "b"]),
+                        pd.Series([1.0, 2.0], index=["a", "c"]),
+                    )
+                },
+                ValueError,
+                r"same labels; on one side only: .*'b'.*'c'|same labels; on one side only: .*b.*c",
+                id="labels",
+            ),
+            pytest.param(
+                {"x": (pd.Series([1.0, np.nan]), pd.Series([1.0, 2.0]))},
+                ValueError,
+                "NaN or infinite",
+                id="nan",
+            ),
+            pytest.param(
+                {"x": (pd.Series([1.0, 1.0]), pd.Series([1.0, 2.0]))},
+                ValueError,
+                "constant",
+                id="constant-obs",
+            ),
+        ],
+    )
+    def test_bad_runs_raise(self, runs, error, match):
+        """An empty mapping, a run of the wrong type, a pair with other labels or non-finite values, and constant observations raise."""
+        with pytest.raises(error, match=match):
+            plot_taylor_diagram(runs)

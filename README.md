@@ -36,7 +36,7 @@ Inverse problems in geophysics and atmospheric science often involve large state
 
 ```bash
 pip install fips            # the solver
-pip install "fips[viz]"     # with plot_comparison (matplotlib)
+pip install "fips[viz]"     # with the plots (matplotlib)
 pip install "fips[xarray]"  # with Vector.to_xarray
 pip install "fips[arviz]"   # with Posterior.to_inference_data (Python 3.12+)
 ```
