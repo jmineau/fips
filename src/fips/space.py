@@ -118,6 +118,13 @@ def _checked_block(name: str, index: pd.Index) -> pd.Index:
     return index
 
 
+def _exact_as_float(values: pd.Index) -> bool:
+    """Whether integer labels survive the round trip to float64 (floats always do)."""
+    if values.dtype.kind not in "iu":
+        return True
+    return bool(((values >= -(2**53)) & (values <= 2**53)).all())
+
+
 class Space:
     """
     An ordered set of named blocks, each labeled by its own pandas index.
@@ -125,7 +132,8 @@ class Space:
     A space labels a state vector, the observations, or one axis of a
     matrix. Each block keeps the index it was given, with its own levels; a
     level that several blocks have needs one time zone and a common dtype
-    (``datetime64[ns]`` and ``[us]``, or ``int64`` and ``float64``, are fine).
+    (``datetime64[ns]`` and ``[us]``, or ``int64`` and ``float64``, are fine;
+    integer labels beyond ``2**53`` are not, as ``float64`` would merge them).
     :attr:`index` puts them together as one
     :class:`pandas.MultiIndex` with a ``block`` level first. A level that one
     block has and another does not is missing (NaN) on the other block's rows.
@@ -199,12 +207,13 @@ class Space:
             raise ValueError("A space needs at least one block.")
         self._blocks = checked
 
-        firsts: dict[Hashable, tuple[str, pd.Index]] = {}
+        firsts: dict[Hashable, tuple[str, pd.Index, int]] = {}
         for name, index in checked.items():
             for at, level in enumerate(index.names):
                 # one label each: pandas 2.0 appends two empty resolutions to object
                 values = index.get_level_values(at)[:1]
-                first, other = firsts.setdefault(level, (name, values))
+                first, before, before_at = firsts.setdefault(level, (name, index, at))
+                other = before.get_level_values(before_at)[:1]
                 dtype = values.dtype
                 # pandas pads two time zones, or labels of no common type, to object;
                 # text beside text (object, str or category) is left alone
@@ -213,11 +222,19 @@ class Space:
                     joined == np.dtype(object)
                     and not dtype.kind == other.dtype.kind == "O"
                 ):
-                    raise ValueError(
-                        f"Level {level!r} is {other.dtype} in block {first!r} and {dtype} "
-                        f"in block {name!r}: convert one so the blocks agree (for "
-                        'time zones, ``tz_convert("UTC")``).'
-                    )
+                    hint = 'for time zones, ``tz_convert("UTC")``'
+                elif joined.kind == "f" and not (
+                    _exact_as_float(before.get_level_values(before_at))
+                    and _exact_as_float(index.get_level_values(at))
+                ):
+                    hint = "integers past 2**53 are not exact as floats"
+                else:
+                    continue
+                raise ValueError(
+                    f"Level {level!r} is {other.dtype} in block {first!r} and {dtype} "
+                    f"in block {name!r}: convert one so the blocks agree ("
+                    f"{hint})."
+                )
 
         seen: list[Hashable] = list(
             dict.fromkeys(n for index in checked.values() for n in index.names)
