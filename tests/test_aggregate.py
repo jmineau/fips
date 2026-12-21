@@ -20,11 +20,13 @@ from fips.linalg import SparseOperator
 # ---------------------------------------------------------------------------
 
 
-def _bins(start: str, periods: int, freq: str, name: str = "time", unit=None):
-    """Left-closed time bins, named after the level they bin."""
+def _bins(
+    start: str, periods: int, freq: str, name: str = "time", unit=None, closed="left"
+):
+    """Time bins, left-closed unless `closed` says otherwise, named after the level they bin."""
     first = pd.Timestamp(start) if unit is None else pd.Timestamp(start).as_unit(unit)
     return pd.interval_range(
-        start=first, periods=periods, freq=freq, closed="left", name=name
+        start=first, periods=periods, freq=freq, closed=closed, name=name
     )
 
 
@@ -111,6 +113,19 @@ def test_time_bins_of_another_resolution(data_unit, bin_unit):
     v = Vector.from_series(pd.Series(1.0, index=times), block="flux")
     W = fips.aggregate.sum(v.space, by=_bins("2023-01-01", 3, "2h", unit=bin_unit))
     np.testing.assert_array_equal((W @ v).values, 2.0)
+
+
+@pytest.mark.parametrize(
+    "data_unit, bin_unit", [("ns", "us"), ("ms", "s"), ("us", "ns")]
+)
+def test_time_label_just_past_a_bin_edge_of_another_resolution(data_unit, bin_unit):
+    """A label one tick past an edge is in the next bin whichever side has the coarser unit."""
+    edge = pd.Timestamp("2023-01-01 02:00").as_unit(data_unit)
+    times = pd.DatetimeIndex([edge, edge + pd.Timedelta(1, data_unit)], name="time")
+    v = Vector.from_series(pd.Series([1.0, 10.0], index=times), block="flux")
+    by = _bins("2023-01-01", 2, "2h", unit=bin_unit, closed="right")
+    W = fips.aggregate.sum(v.space, by=by)
+    np.testing.assert_array_equal((W @ v).values, [1.0, 10.0])
 
 
 def test_labels_outside_every_bin_raise():

@@ -182,7 +182,15 @@ def _mapped(
                 f"Level {lookup.name!r} of block {block!r} and the intervals "
                 "of the IntervalIndex are not both time-zone aware or both naive."
             )
-        values = values.as_unit(lookup.left.unit)
+        # the finer unit holds both sides exactly (a cast to the coarser one truncates)
+        unit = max(values.unit, lookup.left.unit, key=("s", "ms", "us", "ns").index)
+        values = values.as_unit(unit)
+        lookup = pd.IntervalIndex.from_arrays(
+            lookup.left.as_unit(unit),
+            pd.DatetimeIndex(lookup.right).as_unit(unit),
+            closed=lookup.closed,
+            name=lookup.name,
+        )
     positions = lookup.get_indexer(values)
     if dropna:
         groups = to.take(np.maximum(positions, 0))
