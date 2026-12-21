@@ -120,6 +120,8 @@ def _checked_block(name: str, index: pd.Index) -> pd.Index:
 
 def _exact_as_float(values: pd.Index) -> bool:
     """Whether integer labels survive the round trip to float64 (floats always do)."""
+    if isinstance(values.dtype, pd.CategoricalDtype):  # judge the labels, not the codes
+        values = values.astype(values.dtype.categories.dtype)
     if values.dtype.kind not in "iu":
         return True
     return bool(((values >= -(2**53)) & (values <= 2**53)).all())

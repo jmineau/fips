@@ -468,6 +468,15 @@ def test_integer_labels_that_a_float_level_would_merge_are_refused(a, b):
         fips.Space({"a": a, "b": b})
 
 
+def test_categorical_integer_labels_that_a_float_level_would_merge_are_refused():
+    """#514: a category-dtype level holds the same integers, so it is checked like an integer level."""
+    big = pd.CategoricalIndex([2**60, 2**60 + 1], name="cell")
+    with pytest.raises(
+        ValueError, match=r"Level 'cell' is .* in block .* and .* in block"
+    ):
+        fips.Space({"a": big, "b": pd.Index([0.5], name="cell")})
+
+
 def test_small_integer_labels_beside_floats_are_accepted():
     """#514 refuses only integers a float cannot hold: 2**53 itself and negatives are exact."""
     a = pd.Index([-(2**53), 1, 2**53], name="cell")
