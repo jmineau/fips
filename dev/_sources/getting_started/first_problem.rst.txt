@@ -236,11 +236,13 @@ delays):
 Plotting
 --------
 
-fips draws one plot, :func:`~fips.visualization.plot_comparison` (it needs the
-``viz`` extra): several vectors on one axes, with a band of one standard
-deviation from each covariance. Anything else is drawn from
-:meth:`~fips.Vector.to_series` or :meth:`~fips.Vector.to_xarray` with pandas or
-xarray.
+fips draws two plots (they need the ``viz`` extra).
+:func:`~fips.visualization.plot_comparison` puts several vectors on one axes,
+with a band of one standard deviation from each covariance;
+:func:`~fips.visualization.plot_taylor_diagram` compares how well several runs
+fit their observations (:ref:`plotting` in the user guide). Anything else is
+drawn from :meth:`~fips.Vector.to_series` or :meth:`~fips.Vector.to_xarray`
+with pandas or xarray.
 
 .. ipython:: python
 

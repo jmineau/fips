@@ -21,7 +21,7 @@ Optional extras
 
 .. code-block:: bash
 
-   # Plotting (plot_comparison): matplotlib
+   # Plotting (plot_comparison, plot_taylor_diagram): matplotlib
    pip install "fips[viz]"
 
    # Vector.to_xarray: xarray

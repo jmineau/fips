@@ -1,0 +1,6 @@
+﻿fips.visualization.plot\_taylor\_diagram
+========================================
+
+.. currentmodule:: fips.visualization
+
+.. autofunction:: plot_taylor_diagram

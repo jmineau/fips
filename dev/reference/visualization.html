@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=7a466b88"></script>
+    <script src="../_static/documentation_options.js?v=727c9369"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -958,6 +958,7 @@
 </details></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Visualization</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/fips.visualization.plot_comparison.html">fips.visualization.plot_comparison</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fips.visualization.plot_taylor_diagram.html">fips.visualization.plot_taylor_diagram</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="linalg.html">Linear Algebra</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -1098,16 +1099,22 @@
                   
   <section id="visualization">
 <h1>Visualization<a class="headerlink" href="#visualization" title="Link to this heading">#</a></h1>
-<p>fips draws one plot, <a class="reference internal" href="api/fips.visualization.plot_comparison.html#fips.visualization.plot_comparison" title="fips.visualization.plot_comparison"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_comparison()</span></code></a>: several vectors or Series on
-one axes, with a band (or error bars) of one standard deviation from each
-covariance, and an optional truth. It needs the <code class="docutils literal notranslate"><span class="pre">viz</span></code> extra
-(<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;fips[viz]&quot;</span></code>, matplotlib). Maps and other figures are drawn
-from <a class="reference internal" href="api/fips.Vector.to_series.html#fips.Vector.to_series" title="fips.Vector.to_series"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fips.Vector.to_series()</span></code></a> and <a class="reference internal" href="api/fips.Vector.to_xarray.html#fips.Vector.to_xarray" title="fips.Vector.to_xarray"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fips.Vector.to_xarray()</span></code></a> with
-pandas, xarray or matplotlib.</p>
+<p>fips draws two plots. <a class="reference internal" href="api/fips.visualization.plot_comparison.html#fips.visualization.plot_comparison" title="fips.visualization.plot_comparison"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_comparison()</span></code></a> puts several vectors or Series
+on one axes, with a band (or error bars) of one standard deviation from each
+covariance, and an optional truth. <a class="reference internal" href="api/fips.visualization.plot_taylor_diagram.html#fips.visualization.plot_taylor_diagram" title="fips.visualization.plot_taylor_diagram"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_taylor_diagram()</span></code></a> compares how
+well several runs (posteriors, with their priors, or pairs of observed and
+modeled values) fit their observations, by standard deviation, correlation and
+centered RMS difference, with each run’s mean bias in the legend. Both need
+the <code class="docutils literal notranslate"><span class="pre">viz</span></code> extra (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;fips[viz]&quot;</span></code>, matplotlib). Maps and other
+figures are drawn from <a class="reference internal" href="api/fips.Vector.to_series.html#fips.Vector.to_series" title="fips.Vector.to_series"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fips.Vector.to_series()</span></code></a> and
+<a class="reference internal" href="api/fips.Vector.to_xarray.html#fips.Vector.to_xarray" title="fips.Vector.to_xarray"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fips.Vector.to_xarray()</span></code></a> with pandas, xarray or matplotlib.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="api/fips.visualization.plot_comparison.html#fips.visualization.plot_comparison" title="fips.visualization.plot_comparison"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_comparison</span></code></a>(*series[, x, truth, errors, ...])</p></td>
 <td><p>Compare multiple aligned series with optional errors and truth values.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="api/fips.visualization.plot_taylor_diagram.html#fips.visualization.plot_taylor_diagram" title="fips.visualization.plot_taylor_diagram"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_taylor_diagram</span></code></a>(runs, *[, normalize])</p></td>
+<td><p>Compare how well several runs fit their observations, on a Taylor diagram.</p></td>
 </tr>
 </tbody>
 </table>

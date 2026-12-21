@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=7a466b88"></script>
+    <script src="../_static/documentation_options.js?v=727c9369"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -512,24 +512,24 @@ covariances. Every method’s posterior has the same members; the
 <nav class="contents local" id="on-this-page">
 <p class="topic-title">On this page</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#solving" id="id3">Solving</a></p></li>
-<li><p><a class="reference internal" href="#the-estimate-and-its-uncertainty" id="id4">The estimate and its uncertainty</a></p></li>
-<li><p><a class="reference internal" href="#aggregates-of-the-state" id="id5">Aggregates of the state</a></p></li>
-<li><p><a class="reference internal" href="#draws" id="id6">Draws</a></p></li>
-<li><p><a class="reference internal" href="#how-much-the-observations-tell" id="id7">How much the observations tell</a></p></li>
-<li><p><a class="reference internal" href="#gamma-other-data-and-the-l-curve" id="id8">Gamma, other data, and the L-curve</a></p></li>
-<li><p><a class="reference internal" href="#checking-the-covariances" id="id9">Checking the covariances</a></p></li>
-<li><p><a class="reference internal" href="#what-each-group-of-observations-adds" id="id10">What each group of observations adds</a></p></li>
-<li><p><a class="reference internal" href="#plotting" id="id11">Plotting</a></p></li>
-<li><p><a class="reference internal" href="#repeated-inversions" id="id12">Repeated inversions</a></p></li>
-<li><p><a class="reference internal" href="#warnings-and-logging" id="id13">Warnings and logging</a></p></li>
-<li><p><a class="reference internal" href="#saving-a-result" id="id14">Saving a result</a></p></li>
-<li><p><a class="reference internal" href="#how-the-analytic-solve-works" id="id15">How the analytic solve works</a></p></li>
-<li><p><a class="reference internal" href="#references" id="id16">References</a></p></li>
+<li><p><a class="reference internal" href="#solving" id="id4">Solving</a></p></li>
+<li><p><a class="reference internal" href="#the-estimate-and-its-uncertainty" id="id5">The estimate and its uncertainty</a></p></li>
+<li><p><a class="reference internal" href="#aggregates-of-the-state" id="id6">Aggregates of the state</a></p></li>
+<li><p><a class="reference internal" href="#draws" id="id7">Draws</a></p></li>
+<li><p><a class="reference internal" href="#how-much-the-observations-tell" id="id8">How much the observations tell</a></p></li>
+<li><p><a class="reference internal" href="#gamma-other-data-and-the-l-curve" id="id9">Gamma, other data, and the L-curve</a></p></li>
+<li><p><a class="reference internal" href="#checking-the-covariances" id="id10">Checking the covariances</a></p></li>
+<li><p><a class="reference internal" href="#what-each-group-of-observations-adds" id="id11">What each group of observations adds</a></p></li>
+<li><p><a class="reference internal" href="#plotting" id="id12">Plotting</a></p></li>
+<li><p><a class="reference internal" href="#repeated-inversions" id="id13">Repeated inversions</a></p></li>
+<li><p><a class="reference internal" href="#warnings-and-logging" id="id14">Warnings and logging</a></p></li>
+<li><p><a class="reference internal" href="#saving-a-result" id="id15">Saving a result</a></p></li>
+<li><p><a class="reference internal" href="#how-the-analytic-solve-works" id="id16">How the analytic solve works</a></p></li>
+<li><p><a class="reference internal" href="#references" id="id17">References</a></p></li>
 </ul>
 </nav>
 <section id="solving">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">Solving</a><a class="headerlink" href="#solving" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Solving</a><a class="headerlink" href="#solving" title="Link to this heading">#</a></h2>
 <p>A small problem: a weekly state on a 2 by 2 grid, with a prior correlated in
 time and space, and 15 observations.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -580,7 +580,7 @@ those of <a class="reference internal" href="../reference/api/fips.methods.analy
 regularization factor (below).</p>
 </section>
 <section id="the-estimate-and-its-uncertainty">
-<h2><a class="toc-backref" href="#id4" role="doc-backlink">The estimate and its uncertainty</a><a class="headerlink" href="#the-estimate-and-its-uncertainty" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">The estimate and its uncertainty</a><a class="headerlink" href="#the-estimate-and-its-uncertainty" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../reference/api/fips.Posterior.estimate.html#fips.Posterior.estimate" title="fips.Posterior.estimate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">estimate</span></code></a> is the posterior mean <span class="math notranslate nohighlight">\(\hat{x}\)</span>, a
 <a class="reference internal" href="../reference/api/fips.Vector.html#fips.Vector" title="fips.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a> on the prior’s labels. <a class="reference internal" href="../reference/api/fips.Posterior.variances.html#fips.Posterior.variances" title="fips.Posterior.variances"><code class="xref py py-attr docutils literal notranslate"><span class="pre">variances</span></code></a>
 is the diagonal of the posterior covariance, and <code class="docutils literal notranslate"><span class="pre">post.cov()</span></code> the whole
@@ -618,7 +618,7 @@ in one row (DOFS, chi-squared, <span class="math notranslate nohighlight">\(R^2\
 </div>
 </section>
 <section id="aggregates-of-the-state">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Aggregates of the state</a><a class="headerlink" href="#aggregates-of-the-state" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Aggregates of the state</a><a class="headerlink" href="#aggregates-of-the-state" title="Link to this heading">#</a></h2>
 <p><strong>Most questions are about an aggregate</strong>: a monthly total, a regional mean,
 the difference between two seasons. An aggregation <span class="math notranslate nohighlight">\(W\)</span> has one row per
 aggregate (<a class="reference internal" href="../reference/api/fips.aggregate.sum.html#fips.aggregate.sum" title="fips.aggregate.sum"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.aggregate.sum()</span></code></a> and <a class="reference internal" href="../reference/api/fips.aggregate.mean.html#fips.aggregate.mean" title="fips.aggregate.mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">mean()</span></code></a> build
@@ -685,7 +685,7 @@ total), and so are the blocks not named in <code class="docutils literal notrans
 the field).</p>
 </section>
 <section id="draws">
-<span id="posterior-draws"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Draws</a><a class="headerlink" href="#draws" title="Link to this heading">#</a></h2>
+<span id="posterior-draws"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Draws</a><a class="headerlink" href="#draws" title="Link to this heading">#</a></h2>
 <p><strong>A covariance answers questions about spread; draws answer the rest.</strong> The
 chance that an aggregate is below a value, or which week has the largest
 total, is a function of the whole distribution.
@@ -725,7 +725,7 @@ factors, never an <span class="math notranslate nohighlight">\(n \times n\)</spa
 the aggregates you need.</p>
 </section>
 <section id="how-much-the-observations-tell">
-<h2><a class="toc-backref" href="#id7" role="doc-backlink">How much the observations tell</a><a class="headerlink" href="#how-much-the-observations-tell" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">How much the observations tell</a><a class="headerlink" href="#how-much-the-observations-tell" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../reference/api/fips.Posterior.dofs.html#fips.Posterior.dofs" title="fips.Posterior.dofs"><code class="xref py py-attr docutils literal notranslate"><span class="pre">dofs</span></code></a> (degrees of freedom for signal) is the trace of
 the averaging kernel: the number of independent pieces of information the
 observations give about the state. <a class="reference internal" href="../reference/api/fips.Posterior.dofs_per_element.html#fips.Posterior.dofs_per_element" title="fips.Posterior.dofs_per_element"><code class="xref py py-attr docutils literal notranslate"><span class="pre">dofs_per_element</span></code></a>
@@ -750,7 +750,7 @@ come from the solve’s factors, without forming the <span class="math notransla
 </div>
 </section>
 <section id="gamma-other-data-and-the-l-curve">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">Gamma, other data, and the L-curve</a><a class="headerlink" href="#gamma-other-data-and-the-l-curve" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Gamma, other data, and the L-curve</a><a class="headerlink" href="#gamma-other-data-and-the-l-curve" title="Link to this heading">#</a></h2>
 <p><strong>gamma scales the observation covariance</strong>: the solve uses <span class="math notranslate nohighlight">\(S_z /
 \gamma\)</span>, so a gamma above 1 trusts the observations more and below 1 the
 prior more. It is 1 by default.</p>
@@ -804,7 +804,7 @@ departure from the prior. Both are columns of
 <a class="reference internal" href="hyperparameters.html"><span class="doc">Fitting the covariance hyperparameters</span></a>.</p>
 </section>
 <section id="checking-the-covariances">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">Checking the covariances</a><a class="headerlink" href="#checking-the-covariances" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">Checking the covariances</a><a class="headerlink" href="#checking-the-covariances" title="Link to this heading">#</a></h2>
 <p><strong>The posterior is only as right as the covariances.</strong> Four checks:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="../reference/api/fips.Posterior.reduced_chi2.html#fips.Posterior.reduced_chi2" title="fips.Posterior.reduced_chi2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">reduced_chi2</span></code></a> is near 1 when the covariances fit the
@@ -845,7 +845,7 @@ given the covariances, is the measure to maximize when fitting them:
 <a class="reference internal" href="hyperparameters.html"><span class="doc">Fitting the covariance hyperparameters</span></a>.</p>
 </section>
 <section id="what-each-group-of-observations-adds">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">What each group of observations adds</a><a class="headerlink" href="#what-each-group-of-observations-adds" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">What each group of observations adds</a><a class="headerlink" href="#what-each-group-of-observations-adds" title="Link to this heading">#</a></h2>
 <p><strong>Data worth</strong> asks how much an aggregate’s uncertainty depends on each group
 of observations (a site, a platform, a month). <a class="reference internal" href="../reference/api/fips.Posterior.data_worth.html#fips.Posterior.data_worth" title="fips.Posterior.data_worth"><code class="xref py py-meth docutils literal notranslate"><span class="pre">data_worth()</span></code></a>
 groups the observations by any of their levels, as
@@ -900,12 +900,13 @@ most” is one call:</p>
 method gives it, and the members table says which others do.</p>
 </section>
 <section id="plotting">
-<h2><a class="toc-backref" href="#id11" role="doc-backlink">Plotting</a><a class="headerlink" href="#plotting" title="Link to this heading">#</a></h2>
-<p>fips draws one plot, <a class="reference internal" href="../reference/api/fips.visualization.plot_comparison.html#fips.visualization.plot_comparison" title="fips.visualization.plot_comparison"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_comparison()</span></code></a> (the <code class="docutils literal notranslate"><span class="pre">viz</span></code>
-extra): several vectors or Series on one axes, with a band of one standard
-deviation from each covariance, and an optional truth. Draw maps and anything
-else from <a class="reference internal" href="../reference/api/fips.Vector.to_series.html#fips.Vector.to_series" title="fips.Vector.to_series"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_series()</span></code></a> and <a class="reference internal" href="../reference/api/fips.Vector.to_xarray.html#fips.Vector.to_xarray" title="fips.Vector.to_xarray"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_xarray()</span></code></a>
-with pandas, xarray or matplotlib:</p>
+<span id="id2"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Plotting</a><a class="headerlink" href="#plotting" title="Link to this heading">#</a></h2>
+<p>fips draws two plots (the <code class="docutils literal notranslate"><span class="pre">viz</span></code> extra). Draw maps and anything else from
+<a class="reference internal" href="../reference/api/fips.Vector.to_series.html#fips.Vector.to_series" title="fips.Vector.to_series"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_series()</span></code></a> and <a class="reference internal" href="../reference/api/fips.Vector.to_xarray.html#fips.Vector.to_xarray" title="fips.Vector.to_xarray"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_xarray()</span></code></a> with pandas,
+xarray or matplotlib.</p>
+<p><a class="reference internal" href="../reference/api/fips.visualization.plot_comparison.html#fips.visualization.plot_comparison" title="fips.visualization.plot_comparison"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_comparison()</span></code></a> puts several vectors or Series on
+one axes, with a band of one standard deviation from each covariance, and an
+optional truth:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [37]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">fips.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_comparison</span>
 
 <span class="gp">In [38]: </span><span class="n">weekly</span> <span class="o">=</span> <span class="n">fips</span><span class="o">.</span><span class="n">aggregate</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">space</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"time"</span><span class="p">)</span>
@@ -920,9 +921,34 @@ with pandas, xarray or matplotlib:</p>
 </div>
 <a class="reference internal image-reference" href="../_images/usage_comparison.png"><img alt="../_images/usage_comparison.png" src="../_images/usage_comparison.png" style="width: 5in;" />
 </a>
+<p><a class="reference internal" href="../reference/api/fips.visualization.plot_taylor_diagram.html#fips.visualization.plot_taylor_diagram" title="fips.visualization.plot_taylor_diagram"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_taylor_diagram()</span></code></a> compares how well several runs
+fit their observations: each at the standard deviation of its modeled
+observations (the radius) and their correlation with the observations (the
+angle), so that its distance to the observations’ point (the star) is the
+centered RMS difference (the dashed arcs). A posterior gives an open marker at
+its prior and a filled one at its estimate, both less the problem’s offset, as
+<a class="reference internal" href="../reference/api/fips.Posterior.r2.html#fips.Posterior.r2" title="fips.Posterior.r2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">r2</span></code></a> takes them. The statistics are centered, so the
+legend gives each run’s mean bias. Here, the posterior at three values of
+gamma:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [40]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">fips.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_taylor_diagram</span>
+
+<span class="gp">In [41]: </span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plot_taylor_diagram</span><span class="p">(</span>
+<span class="gp">   ....: </span>    <span class="p">{</span><span class="sa">f</span><span class="s2">"gamma </span><span class="si">{</span><span class="n">g</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">post</span><span class="o">.</span><span class="n">with_gamma</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)}</span>
+<span class="gp">   ....: </span><span class="p">)</span>
+<span class="gp">   ....: </span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/usage_taylor_diagram.png"><img alt="../_images/usage_taylor_diagram.png" src="../_images/usage_taylor_diagram.png" style="width: 5in;" />
+</a>
+<p>On the observations a run assimilated, the diagram shows how well it fits the
+data it was given, not whether its state is right; for that, give pairs of
+observations left out of the inversion and their modeled values,
+<code class="docutils literal notranslate"><span class="pre">plot_taylor_diagram({&quot;withheld&quot;:</span> <span class="pre">(obs,</span> <span class="pre">modeled)})</span></code>. <code class="docutils literal notranslate"><span class="pre">normalize=True</span></code>
+divides by the observations’ standard deviation, to compare runs on different
+observations.</p>
 </section>
 <section id="repeated-inversions">
-<span id="id2"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Repeated inversions</a><a class="headerlink" href="#repeated-inversions" title="Link to this heading">#</a></h2>
+<span id="id3"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">Repeated inversions</a><a class="headerlink" href="#repeated-inversions" title="Link to this heading">#</a></h2>
 <p><strong>An inversion run many times</strong> (one a month, a sweep over hyperparameters) is a
 function in your own code that builds the <a class="reference internal" href="../reference/api/fips.Problem.html#fips.Problem" title="fips.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">Problem</span></code></a> from your
 hyperparameters, then <a class="reference internal" href="../reference/api/fips.solve.html#fips.solve" title="fips.solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">fips.solve()</span></code></a>:</p>
@@ -940,7 +966,7 @@ hyperparameters, then <a class="reference internal" href="../reference/api/fips.
 </div>
 </section>
 <section id="warnings-and-logging">
-<span id="warnings"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">Warnings and logging</a><a class="headerlink" href="#warnings-and-logging" title="Link to this heading">#</a></h2>
+<span id="warnings"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink">Warnings and logging</a><a class="headerlink" href="#warnings-and-logging" title="Link to this heading">#</a></h2>
 <p><strong>fips’s warnings show as Python warnings; the rest of its log is silent
 until you configure logging.</strong> Several methods warn about things that change
 how far the answer can be trusted (a covariance close to singular, a prior
@@ -966,7 +992,7 @@ Configure logging to keep them with the rest of your program’s log:</p>
 </div>
 </section>
 <section id="saving-a-result">
-<span id="saving"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink">Saving a result</a><a class="headerlink" href="#saving-a-result" title="Link to this heading">#</a></h2>
+<span id="saving"></span><h2><a class="toc-backref" href="#id15" role="doc-backlink">Saving a result</a><a class="headerlink" href="#saving-a-result" title="Link to this heading">#</a></h2>
 <p><strong>A problem and a posterior pickle</strong> with the standard library
 (<code class="docutils literal notranslate"><span class="pre">pickle.dump(post,</span> <span class="pre">file)</span></code>). A posterior keeps its problem, its options and
 what the method kept from the solve, and rebuilds every output when it is
@@ -987,7 +1013,7 @@ extra), which any format pandas or xarray writes can hold:</p>
 </div>
 </section>
 <section id="how-the-analytic-solve-works">
-<h2><a class="toc-backref" href="#id15" role="doc-backlink">How the analytic solve works</a><a class="headerlink" href="#how-the-analytic-solve-works" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id16" role="doc-backlink">How the analytic solve works</a><a class="headerlink" href="#how-the-analytic-solve-works" title="Link to this heading">#</a></h2>
 <p>The analytic method factors one matrix, in one of two forms that give the
 same posterior:</p>
 <ul class="simple">
@@ -1019,7 +1045,7 @@ bit for bit. It uses the CPUs the process may run on (a Slurm job’s
 thread.</p>
 </section>
 <section id="references">
-<h2><a class="toc-backref" href="#id16" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id17" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
 <p>Hansen, P. C. (1992). Analysis of discrete ill-posed problems by means of the
 L-curve. <em>SIAM Review</em>, 34(4), 561-580.</p>
 <p>Rodgers, C. D. (2000). <em>Inverse Methods for Atmospheric Sounding: Theory and
