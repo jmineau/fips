@@ -314,6 +314,21 @@ def _taylor_stats(
     return float(s_m) / scale, float(np.clip(r, -1.0, 1.0)), bias / scale
 
 
+def _mark(ax, shape, color, stats, label, zorder=4, face="none"):
+    """Draw one marker of a run on a Taylor diagram, at the radius and angle of its `stats` (std, r, bias)."""
+    ax.plot(
+        np.arccos(stats[1]),
+        stats[0],
+        shape,
+        color=color,
+        markersize=9,
+        markeredgewidth=1.5,
+        markerfacecolor=face,
+        zorder=zorder,
+        label=label,
+    )
+
+
 def plot_taylor_diagram(
     runs: Mapping[Hashable, Posterior | tuple[pd.Series | Vector, pd.Series | Vector]],
     *,
@@ -334,10 +349,13 @@ def plot_taylor_diagram(
 
     A posterior gives two points: an open marker at the modeled observations
     of its prior, ``problem.predict(problem.prior)``, and a filled one at
-    :attr:`~fips.Posterior.modeled_obs`, in one color. Both, and the
-    observations, are taken less the problem's offset, as
-    :attr:`~fips.Posterior.r2` takes them: an offset that varies (a
-    background) would otherwise put every run near the observations' point.
+    :attr:`~fips.Posterior.modeled_obs`, in the run's color and shape. Each
+    run has its own shape, and every outline is drawn above the filled
+    markers' see-through faces, so runs on one point (runs that share a
+    prior) all show. Both points, and the observations, are taken less the
+    problem's offset, as :attr:`~fips.Posterior.r2` takes them: an offset
+    that varies (a background) would otherwise put every run near the
+    observations' point.
 
     The diagram's statistics are centered, so a run that is low everywhere
     can sit on the observations' point; the legend gives each run's mean
@@ -389,7 +407,8 @@ def plot_taylor_diagram(
     so it means something only when the blocks share units.
     """
     plt = _require_matplotlib()
-    from matplotlib.projections.polar import PolarAxes  # the viz extra, as plt is
+    from matplotlib.colors import to_rgba  # the viz extra, as plt is
+    from matplotlib.projections.polar import PolarAxes
 
     if not runs:
         raise ValueError("runs is empty; give at least one run.")
@@ -467,29 +486,22 @@ def plot_taylor_diagram(
         # A legend entry for the stars, one in each run's color
         ax.plot([], [], "*", color="0.5", markersize=12, label="observations")
 
-    for name, ref, prior, run in points:
+    # Runs that share a prior, or fit alike, land on one point: each run has its own
+    # shape as well as its color, every outline is drawn above every see-through face,
+    # so each run's outline shows on any point
+    shapes = "osD^vPX<>p"
+    for i, (name, ref, prior, run) in enumerate(points):
+        color, shape = f"C{i}", shapes[i % len(shapes)]
+
         bias = f"{run[2]:+.2g}" if prior is None else f"{prior[2]:+.2g} → {run[2]:+.2g}"
-        (line,) = ax.plot(
-            np.arccos(run[1]), run[0], "o", markersize=8, label=f"{name} ({bias})"
-        )
+        style = (ax, shape, color)
+        _mark(*style, run, f"{name} ({bias})", zorder=3, face=to_rgba(color, 0.4))
+        _mark(*style, run, f"_{name} outline")
         if prior is not None:
-            ax.plot(
-                np.arccos(prior[1]),
-                prior[0],
-                "o",
-                markersize=8,
-                markerfacecolor="none",
-                color=line.get_color(),
-                label=f"_{name} prior",
-            )
+            _mark(*style, prior, f"_{name} prior")
         if not shared:
             ax.plot(
-                0,
-                ref,
-                "*",
-                color=line.get_color(),
-                markersize=12,
-                label=f"_{name} observations",
+                0, ref, "*", color=color, markersize=12, label=f"_{name} observations"
             )
 
     title = "mean bias" + (" (normalized)" if normalize else "")

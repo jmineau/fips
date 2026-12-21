@@ -685,6 +685,20 @@ class TestPlotTaylorDiagram:
         assert post.get_markerfacecolor() != "none"
         assert prior.get_color() == post.get_color()
 
+    def test_runs_that_share_a_prior_have_their_own_shape(self):
+        """Two runs on one point are told apart by shape, and a filled marker's face lets the one under it show."""
+        post = fips.solve(_taylor_problem())
+
+        _, ax = plot_taylor_diagram({"one": post, "two": post})
+
+        lines = {line.get_label(): line for line in ax.lines}
+        priors = [lines["_one prior"], lines["_two prior"]]
+        assert priors[0].get_xydata().tolist() == priors[1].get_xydata().tolist()
+        assert priors[0].get_marker() != priors[1].get_marker()
+        posts = [v for k, v in lines.items() if k.startswith(("one (", "two ("))]
+        assert posts[0].get_marker() != posts[1].get_marker()
+        assert all(p.get_markerfacecolor()[3] < 1 for p in posts)
+
     def test_normalize_puts_the_observations_at_one(self):
         """Normalized, the observations sit at 1 and each radius and bias is divided by their standard deviation."""
         problem = _taylor_problem()
@@ -713,7 +727,7 @@ class TestPlotTaylorDiagram:
 
         points = self._points(ax)
         label = f"withheld ({np.mean(modeled - obs):+.2g})"
-        assert set(points) == {"observations", label}
+        assert set(points) == {"observations", label, "_withheld outline"}
         theta, radius = points[label]
         assert np.cos(theta) == pytest.approx(np.corrcoef(obs, modeled)[0, 1])
         assert radius == pytest.approx(modeled.std(ddof=0))
