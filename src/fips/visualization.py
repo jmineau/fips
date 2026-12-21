@@ -491,5 +491,6 @@ def plot_taylor_diagram(
     title = "mean bias" + (" (normalized)" if normalize else "")
     if any(p[2] is not None for p in points):
         title = f"open: prior, filled: posterior\n{title}, prior → posterior"
-    ax.legend(title=title, loc="upper left", bbox_to_anchor=(1.02, 1))
+    # Outside the axes, in the figure, so that a plain savefig keeps it
+    fig.legend(title=title, loc="outside right upper")
     return fig, ax

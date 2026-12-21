@@ -667,11 +667,12 @@ class TestPlotTaylorDiagram:
         before = np.mean(problem.predict(problem.prior).values - problem.obs.values)
         after = np.mean(post.modeled_obs.values - problem.obs.values)
 
-        _, ax = plot_taylor_diagram({"run": post})
+        fig, _ = plot_taylor_diagram({"run": post})
 
-        labels = [t.get_text() for t in ax.get_legend().get_texts()]
+        (legend,) = fig.legends
+        labels = [t.get_text() for t in legend.get_texts()]
         assert f"run ({before:+.2g} → {after:+.2g})" in labels
-        assert "open: prior" in ax.get_legend().get_title().get_text()
+        assert "open: prior" in legend.get_title().get_text()
 
     def test_a_prior_is_open_and_a_posterior_filled_in_one_color(self):
         """The prior's marker is open, the posterior's filled, both in the run's color."""
