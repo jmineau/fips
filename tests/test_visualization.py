@@ -732,6 +732,11 @@ class TestPlotTaylorDiagram:
         self, scale, expected
     ):
         """A run named with a leading underscore is in the legend, and nothing else that is hidden is."""
+        mpl = pytest.importorskip("matplotlib")
+        if mpl.__version_info__ < (3, 10):
+            pytest.skip(
+                "matplotlib before 3.10 drops a legend label that starts with _"
+            )
         obs = pd.Series([1.0, 2.0, 4.0, 3.0])
 
         fig, _ = plot_taylor_diagram(
