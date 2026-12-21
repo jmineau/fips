@@ -315,8 +315,8 @@ def _taylor_stats(
 
 
 def _mark(ax, shape, color, stats, label, zorder=4, face="none"):
-    """Draw one marker of a run on a Taylor diagram, at the radius and angle of its `stats` (std, r, bias)."""
-    ax.plot(
+    """Draw one marker of a run on a Taylor diagram, at the radius and angle of its `stats` (std, r, bias); returns it."""
+    (line,) = ax.plot(
         np.arccos(stats[1]),
         stats[0],
         shape,
@@ -327,6 +327,7 @@ def _mark(ax, shape, color, stats, label, zorder=4, face="none"):
         zorder=zorder,
         label=label,
     )
+    return line
 
 
 def plot_taylor_diagram(
@@ -477,14 +478,18 @@ def plot_taylor_diagram(
             t, r, rms, levels=5, colors="0.6", linestyles="--", linewidths=0.8
         )
         ax.clabel(arcs, fontsize=8, fmt="%.2g")
-        ax.plot(0, refs[0], "*", color="k", markersize=12, label="observations")
+        (star,) = ax.plot(
+            0, refs[0], "*", color="k", markersize=12, label="observations"
+        )
         # A legend entry that says what the dashed arcs are
-        ax.plot(
+        (dashes,) = ax.plot(
             [], [], "--", color="0.6", linewidth=0.8, label="centered RMS difference"
         )
+        legend = [(star, "observations"), (dashes, "centered RMS difference")]
     else:
         # A legend entry for the stars, one in each run's color
-        ax.plot([], [], "*", color="0.5", markersize=12, label="observations")
+        (star,) = ax.plot([], [], "*", color="0.5", markersize=12, label="observations")
+        legend = [(star, "observations")]
 
     # Runs that share a prior, or fit alike, land on one point: each run has its own
     # shape as well as its color, every outline is drawn above every see-through face,
@@ -495,7 +500,9 @@ def plot_taylor_diagram(
 
         bias = f"{run[2]:+.2g}" if prior is None else f"{prior[2]:+.2g} → {run[2]:+.2g}"
         style = (ax, shape, color)
-        _mark(*style, run, f"{name} ({bias})", zorder=3, face=to_rgba(color, 0.4))
+        label = f"{name} ({bias})"
+        face = _mark(*style, run, label, zorder=3, face=to_rgba(color, 0.4))
+        legend.append((face, label))
         _mark(*style, run, f"_{name} outline")
         if prior is not None:
             _mark(*style, prior, f"_{name} prior")
@@ -508,5 +515,8 @@ def plot_taylor_diagram(
     if any(p[2] is not None for p in points):
         title = f"open: prior, filled: posterior\n{title}, prior → posterior"
     # Outside the axes, in the figure, so that a plain savefig keeps it
-    fig.legend(title=title, loc="outside right upper")
+    # Handles given outright: the automatic legend drops a label that starts with "_",
+    # as a run's name may
+    handles, labels = zip(*legend, strict=True)
+    fig.legend(handles, labels, title=title, loc="outside right upper")
     return fig, ax

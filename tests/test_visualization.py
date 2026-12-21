@@ -717,6 +717,29 @@ class TestPlotTaylorDiagram:
         after = np.mean(post.modeled_obs.values - problem.obs.values) / s_o
         assert any(f"→ {after:+.2g})" in k for k in points)
 
+    @pytest.mark.parametrize(
+        ("scale", "expected"),
+        [
+            (
+                1.0,
+                ["observations", "centered RMS difference", "_test (-0.5)", "b (+1)"],
+            ),
+            (2.0, ["observations", "_test (-0.5)", "b (-1.5)"]),
+        ],
+        ids=["shared observations", "own observations"],
+    )
+    def test_a_name_that_starts_with_an_underscore_is_in_the_legend(
+        self, scale, expected
+    ):
+        """A run named with a leading underscore is in the legend, and nothing else that is hidden is."""
+        obs = pd.Series([1.0, 2.0, 4.0, 3.0])
+
+        fig, _ = plot_taylor_diagram(
+            {"_test": (obs, obs * 0.8), "b": (obs * scale, obs + 1)}
+        )
+
+        assert [t.get_text() for t in fig.legends[0].get_texts()] == expected
+
     def test_a_pair_is_matched_by_label_and_has_no_prior(self):
         """A pair (observations, modeled) is matched by label, in any order, and drawn with one filled marker."""
         index = pd.Index(list("abcdef"), name="site")
