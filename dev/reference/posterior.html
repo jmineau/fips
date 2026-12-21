@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5d71e2de"></script>
+    <script src="../_static/documentation_options.js?v=3a9f36ab"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -1112,7 +1112,7 @@ knows. <a class="reference internal" href="../guides/methods.html"><span class="
 from the solve (a <a class="reference internal" href="api/fips.posterior.Solution.html#fips.posterior.Solution" title="fips.posterior.Solution"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solution</span></code></a>), answers with unlabeled
 arrays, and the posterior puts the problem’s labels on them and derives the
 rest (the averaging kernel, the innovation covariance, the diagnostics, the
-summary). So every method’s posterior has the same members, and the table
+summary). So every method’s posterior has the same attributes, and the table
 below says which each kind of answer can give.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -1400,11 +1400,11 @@ without an <span class="math notranslate nohighlight">\(n \times n\)</span> matr
 </section>
 <section id="what-a-posterior-can-give">
 <span id="posterior-members"></span><h2>What a posterior can give<a class="headerlink" href="#what-a-posterior-can-give" title="Link to this heading">#</a></h2>
-<p>A posterior’s members belong to its kind of answer, not to its method. There
+<p>A posterior’s attributes belong to its kind of answer, not to its method. There
 are three kinds: a <em>Gaussian</em> posterior (<code class="docutils literal notranslate"><span class="pre">estimate</span></code> is its mean and the
 covariance is known), a <em>sampled</em> one (<code class="docutils literal notranslate"><span class="pre">estimate</span></code> is the mode, and the mean,
 the spread and the intervals come from kept draws) and a <em>low-rank</em> one (the
-covariance is kept as <code class="docutils literal notranslate"><span class="pre">rank</span></code> directions). A member a kind cannot give raises
+covariance is kept as <code class="docutils literal notranslate"><span class="pre">rank</span></code> directions). An attribute a kind cannot give raises
 <a class="reference internal" href="api/fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnavailableError</span></code></a>, which is both an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AttributeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">AttributeError</span></code></a> and a
 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypeError</span></code></a>, so <code class="docutils literal notranslate"><span class="pre">hasattr(post,</span> <span class="pre">&quot;at_bound&quot;)</span></code> is False where it would
 raise.</p>
@@ -1416,7 +1416,7 @@ raise.</p>
 <col style="width: 28.0%" />
 </colgroup>
 <thead>
-<tr class="row-odd"><th class="head stub"><p>Member</p></th>
+<tr class="row-odd"><th class="head stub"><p>Attribute</p></th>
 <th class="head"><p>Gaussian</p></th>
 <th class="head"><p>Sampled</p></th>
 <th class="head"><p>Low-rank</p></th>
@@ -1514,7 +1514,7 @@ step for them.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="api/fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UnavailableError</span></code></a></p></td>
-<td><p>Raised when a posterior is asked for a member the method that solved it cannot give.</p></td>
+<td><p>Raised when a posterior is asked for an attribute the method that solved it cannot give.</p></td>
 </tr>
 </tbody>
 </table>

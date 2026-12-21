@@ -188,7 +188,7 @@ posterior summarized at its mode, and refused where neither holds:
   analytic solve of the same problem gives the exact evidence.
 
 A method that cannot give it raises :class:`~fips.UnavailableError`, saying
-why. The :ref:`members table <posterior-members>` lists it with the rest.
+why. The :ref:`attributes table <posterior-members>` lists it with the rest.
 
 
 Against a reduced chi-squared of 1

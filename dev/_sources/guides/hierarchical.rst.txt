@@ -152,7 +152,7 @@ estimate, and the name is the one a sampled :class:`~fips.Posterior` uses for
 it), :attr:`~fips.Hierarchical.variances`, :meth:`~fips.Hierarchical.cov`,
 :meth:`~fips.Hierarchical.uncertainty` and :meth:`~fips.Hierarchical.sample`
 read the state, or its aggregates with ``W``, from the draws, as a
-:class:`~fips.Posterior`'s members of the same names do. The intervals are the
+:class:`~fips.Posterior`'s attributes of the same names do. The intervals are the
 draws' quantiles, and ``uncertainty`` (columns ``estimate``, ``mean``,
 ``posterior_std``, ``lower``, ``upper``) has no prior columns: the prior of the
 state depends on the hyperparameters.

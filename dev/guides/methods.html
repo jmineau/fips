@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5d71e2de"></script>
+    <script src="../_static/documentation_options.js?v=3a9f36ab"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -628,10 +628,10 @@ method used</strong>, so observations that tell nothing reduce nothing: for
 <code class="docutils literal notranslate"><span class="pre">&quot;bounded&quot;</span></code> the prior with the bounds (cut at them, or set to them for
 rectified draws), from draws of it made as the posterior’s are; for
 <code class="docutils literal notranslate"><span class="pre">&quot;ensemble&quot;</span></code> the spread of its prior members; for the others the problem’s
-prior. A member a kind cannot give raises
+prior. An attribute a kind cannot give raises
 <a class="reference internal" href="../reference/api/fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnavailableError</span></code></a>; for example, the data worth needs an
 estimate linear in the observations, which only the analytic method gives.
-The <a class="reference internal" href="../reference/posterior.html#posterior-members"><span class="std std-ref">members table</span></a> lists every member for every
+The <a class="reference internal" href="../reference/posterior.html#posterior-members"><span class="std std-ref">attributes table</span></a> lists every attribute for every
 kind.</p>
 </section>
 <section id="keeping-a-quantity-positive">
@@ -709,10 +709,10 @@ the factors. <code class="docutils literal notranslate"><span class="pre">&quot;
 the first time a spread is asked for, cost a step of the state’s size for each
 time a draw meets a bound. <code class="docutils literal notranslate"><span class="pre">&quot;gauss_newton&quot;</span></code> costs a solve per iteration
 (typically a handful) and then its draws, each several runs of the model and
-its Jacobian’s transpose. <code class="docutils literal notranslate"><span class="pre">&quot;ensemble&quot;</span></code> costs one run of the model per member,
-done by you. <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code> costs products with <span class="math notranslate nohighlight">\(H\)</span> and its transpose:
-one per conjugate-gradient step, and <code class="docutils literal notranslate"><span class="pre">rank</span></code> more for the uncertainty. Each
-method’s page says what it scales with.</p>
+its Jacobian’s transpose. <code class="docutils literal notranslate"><span class="pre">&quot;ensemble&quot;</span></code> costs one run of the model per member, made by fips or, with
+<code class="docutils literal notranslate"><span class="pre">predicted=</span></code>, by you. <code class="docutils literal notranslate"><span class="pre">&quot;variational&quot;</span></code> costs products with <span class="math notranslate nohighlight">\(H\)</span> and its
+transpose: one per conjugate-gradient step, and <code class="docutils literal notranslate"><span class="pre">rank</span></code> more for the
+uncertainty. Each method’s page says what it scales with.</p>
 </section>
 </section>
 

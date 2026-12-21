@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=5d71e2de"></script>
+    <script src="../../_static/documentation_options.js?v=3a9f36ab"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -531,12 +531,12 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_key_labels</span><span class="p">(</span>
     <span class="n">index</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">block</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dropna</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the group label one key gives each label of a block, as an Index named after its level.</span>
+<span class="sd">    Return the group label one key gives each label of a block, as an Index named after its level, and which labels it placed.</span>
 
-<span class="sd">    With `dropna`, a label the key cannot place gets a missing (NaN) group</span>
-<span class="sd">    instead of raising.</span>
+<span class="sd">    With `dropna`, a label the key cannot place is not placed (its group</span>
+<span class="sd">    label is a stand-in, of the labels' dtype) instead of raising.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -546,7 +546,8 @@
 <span class="sd">        If the block lacks the key's level, or the key cannot place a label.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">_level</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">block</span><span class="p">)</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="n">_level</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">block</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">labels</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">IntervalIndex</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -613,13 +614,14 @@
     <span class="n">name</span><span class="p">:</span> <span class="n">Hashable</span><span class="p">,</span>
     <span class="n">block</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">dropna</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the entry of `to` at the position of each label's value in `lookup`.</span>
+<span class="sd">    Return the entry of `to` at the position of each label's value in `lookup`, and which labels it placed.</span>
 
 <span class="sd">    `lookup`'s name is the level read; the result is named `name`. With</span>
-<span class="sd">    `dropna`, a value not in `lookup` gets a missing (NaN) group instead of</span>
-<span class="sd">    raising, as does one `to` maps to NaN.</span>
+<span class="sd">    `dropna`, a value not in `lookup` is not placed instead of raising (its</span>
+<span class="sd">    entry is the first of `to`, a stand-in that keeps the dtype); a value `to`</span>
+<span class="sd">    maps to NaN is placed with a NaN group, which `_groups` leaves out.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -639,11 +641,19 @@
                 <span class="sa">f</span><span class="s2">"Level </span><span class="si">{</span><span class="n">lookup</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> of block </span><span class="si">{</span><span class="n">block</span><span class="si">!r}</span><span class="s2"> and the intervals "</span>
                 <span class="s2">"of the IntervalIndex are not both time-zone aware or both naive."</span>
             <span class="p">)</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">as_unit</span><span class="p">(</span><span class="n">lookup</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span>
+        <span class="c1"># the finer unit holds both sides exactly (a cast to the coarser one truncates)</span>
+        <span class="n">unit</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span> <span class="n">lookup</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="p">(</span><span class="s2">"s"</span><span class="p">,</span> <span class="s2">"ms"</span><span class="p">,</span> <span class="s2">"us"</span><span class="p">,</span> <span class="s2">"ns"</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">as_unit</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span>
+        <span class="n">lookup</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">IntervalIndex</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span>
+            <span class="n">lookup</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">as_unit</span><span class="p">(</span><span class="n">unit</span><span class="p">),</span>
+            <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">lookup</span><span class="o">.</span><span class="n">right</span><span class="p">)</span><span class="o">.</span><span class="n">as_unit</span><span class="p">(</span><span class="n">unit</span><span class="p">),</span>
+            <span class="n">closed</span><span class="o">=</span><span class="n">lookup</span><span class="o">.</span><span class="n">closed</span><span class="p">,</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">lookup</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+        <span class="p">)</span>
     <span class="n">positions</span> <span class="o">=</span> <span class="n">lookup</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">dropna</span><span class="p">:</span>
         <span class="n">groups</span> <span class="o">=</span> <span class="n">to</span><span class="o">.</span><span class="n">take</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">groups</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">positions</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">),</span> <span class="n">positions</span> <span class="o">&gt;=</span> <span class="mi">0</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">positions</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="n">where</span> <span class="o">=</span> <span class="p">(</span>
             <span class="s2">"outside every interval"</span>
@@ -663,7 +673,7 @@
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">block</span><span class="si">!r}</span><span class="s2">) to a missing (NaN) group. Give each a group, or leave "</span>
             <span class="s2">"their labels out of the space."</span>
         <span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_groups</span><span class="p">(</span>
@@ -672,7 +682,8 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return the group of each label of `blocks` (their labels in order) and the groups, sorted.</span>
 
-<span class="sd">    With `dropna`, a label that a key cannot place is in no group: its code is -1.</span>
+<span class="sd">    With `dropna`, a label that a key cannot place, or that has a missing (NaN)</span>
+<span class="sd">    group, is in no group: its code is -1.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -684,17 +695,22 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">keys</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"`by` needs at least one key."</span><span class="p">)</span>
     <span class="n">columns</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">keyed</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># which labels each key placed</span>
     <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">):</span>
             <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_binned</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span>
             <span class="k">continue</span>
         <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">_key_labels</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">dropna</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">]</span>
-        <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">part</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">]</span>
+        <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">labels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">labels</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">labels</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">keyed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">part</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">]))</span>
     <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">column</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">))</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Two keys in `by` label the same level: </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
     <span class="n">labels</span> <span class="o">=</span> <span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span>
     <span class="n">placed</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">logical_or</span><span class="o">.</span><span class="n">reduce</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">isna</span><span class="p">())</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">key_placed</span> <span class="ow">in</span> <span class="n">keyed</span><span class="p">:</span>
+        <span class="n">placed</span> <span class="o">&amp;=</span> <span class="n">key_placed</span>
     <span class="n">groups</span> <span class="o">=</span> <span class="n">_sorted</span><span class="p">(</span><span class="n">labels</span><span class="p">[</span><span class="n">placed</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
     <span class="n">codes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">intp</span><span class="p">)</span>
     <span class="n">codes</span><span class="p">[</span><span class="n">placed</span><span class="p">]</span> <span class="o">=</span> <span class="n">groups</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">labels</span><span class="p">[</span><span class="n">placed</span><span class="p">])</span>

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5d71e2de"></script>
+    <script src="../_static/documentation_options.js?v=3a9f36ab"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -738,8 +738,8 @@ Choose it with <code class="docutils literal notranslate"><span class="pre">tria
 <section id="what-the-posterior-reports">
 <h2><a class="toc-backref" href="#id3" role="doc-backlink">What the posterior reports</a><a class="headerlink" href="#what-the-posterior-reports" title="Link to this heading">#</a></h2>
 <p>The ensemble’s posterior is a Gaussian one, written from the updated members.
-The <a class="reference internal" href="../reference/posterior.html#posterior-members"><span class="std std-ref">members table</span></a> lists every member for every kind
-of answer; for the ensemble:</p>
+The <a class="reference internal" href="../reference/posterior.html#posterior-members"><span class="std std-ref">attributes table</span></a> lists every attribute for every
+kind of answer; for the ensemble:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="../reference/api/fips.Posterior.estimate.html#fips.Posterior.estimate" title="fips.Posterior.estimate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">estimate</span></code></a> (and <a class="reference internal" href="../reference/api/fips.Posterior.mean.html#fips.Posterior.mean" title="fips.Posterior.mean"><code class="xref py py-attr docutils literal notranslate"><span class="pre">mean</span></code></a>) is the
 mean of the updated members. <a class="reference internal" href="../reference/api/fips.Posterior.variances.html#fips.Posterior.variances" title="fips.Posterior.variances"><code class="xref py py-attr docutils literal notranslate"><span class="pre">variances</span></code></a>,
@@ -804,7 +804,8 @@ factor.</p></li>
 </section>
 <section id="cost">
 <h2><a class="toc-backref" href="#id6" role="doc-backlink">Cost</a><a class="headerlink" href="#cost" title="Link to this heading">#</a></h2>
-<p><strong>The cost is the runs</strong>: <span class="math notranslate nohighlight">\(N\)</span> runs of the model, made by you, once.
+<p><strong>The cost is the runs</strong>: <span class="math notranslate nohighlight">\(N\)</span> runs of the model, once, made by fips or,
+with <code class="docutils literal notranslate"><span class="pre">predicted=</span></code>, by you.
 Everything fips does is small beside them. Without localization, the update
 is a thin SVD of the whitened runs, <span class="math notranslate nohighlight">\(O(m N \min(m, N))\)</span>, and products
 with the <span class="math notranslate nohighlight">\(n \times N\)</span> members. With localization, it eigendecomposes an

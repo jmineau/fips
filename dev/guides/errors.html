@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5d71e2de"></script>
+    <script src="../_static/documentation_options.js?v=3a9f36ab"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -515,7 +515,7 @@ are in <a class="reference internal" href="posterior.html#warnings"><span class=
 <li><p><a class="reference internal" href="#a-matrix-that-is-not-a-covariance" id="id5">A matrix that is not a covariance</a></p></li>
 <li><p><a class="reference internal" href="#a-pandas-object-where-an-array-goes-or-the-reverse" id="id6">A pandas object where an array goes, or the reverse</a></p></li>
 <li><p><a class="reference internal" href="#an-unknown-method-or-option" id="id7">An unknown method or option</a></p></li>
-<li><p><a class="reference internal" href="#a-member-the-answer-cannot-give" id="id8">A member the answer cannot give</a></p></li>
+<li><p><a class="reference internal" href="#an-attribute-the-answer-cannot-give" id="id8">An attribute the answer cannot give</a></p></li>
 <li><p><a class="reference internal" href="#a-solve-that-does-not-converge" id="id9">A solve that does not converge</a></p></li>
 </ul>
 </nav>
@@ -634,11 +634,11 @@ and the message lists them:</p>
 </pre></div>
 </div>
 </section>
-<section id="a-member-the-answer-cannot-give">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">A member the answer cannot give</a><a class="headerlink" href="#a-member-the-answer-cannot-give" title="Link to this heading">#</a></h2>
-<p>A posterior member that its kind of answer cannot give raises
+<section id="an-attribute-the-answer-cannot-give">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">An attribute the answer cannot give</a><a class="headerlink" href="#an-attribute-the-answer-cannot-give" title="Link to this heading">#</a></h2>
+<p>A posterior attribute that its kind of answer cannot give raises
 <a class="reference internal" href="../reference/api/fips.UnavailableError.html#fips.UnavailableError" title="fips.UnavailableError"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnavailableError</span></code></a>, which says which method can. It is both an
-<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AttributeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">AttributeError</span></code></a> and a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypeError</span></code></a>. The <a class="reference internal" href="../reference/posterior.html#posterior-members"><span class="std std-ref">members table</span></a> lists what each kind gives:</p>
+<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AttributeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">AttributeError</span></code></a> and a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TypeError</span></code></a>. The <a class="reference internal" href="../reference/posterior.html#posterior-members"><span class="std std-ref">attributes table</span></a> lists what each kind gives:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [14]: </span><span class="n">fips</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">toy</span><span class="p">)</span><span class="o">.</span><span class="n">at_bound</span>
 <span class="go">UnavailableError: The method that solved this problem cannot give which state elements sit on a bound. Solve with "bounded" and a finite bound.</span>
 </pre></div>
@@ -712,7 +712,7 @@ to check (<code class="docutils literal notranslate"><span class="pre">&quot;bou
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-matrix-that-is-not-a-covariance">A matrix that is not a covariance</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-pandas-object-where-an-array-goes-or-the-reverse">A pandas object where an array goes, or the reverse</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#an-unknown-method-or-option">An unknown method or option</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-member-the-answer-cannot-give">A member the answer cannot give</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#an-attribute-the-answer-cannot-give">An attribute the answer cannot give</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-solve-that-does-not-converge">A solve that does not converge</a></li>
 </ul>
   </nav></div>
