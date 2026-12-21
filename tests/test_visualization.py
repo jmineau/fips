@@ -762,6 +762,12 @@ class TestPlotTaylorDiagram:
         assert points["_b observations"][1] == pytest.approx(2 * obs.std(ddof=0))
         assert not ax.collections
         assert normalized.collections
+        legends = [
+            [t.get_text() for t in fig.legends[0].get_texts()]
+            for fig in (ax.figure, normalized.figure)
+        ]
+        assert "centered RMS difference" not in legends[0]
+        assert "centered RMS difference" in legends[1]
         assert self._points(normalized)["observations"][1] == pytest.approx(1.0)
 
     @pytest.mark.parametrize(

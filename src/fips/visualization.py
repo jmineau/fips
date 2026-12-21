@@ -459,6 +459,10 @@ def plot_taylor_diagram(
         )
         ax.clabel(arcs, fontsize=8, fmt="%.2g")
         ax.plot(0, refs[0], "*", color="k", markersize=12, label="observations")
+        # A legend entry that says what the dashed arcs are
+        ax.plot(
+            [], [], "--", color="0.6", linewidth=0.8, label="centered RMS difference"
+        )
     else:
         # A legend entry for the stars, one in each run's color
         ax.plot([], [], "*", color="0.5", markersize=12, label="observations")
