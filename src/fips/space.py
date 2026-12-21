@@ -118,6 +118,15 @@ def _checked_block(name: str, index: pd.Index) -> pd.Index:
     return index
 
 
+def _exact_as_float(values: pd.Index) -> bool:
+    """Whether integer labels survive the round trip to float64 (floats always do)."""
+    if isinstance(values.dtype, pd.CategoricalDtype):  # judge the labels, not the codes
+        values = values.astype(values.dtype.categories.dtype)
+    if values.dtype.kind not in "iu":
+        return True
+    return bool(((values >= -(2**53)) & (values <= 2**53)).all())
+
+
 class Space:
     """
     An ordered set of named blocks, each labeled by its own pandas index.
@@ -125,7 +134,8 @@ class Space:
     A space labels a state vector, the observations, or one axis of a
     matrix. Each block keeps the index it was given, with its own levels; a
     level that several blocks have needs one time zone and a common dtype
-    (``datetime64[ns]`` and ``[us]``, or ``int64`` and ``float64``, are fine).
+    (``datetime64[ns]`` and ``[us]``, or ``int64`` and ``float64``, are fine;
+    integer labels beyond ``2**53`` are not, as ``float64`` would merge them).
     :attr:`index` puts them together as one
     :class:`pandas.MultiIndex` with a ``block`` level first. A level that one
     block has and another does not is missing (NaN) on the other block's rows.
@@ -150,7 +160,8 @@ class Space:
         If two blocks have the same name, a block has no labels, an unnamed
         level, a ``block`` level, a missing label or a label twice, two blocks
         have a level in different time zones (or aware in one, naive in the
-        other) or of dtypes with no common one (numbers and text), or
+        other) or of dtypes with no common one (numbers and text), integer
+        labels past 2**53 share a level with a dtype that pads it to float, or
         `levels` does not name each level once.
 
     See Also
@@ -200,6 +211,8 @@ class Space:
         self._blocks = checked
 
         firsts: dict[Hashable, tuple[str, pd.Index]] = {}
+        # per level, each block's first label and whether its integers are exact as floats
+        held: dict[Hashable, list[tuple[str, pd.Index, bool]]] = {}
         for name, index in checked.items():
             for at, level in enumerate(index.names):
                 # one label each: pandas 2.0 appends two empty resolutions to object
@@ -208,15 +221,35 @@ class Space:
                 dtype = values.dtype
                 # pandas pads two time zones, or labels of no common type, to object;
                 # text beside text (object, str or category) is left alone
-                joined = other.append(values).dtype
                 if (
-                    joined == np.dtype(object)
+                    other.append(values).dtype == np.dtype(object)
                     and not dtype.kind == other.dtype.kind == "O"
                 ):
                     raise ValueError(
                         f"Level {level!r} is {other.dtype} in block {first!r} and {dtype} "
                         f"in block {name!r}: convert one so the blocks agree (for "
                         'time zones, ``tz_convert("UTC")``).'
+                    )
+                blocks_so_far = held.setdefault(level, [])
+                blocks_so_far.append(
+                    (name, values, _exact_as_float(index.get_level_values(at)))
+                )
+                # a float union holds an integer past 2**53 as another integer's label
+                union = blocks_so_far[0][1]
+                for _, v, _ok in blocks_so_far[1:]:
+                    union = union.append(v)
+                inexact = next((b for b in blocks_so_far if not b[2]), None)
+                if union.dtype.kind == "f" and inexact is not None:
+                    bad, other_block = (
+                        inexact,
+                        next(
+                            b for b in blocks_so_far if b[1].dtype != inexact[1].dtype
+                        ),
+                    )
+                    raise ValueError(
+                        f"Level {level!r} is {bad[1].dtype} in block {bad[0]!r} and "
+                        f"{other_block[1].dtype} in block {other_block[0]!r}: convert one "
+                        "so the blocks agree (integers past 2**53 are not exact as floats)."
                     )
 
         seen: list[Hashable] = list(
