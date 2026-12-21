@@ -74,12 +74,12 @@ def _level(index: pd.Index, level: Hashable, block: str) -> pd.Index:
 
 def _key_labels(
     index: pd.Index, key: Any, block: str, dropna: bool = False
-) -> pd.Index:
+) -> tuple[pd.Index, np.ndarray]:
     """
-    Return the group label one key gives each label of a block, as an Index named after its level.
+    Return the group label one key gives each label of a block, as an Index named after its level, and which labels it placed.
 
-    With `dropna`, a label the key cannot place gets a missing (NaN) group
-    instead of raising.
+    With `dropna`, a label the key cannot place is not placed (its group
+    label is a stand-in, of the labels' dtype) instead of raising.
 
     Raises
     ------
@@ -89,7 +89,8 @@ def _key_labels(
         If the block lacks the key's level, or the key cannot place a label.
     """
     if isinstance(key, str):
-        return _level(index, key, block)
+        labels = _level(index, key, block)
+        return labels, np.ones(len(labels), dtype=bool)
     if isinstance(key, pd.IntervalIndex):
         if key.name is None:
             raise ValueError(
@@ -156,13 +157,14 @@ def _mapped(
     name: Hashable,
     block: str,
     dropna: bool = False,
-) -> pd.Index:
+) -> tuple[pd.Index, np.ndarray]:
     """
-    Return the entry of `to` at the position of each label's value in `lookup`.
+    Return the entry of `to` at the position of each label's value in `lookup`, and which labels it placed.
 
     `lookup`'s name is the level read; the result is named `name`. With
-    `dropna`, a value not in `lookup` gets a missing (NaN) group instead of
-    raising, as does one `to` maps to NaN.
+    `dropna`, a value not in `lookup` is not placed instead of raising (its
+    entry is the first of `to`, a stand-in that keeps the dtype); a value `to`
+    maps to NaN is placed with a NaN group, which `_groups` leaves out.
 
     Raises
     ------
@@ -194,7 +196,7 @@ def _mapped(
     positions = lookup.get_indexer(values)
     if dropna:
         groups = to.take(np.maximum(positions, 0))
-        return pd.Index(groups.where(positions >= 0), name=name)
+        return pd.Index(groups, name=name), positions >= 0
     if (positions < 0).any():
         where = (
             "outside every interval"
@@ -214,7 +216,7 @@ def _mapped(
             f"{block!r}) to a missing (NaN) group. Give each a group, or leave "
             "their labels out of the space."
         )
-    return pd.Index(groups, name=name)
+    return pd.Index(groups, name=name), np.ones(len(groups), dtype=bool)
 
 
 def _groups(
@@ -223,7 +225,8 @@ def _groups(
     """
     Return the group of each label of `blocks` (their labels in order) and the groups, sorted.
 
-    With `dropna`, a label that a key cannot place is in no group: its code is -1.
+    With `dropna`, a label that a key cannot place, or that has a missing (NaN)
+    group, is in no group: its code is -1.
 
     Raises
     ------
@@ -235,17 +238,22 @@ def _groups(
     if not keys:
         raise ValueError("`by` needs at least one key.")
     columns = []
+    keyed = []  # which labels each key placed
     for key in keys:
         if isinstance(key, pd.Grouper):
             columns.append(_binned(blocks, key))
             continue
         parts = [_key_labels(index, key, name, dropna) for name, index in blocks]
-        columns.append(parts[0].append(parts[1:]) if len(parts) > 1 else parts[0])
+        labels = [part[0] for part in parts]
+        columns.append(labels[0].append(labels[1:]) if len(labels) > 1 else labels[0])
+        keyed.append(np.concatenate([part[1] for part in parts]))
     names = [column.name for column in columns]
     if len(set(names)) < len(names):
         raise ValueError(f"Two keys in `by` label the same level: {names}.")
     labels = columns[0] if len(columns) == 1 else pd.MultiIndex.from_arrays(columns)
     placed = ~np.logical_or.reduce([np.asarray(column.isna()) for column in columns])
+    for key_placed in keyed:
+        placed &= key_placed
     groups = _sorted(labels[placed].unique())
     codes = np.full(len(labels), -1, dtype=np.intp)
     codes[placed] = groups.get_indexer(labels[placed])

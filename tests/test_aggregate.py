@@ -239,6 +239,43 @@ def test_dropna_leaves_out_a_label_mapped_to_nan():
     np.testing.assert_array_equal(W.dense(), [[1.0, 0.0, 1.0]])
 
 
+def test_dropna_keeps_integer_groups_integer():
+    """Groups of integer ids stay int64 when a label is left out, and ids past 2**53 stay apart."""
+    space = Space({"flux": _CELLS})
+    ids = pd.Series([2**53, 2**53 + 1], index=_CELLS[:2], name="region")
+    W = fips.aggregate.sum(space, by=ids, dropna=True)
+    rows = W.rows.select("flux")
+    assert rows.dtype == np.int64
+    assert list(rows) == [2**53, 2**53 + 1]
+    np.testing.assert_array_equal(W.dense(), [[1, 0, 0], [0, 1, 0]])
+
+
+def test_dropna_keeps_the_integer_edges_of_an_interval_index():
+    """An IntervalIndex of integer edges labels its groups with ints, whichever labels fall outside."""
+    space = Space({"flux": pd.Index([5, 15, 25], name="depth")})
+    bins = pd.IntervalIndex.from_breaks([0, 10, 20], closed="left", name="depth")
+    W = fips.aggregate.sum(space, by=bins, dropna=True)
+    rows = W.rows.select("flux")
+    assert rows.dtype == np.int64
+    assert list(rows) == [0, 10]
+    np.testing.assert_array_equal(W.dense(), [[1, 0, 0], [0, 1, 0]])
+
+
+def test_dropna_places_a_label_only_when_every_key_does():
+    """With two keys, a label one key cannot place stays out though the other gives it a group."""
+    cells = pd.Index(["a", "b", "c"], name="cell")
+    days = pd.Index([1, 2], name="day")
+    space = Space({"flux": pd.MultiIndex.from_product([cells, days])})
+    region = pd.Series([10, 20], index=cells[:2], name="region")
+    first_day = pd.IntervalIndex.from_breaks([0, 1], closed="right", name="day")
+    W = fips.aggregate.sum(space, by=[region, first_day], dropna=True)
+    rows = W.rows.select("flux")
+    assert list(rows) == [(10, 1), (20, 1)]
+    expected = np.zeros((2, len(space)))
+    expected[0, 0] = expected[1, 2] = 1  # cell a day 1, cell b day 1
+    np.testing.assert_array_equal(_dense(W, space), expected)
+
+
 def test_dropna_leaves_out_a_block_with_no_label_placed():
     """A block whose labels no key places is not in the rows; no label at all raises."""
     space = Space(
