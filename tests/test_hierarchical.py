@@ -32,6 +32,7 @@ the truth in 90% of them.
 
 import math
 import pickle
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
@@ -43,6 +44,7 @@ import fips
 import fips._hierarchical
 from fips._draws import _diagnostics
 from fips._hierarchical import _Scales
+from fips.covariance import CorrelationModel
 from fips.distributions import HalfNormal, LogNormal, Uniform
 from fips.methods import _shared
 from tests.helpers import correlated_problem
@@ -528,6 +530,44 @@ def test_a_covariance_that_is_not_positive_semidefinite_has_zero_density():
         build, {"rho": Uniform(-1.5, 1.5)}, draws=200, burn_in=100, seed=0
     )
     assert (result.hyperparameters["rho"].abs() < 1.0).all()
+
+
+def test_a_custom_correlation_that_is_not_positive_semidefinite_has_zero_density():
+    """#515: a custom model whose matrix is not positive semidefinite at some hyperparameters is stepped past, as a matrix given to `Covariance` is."""
+
+    @dataclass(frozen=True, init=False)
+    class Equal(CorrelationModel):
+        """Every two labels correlated by `a`: positive semidefinite only for ``a >= -1/(n-1)``."""
+
+        a: float
+
+        def __init__(self, a):
+            object.__setattr__(self, "a", float(a))
+            object.__setattr__(self, "levels", ())
+
+        def correlation(self, coords):
+            n = len(coords)
+            return (1 - self.a) * np.eye(n) + self.a * np.ones((n, n))
+
+    state = fips.Space({"x": pd.Index(list("abcd"), name="cell")})
+    obs = fips.Space({"z": pd.RangeIndex(6, name="obs")})
+    rng = np.random.default_rng(0)
+    H = fips.Operator(rng.standard_normal((6, 4)), obs, state)
+    z = fips.Vector(rng.standard_normal(6), obs)
+
+    def build(h):
+        return fips.Problem(
+            fips.Vector(np.zeros(4), state),
+            Equal(h["a"]).with_std(1.0),
+            z,
+            fips.Independent().with_std(1.0),
+            H,
+        )
+
+    result = fips.hierarchical(
+        build, {"a": Uniform(-0.9, 0.9)}, draws=40, burn_in=20, chains=1, seed=0
+    )
+    assert (result.hyperparameters["a"] >= -1 / 3).all()
 
 
 @pytest.mark.parametrize(

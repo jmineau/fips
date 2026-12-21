@@ -130,7 +130,8 @@ class CorrelationModel(ABC):
         try:
             _ = form._root  # an eigenvalue below zero past roundoff raises
         except LinAlgError as err:
-            raise ValueError(
+            # a LinAlgError, so hierarchical's search treats it as zero density
+            raise LinAlgError(
                 f"{self!r}.correlation did not return a correlation matrix: {err}"
             ) from None
         return form
