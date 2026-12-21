@@ -158,7 +158,8 @@ class Space:
         If two blocks have the same name, a block has no labels, an unnamed
         level, a ``block`` level, a missing label or a label twice, two blocks
         have a level in different time zones (or aware in one, naive in the
-        other) or of dtypes with no common one (numbers and text), or
+        other) or of dtypes with no common one (numbers and text), integer
+        labels past 2**53 share a level with a dtype that pads it to float, or
         `levels` does not name each level once.
 
     See Also
@@ -207,34 +208,47 @@ class Space:
             raise ValueError("A space needs at least one block.")
         self._blocks = checked
 
-        firsts: dict[Hashable, tuple[str, pd.Index, int]] = {}
+        firsts: dict[Hashable, tuple[str, pd.Index]] = {}
+        # per level, each block's first label and whether its integers are exact as floats
+        held: dict[Hashable, list[tuple[str, pd.Index, bool]]] = {}
         for name, index in checked.items():
             for at, level in enumerate(index.names):
                 # one label each: pandas 2.0 appends two empty resolutions to object
                 values = index.get_level_values(at)[:1]
-                first, before, before_at = firsts.setdefault(level, (name, index, at))
-                other = before.get_level_values(before_at)[:1]
+                first, other = firsts.setdefault(level, (name, values))
                 dtype = values.dtype
                 # pandas pads two time zones, or labels of no common type, to object;
                 # text beside text (object, str or category) is left alone
-                joined = other.append(values).dtype
                 if (
-                    joined == np.dtype(object)
+                    other.append(values).dtype == np.dtype(object)
                     and not dtype.kind == other.dtype.kind == "O"
                 ):
-                    hint = 'for time zones, ``tz_convert("UTC")``'
-                elif joined.kind == "f" and not (
-                    _exact_as_float(before.get_level_values(before_at))
-                    and _exact_as_float(index.get_level_values(at))
-                ):
-                    hint = "integers past 2**53 are not exact as floats"
-                else:
-                    continue
-                raise ValueError(
-                    f"Level {level!r} is {other.dtype} in block {first!r} and {dtype} "
-                    f"in block {name!r}: convert one so the blocks agree ("
-                    f"{hint})."
+                    raise ValueError(
+                        f"Level {level!r} is {other.dtype} in block {first!r} and {dtype} "
+                        f"in block {name!r}: convert one so the blocks agree (for "
+                        'time zones, ``tz_convert("UTC")``).'
+                    )
+                blocks_so_far = held.setdefault(level, [])
+                blocks_so_far.append(
+                    (name, values, _exact_as_float(index.get_level_values(at)))
                 )
+                # a float union holds an integer past 2**53 as another integer's label
+                union = blocks_so_far[0][1]
+                for _, v, _ok in blocks_so_far[1:]:
+                    union = union.append(v)
+                inexact = next((b for b in blocks_so_far if not b[2]), None)
+                if union.dtype.kind == "f" and inexact is not None:
+                    bad, other_block = (
+                        inexact,
+                        next(
+                            b for b in blocks_so_far if b[1].dtype != inexact[1].dtype
+                        ),
+                    )
+                    raise ValueError(
+                        f"Level {level!r} is {bad[1].dtype} in block {bad[0]!r} and "
+                        f"{other_block[1].dtype} in block {other_block[0]!r}: convert one "
+                        "so the blocks agree (integers past 2**53 are not exact as floats)."
+                    )
 
         seen: list[Hashable] = list(
             dict.fromkeys(n for index in checked.values() for n in index.names)

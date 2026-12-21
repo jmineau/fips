@@ -462,7 +462,9 @@ def test_blocks_that_share_a_level_of_a_common_dtype_are_accepted(a, b, dtype):
 )
 def test_integer_labels_that_a_float_level_would_merge_are_refused(a, b):
     """#514: integers past 2**53 would become duplicates in the float level pandas pads to; every value is checked."""
-    with pytest.raises(ValueError, match=r"Level 'cell' is .* in block 'a' and .*"):
+    with pytest.raises(
+        ValueError, match=r"Level 'cell' is .* in block .* and .* in block"
+    ):
         fips.Space({"a": a, "b": b})
 
 
@@ -472,3 +474,20 @@ def test_small_integer_labels_beside_floats_are_accepted():
     space = fips.Space({"a": a, "b": pd.Index([0.5], name="cell")})
     assert space.index.levels[1].dtype == np.float64
     fips.Space({"a": a, "b": pd.Index([1], dtype="uint64", name="cell")})
+
+
+@pytest.mark.parametrize(
+    "order",
+    ["small big float", "float small big", "big float small", "small float big"],
+)
+def test_integer_labels_are_checked_against_every_block(order):
+    """#514: the union of all the blocks decides, not each block against the first."""
+    blocks = {
+        "small": pd.Index([1], name="cell"),
+        "big": pd.Index([2**60, 2**60 + 1], name="cell"),
+        "float": pd.Index([0.5], name="cell"),
+    }
+    with pytest.raises(
+        ValueError, match=r"Level 'cell' is .* in block .* and .* in block"
+    ):
+        fips.Space({k: blocks[k] for k in order.split()})
