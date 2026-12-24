@@ -302,7 +302,7 @@ on its own, and the worth of each site to the total:
 .. ipython:: python
 
    hourly_post = fips.solve(hourly)
-   total = fips.aggregate.sum(hourly.prior.space, by=pd.Series("all", index=hourly.prior.space.select("field"), name="region"))
+   total = fips.aggregate.sum(hourly.prior.space, by="block")
    hourly_post.data_worth(by="site", W=total).round(3)
 
 **Candidate observations** (a site or platform you might add) are their rows

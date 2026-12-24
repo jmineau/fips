@@ -14,10 +14,10 @@ groups of its labels (its rows), sparse. On the observations,
 :math:`W S_z W^T` and :math:`W c` (hourly observations to daily means); on the
 state, :meth:`Posterior.cov` and :meth:`Posterior.averaging_kernel` take it for
 the posterior of totals or means. The groups are given by ``by``: level names,
-a :class:`pandas.Grouper` with a ``freq`` (time bins at a frequency), an
-:class:`pandas.IntervalIndex` named after a level (time bins given), or a
-:class:`pandas.Series` that maps a level's values to groups (sites to networks,
-cells to regions).
+``"block"`` (the whole block, one group each), a :class:`pandas.Grouper` with a
+``freq`` (time bins at a frequency), an :class:`pandas.IntervalIndex` named
+after a level (time bins given), or a :class:`pandas.Series` that maps a level's
+values to groups (sites to networks, cells to regions).
 
 :func:`bias_block` uses the same groups for a block of biases (unknown, where
 an offset is known) in the state: one per group of observations (a site's background in a month), with

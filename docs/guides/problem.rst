@@ -281,7 +281,7 @@ observations, the forward operator, the observation covariance and the offset
 each go through one aggregation :math:`W` (:math:`W z`, :math:`W H`,
 :math:`W S_z W^T`, :math:`W c`). :func:`fips.aggregate.mean` and
 :func:`fips.aggregate.sum` build :math:`W` from the labels, grouped by levels,
-time bins or a mapping. Here, hourly observations at two sites become daily
+time bins, a whole block or a mapping. Here, hourly observations at two sites become daily
 means:
 
 .. ipython:: python

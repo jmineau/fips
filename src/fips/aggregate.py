@@ -25,6 +25,8 @@ The groups are given by ``by``, one key or a list of keys, each of which gives
 every label of a block a group label on one level:
 
 - a level name: the labels' values on that level;
+- ``"block"``: the block itself, so one group for each block holding all of its
+  labels, on a level named ``group`` whose label is the block's name;
 - a :class:`pandas.Grouper` with a ``level`` and a ``freq``: that (datetime)
   level binned at the frequency, labeled as pandas labels it: by the start of
   each bin, but by its end for ``freq="ME"`` and ``"W"``
@@ -89,7 +91,11 @@ def _key_labels(
         If the block lacks the key's level, or the key cannot place a label.
     """
     if isinstance(key, str):
-        labels = _level(index, key, block)
+        # a block holds no level named "block", so its name labels its one group
+        if key == "block":
+            labels = pd.Index([block] * len(index), name="group")
+        else:
+            labels = _level(index, key, block)
         return labels, np.ones(len(labels), dtype=bool)
     if isinstance(key, pd.IntervalIndex):
         if key.name is None:
@@ -359,8 +365,10 @@ def sum(
     space : Space
         The labels to sum: the state's or the observations'.
     by : key or list of keys
-        The groups: level names, a :class:`pandas.Grouper` with a ``level`` and
-        a ``freq``, an :class:`pandas.IntervalIndex` named after a level, or a
+        The groups: level names, ``"block"`` (one group for each block, holding
+        all of its labels, labeled by the block's name on a level named
+        ``group``), a :class:`pandas.Grouper` with a ``level`` and a ``freq``, an
+        :class:`pandas.IntervalIndex` named after a level, or a
         :class:`pandas.Series` that maps a level's values to groups (see
         :mod:`fips.aggregate`). Every block summed must have the levels the
         keys read.
@@ -420,6 +428,14 @@ def sum(
     Space(flux: 2 x ['time'])
     >>> (W @ flux).values
     array([ 3., 12.])
+
+    The total of a whole block:
+
+    >>> total = fips.aggregate.sum(flux.space, by="block")
+    >>> total.rows
+    Space(flux: 1 x ['group'])
+    >>> (total @ flux).values
+    array([15.])
 
     The total of a region in each month: a Series maps the region's cells,
     and `dropna` leaves out the others:
