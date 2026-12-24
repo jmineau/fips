@@ -81,7 +81,7 @@ def _key_labels(
     Return the group label one key gives each label of a block, as an Index named after its level, and which labels it placed.
 
     With `dropna`, a label the key cannot place is not placed (its group
-    label is a stand-in, of the labels' dtype) instead of raising.
+    label is a stand-in) instead of raising.
 
     Raises
     ------
@@ -169,8 +169,9 @@ def _mapped(
 
     `lookup`'s name is the level read; the result is named `name`. With
     `dropna`, a value not in `lookup` is not placed instead of raising (its
-    entry is the first of `to`, a stand-in that keeps the dtype); a value `to`
-    maps to NaN is placed with a NaN group, which `_groups` leaves out.
+    entry is the first of `to`, a stand-in that keeps the dtype, or NaN if `to`
+    is empty); a value `to` maps to NaN is placed with a NaN group, which
+    `_groups` leaves out.
 
     Raises
     ------
