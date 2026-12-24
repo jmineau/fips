@@ -475,6 +475,34 @@ class TestOperators:
         assert W.shape == (4, 8)
         np.testing.assert_array_equal(W["co2", "ch4"].dense(), 0.0)
 
+    def test_by_block_totals_each_block(self):
+        """`by="block"`: one row per block, the sum or the mean of all its labels."""
+        space = Space({"flux": pd.Index(["a", "b", "c"], name="cell"), "co2": TIMES})
+        x = fips.Vector(np.arange(7.0), space)
+        total = fips.aggregate.sum(space, by="block")
+        assert total.rows.names == ("flux", "co2")
+        assert total.rows.levels == ("group",)
+        assert list(total.rows.select("flux")) == ["flux"]
+        np.testing.assert_array_equal((total @ x).values, [3.0, 18.0])
+        np.testing.assert_allclose(
+            (fips.aggregate.mean(space, by="block") @ x).values, [1.0, 4.5]
+        )
+
+    def test_by_block_with_another_key_changes_no_grouping(self):
+        """Beside another key, `"block"` adds only its level: each block was grouped on its own."""
+        space = Space({"co2": TIMES, "ch4": TIMES})
+        both = fips.aggregate.sum(space, by=["block", DAILY])
+        daily = fips.aggregate.sum(space, by=DAILY)
+        assert both.rows.levels == ("group", "obs_time")
+        np.testing.assert_array_equal(both.dense(), daily.dense())
+
+    def test_by_block_of_the_chosen_blocks_only(self):
+        """A block not named in `blocks` still passes through."""
+        space = Space({"co2": TIMES, "ch4": TIMES})
+        W = fips.aggregate.sum(space, by="block", blocks="co2")
+        assert W.shape == (5, 8)
+        assert W.rows.select("ch4").equals(TIMES)
+
     def test_state_side_weighted_total(self):
         """A weighted total per month: the sum times a diagonal of the weights."""
         idx = pd.MultiIndex.from_product(
