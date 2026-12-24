@@ -662,6 +662,21 @@ def test_chains_that_have_not_forgotten_their_starts_warn(caplog, monkeypatch):
         wrong.cov(TOTAL)
 
 
+def test_the_warning_reads_the_tables_split_r_hat(caplog, monkeypatch):
+    """
+    The number a run's warning quotes for a hyperparameter is that hyperparameter's ``split_r_hat`` in the table: both are on the unbounded coordinates the chains move in.
+    """
+    monkeypatch.setattr(fips._hierarchical, "_SPREAD", 20.0)
+    with (
+        caplog.at_level("WARNING", logger="fips._hierarchical"),
+        pytest.warns(fips.FipsWarning, match="hyperparameters' 4 chains disagree"),
+    ):
+        wrong = fips.hierarchical(build_tiny, {"std": PRIOR_STD}, draws=200, burn_in=0)
+    split = wrong.hyperparameter_diagnostics.loc["std", "split_r_hat"]
+    assert split > fips._hierarchical._UNMIXED_HYPERPARAMETER
+    assert f"the worst (std) {split:.2f}" in caplog.text
+
+
 def test_an_interval_from_too_few_draws_in_its_tails_warns(caplog):
     """Forty draws in four chains: an interval's ends are read from fewer than 100 effective draws in the tails for each chain."""
     few = fips.hierarchical(build_tiny, {"std": PRIOR_STD}, draws=40, burn_in=100)

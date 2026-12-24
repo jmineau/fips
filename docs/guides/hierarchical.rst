@@ -127,8 +127,10 @@ hyperparameter, the numbers a PyMC or Stan user reads after a run: the mean and
 standard deviation of the draws and their Monte Carlo errors, the effective
 number of independent draws in the bulk and in the tails, and the split R-hat,
 which compares the chains (near 1 when they draw the same distribution),
-rank-normalized and not (``r_hat`` and ``split_r_hat``; the run's warning reads
-the second).
+rank-normalized and not (``r_hat`` and ``split_r_hat``). The second is computed
+on the unbounded coordinates the chains move in (the log of a positive
+hyperparameter), not on the hyperparameters in their own units, and it is the
+number the run's warning quotes: the table and the warning agree.
 :attr:`~fips.Hierarchical.acceptance` is the fraction of proposals accepted, near
 0.3 when the proposals are tuned.
 

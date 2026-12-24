@@ -44,6 +44,7 @@ from scipy.optimize import minimize
 from fips._draws import (
     _chains,
     _diagnostics,
+    _rhat,
     _split_rhat,
     _warn_if_aggregates_unmixed,
     _warn_if_tails_thin,
@@ -383,14 +384,20 @@ def _chain(
     return chain, kept, accepted
 
 
-def _warn_if_unmixed(u: np.ndarray, lengths: tuple[int, ...], names: list[str]) -> None:
+def _warn_if_unmixed(
+    u: np.ndarray, values: np.ndarray, lengths: tuple[int, ...], names: list[str]
+) -> None:
     """
-    Warn (and a :class:`~fips.FipsWarning`) when the chains of the hyperparameters `u` (unbounded coordinates, ``p x draws``, the chains side by side, of the `lengths` given) disagree: a split R-hat above :data:`_UNMIXED_HYPERPARAMETER` on any one.
+    Warn (and a :class:`~fips.FipsWarning`) when the chains of the hyperparameters disagree: a split R-hat above :data:`_UNMIXED_HYPERPARAMETER` on any one.
 
-    Any one hyperparameter warns: there are few, and the state's draws at a
-    hyperparameter the chains disagree on are mixed in the wrong amounts. It
-    names the worst and the least and the most of its chains' medians, in the
-    hyperparameter's own units.
+    `u` are the draws in unbounded coordinates (``p x draws``, the chains side
+    by side, of the `lengths` given), the coordinates the chains move in, and
+    the split R-hat is that of :meth:`Hierarchical.hyperparameter_diagnostics`'s
+    ``split_r_hat``. `values` are the same draws in the hyperparameters' own
+    units. Any one hyperparameter warns: there are few, and the state's draws
+    at a hyperparameter the chains disagree on are mixed in the wrong amounts.
+    It names the worst and the least and the most of its chains' medians, in
+    the hyperparameter's own units.
     """
     if len(lengths) < 2:
         return
@@ -399,13 +406,13 @@ def _warn_if_unmixed(u: np.ndarray, lengths: tuple[int, ...], names: list[str]) 
     if not unmixed.any():
         return
     worst = int(np.argmax(rhat))
-    medians = [float(np.median(chain[worst])) for chain in _chains(u, lengths)]
+    medians = [float(np.median(chain[worst])) for chain in _chains(values, lengths)]
     warn(
         logger,
         "The hyperparameters' %d chains disagree: %d of the %d have a split R-hat "
         "above %.2f, the worst (%s) %.2f, its median %.3g in one chain and %.3g "
-        "in another (in its unbounded coordinate). Their draws, and the state's "
-        "mixed over them, are not yet the posterior's. %s",
+        "in another. Their draws, and the state's mixed over them, are not yet "
+        "the posterior's. %s",
         len(lengths),
         int(unmixed.sum()),
         len(rhat),
@@ -684,6 +691,7 @@ def hierarchical(
             index=_chain_draw_index(lengths),
             columns=pd.Index(names, name="hyperparameter"),
         ),
+        unbounded=u,
         space=space,
         states=states,
         mode=pd.Series(
@@ -706,7 +714,7 @@ def hierarchical(
         result.hyperparameter_diagnostics["ess_bulk"].round(0).to_dict(),
         result.hyperparameter_diagnostics["r_hat"].round(3).to_dict(),
     )
-    _warn_if_unmixed(u.T, lengths, names)
+    _warn_if_unmixed(u.T, values.T, lengths, names)
     return result
 
 
@@ -733,6 +741,7 @@ class Hierarchical:
 
     _target: "_Built | _Scales"
     _hyperparameters: pd.DataFrame
+    _unbounded: np.ndarray
     _space: Space
     _states: np.ndarray
     _mode: pd.Series
@@ -745,6 +754,7 @@ class Hierarchical:
         *,
         target: "_Built | _Scales",
         hyperparameters: pd.DataFrame,
+        unbounded: np.ndarray,
         space: Space,
         states: np.ndarray,
         mode: pd.Series,
@@ -754,6 +764,8 @@ class Hierarchical:
         self = cls.__new__(cls)
         self._target = target
         self._hyperparameters = hyperparameters
+        self._unbounded = unbounded
+        self._unbounded.flags.writeable = False
         self._space = space
         self._states = states
         self._states.flags.writeable = False
@@ -801,8 +813,12 @@ class Hierarchical:
         ``mcse_sd``, the effective numbers of independent draws in the bulk
         (``ess_bulk``) and in the 5% and 95% tails (``ess_tail``), and the
         rank-normalized split R-hat (``r_hat``, near 1 when the chains draw
-        the same distribution; NaN with one chain) and the same on the draws
-        themselves (``split_r_hat``, which the run's warning reads). A Metropolis chain's
+        the same distribution; NaN with one chain). ``split_r_hat`` is the
+        split R-hat without rank-normalization, computed on the unbounded
+        coordinates the chains move in (the log of a positive hyperparameter,
+        the logit of a bounded one), not on the draws in their own units: a
+        lognormal hyperparameter's long tail would hide a disagreement there.
+        It is the number the run's warning quotes. A Metropolis chain's
         draws are far from independent: a few hundred effective draws from
         2000 are usual. A hyperparameter's mean is known to ``mcse_mean``;
         for a smaller error, raise ``draws``.
@@ -814,10 +830,11 @@ class Hierarchical:
         improved R-hat for assessing convergence of MCMC. *Bayesian
         Analysis*, 16(2), 667-718. https://doi.org/10.1214/20-BA1221
         """
-        return pd.DataFrame(
-            _diagnostics(self._hyperparameters.to_numpy(dtype=float).T, self._lengths),
-            index=self._hyperparameters.columns,
+        table = _diagnostics(
+            self._hyperparameters.to_numpy(dtype=float).T, self._lengths
         )
+        table["split_r_hat"] = _rhat(self._unbounded.T, self._lengths, rank=False)
+        return pd.DataFrame(table, index=self._hyperparameters.columns)
 
     def at(self, hyperparameters: "Mapping[str, float] | pd.Series") -> Posterior:
         """

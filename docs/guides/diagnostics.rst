@@ -218,7 +218,8 @@ worst element or row, and says how many draws would do where it can tell.
      - The chains have not agreed on the hyperparameters, so neither have
        the state's draws made at them.
      - Raise ``draws``; read
-       :attr:`~fips.Hierarchical.hyperparameter_diagnostics`
+       :attr:`~fips.Hierarchical.hyperparameter_diagnostics`, whose
+       ``split_r_hat`` is the warning's number, on the unbounded coordinates
        (:doc:`hierarchical`).
 
 **Why fips's cutoffs are not Stan's.** Stan warns of an R-hat above 1.01 and
