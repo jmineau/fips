@@ -291,6 +291,10 @@ def test_dropna_leaves_out_a_block_with_no_label_placed():
     nothing = pd.Series("one", index=pd.Index(["w"], name="cell"), name="g")
     with pytest.raises(ValueError, match="left out every label"):
         fips.aggregate.sum(space, by=nothing, dropna=True)
+    empty = pd.Series([], index=pd.Index([], dtype=object, name="cell"), name="g")
+    for build in (fips.aggregate.sum, fips.aggregate.mean):
+        with pytest.raises(ValueError, match="left out every label"):
+            build(space, by=empty, dropna=True)
 
 
 # ---------------------------------------------------------------------------

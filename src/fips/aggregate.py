@@ -201,7 +201,12 @@ def _mapped(
         )
     positions = lookup.get_indexer(values)
     if dropna:
-        groups = to.take(np.maximum(positions, 0))
+        # an empty mapping has nothing to take; nothing is placed, so NaN stands in
+        groups = (
+            to.take(np.maximum(positions, 0))
+            if len(to)
+            else pd.Index(np.full(len(positions), np.nan))
+        )
         return pd.Index(groups, name=name), positions >= 0
     if (positions < 0).any():
         where = (
