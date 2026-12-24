@@ -686,10 +686,12 @@ def _linear(
     d2 = state + gamma * system.weighted_norm(modeled)
     if keep is None:
         eigenvalues, V = _eigenpairs(system, options.rank, options.cg_tol, options.seed)
-        _report(gamma * eigenvalues, options.rank < min(system.r, len(d)))
         G = np.asarray(system.R @ V, dtype=float)
     else:
         eigenvalues, V, G = keep.eigenvalues, keep.V, keep.G
+    # Checked at this gamma, also when the pairs are reused: a larger gamma
+    # scales each eigenvalue up and can leave out a direction the data inform.
+    _report(gamma * eigenvalues, options.rank < min(system.r, len(d)))
     logger.info(
         "The conjugate gradients took %d iterations (%d products with the "
         "prior-preconditioned Hessian in all).",

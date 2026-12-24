@@ -396,6 +396,39 @@ def test_rank_too_small_warns(caplog):
     assert "Raise rank" not in caplog.text
 
 
+def test_with_gamma_warns_when_rank_was_too_small(caplog):
+    """``with_gamma`` reuses the eigenpairs, so it checks them at its own gamma: a larger gamma scales them up and can leave out directions the data inform."""
+
+    def problem(std, z):
+        return fips.Problem(
+            prior=fips.Vector(np.ones(300), state),
+            prior_cov=fips.Exponential("i", 10.0).with_std(std),
+            obs=z,
+            obs_cov=fips.Independent().with_std(3.0),
+            forward=H,
+        )
+
+    rng = np.random.default_rng(0)
+    state = fips.Space({"x": pd.RangeIndex(300, name="i")})
+    obs = fips.Space({"y": pd.RangeIndex(200, name="j")})
+    H = fips.Operator(
+        rng.random((200, 300)) * (rng.random((200, 300)) < 0.1), obs, state
+    )
+    _, z = problem(1.0, fips.Vector(np.zeros(200), obs)).simulate(rng=1)
+
+    post = fips.solve(problem(1.0, z), "variational", rank=40)
+    caplog.clear()
+    with caplog.at_level("WARNING", logger="fips.methods.variational"):
+        hot = post.with_gamma(100.0)
+    assert "Raise rank" in caplog.text
+    assert hot.dofs < fips.solve(problem(1.0, z), gamma=100.0).dofs
+
+    caplog.clear()
+    with caplog.at_level("WARNING", logger="fips.methods.variational"):
+        fips.solve(problem(1.0, z), "variational", rank=40, gamma=100.0)
+    assert "Raise rank" in caplog.text
+
+
 def test_the_evidence_below_the_problems_rank_is_refused():
     """
     Below the problem's rank the low-rank evidence leaves out half the log of ``1 +`` each eigenvalue not kept, so it is biased high: refused while the last pair kept has an eigenvalue above 1, exact at full rank.
