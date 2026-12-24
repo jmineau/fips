@@ -502,6 +502,10 @@ class TestOperators:
         W = fips.aggregate.sum(space, by="block", blocks="co2")
         assert W.shape == (5, 8)
         assert W.rows.select("ch4").equals(TIMES)
+        # with `dropna`, the block not named is left out instead
+        W = fips.aggregate.sum(space, by="block", blocks="co2", dropna=True)
+        assert W.rows.names == ("co2",)
+        assert W.shape == (1, 8)
 
     def test_state_side_weighted_total(self):
         """A weighted total per month: the sum times a diagonal of the weights."""

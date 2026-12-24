@@ -367,7 +367,8 @@ def sum(
     by : key or list of keys
         The groups: level names, ``"block"`` (one group for each block, holding
         all of its labels, labeled by the block's name on a level named
-        ``group``), a :class:`pandas.Grouper` with a ``level`` and a ``freq``, an :class:`pandas.IntervalIndex` named after a level, or a
+        ``group``), a :class:`pandas.Grouper` with a ``level`` and a ``freq``, an
+        :class:`pandas.IntervalIndex` named after a level, or a
         :class:`pandas.Series` that maps a level's values to groups (see
         :mod:`fips.aggregate`). Every block summed must have the levels the
         keys read.
