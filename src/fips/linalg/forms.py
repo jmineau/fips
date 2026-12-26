@@ -1465,8 +1465,17 @@ def _product(a: LinearOperator, b: LinearOperator) -> LinearOperator:
             return DenseOperator._adopt(product.toarray())
         return SparseOperator._adopt(product)
     a_csr, b_csr = a._csr(), b._csr()
-    if a_csr is not None and b_csr is not None:  # one side diagonal: no fill-in
-        return SparseOperator._adopt(a_csr @ b_csr)
+    if a_csr is not None and b_csr is not None:
+        product = a_csr @ b_csr
+        # A sparse block-diagonal form can fill in a product too. Only a
+        # diagonal operator scales entries without introducing fill-in.
+        if (
+            not isinstance(a, DiagonalOperator)
+            and not isinstance(b, DiagonalOperator)
+            and product.nnz > _DENSE_FILL * product.shape[0] * product.shape[1]
+        ):
+            return DenseOperator._adopt(product.toarray())
+        return SparseOperator._adopt(product)
     if isinstance(b, DenseOperator):
         return DenseOperator._adopt(a.matmat(b.array))
     if isinstance(a, DenseOperator):

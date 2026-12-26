@@ -443,6 +443,47 @@ def test_sparse_product_that_fills_in_is_dense():
     np.testing.assert_allclose(product.dense(), A @ A.T, rtol=RTOL, atol=1e-12)
 
 
+@pytest.mark.parametrize(
+    "columns, kind", [(1, SparseOperator), (2, SparseOperator), (3, DenseOperator)]
+)
+@pytest.mark.parametrize("transpose", [False, True])
+def test_block_sparse_product_uses_fill_threshold(columns, kind, transpose):
+    """Sparse blocks can fill a product in either direction; one quarter stays sparse."""
+    B = BlockDiagonalOperator([sp.csr_array(np.ones((4, 4)))] * 2)
+    S = SparseOperator(
+        sp.csr_array(
+            (np.ones(columns), (np.arange(columns), np.arange(columns))), shape=(8, 4)
+        )
+    )
+    if transpose:
+        product = S.T @ B.T
+        expected = S.dense().T @ B.dense().T
+    else:
+        product = B @ S
+        expected = B.dense() @ S.dense()
+    assert type(product) is kind
+    np.testing.assert_array_equal(product.dense(), expected)
+
+
+def test_block_sparse_product_with_another_block_is_dense():
+    B = BlockDiagonalOperator([sp.csr_array(np.ones((4, 4)))] * 2)
+    product = B @ B
+    assert isinstance(product, DenseOperator)
+    np.testing.assert_array_equal(product.dense(), B.dense() @ B.dense())
+
+
+def test_block_sparse_product_with_diagonal_keeps_sparse():
+    """A diagonal scales entries without introducing fill-in, even above the threshold."""
+    B = BlockDiagonalOperator([sp.csr_array(np.ones((4, 4)))] * 2)
+    D = DiagonalOperator(np.arange(1.0, 9.0))
+    for product, expected in [
+        (B @ D, B.dense() @ D.dense()),
+        (D @ B, D.dense() @ B.dense()),
+    ]:
+        assert isinstance(product, SparseOperator)
+        np.testing.assert_array_equal(product.dense(), expected)
+
+
 # ---------------------------------------------------------------------------
 # A sparse matrix times a dense one, on threads
 # ---------------------------------------------------------------------------
