@@ -40,11 +40,17 @@ def test_haversine_antipodal_points_are_half_the_circumference():
 
 
 def test_haversine_input_validation():
-    """Test that it raises error for mismatched dimensions."""
-    # It requires 1D arrays, so passing 2D should fail if checked, or different lengths?
-    # The code checks dim=1
-    with pytest.raises(ValueError):
+    """Coordinates must be one-dimensional."""
+    with pytest.raises(ValueError, match="1D"):
         haversine_matrix(np.array([[1, 2]]), np.array([3, 4]))
+
+
+@pytest.mark.parametrize("matrix", [haversine_matrix, chordal_matrix])
+@pytest.mark.parametrize("nlat, nlon", [(1, 3), (3, 1), (2, 3)])
+def test_unequal_coordinate_lengths_raise(matrix, nlat, nlon):
+    """Each point needs both coordinates, even when NumPy could broadcast one."""
+    with pytest.raises(ValueError, match="lats and lons must have the same length"):
+        matrix([40.0] * nlat, [-111.9] * nlon)
 
 
 def test_chordal_matrix():

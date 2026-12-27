@@ -52,6 +52,10 @@ def _half_angle_term(
     lons = np.asarray(lons, dtype=float)
     if not (lats.ndim == 1 and lons.ndim == 1):
         raise ValueError("lats and lons must be 1D sequences")
+    if lats.shape != lons.shape:
+        raise ValueError(
+            f"lats and lons must have the same length, got {len(lats)} and {len(lons)}."
+        )
     _check_latitudes(lats, name)
     lats, lons = np.radians(lats), np.radians(lons)
     # (n, 1) against (1, n) makes an (n, n) matrix
@@ -102,7 +106,8 @@ def haversine_matrix(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
     Raises
     ------
     ValueError
-        If `lats` or `lons` is not 1D, or a latitude is outside [-90, 90].
+        If `lats` or `lons` is not 1D, their lengths differ, or a latitude
+        is outside [-90, 90].
     """
     return _great_circle(_half_angle_term(lats, lons))
 
@@ -132,7 +137,8 @@ def chordal_matrix(lats: npt.ArrayLike, lons: npt.ArrayLike) -> np.ndarray:
     Raises
     ------
     ValueError
-        If `lats` or `lons` is not 1D, or a latitude is outside [-90, 90].
+        If `lats` or `lons` is not 1D, their lengths differ, or a latitude
+        is outside [-90, 90].
 
     Examples
     --------
