@@ -424,6 +424,20 @@ def test_blocks_that_share_a_level_with_different_dtypes_are_refused(a, b):
     fips.Space({"a": a, "b": a[::-1]})  # the same dtype is fine
 
 
+@pytest.mark.parametrize("dtype", [object, "category"])
+def test_shared_levels_distinguish_integer_and_text_labels(dtype):
+    """#519: the labels decide even when both dtypes have kind O."""
+    numbers = pd.Index([1, 2], dtype=dtype, name="k")
+    text = pd.Index(["r"], name="k")
+    for a, b in [(numbers, text), (text, numbers)]:
+        with pytest.raises(
+            ValueError, match=r"Level 'k' is .* in block 'a' and .* in block 'b'"
+        ):
+            Space({"a": a, "b": b})
+    Space({"a": numbers, "b": numbers[::-1]})
+    Space({"a": pd.Index(["s"], dtype=dtype, name="k"), "b": text})
+
+
 @pytest.mark.parametrize(
     ("a", "b", "dtype"),
     [
