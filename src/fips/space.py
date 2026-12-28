@@ -81,6 +81,13 @@ def _sorted(values: pd.Index) -> pd.Index:
         return values
 
 
+def _label_type(values: pd.Index) -> str:
+    """Return the type of the labels, looking through categorical storage."""
+    if isinstance(values, pd.CategoricalIndex):
+        values = values.categories
+    return values.inferred_type
+
+
 def _checked_block(name: str, index: pd.Index) -> pd.Index:
     """Return ``index``, after checking that it can label the block ``name``."""
     if not isinstance(index, pd.Index):
@@ -202,9 +209,18 @@ class Space:
         firsts: dict[Hashable, tuple[str, pd.Index]] = {}
         for name, index in checked.items():
             for at, level in enumerate(index.names):
+                labels = index.get_level_values(at)
+                first, previous = firsts.setdefault(level, (name, labels))
+                # Object and category can hide integers behind the same kind as text.
+                if first != name and labels.dtype.kind == previous.dtype.kind == "O":
+                    left, right = _label_type(previous), _label_type(labels)
+                    if {left, right} == {"integer", "string"}:
+                        raise ValueError(
+                            f"Level {level!r} is {left} in block {first!r} and {right} "
+                            f"in block {name!r}: convert one so the blocks agree."
+                        )
                 # one label each: pandas 2.0 appends two empty resolutions to object
-                values = index.get_level_values(at)[:1]
-                first, other = firsts.setdefault(level, (name, values))
+                values, other = labels[:1], previous[:1]
                 dtype = values.dtype
                 # pandas pads two time zones, or labels of no common type, to object;
                 # text beside text (object, str or category) is left alone

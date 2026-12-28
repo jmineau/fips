@@ -16,6 +16,7 @@ import logging
 from abc import abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 import numpy as np
 import pandas as pd
@@ -372,7 +373,7 @@ class _Decay(_Kernel):
     def __init__(
         self,
         levels: str | Sequence[str],
-        scale: "float | str | pd.Timedelta",
+        scale: "float | str | timedelta | np.timedelta64",
         *,
         within: str | Sequence[str] | None = None,
         metric: str = "euclidean",
@@ -404,7 +405,7 @@ class _Decay(_Kernel):
                 f"A {type(self).__name__} correlation of the great-circle distance "
                 "is not positive-definite; use metric='chordal'."
             )
-        if isinstance(scale, (str, pd.Timedelta, np.timedelta64)):
+        if isinstance(scale, (str, timedelta, np.timedelta64)):
             if isinstance(scale, str) and _is_number(scale):
                 raise ValueError(
                     f"scale {scale!r} has no unit: give one, as '{scale.strip()}D'."
@@ -522,7 +523,7 @@ class Exponential(_Decay):
         The levels the distance is measured along: one datetime or timedelta
         level (a time), numeric levels (a straight line), or latitude and
         longitude with ``metric="haversine"`` or ``"chordal"``.
-    scale : float, str or pd.Timedelta
+    scale : float, str, datetime.timedelta, pd.Timedelta or np.timedelta64
         The length scale :math:`\ell`, positive: a time (``"30D"``) for a
         datetime or timedelta level, else a number in the levels' units (km
         on the Earth).
@@ -611,7 +612,7 @@ class Gaussian(_Decay):
     ----------
     levels : str or sequence of str
         The levels the distance is measured along (see :class:`Exponential`).
-    scale : float, str or pd.Timedelta
+    scale : float, str, datetime.timedelta, pd.Timedelta or np.timedelta64
         The length scale :math:`\ell`, positive.
     within : str or sequence of str, optional
         Correlate only labels the same on these levels (see :class:`Exponential`).
@@ -671,7 +672,7 @@ class Matern(_Decay):
     ----------
     levels : str or sequence of str
         The levels the distance is measured along (see :class:`Exponential`).
-    scale : float, str or pd.Timedelta
+    scale : float, str, datetime.timedelta, pd.Timedelta or np.timedelta64
         The length scale :math:`\ell`, positive.
     nu : float, default 1.5
         The smoothness :math:`\nu`, in (0, 50]: past that, use :class:`Gaussian`.
@@ -705,7 +706,7 @@ class Matern(_Decay):
     def __init__(
         self,
         levels: str | Sequence[str],
-        scale: "float | str | pd.Timedelta",
+        scale: "float | str | timedelta | np.timedelta64",
         nu: float = 1.5,
         *,
         within: str | Sequence[str] | None = None,

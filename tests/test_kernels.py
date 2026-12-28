@@ -11,6 +11,7 @@ hour-of-day mask); the parameters each model refuses; ``Independent`` and
 import logging
 import pickle
 from dataclasses import dataclass
+from datetime import timedelta
 
 import numpy as np
 import pandas as pd
@@ -525,12 +526,26 @@ def test_a_time_level_alone_still_measures_time():
 
 
 def test_scale_given_as_text_or_timedelta():
-    """``"1D"``, ``pd.Timedelta`` and ``np.timedelta64`` are one scale."""
+    """Text, Python, pandas and NumPy durations give the same scale."""
     a = Exponential("t", "1D")
+    assert a == Exponential("t", timedelta(days=1))
     assert a == Exponential("t", pd.Timedelta("24h"))
     assert a == Exponential("t", np.timedelta64(1, "D"))
     assert hash(a) == hash(Exponential("t", "24h"))
     assert Exponential("x", 2) == Exponential("x", 2.0)
+
+
+@pytest.mark.parametrize("kernel", [Exponential, Gaussian, Matern])
+def test_timedelta_scale_measures_time(kernel):
+    """Python durations use the same time units and checks as other time scales."""
+    model = kernel("t", timedelta(hours=12))
+    np.testing.assert_array_equal(
+        model.correlation(TIMES), kernel("t", "12h").correlation(TIMES)
+    )
+    with pytest.raises(ValueError, match="scale must be positive"):
+        kernel("t", timedelta(0))
+    with pytest.raises(ValueError, match="scale in km"):
+        kernel(["lat", "lon"], timedelta(days=1), metric="chordal")
 
 
 @pytest.mark.parametrize(
