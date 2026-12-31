@@ -140,6 +140,24 @@ class TestPlotComparison:
         assert list(self._lines(ax)) == ["series 1", "c", "series 3"]
 
     @pytest.mark.parametrize("kind", ["line", "bar"])
+    @pytest.mark.parametrize("with_truth", [False, True])
+    def test_leading_underscore_in_series_name(self, kind, with_truth):
+        """Keep a leading underscore but omit errors and matplotlib's labels for empty names."""
+        prior = self._series("_prior", [1.0, 2.0, 3.0])
+        post = self._series("post", [2.0, 3.0, 4.0])
+        blank = self._series("", [0.0, 1.0, 2.0])
+        truth = self._series("t", [1.5, 2.5, 3.5]) if with_truth else None
+
+        _, ax = plot_comparison(
+            prior, post, blank, kind=kind, errors=[np.ones(3)], truth=truth
+        )
+
+        expected = ["_prior", "post"]
+        if with_truth:
+            expected = [*expected, "truth"] if kind == "line" else ["truth", *expected]
+        assert [t.get_text() for t in ax.get_legend().get_texts()] == expected
+
+    @pytest.mark.parametrize("kind", ["line", "bar"])
     def test_series_that_share_a_name_are_each_drawn(self, kind):
         """Two posteriors' estimates share their name: each is drawn with its own values and error, told apart by position in the legend."""
         index = pd.Index([0.0, 1.0, 2.0], name="x")

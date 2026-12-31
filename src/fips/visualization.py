@@ -210,27 +210,31 @@ def plot_comparison(
     fig, ax = plt.subplots()
     colors = plt.cm.tab10(np.linspace(0, 1, len(series)))
     x_pos = np.arange(len(x_vals))  # Used for bar chart offsets
+    handles = []
 
     for i, col in enumerate(df.columns):
         y = df.iloc[:, i]  # by position: two series can share a name
         e = errors_on[i]
         if list(df.columns).count(col) > 1:
             col = f"{col} ({i + 1})"
+        label = str(col)
 
         if kind == "line":
-            ax.plot(x_vals, y, label=str(col), color=colors[i])
+            (handle,) = ax.plot(x_vals, y, label=label, color=colors[i])
             if e is not None:
                 ax.fill_between(x_vals, y - e, y + e, color=colors[i], alpha=0.3)
         else:
-            ax.bar(
+            handle = ax.bar(
                 x_pos + i * 0.2,
                 y,
                 width=0.2,
-                label=str(col),
+                label=label,
                 color=colors[i],
                 yerr=e,
                 capsize=5,
             )
+        if label:
+            handles.append(handle)
 
     if truth is not None:
         t_data = _unwrap(truth).reindex(df.index)
@@ -240,9 +244,12 @@ def plot_comparison(
                 f"{_listed(df.index[t_data.isna().to_numpy()])}."
             )
         if kind == "line":
-            ax.plot(x_vals, t_data, label="truth", color="black", linestyle="--")
+            (line,) = ax.plot(
+                x_vals, t_data, label="truth", color="black", linestyle="--"
+            )
+            handles.append(line)
         else:
-            ax.scatter(
+            crosses = ax.scatter(
                 x_pos + (len(series) / 2 - 0.5) * 0.2,
                 t_data,
                 label="truth",
@@ -251,12 +258,18 @@ def plot_comparison(
                 s=100,
                 zorder=5,
             )
+            # Keep the order of the automatic legend: scatter before bars.
+            handles = [crosses, *handles]
 
     if kind == "bar":
         ax.set_xticks(x_pos + (len(series) / 2 - 0.5) * 0.2)
         ax.set_xticklabels(x_vals)
 
-    ax.legend()
+    # Matplotlib before 3.10 drops names starting with "_" even for explicit
+    # handles. Set the text after building the legend so every name survives.
+    legend = ax.legend(handles, [""] * len(handles))
+    for text, handle in zip(legend.get_texts(), handles, strict=True):
+        text.set_text(handle.get_label())
     ax.set(xlabel=str(x), ylabel="value")
 
     return fig, ax
